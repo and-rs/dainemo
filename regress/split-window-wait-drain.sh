@@ -7,7 +7,7 @@ TERM=screen
 export PATH TERM
 unset TMUX_PANE
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../tmux)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
 TMUX="$TEST_TMUX -LtestSWD$$ -f/dev/null"
 TMP=$(mktemp) || exit 1
 $TMUX kill-server 2>/dev/null

@@ -5,17 +5,17 @@ Before opening an issue, please ensure that:
 - Your problem is a specific problem or question or suggestion, not a general
   complaint.
 
-- `$TERM` inside tmux is screen, screen-256color, tmux or tmux-256color. Check
-  by running `echo $TERM` inside tmux.
+- `$TERM` inside Dianemo is screen, screen-256color, tmux or tmux-256color.
+  Check by running `echo $TERM` inside Dianemo.
 
-- You can reproduce the problem with the latest tmux release, or a build from
+- You can reproduce the problem with the latest Dianemo release, or a build from
   Git master.
 
 - Your question or issue is not covered [in the
-  manual](https://man.openbsd.org/tmux.1) (run `man tmux`).
+  manual](https://github.com/and-rs/dainemo/blob/master/dianemo.1) (run `man dianemo`).
 
 - Your problem is not mentioned in [the CHANGES
-  file](https://raw.githubusercontent.com/tmux/tmux/master/CHANGES).
+  file](https://raw.githubusercontent.com/and-rs/dainemo/master/CHANGES).
 
 - Nobody else has opened the same issue recently.
 
@@ -24,7 +24,7 @@ Before opening an issue, please ensure that:
 Please include the output of:
 
 ~~~bash
-uname -sp && tmux -V && echo $TERM
+uname -sp && dianemo -V && echo $TERM
 ~~~
 
 Also include:
@@ -33,48 +33,48 @@ Also include:
 
 - A brief description of the problem with steps to reproduce.
 
-- A minimal tmux config, if you can't reproduce without a config.
+- A minimal Dianemo config, if you can't reproduce without a config.
 
-- Your terminal, and `$TERM` inside and outside of tmux.
+- Your terminal, and `$TERM` inside and outside of Dianemo.
 
-- Logs from tmux (see below). Please attach logs to the issue directly rather
+- Logs from Dianemo (see below). Please attach logs to the issue directly rather
   than using a download site or pastebin. Put in a zip file if necessary.
 
 - At most one or two screenshots, if helpful.
 
-## How do I test without a .tmux.conf?
+## How do I test without a Dianemo config?
 
-Run a separate tmux server with `-f/dev/null` to skip loading `.tmux.conf`:
+Run a separate Dianemo server with `-f/dev/null` to skip loading config files:
 
 ~~~bash
-tmux -Ltest kill-server
-tmux -Ltest -f/dev/null new
+dianemo -Ltest kill-server
+dianemo -Ltest -f/dev/null new
 ~~~
 
-## How do I get logs from tmux?
+## How do I get logs from Dianemo?
 
-Add `-vv` to tmux to create three log files in the current directory. If you can
+Add `-vv` to Dianemo to create three log files in the current directory. If you can
 reproduce without a configuration file:
 
 ~~~bash
-tmux -Ltest kill-server
-tmux -vv -Ltest -f/dev/null new
+dianemo -Ltest kill-server
+dianemo -vv -Ltest -f/dev/null new
 ~~~
 
 Or if you need your configuration:
 
 ~~~bash
-tmux kill-server
-tmux -vv new
+dianemo kill-server
+dianemo -vv new
 ~~~
 
 The log files are:
 
-- `tmux-server*.log`: server log file.
+- `dianemo-server*.log`: server log file.
 
-- `tmux-client*.log`: client log file.
+- `dianemo-client*.log`: client log file.
 
-- `tmux-out*.log`: output log file.
+- `dianemo-out*.log`: output log file.
 
 Please attach the log files to your issue.
 

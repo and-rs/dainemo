@@ -8,7 +8,7 @@
 PATH=/bin:/usr/bin
 TERM=screen
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../tmux)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
 
 TMPDIR=$(test_tmpdir) || exit 1
 TMUX="$TEST_TMUX -S$TMPDIR/tmux.sock"

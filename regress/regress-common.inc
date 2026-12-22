@@ -98,7 +98,7 @@ wait_for_exit()
 
 # kill-server can return before the old server has closed its socket and
 # reaped its panes. Wait for the process, not merely for the socket to vanish.
-# Pass the tmux command and its flags, for example: stop_server $TMUX.
+# Pass the Dianemo command and its flags, for example: stop_server $TMUX.
 stop_server()
 (
 	[ "$#" -ne 0 ] || return 0

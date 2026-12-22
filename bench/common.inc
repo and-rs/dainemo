@@ -1,7 +1,7 @@
 # Common setup only. Each test creates its own panes, input and command queue.
 BENCH_DIR=$(CDPATH= cd -P "$(dirname "$0")" && pwd) || exit 1
-TEST_TMUX=$(CDPATH= cd -P "$BENCH_DIR/.." && pwd)/tmux
-DIR=$(mktemp -d /tmp/tmux-bench.XXXXXX) || exit 1
+TEST_TMUX=$(CDPATH= cd -P "$BENCH_DIR/.." && pwd)/dianemo
+DIR=$(mktemp -d /tmp/dianemo-bench.XXXXXX) || exit 1
 SOCKET=$DIR/socket
 BENCH_DRAIN="sh '$BENCH_DIR/drain.inc' '$TEST_TMUX' '$SOCKET' '#{client_name}'"
 unset TMUX TMUX_PANE
@@ -10,7 +10,7 @@ LC_ALL=C.UTF-8
 export TERM LC_ALL
 stty rows 40 cols 120
 
-tmux()
+dianemo()
 {
 	"$TEST_TMUX" -u -S "$SOCKET" -f "$DIR/config" "$@"
 }
@@ -19,7 +19,7 @@ tmux()
 # for all pane completion reports before detaching the attached client.
 bench_run()
 {
-	pid=$(tmux display-message -p '#{pid}') || return 1
+	pid=$(dianemo display-message -p '#{pid}') || return 1
 	stats=$DIR/perf
 	if ! perf stat -x, --no-big-num --no-scale --no-inherit \
 	    -e instructions:u,cycles:u,duration_time -p "$pid" -o "$stats" -- \
@@ -49,7 +49,7 @@ bench_run()
 
 cleanup()
 {
-	tmux kill-server >/dev/null 2>&1 || :
+	dianemo kill-server >/dev/null 2>&1 || :
 	rm -rf "$DIR"
 }
 trap cleanup 0
@@ -63,7 +63,7 @@ set -g default-terminal tmux
 set -s terminal-features 'xterm*:RGB:sync:ecmasgr'
 set -s disable-backoff on
 EOF
-# "default" leaves the option unset, using tmux's built-in history limit.
+# "default" leaves the option unset, using Dianemo's built-in history limit.
 case ${BENCH_HISTORY_LIMIT:-0} in
 default) ;;
 *) printf 'set -g history-limit %s\n' "${BENCH_HISTORY_LIMIT:-0}" >>"$DIR/config" ;;
@@ -92,9 +92,9 @@ bench_redraw()
 	shift 3
 	stty rows "$height" cols "$width"
 	bench_recordings "$count" "$@" >"$DIR/input-0-0"
-	tmux new-session -d -s bench -x "$width" -y "$height" \
+	dianemo new-session -d -s bench -x "$width" -y "$height" \
 	    /bin/sh "$BENCH_DIR/pane.inc" "$TEST_TMUX" "$SOCKET" 0 "$DIR" 1
-	tmux wait-for ready-0-0
+	dianemo wait-for ready-0-0
 	bench_run attach-session -t bench \; wait-for -S start-0-0 \; \
 	    wait-for done-0-0 \; run-shell "$BENCH_DRAIN" \; detach-client
 }

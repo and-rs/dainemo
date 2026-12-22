@@ -9,7 +9,7 @@ LC_ALL=C.UTF-8
 export PATH TERM LC_ALL
 unset TMUX
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../tmux)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 trap '$TMUX kill-server 2>/dev/null' 0 1 15
 

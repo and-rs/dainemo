@@ -8,7 +8,7 @@ LANG=C.UTF-8
 LC_ALL=C.UTF-8
 export PATH TERM LANG LC_ALL
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../tmux)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
 
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"

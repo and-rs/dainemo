@@ -7,7 +7,7 @@ TERM=screen
 LC_ALL=C.UTF-8
 export TERM LC_ALL
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../tmux)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
 export TEST_TMUX
 command -v python3 >/dev/null || exit 101
 

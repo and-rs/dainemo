@@ -8,7 +8,7 @@ PATH=/bin:/usr/bin
 TERM=screen
 export PATH TERM
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../tmux)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
 TMUX="$TEST_TMUX -Lmouse-status-inner-$$ -f/dev/null"
 TMUX2="$TEST_TMUX -Lmouse-status-outer-$$ -f/dev/null"
 

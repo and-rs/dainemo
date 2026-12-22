@@ -7,7 +7,7 @@ PATH=/bin:/usr/bin
 TERM=screen
 export PATH TERM
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../tmux)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
 TMUX="$TEST_TMUX -Lfloating-resize-$$ -f/dev/null"
 trap '$TMUX kill-server 2>/dev/null' 0 1 15
 

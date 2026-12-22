@@ -8,7 +8,7 @@ PATH=/bin:/usr/bin
 TERM=screen
 export TERM
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../tmux)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
 
 # Root bypasses directory mode bits, so it cannot trigger this failure.
 [ "$(id -u)" -eq 0 ] && exit 0

@@ -10,7 +10,7 @@ export PATH TERM LC_ALL
 
 . ./regress-common.inc
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../tmux)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
 
 OUT=$(test_tmpdir)
 TMUX_TMPDIR="$OUT"

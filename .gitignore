@@ -25,5 +25,5 @@ fuzz/*-fuzzer
 bench/logs/
 regress/logs/
 tags
-tmux
-tmux.1.*
+dianemo
+dianemo.1.*

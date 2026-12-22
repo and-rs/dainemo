@@ -11,7 +11,7 @@ TERM=screen
 LC_ALL=C.UTF-8
 export PATH TERM LC_ALL
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../tmux)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
 INNER_ON="$TEST_TMUX -LtestIon$$ -f/dev/null"
 OUTER_ON="$TEST_TMUX -LtestOon$$ -f/dev/null"
 INNER_OFF="$TEST_TMUX -LtestIoff$$ -f/dev/null"

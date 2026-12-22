@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: tmux-build-${{ github.event.pull_request.number }}
+  group: dianemo-build-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:

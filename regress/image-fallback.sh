@@ -6,7 +6,7 @@
 PATH=/bin:/usr/bin
 TERM=screen
 export TERM
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../tmux)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
 
 python3 -B - "$TEST_TMUX" <<'PY'
 import re

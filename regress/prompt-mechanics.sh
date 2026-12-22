@@ -21,7 +21,7 @@ LC_ALL=C.UTF-8
 LANG=C.UTF-8
 export TERM LC_ALL LANG
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../tmux)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
 OUT="$TEST_TMUX -LtestA$$ -f/dev/null"		# outer (host for the client)
 IN="$TEST_TMUX -LtestB$$ -f/dev/null"		# inner (under test)
 
@@ -318,6 +318,6 @@ wait_until prompt_gone '(pane)' || exit 1
 [ "$(got)" = "SENTINEL" ] || fail "Escape ran the pane prompt accept action"
 
 # --- 4c. Inner tmux survived every path and flag. ---
-$IN display-message -p '#{version}' >/dev/null 2>&1 || fail "inner tmux died"
+$IN display-message -p '#{version}' >/dev/null 2>&1 || fail "inner Dianemo died"
 
 exit 0

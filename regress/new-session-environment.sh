@@ -6,7 +6,7 @@
 
 PATH=/bin:/usr/bin
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../tmux)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 stop_server $TMUX || exit 1
 

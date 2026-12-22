@@ -11,7 +11,7 @@ TERM=screen
 LC_ALL=C.UTF-8
 export TERM LC_ALL
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../tmux)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
 TMUX="$TEST_TMUX -Lifcw$$ -f/dev/null"
 TMUX2="$TEST_TMUX -Lifcw-inner$$ -f/dev/null"
 $TMUX kill-server 2>/dev/null

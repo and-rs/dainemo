@@ -1,17 +1,17 @@
 # Obvious program stuff.
-bin_PROGRAMS = tmux
-CLEANFILES = tmux.1.mdoc tmux.1.man cmd-parse.c
+bin_PROGRAMS = dianemo
+CLEANFILES = dianemo.1.mdoc dianemo.1.man cmd-parse.c
 
 # Distribution tarball options.
 EXTRA_DIST = \
-	CHANGES README COPYING example_tmux.conf \
-	osdep-*.c mdoc2man.awk tmux.1
-dist_EXTRA_tmux_SOURCES = compat/*.[ch]
+	CHANGES README COPYING example_dianemo.conf \
+	osdep-*.c mdoc2man.awk dianemo.1
+dist_EXTRA_dianemo_SOURCES = compat/*.[ch]
 
 # Preprocessor flags.
 AM_CPPFLAGS += @XOPEN_DEFINES@ \
 	-DTMUX_VERSION='"@VERSION@"' \
-	-DTMUX_CONF='"$(sysconfdir)/tmux.conf:~/.tmux.conf:$$XDG_CONFIG_HOME/tmux/tmux.conf:~/.config/tmux/tmux.conf"' \
+	-DTMUX_CONF='"$(sysconfdir)/dianemo.conf:~/.dianemo.conf:$$XDG_CONFIG_HOME/dianemo/dianemo.conf:~/.config/dianemo/dianemo.conf"' \
 	-DTMUX_LOCK_CMD='"@DEFAULT_LOCK_CMD@"' \
 	-DTMUX_TERM='"@DEFAULT_TERM@"' \
 	-DTMUX_MOUSE=1
@@ -94,7 +94,7 @@ AM_CPPFLAGS += -DTMUX_SOCK_PERM=0
 endif
 
 # List of sources.
-dist_tmux_SOURCES = \
+dist_dianemo_SOURCES = \
 	alerts.c \
 	arguments.c \
 	attributes.c \
@@ -240,31 +240,31 @@ dist_tmux_SOURCES = \
 	window.c \
 	xmalloc.c \
 	xmalloc.h
-nodist_tmux_SOURCES = osdep-@PLATFORM@.c
+nodist_dianemo_SOURCES = osdep-@PLATFORM@.c
 
 # Add compat file for forkpty.
 if NEED_FORKPTY
-nodist_tmux_SOURCES += compat/forkpty-@PLATFORM@.c
+nodist_dianemo_SOURCES += compat/forkpty-@PLATFORM@.c
 endif
 
 # Add compat file for Linux session keyrings.
 if HAVE_KEYCTL
-nodist_tmux_SOURCES += compat/keyring-linux.c
+nodist_dianemo_SOURCES += compat/keyring-linux.c
 endif
 
 # Add compat file for systemd.
 if HAVE_SYSTEMD
-nodist_tmux_SOURCES += compat/systemd.c
+nodist_dianemo_SOURCES += compat/systemd.c
 endif
 
 # Add compat file for utf8proc.
 if HAVE_UTF8PROC
-nodist_tmux_SOURCES += compat/utf8proc.c
+nodist_dianemo_SOURCES += compat/utf8proc.c
 endif
 
 # Enable image support.
 if ENABLE_IMAGES
-dist_tmux_SOURCES += \
+dist_dianemo_SOURCES += \
 	image.c \
 	image-decode.c \
 	image-grid.c \
@@ -287,40 +287,40 @@ check_PROGRAMS = \
 	fuzz/session-cmds-fuzzer \
 	fuzz/copy-mode-fuzzer
 fuzz_input_fuzzer_LDFLAGS = $(FUZZING_LIBS)
-fuzz_input_fuzzer_LDADD = $(LDADD) $(tmux_OBJECTS)
+fuzz_input_fuzzer_LDADD = $(LDADD) $(dianemo_OBJECTS)
 fuzz_cmd_parse_fuzzer_LDFLAGS = $(FUZZING_LIBS)
-fuzz_cmd_parse_fuzzer_LDADD = $(LDADD) $(tmux_OBJECTS)
+fuzz_cmd_parse_fuzzer_LDADD = $(LDADD) $(dianemo_OBJECTS)
 fuzz_format_fuzzer_LDFLAGS = $(FUZZING_LIBS)
-fuzz_format_fuzzer_LDADD = $(LDADD) $(tmux_OBJECTS)
+fuzz_format_fuzzer_LDADD = $(LDADD) $(dianemo_OBJECTS)
 fuzz_style_fuzzer_LDFLAGS = $(FUZZING_LIBS)
-fuzz_style_fuzzer_LDADD = $(LDADD) $(tmux_OBJECTS)
+fuzz_style_fuzzer_LDADD = $(LDADD) $(dianemo_OBJECTS)
 fuzz_layout_fuzzer_LDFLAGS = $(FUZZING_LIBS)
-fuzz_layout_fuzzer_LDADD = $(LDADD) $(tmux_OBJECTS)
+fuzz_layout_fuzzer_LDADD = $(LDADD) $(dianemo_OBJECTS)
 fuzz_json_fuzzer_LDFLAGS = $(FUZZING_LIBS)
-fuzz_json_fuzzer_LDADD = $(LDADD) $(tmux_OBJECTS)
+fuzz_json_fuzzer_LDADD = $(LDADD) $(dianemo_OBJECTS)
 fuzz_imsg_frame_fuzzer_LDFLAGS = $(FUZZING_LIBS)
-fuzz_imsg_frame_fuzzer_LDADD = $(LDADD) $(tmux_OBJECTS)
+fuzz_imsg_frame_fuzzer_LDADD = $(LDADD) $(dianemo_OBJECTS)
 fuzz_modes_tree_fuzzer_LDFLAGS = $(FUZZING_LIBS)
-fuzz_modes_tree_fuzzer_LDADD = $(LDADD) $(tmux_OBJECTS)
+fuzz_modes_tree_fuzzer_LDADD = $(LDADD) $(dianemo_OBJECTS)
 fuzz_session_cmds_fuzzer_LDFLAGS = $(FUZZING_LIBS)
-fuzz_session_cmds_fuzzer_LDADD = $(LDADD) $(tmux_OBJECTS)
+fuzz_session_cmds_fuzzer_LDADD = $(LDADD) $(dianemo_OBJECTS)
 fuzz_copy_mode_fuzzer_LDFLAGS = $(FUZZING_LIBS)
-fuzz_copy_mode_fuzzer_LDADD = $(LDADD) $(tmux_OBJECTS)
+fuzz_copy_mode_fuzzer_LDADD = $(LDADD) $(dianemo_OBJECTS)
 endif
 
-# Install tmux.1 in the right format.
+# Install dianemo.1 in the right format.
 install-exec-hook:
 	if test x@MANFORMAT@ = xmdoc; then \
-		sed -e "s|@SYSCONFDIR@|$(sysconfdir)|g" $(srcdir)/tmux.1 \
-			>$(srcdir)/tmux.1.mdoc; \
+		sed -e "s|@SYSCONFDIR@|$(sysconfdir)|g" $(srcdir)/dianemo.1 \
+			>$(srcdir)/dianemo.1.mdoc; \
 	else \
-		sed -e "s|@SYSCONFDIR@|$(sysconfdir)|g" $(srcdir)/tmux.1| \
-			$(AWK) -f $(srcdir)/mdoc2man.awk >$(srcdir)/tmux.1.man; \
+		sed -e "s|@SYSCONFDIR@|$(sysconfdir)|g" $(srcdir)/dianemo.1| \
+			$(AWK) -f $(srcdir)/mdoc2man.awk >$(srcdir)/dianemo.1.man; \
 	fi
 	$(mkdir_p) $(DESTDIR)$(mandir)/man1
-	$(INSTALL_DATA) $(srcdir)/tmux.1.@MANFORMAT@ \
-		$(DESTDIR)$(mandir)/man1/tmux.1
+	$(INSTALL_DATA) $(srcdir)/dianemo.1.@MANFORMAT@ \
+		$(DESTDIR)$(mandir)/man1/dianemo.1
 
 # And uninstall it.
 uninstall-hook:
-	rm -f $(DESTDIR)$(mandir)/man1/tmux.1
+	rm -f $(DESTDIR)$(mandir)/man1/dianemo.1

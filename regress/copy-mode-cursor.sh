@@ -9,7 +9,7 @@ PATH=/bin:/usr/bin
 TERM=tmux-256color
 export TERM
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../tmux)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
 OUT="$TEST_TMUX -LcopycursorA$$ -f/dev/null"
 IN="$TEST_TMUX -LcopycursorB$$ -f/dev/null"
 log=$(mktemp) || exit 1

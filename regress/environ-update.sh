@@ -18,7 +18,7 @@
 PATH=/bin:/usr/bin
 TERM=screen
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../tmux)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 # A second server on its own socket hosts the pane that runs the inner client.
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"

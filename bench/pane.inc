@@ -1,5 +1,5 @@
 # A pane waits for its test to start each input file. The cursor report proves
-# tmux parsed the complete file before we signal completion, even off-screen.
+# Dianemo parsed the complete file before we signal completion, even off-screen.
 set -e
 binary=$1
 socket=$2

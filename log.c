@@ -60,7 +60,7 @@ log_open(const char *name)
 		return;
 	log_close();
 
-	xasprintf(&path, "tmux-%s-%ld.log", name, (long)getpid());
+	xasprintf(&path, "dianemo-%s-%ld.log", name, (long)getpid());
 	log_file = fopen(path, "a");
 	free(path);
 	if (log_file == NULL)

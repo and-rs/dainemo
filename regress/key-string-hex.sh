@@ -6,7 +6,7 @@
 PATH=/bin:/usr/bin
 TERM=screen
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../tmux)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
 TMUX="$TEST_TMUX -LtestH$$ -f/dev/null"
 trap '$TMUX kill-server 2>/dev/null' 0
 trap 'exit 1' 1 2 15

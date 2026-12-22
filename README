@@ -1,87 +1,59 @@
-Welcome to tmux!
+# Dianemo
 
-tmux is a terminal multiplexer: it enables a number of terminals to be created,
-accessed, and controlled from a single screen. tmux may be detached from a
-screen and continue running in the background, then later reattached.
+Dianemo is an independent fork of tmux, the terminal multiplexer. It lets you
+create, access, and control multiple terminals from one screen, and reattach to
+sessions that keep running in the background.
 
-This release runs on OpenBSD, FreeBSD, NetBSD, Linux, macOS and Solaris.
+This fork preserves tmux's Git history and copyright notices. It is maintained
+independently and does not routinely merge tmux upstream changes.
 
-* Dependencies
+## Build and install
 
-tmux depends on libevent 2.x, available from:
+Dianemo runs on OpenBSD, FreeBSD, NetBSD, Linux, macOS, and Solaris. It requires
+libevent 2.x, ncurses, a C compiler, make, pkg-config, and yacc or bison. Building
+from Git also requires autoconf and automake.
 
-	https://github.com/libevent/libevent/releases/latest
-
-It also depends on ncurses, available from:
-
-	https://invisible-mirror.net/archives/ncurses/
-
-To build tmux, a C compiler (for example gcc or clang), make, pkg-config and a
-suitable yacc (yacc or bison) are needed.
-
-* Installation
-
-To build and install tmux from a release tarball, use:
+From a release tarball:
 
 	$ ./configure && make
 	$ sudo make install
 
-tmux can use the utempter library to update utmp(5), if it is installed - run
-configure with --enable-utempter to enable this.
+From Git:
 
-To get and build the latest from version control - note that this requires
-autoconf, automake and pkg-config:
-
-	$ git clone https://github.com/tmux/tmux.git
-	$ cd tmux
+	$ git clone https://github.com/and-rs/dainemo.git
+	$ cd dainemo
 	$ sh autogen.sh
 	$ ./configure && make
 	$ sudo make install
 
-* Contributing
+The repository also includes a Nix development shell (`nix develop`).
 
-Bug reports, feature suggestions and especially code contributions are most
-welcome. Please send by email to:
+## Configuration and compatibility
 
-	tmux-users@googlegroups.com
+By default, Dianemo reads `/etc/dianemo.conf`, `~/.dianemo.conf`,
+`$XDG_CONFIG_HOME/dianemo/dianemo.conf`, and `~/.config/dianemo/dianemo.conf`.
+Existing `~/.tmux.conf` files are not loaded automatically; pass one with
+`dianemo -f ~/.tmux.conf` if you want to reuse it.
 
-Or open a GitHub issue or pull request.
+Dianemo uses a separate default socket directory (`/tmp/dianemo-UID`) so it can
+run alongside tmux. It retains tmux's `$TMUX` environment variables, terminal
+types (`screen`, `tmux`, and `tmux-256color`), and terminal passthrough protocol
+for compatibility with existing tools.
 
-* Documentation
+## Documentation and tests
 
-For documentation on using tmux, see the tmux.1 manpage. View it from the
-source tree with:
+The `dianemo.1` manual documents the command; `example_dianemo.conf` is a sample
+configuration. View the manual from the source tree with:
 
-	$ nroff -mdoc tmux.1|less
+	$ nroff -mdoc dianemo.1 | less
 
-A small example configuration is in example_tmux.conf.
+Run the regression suite with:
 
-Other documentation is available in the wiki:
+	$ cd regress && make
 
-	https://github.com/tmux/tmux/wiki
+See `.github/CONTRIBUTING.md` before filing an issue or submitting a change.
 
-Also see the tmux FAQ at:
+## License
 
-	https://github.com/tmux/tmux/wiki/FAQ
-
-A bash(1) completion file is at:
-
-	https://github.com/scop/bash-completion/blob/main/completions/tmux
-
-For debugging, run tmux with -v and -vv to generate server and client log files
-in the current directory.
-
-* Support
-
-The tmux mailing list for general discussion and bug reports is:
-
-	https://groups.google.com/forum/#!forum/tmux-users
-
-Subscribe by sending an email to:
-
-	tmux-users+subscribe@googlegroups.com
-
-* License
-
-This file and the CHANGES files are licensed under the ISC license. All other
-files have a license and copyright notice at their start.
+`README` and `CHANGES` are licensed under the ISC license. The other files have
+their license and copyright notices at the start.

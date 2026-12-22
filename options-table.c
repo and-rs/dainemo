@@ -382,9 +382,9 @@ const struct options_table_entry options_table[] = {
 	  .scope = OPTIONS_TABLE_SERVER,
 	  .default_num = 1,
 	  .text = "Whether to use the alternate screen and clear it when "
-		  "a client is attached. When disabled, tmux does not "
+		  "a client is attached. When disabled, Dianemo does not "
 		  "enter the alternate screen on attach so terminal "
-		  "content before tmux remains in scrollback."
+		  "content before Dianemo remains in scrollback."
 	},
 
 	{ .name = "command-alias",
@@ -440,7 +440,7 @@ const struct options_table_entry options_table[] = {
 	  .type = OPTIONS_TABLE_COMMAND,
 	  .scope = OPTIONS_TABLE_SERVER,
 	  .default_str = "new-session",
-	  .text = "Default command to run when tmux is run without a command."
+	  .text = "Default command to run when Dianemo is run without a command."
 	},
 
 	{ .name = "default-terminal",
@@ -674,7 +674,7 @@ const struct options_table_entry options_table[] = {
 	  .scope = OPTIONS_TABLE_SERVER,
 	  .choices = options_table_theme_list,
 	  .default_num = 0,
-	  .text = "Whether tmux should detect the terminal theme, use terminal "
+	  .text = "Whether Dianemo should detect the terminal theme, use terminal "
 		  "ANSI colours, or force the light or dark theme."
 	},
 
@@ -1452,7 +1452,7 @@ const struct options_table_entry options_table[] = {
 	  .choices = options_table_allow_passthrough_list,
 	  .default_num = 0,
 	  .text = "Whether applications are allowed to use the escape sequence "
-		  "to bypass tmux. Can be 'off' (disallowed), 'on' (allowed "
+		  "to bypass Dianemo. Can be 'off' (disallowed), 'on' (allowed "
 		  "if the pane is visible), or 'all' (allowed even if the pane "
 		  "is invisible)."
 	},
@@ -1491,7 +1491,7 @@ const struct options_table_entry options_table[] = {
 	{ .name = "automatic-rename-format",
 	  .type = OPTIONS_TABLE_STRING,
 	  .scope = OPTIONS_TABLE_WINDOW,
-	  .default_str = "#{?pane_in_mode,[tmux],#{pane_current_command}}"
+	  .default_str = "#{?pane_in_mode,[dianemo],#{pane_current_command}}"
 			 "#{?pane_dead,[dead],}",
 	  .text = "Format used to automatically rename windows."
 	},

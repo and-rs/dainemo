@@ -5,7 +5,7 @@
 PATH=/bin:/usr/bin
 TERM=screen
 export TERM
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../tmux)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
 TMP=$(test_tmpdir) || exit 1
 TMUX="$TEST_TMUX -S$TMP/inner -f/dev/null"
 OUTER="$TEST_TMUX -S$TMP/outer -f/dev/null"

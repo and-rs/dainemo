@@ -9,7 +9,7 @@
 PATH=/bin:/usr/bin:/opt/homebrew/bin:/usr/local/bin
 TERM=screen
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../tmux)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
 TMP=$(test_tmpdir) || exit 1
 TMUX="$TEST_TMUX -LtestA$$"
 TMUX2="$TEST_TMUX -LtestB$$"

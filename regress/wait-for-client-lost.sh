@@ -7,7 +7,7 @@ PATH=/bin:/usr/bin
 TERM=screen
 export TERM
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../tmux)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
 OUT=$(test_tmpdir)
 TMUX="$TEST_TMUX -S$OUT/socket -f/dev/null"
 pids=

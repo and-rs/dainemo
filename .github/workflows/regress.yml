@@ -9,14 +9,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: tmux-tests
+  group: dianemo-tests
   cancel-in-progress: true
 
 jobs:
   regress:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
-    if: github.repository == 'tmux/tmux'
+    if: github.repository == 'and-rs/dainemo'
     timeout-minutes: 300
 
     strategy:

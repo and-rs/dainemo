@@ -10,7 +10,7 @@ TERM=screen
 LC_ALL=C.UTF-8
 export PATH TERM LC_ALL
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../tmux)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
 if [ "$#" -eq 0 ]; then
 	TEST_TMUX="$TEST_TMUX" sh "$0" bce || exit 1
 	TEST_TMUX="$TEST_TMUX" sh "$0" nobce || exit 1
