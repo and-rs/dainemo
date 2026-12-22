@@ -4,9 +4,9 @@ CLEANFILES = dianemo.1.mdoc dianemo.1.man src/commands/cmd-parse.c
 
 # Distribution tarball options.
 EXTRA_DIST = \
-	CHANGES README COPYING VERSION example_dianemo.conf \
-	$(srcdir)/osdep-*.c mdoc2man.awk dianemo.1
-dist_EXTRA_dianemo_SOURCES = $(srcdir)/compat/*.[ch]
+	CHANGES README COPYING VERSION examples/example_dianemo.conf \
+	$(srcdir)/src/platform/osdep-*.c tools/mdoc2man.awk docs/dianemo.1
+dist_EXTRA_dianemo_SOURCES = $(srcdir)/src/compat/*.[ch]
 
 # Preprocessor flags.
 AM_CPPFLAGS += @XOPEN_DEFINES@ \
@@ -51,7 +51,8 @@ AM_CFLAGS += -Wno-deprecated-declarations -Wno-macro-redefined
 endif
 AM_CPPFLAGS += -DDEBUG
 endif
-AM_CPPFLAGS += -iquote$(srcdir)
+AM_CPPFLAGS += -iquote$(srcdir) -iquote$(srcdir)/src \
+	-iquote$(srcdir)/src/compat
 if IS_ASAN
 AM_CPPFLAGS += -DASAN
 AM_CFLAGS += -fsanitize=address -fno-omit-frame-pointer
@@ -95,11 +96,11 @@ endif
 
 # List of sources.
 dist_dianemo_SOURCES = \
-	alerts.c \
+	src/server/alerts.c \
 	src/commands/arguments.c \
 	src/terminal/attributes.c \
-	cfg.c \
-	client.c \
+	src/cfg.c \
+	src/server/client.c \
 	src/commands/cmd-attach-session.c \
 	src/commands/cmd-bind-key.c \
 	src/commands/cmd-break-pane.c \
@@ -166,59 +167,59 @@ dist_dianemo_SOURCES = \
 	src/commands/cmd-wait-for.c \
 	src/commands/cmd.c \
 	src/terminal/colour.c \
-	compat.h \
-	control-notify.c \
-	control.c \
-	environ.c \
-	events-payload.c \
-	events.c \
-	file.c \
-	format-draw.c \
-	format.c \
-	fuzzy.c \
+	src/compat/compat.h \
+	src/server/control-notify.c \
+	src/server/control.c \
+	src/environ.c \
+	src/server/events-payload.c \
+	src/server/events.c \
+	src/file.c \
+	src/ui/format-draw.c \
+	src/ui/format.c \
+	src/ui/fuzzy.c \
 	src/terminal/grid-reader.c \
 	src/terminal/grid-view.c \
 	src/terminal/grid.c \
-	hooks.c \
+	src/server/hooks.c \
 	src/terminal/hyperlinks.c \
 	src/terminal/input-keys.c \
 	src/terminal/input.c \
-	job.c \
-	json.c \
-	key-bindings.c \
-	key-string.c \
+	src/server/job.c \
+	src/json.c \
+	src/ui/key-bindings.c \
+	src/ui/key-string.c \
 	src/window/layout-custom.c \
 	src/window/layout-set.c \
 	src/window/layout.c \
-	log.c \
-	menu.c \
+	src/log.c \
+	src/ui/menu.c \
 	src/window/mode-tree.c \
-	monitor.c \
-	names.c \
-	options-table.c \
-	options.c \
-	paste.c \
-	proc.c \
-	prompt-history.c \
-	prompt.c \
-	regsub.c \
+	src/server/monitor.c \
+	src/names.c \
+	src/options-table.c \
+	src/options.c \
+	src/ui/paste.c \
+	src/server/proc.c \
+	src/ui/prompt-history.c \
+	src/ui/prompt.c \
+	src/regsub.c \
 	src/window/resize.c \
 	src/terminal/screen-redraw.c \
 	src/terminal/screen-write.c \
 	src/terminal/screen.c \
-	server-acl.c \
-	server-client.c \
-	server-fn.c \
-	server.c \
-	session.c \
-	sort.c \
-	spawn.c \
-	status.c \
-	style.c \
-	tmux-protocol.h \
-	tmux.c \
-	tmux-image.h \
-	tmux.h \
+	src/server/server-acl.c \
+	src/server/server-client.c \
+	src/server/server-fn.c \
+	src/server/server.c \
+	src/server/session.c \
+	src/sort.c \
+	src/server/spawn.c \
+	src/ui/status.c \
+	src/ui/style.c \
+	src/server/tmux-protocol.h \
+	src/tmux.c \
+	src/terminal/tmux-image.h \
+	src/tmux.h \
 	src/terminal/tty-acs.c \
 	src/terminal/tty-draw.c \
 	src/terminal/tty-features.c \
@@ -238,32 +239,32 @@ dist_dianemo_SOURCES = \
 	src/window/window-tree.c \
 	src/window/window-visible.c \
 	src/window/window.c \
-	xmalloc.c \
-	xmalloc.h
+	src/xmalloc.c \
+	src/xmalloc.h
 
 # The compile-time version comes from VERSION via configure.
-tmux.$(OBJEXT): $(srcdir)/VERSION
+src/tmux.$(OBJEXT): $(srcdir)/VERSION
 
-nodist_dianemo_SOURCES = osdep-@PLATFORM@.c
+nodist_dianemo_SOURCES = src/platform/osdep-@PLATFORM@.c
 
 # Add compat file for forkpty.
 if NEED_FORKPTY
-nodist_dianemo_SOURCES += compat/forkpty-@PLATFORM@.c
+nodist_dianemo_SOURCES += src/compat/forkpty-@PLATFORM@.c
 endif
 
 # Add compat file for Linux session keyrings.
 if HAVE_KEYCTL
-nodist_dianemo_SOURCES += compat/keyring-linux.c
+nodist_dianemo_SOURCES += src/compat/keyring-linux.c
 endif
 
 # Add compat file for systemd.
 if HAVE_SYSTEMD
-nodist_dianemo_SOURCES += compat/systemd.c
+nodist_dianemo_SOURCES += src/compat/systemd.c
 endif
 
 # Add compat file for utf8proc.
 if HAVE_UTF8PROC
-nodist_dianemo_SOURCES += compat/utf8proc.c
+nodist_dianemo_SOURCES += src/compat/utf8proc.c
 endif
 
 # Enable image support.
@@ -315,11 +316,11 @@ endif
 # Install dianemo.1 in the right format.
 install-exec-hook:
 	if test x@MANFORMAT@ = xmdoc; then \
-		sed -e "s|@SYSCONFDIR@|$(sysconfdir)|g" $(srcdir)/dianemo.1 \
+	sed -e "s|@SYSCONFDIR@|$(sysconfdir)|g" $(srcdir)/docs/dianemo.1 \
 			>dianemo.1.mdoc; \
 	else \
-		sed -e "s|@SYSCONFDIR@|$(sysconfdir)|g" $(srcdir)/dianemo.1| \
-			$(AWK) -f $(srcdir)/mdoc2man.awk >dianemo.1.man; \
+	sed -e "s|@SYSCONFDIR@|$(sysconfdir)|g" $(srcdir)/docs/dianemo.1| \
+		$(AWK) -f $(srcdir)/tools/mdoc2man.awk >dianemo.1.man; \
 	fi
 	$(mkdir_p) $(DESTDIR)$(mandir)/man1
 	$(INSTALL_DATA) dianemo.1.@MANFORMAT@ \

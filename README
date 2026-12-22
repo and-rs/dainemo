@@ -42,10 +42,10 @@ for compatibility with existing tools.
 
 ## Documentation and tests
 
-The `dianemo.1` manual documents the command; `example_dianemo.conf` is a sample
-configuration. View the manual from the source tree with:
+The `docs/dianemo.1` manual documents the command; `examples/example_dianemo.conf`
+is a sample configuration. View the manual from the source tree with:
 
-	$ nroff -mdoc dianemo.1 | less
+	$ nroff -mdoc docs/dianemo.1 | less
 
 Run the regression suite with:
 

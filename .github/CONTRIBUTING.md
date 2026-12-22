@@ -32,7 +32,7 @@ Before opening an issue, please ensure that:
   Git master.
 
 - Your question or issue is not covered [in the
-  manual](https://github.com/and-rs/dainemo/blob/master/dianemo.1) (run `man dianemo`).
+  manual](https://github.com/and-rs/dainemo/blob/master/docs/dianemo.1) (run `man dianemo`).
 
 - Your problem is not mentioned in [the CHANGES
   file](https://raw.githubusercontent.com/and-rs/dainemo/master/CHANGES).

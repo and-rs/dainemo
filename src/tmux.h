@@ -35,8 +35,8 @@
 #endif
 
 #include "compat.h"
-#include "tmux-image.h"
-#include "tmux-protocol.h"
+#include "terminal/tmux-image.h"
+#include "server/tmux-protocol.h"
 #include "xmalloc.h"
 
 extern char   **environ;
