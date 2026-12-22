@@ -8,7 +8,7 @@ PATH=/bin:/usr/bin
 TERM=screen
 export PATH TERM
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dainemo)
 command -v python3 >/dev/null || exit 101
 
 python3 -B - "$TEST_TMUX" <<'PY'

@@ -130,7 +130,7 @@ systemd_new_scope_message(sd_bus *bus, int oom_policy, sd_bus_message **mp,
 		xasprintf(cause, "failed to generate uuid: %s", strerror(-r));
 		return (r);
 	}
-	xasprintf(&name, "dianemo-spawn-" SD_ID128_UUID_FORMAT_STR ".scope",
+	xasprintf(&name, "dainemo-spawn-" SD_ID128_UUID_FORMAT_STR ".scope",
 	    SD_ID128_FORMAT_VAL(uuid));
 	r = sd_bus_message_append(*mp, "s", name);
 	free(name);
@@ -158,7 +158,7 @@ systemd_new_scope_message(sd_bus *bus, int oom_policy, sd_bus_message **mp,
 
 	pid = getpid();
 	parent_pid = getppid();
-	xasprintf(&desc, "Dianemo child pane %ld launched by process %ld",
+	xasprintf(&desc, "Dainemo child pane %ld launched by process %ld",
 	    (long)pid, (long)parent_pid);
 	r = sd_bus_message_append(*mp, "(sv)", "Description", "s", desc);
 	free(desc);
@@ -181,11 +181,11 @@ systemd_new_scope_message(sd_bus *bus, int oom_policy, sd_bus_message **mp,
 
 	/*
 	 * Inherit the slice from the parent process, or default to
-	 * "app-dianemo.slice" if that fails.
+	 * "app-dainemo.slice" if that fails.
 	 */
 	r = sd_pid_get_user_slice(parent_pid, &slice);
 	if (r < 0) {
-		slice = xstrdup("app-dianemo.slice");
+		slice = xstrdup("app-dainemo.slice");
 	}
 	r = sd_bus_message_append(*mp, "(sv)", "Slice", "s", slice);
 	free(slice);

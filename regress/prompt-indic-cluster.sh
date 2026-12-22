@@ -7,7 +7,7 @@ TERM=screen
 export TERM
 . ./regress-common.inc
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dainemo)
 OUT="$TEST_TMUX -LpromptA$$ -f/dev/null"
 IN="$TEST_TMUX -LpromptB$$ -f/dev/null"
 trap '$OUT kill-server 2>/dev/null; $IN kill-server 2>/dev/null' EXIT

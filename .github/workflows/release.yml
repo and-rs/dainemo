@@ -37,13 +37,11 @@ jobs:
 
       - name: build and test
         run: |
-          sh autogen.sh
-          ./configure --enable-images --enable-utf8proc
-          make -j"$(nproc)"
+          sh tools/autotools-build.sh --enable-images --enable-utf8proc
           make -C regress -j"$(nproc)"
-          make dist
+          make -C build/autotools dist
 
       - name: publish source release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes dianemo-*.tar.gz
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes build/autotools/dainemo-*.tar.gz

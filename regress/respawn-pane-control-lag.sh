@@ -14,7 +14,7 @@
 PATH=/bin:/usr/bin
 TERM=screen
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dainemo)
 TMUX="$TEST_TMUX -Ltest$$"
 $TMUX kill-server 2>/dev/null
 

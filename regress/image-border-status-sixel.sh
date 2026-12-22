@@ -12,7 +12,7 @@ TERM=screen
 LC_ALL=C.UTF-8
 export TERM LC_ALL
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dainemo)
 TMUX="$TEST_TMUX -Libss$$ -f/dev/null"
 TMUX2="$TEST_TMUX -Libss-outer$$ -f/dev/null"
 FIXTURE=$(pwd)/monkey-2.sixel.txt

@@ -20,7 +20,7 @@
 PATH=/bin:/usr/bin
 TERM=screen
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dainemo)
 TMP=$(mktemp -d) || exit 1
 TMUX_TMPDIR="$TMP"
 export TMUX_TMPDIR

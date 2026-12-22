@@ -3,7 +3,7 @@
 PATH=/bin:/usr/bin
 TERM=screen
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dainemo)
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 
 # Keep panes alive until the next case or cleanup, without reading replies.

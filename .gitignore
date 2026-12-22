@@ -28,6 +28,6 @@ bench/logs/
 regress/logs/
 tags
 zig-out/
-dianemo
-dianemo.1.*
-dianemo-*.tar.gz
+dainemo
+dainemo.1.*
+dainemo-*.tar.gz

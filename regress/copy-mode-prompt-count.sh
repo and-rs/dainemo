@@ -4,7 +4,7 @@ PATH=/bin:/usr/bin
 TERM=screen
 export TERM
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dainemo)
 export TEST_TMUX
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 trap '$TMUX kill-server 2>/dev/null' 0

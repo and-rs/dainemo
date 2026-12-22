@@ -38,6 +38,6 @@ getprogname(void)
 const char *
 getprogname(void)
 {
-	return ("dianemo");
+	return ("dainemo");
 }
 #endif

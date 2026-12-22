@@ -9,7 +9,7 @@ PATH=/bin:/usr/bin
 TERM=screen
 export TERM
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dainemo)
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 trap 'stop_server $TMUX || exit 1' 0
 trap 'exit 1' 1 2 15

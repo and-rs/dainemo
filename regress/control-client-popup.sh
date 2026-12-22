@@ -9,7 +9,7 @@ PATH=/bin:/usr/bin
 TERM=screen
 export PATH TERM
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dainemo)
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 DIR=$(mktemp -d) || exit 1
 FIFO=$DIR/input

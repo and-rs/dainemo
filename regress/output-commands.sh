@@ -5,7 +5,7 @@
 PATH=/bin:/usr/bin
 TERM=screen
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dainemo)
 TMUX="$TEST_TMUX -L${TEST_SOCKET:-testO$$} -f/dev/null"
 OUT=/tmp/tmux-output-commands-$$
 EXP=/tmp/tmux-output-commands-expected-$$

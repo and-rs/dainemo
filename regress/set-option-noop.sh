@@ -11,7 +11,7 @@ LC_ALL=C.UTF-8
 LANG=C.UTF-8
 export PATH TERM LC_ALL LANG
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dainemo)
 OUT=$(test_tmpdir) || exit 1
 TMUX_TMPDIR="$OUT"
 export TMUX_TMPDIR

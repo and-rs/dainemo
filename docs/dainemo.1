@@ -15,13 +15,13 @@
 .\" OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 .\"
 .Dd $Mdocdate: December 21 2026 $
-.Dt DIANEMO 1
+.Dt DAINEMO 1
 .Os
 .Sh NAME
-.Nm dianemo
+.Nm dainemo
 .Nd terminal multiplexer
 .Sh SYNOPSIS
-.Nm dianemo
+.Nm dainemo
 .Bk -words
 .Op Fl 2CDhlNuVv
 .Op Fl c Ar shell\-command
@@ -81,7 +81,7 @@ key strokes).
 .Nm
 may be reattached using:
 .Pp
-.Dl $ dianemo attach
+.Dl $ dainemo attach
 .Pp
 In
 .Nm ,
@@ -138,11 +138,11 @@ Specify an alternative configuration file.
 By default,
 .Nm
 loads the system configuration file from
-.Pa @SYSCONFDIR@/dianemo.conf ,
+.Pa @SYSCONFDIR@/dainemo.conf ,
 if present, then looks for a user configuration file at
-.Pa \[ti]/.dianemo.conf
+.Pa \[ti]/.dainemo.conf
 or
-.Pa $XDG_CONFIG_HOME/dianemo/dianemo.conf .
+.Pa $XDG_CONFIG_HOME/dainemo/dainemo.conf .
 .Pp
 The configuration file is a set of
 .Nm
@@ -174,13 +174,13 @@ servers to be run.
 Unlike
 .Fl S
 a full path is not necessary: the sockets are all created in a directory
-.Pa dianemo\-UID
+.Pa dainemo\-UID
 under the directory given by
 .Ev TMUX_TMPDIR
 or in
 .Pa /tmp .
 The
-.Pa dianemo\-UID
+.Pa dainemo\-UID
 directory is created by
 .Nm
 and must not be world readable, writable or executable.
@@ -194,7 +194,7 @@ directories are missing).
 .It Fl l
 Behave as a login shell.
 This flag currently has no effect and is for compatibility with other shells
-when using dianemo as a login shell.
+when using dainemo as a login shell.
 .It Fl N
 Do not start the server even if the command would normally do so (for example
 .Ic new\-session
@@ -231,16 +231,16 @@ version.
 .It Fl v
 Request verbose logging.
 Log messages will be saved into
-.Pa dianemo\-client\-PID.log
+.Pa dainemo\-client\-PID.log
 and
-.Pa dianemo\-server\-PID.log
+.Pa dainemo\-server\-PID.log
 files in the current directory, where
 .Em PID
 is the PID of the server or client process.
 If
 .Fl v
 is specified twice, an additional
-.Pa dianemo\-out\-PID.log
+.Pa dainemo\-out\-PID.log
 file is generated with a copy of everything
 .Nm
 writes to the terminal.
@@ -424,10 +424,10 @@ the command prompt.
 For example, the same
 .Ic set\-option
 command run from the shell prompt, from
-.Pa \[ti]/.dianemo.conf
+.Pa \[ti]/.dainemo.conf
 and bound to a key may look like:
 .Bd -literal -offset indent
-$ dianemo set\-option \-g status\-style bg=cyan
+$ dainemo set\-option \-g status\-style bg=cyan
 
 set\-option \-g status\-style bg=cyan
 
@@ -477,7 +477,7 @@ To execute commands, each client has a
 .Ql command queue .
 A global command queue not attached to any client is used on startup
 for configuration files like
-.Pa \[ti]/.dianemo.conf .
+.Pa \[ti]/.dainemo.conf .
 Parsed commands added to the queue are executed in order.
 Some commands, like
 .Ic if\-shell
@@ -555,15 +555,15 @@ It is recommended that a semicolon used as a command separator should be
 written as an individual token, for example from
 .Xr sh 1 :
 .Bd -literal -offset indent
-$ dianemo neww \\; splitw
+$ dainemo neww \\; splitw
 .Ed
 .Pp
 Or:
 .Bd -literal -offset indent
-$ dianemo neww \[aq];\[aq] splitw
+$ dainemo neww \[aq];\[aq] splitw
 .Ed
 .Pp
-Or from the dianemo command prompt:
+Or from the dainemo command prompt:
 .Bd -literal -offset indent
 neww ; splitw
 .Ed
@@ -573,15 +573,15 @@ for example in these
 .Xr sh 1
 commands:
 .Bd -literal -offset indent
-$ dianemo neww\e; splitw
+$ dainemo neww\e; splitw
 .Ed
 .Pp
 Or:
 .Bd -literal -offset indent
-$ dianemo \[aq]neww;\[aq] splitw
+$ dainemo \[aq]neww;\[aq] splitw
 .Ed
 .Pp
-As in these examples, when running dianemo from the shell extra care must be taken
+As in these examples, when running dainemo from the shell extra care must be taken
 to properly quote semicolons:
 .Bl -enum -offset Ds
 .It
@@ -600,15 +600,15 @@ a second time for
 .Nm ;
 for example:
 .Bd -literal -offset indent
-$ dianemo neww \[aq]foo\e;\[aq] bar
-$ dianemo neww foo\e\e\e; bar
+$ dainemo neww \[aq]foo\e;\[aq] bar
+$ dainemo neww foo\e\e\e; bar
 .Ed
 .It
 Semicolons that are not individual tokens or trailing another token should only
 be escaped once according to shell conventions; for example:
 .Bd -literal -offset indent
-$ dianemo neww \[aq]foo\-;\-bar\[aq]
-$ dianemo neww foo\-\e;\-bar
+$ dainemo neww \[aq]foo\-;\-bar\[aq]
+$ dainemo neww foo\-\e;\-bar
 .Ed
 .El
 .Pp
@@ -696,7 +696,7 @@ for example:
 .Ed
 .Pp
 Hidden variables are not passed to the environment of processes created
-by dianemo.
+by dainemo.
 See the
 .Sx GLOBAL AND SESSION ENVIRONMENT
 section.
@@ -998,15 +998,15 @@ arguments are
 commands.
 This may be a single argument passed to the shell, for example:
 .Bd -literal -offset indent
-new\-window \[aq]vi \[ti]/.dianemo.conf\[aq]
+new\-window \[aq]vi \[ti]/.dainemo.conf\[aq]
 .Ed
 .Pp
 Will run:
 .Bd -literal -offset indent
-/bin/sh \-c \[aq]vi \[ti]/.dianemo.conf\[aq]
+/bin/sh \-c \[aq]vi \[ti]/.dainemo.conf\[aq]
 .Ed
 .Pp
-Unless specified, dianemo uses the value of
+Unless specified, dainemo uses the value of
 .Ic default\-shell
 in place of
 .Pa /bin/sh .
@@ -1026,7 +1026,7 @@ to be given as multiple arguments and executed directly (without
 This can avoid issues with shell quoting.
 For example:
 .Bd -literal -offset indent
-$ dianemo new\-window vi \[ti]/.dianemo.conf
+$ dainemo new\-window vi \[ti]/.dainemo.conf
 .Ed
 .Pp
 Will run
@@ -1043,7 +1043,7 @@ bind\-key F1 set\-option status off
 .Ed
 .Pp
 Or passed as a single string argument in
-.Pa .dianemo.conf ,
+.Pa .dainemo.conf ,
 for example:
 .Bd -literal -offset indent
 bind\-key F1 { set\-option status off }
@@ -1061,18 +1061,18 @@ set\-option \-wt:0 monitor\-activity on
 
 new\-window ; split\-window \-d
 
-bind\-key R source\-file \[ti]/.dianemo.conf \e; \e
+bind\-key R source\-file \[ti]/.dainemo.conf \e; \e
 	display\-message "source\-file done"
 .Ed
 .Pp
 Or from
 .Xr sh 1 :
 .Bd -literal -offset indent
-$ dianemo kill\-window \-t :1
+$ dainemo kill\-window \-t :1
 
-$ dianemo new\-window \e; split\-window \-d
+$ dainemo new\-window \e; split\-window \-d
 
-$ dianemo new\-session \-d \[aq]vi \[ti]/.dianemo.conf\[aq] \e; split\-window \-d \e; attach
+$ dainemo new\-session \-d \[aq]vi \[ti]/.dainemo.conf\[aq] \e; split\-window \-d \e; attach
 .Ed
 .Sh CLIENTS AND SESSIONS
 The
@@ -1729,12 +1729,12 @@ Note that as by default the
 .Nm
 server will exit with no sessions, this is only useful if a session is created
 in
-.Pa \[ti]/.dianemo.conf ,
+.Pa \[ti]/.dainemo.conf ,
 .Ic exit\-empty
 is turned off, or another command is run as part of the same command sequence.
 For example:
 .Bd -literal -offset indent
-$ dianemo start \\; show \-g
+$ dainemo start \\; show \-g
 .Ed
 .Tg suspendc
 .It Xo Ic suspend\-client
@@ -2681,7 +2681,7 @@ The
 .Fl o
 flag jumps to the beginning of the command output instead of the shell prompt.
 Finding the beginning of command output requires the shell to emit an escape
-sequence (\e033]133;C\e033\e\e) to tell dianemo where the output begins.
+sequence (\e033]133;C\e033\e\e) to tell dainemo where the output begins.
 If the shell does not send these escape sequences, these commands do nothing.
 .Pp
 Copy commands may take an optional buffer prefix argument which is used
@@ -2847,10 +2847,10 @@ command displays the layout of each window in a form suitable for use with
 .Ic select\-layout .
 For example:
 .Bd -literal -offset indent
-$ dianemo list\-windows
+$ dainemo list\-windows
 0: ksh [159x48]
     layout: {"V":2,"L":{"t":"h","w":159,"h":48,"x":0,"y":0,"c":[{"t":"p","w":79,"h":48,"x":0,"y":0,"l":0,"i":0,"I":"%0"},{"t":"p","w":79,"h":48,"x":80,"y":0,"a":true,"i":1,"I":"%2"}]}}
-$ dianemo select\-layout \[aq]{"V":2,"L":{"t":"h","w":159,"h":48,"x":0,"y":0,"c":[{"t":"p","w":79,"h":48,"x":0,"y":0,"l":0,"i":0,"I":"%0"},{"t":"p","w":79,"h":48,"x":80,"y":0,"a":true,"i":1,"I":"%2"}]}}\[aq]
+$ dainemo select\-layout \[aq]{"V":2,"L":{"t":"h","w":159,"h":48,"x":0,"y":0,"c":[{"t":"p","w":79,"h":48,"x":0,"y":0,"l":0,"i":0,"I":"%0"},{"t":"p","w":79,"h":48,"x":80,"y":0,"a":true,"i":1,"I":"%2"}]}}\[aq]
 .Ed
 .Pp
 .Nm
@@ -4403,7 +4403,7 @@ Waits until
 exits, then returns its exit status.
 For example:
 .Bd -literal -offset indent
-$ dianemo new-pane -W 'vi afile'
+$ dainemo new-pane -W 'vi afile'
 $ echo $?
 0
 .Ed
@@ -4420,7 +4420,7 @@ The
 flag will create an empty pane and forward any output from stdin to it.
 For example:
 .Bd -literal -offset indent
-$ make 2>&1|dianemo new\-pane \-dI &
+$ make 2>&1|dainemo new\-pane \-dI &
 .Ed
 .Pp
 .Tg swapp
@@ -4851,8 +4851,8 @@ User options may have any name, so long as they are prefixed with
 and be set to any string.
 For example:
 .Bd -literal -offset indent
-$ dianemo set \-wq @foo "abc123"
-$ dianemo show \-wv @foo
+$ dainemo set \-wq @foo "abc123"
+$ dainemo show \-wv @foo
 abc123
 .Ed
 .Pp
@@ -5060,7 +5060,7 @@ copy mode command is used without arguments.
 .It Xo Ic theme
 .Op Cm detect | terminal | light | dark
 .Xc
-Whether dianemo should use the detected client theme
+Whether dainemo should use the detected client theme
 .Pq Cm detect ,
 use terminal ANSI colours
 .Pq Cm terminal ,
@@ -5114,7 +5114,7 @@ set is used when the client reports a dark background and the
 set when it reports a light background;
 an unknown background is treated as dark.
 .It Ic default\-client\-command Ar command
-Set the default command to run when dianemo is called without a command.
+Set the default command to run when dainemo is called without a command.
 The default is
 .Ic new\-session .
 .It Ic default\-terminal Ar terminal
@@ -5308,7 +5308,7 @@ entry in use.
 .Pp
 .Nm
 can detect features for a few common terminals; this option can be used to
-easily tell dianemo about features supported by terminals it cannot detect.
+easily tell dainemo about features supported by terminals it cannot detect.
 The
 .Ic terminal\-overrides
 option allows individual
@@ -6870,7 +6870,7 @@ If a command fails, the
 hook will be fired.
 For example, this could be used to write to a log file:
 .Bd -literal -offset indent
-set\-hook \-g command\-error "run\-shell \\"echo 'a dianemo command failed' >>/tmp/log\\""
+set\-hook \-g command\-error "run\-shell \\"echo 'a dainemo command failed' >>/tmp/log\\""
 .Ed
 .Pp
 The following hooks are available in addition to after hooks:
@@ -8341,7 +8341,7 @@ variable with the correct terminal setting of
 .Pp
 Variables in both session and global environments may be marked as hidden.
 Hidden variables are not passed into the environment of new processes and
-instead can only be used by dianemo itself (for example in formats, see the
+instead can only be used by dainemo itself (for example in formats, see the
 .Sx FORMATS
 section).
 .Pp
@@ -9444,7 +9444,7 @@ option above and the
 .Xr xterm 1
 man page.
 .It Em \&XT
-This is an existing extension capability that dianemo uses to mean that the
+This is an existing extension capability that dainemo uses to mean that the
 terminal supports the
 .Xr xterm 1
 title set sequences and to automatically set some of the capabilities above.
@@ -9524,7 +9524,7 @@ sent when the
 .Cm pause\-after
 flag is set.
 .Ar age
-is the time in milliseconds for which dianemo had buffered the output before it
+is the time in milliseconds for which dainemo had buffered the output before it
 was sent.
 Any subsequent arguments up until a single
 .Ql \&:
@@ -9728,14 +9728,14 @@ and
 options.
 .El
 .Sh FILES
-.Bl -tag -width "@SYSCONFDIR@/dianemo.confXXX" -compact
-.It Pa \[ti]/.dianemo.conf
-.It Pa $XDG_CONFIG_HOME/dianemo/dianemo.conf
-.It Pa \[ti]/.config/dianemo/dianemo.conf
+.Bl -tag -width "@SYSCONFDIR@/dainemo.confXXX" -compact
+.It Pa \[ti]/.dainemo.conf
+.It Pa $XDG_CONFIG_HOME/dainemo/dainemo.conf
+.It Pa \[ti]/.config/dainemo/dainemo.conf
 Default
 .Nm
 configuration file.
-.It Pa @SYSCONFDIR@/dianemo.conf
+.It Pa @SYSCONFDIR@/dainemo.conf
 System-wide configuration file.
 .El
 .Sh EXAMPLES
@@ -9744,7 +9744,7 @@ To create a new
 session running
 .Xr vi 1 :
 .Pp
-.Dl $ dianemo new\-session vi
+.Dl $ dainemo new\-session vi
 .Pp
 Most commands have a shorter form, known as an alias.
 For
@@ -9752,12 +9752,12 @@ For
 this is
 .Ic new :
 .Pp
-.Dl $ dianemo new vi
+.Dl $ dainemo new vi
 .Pp
 Alternatively, the shortest unambiguous form of a command is accepted.
 If there are several options, they are listed:
 .Bd -literal -offset indent
-$ dianemo n
+$ dainemo n
 ambiguous command: n, could be: new\-session, new\-window, next\-window
 .Ed
 .Pp
@@ -9787,7 +9787,7 @@ A session may be detached using
 .Xr ssh 1
 disconnection) and reattached with:
 .Pp
-.Dl $ dianemo attach\-session
+.Dl $ dainemo attach\-session
 .Pp
 Typing
 .Ql C\-b \&?
@@ -9799,7 +9799,7 @@ to exit from it.
 Commands to be run when the
 .Nm
 server is started may be placed in the
-.Pa \[ti]/.dianemo.conf
+.Pa \[ti]/.dainemo.conf
 configuration file.
 Common examples include:
 .Pp

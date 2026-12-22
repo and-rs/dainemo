@@ -1,17 +1,17 @@
 # Obvious program stuff.
-bin_PROGRAMS = dianemo
-CLEANFILES = dianemo.1.mdoc dianemo.1.man src/commands/cmd-parse.c
+bin_PROGRAMS = dainemo
+CLEANFILES = dainemo.1.mdoc dainemo.1.man src/commands/cmd-parse.c
 
 # Distribution tarball options.
 EXTRA_DIST = \
-	CHANGES README COPYING VERSION examples/example_dianemo.conf \
-	$(srcdir)/src/platform/osdep-*.c tools/mdoc2man.awk docs/dianemo.1
-dist_EXTRA_dianemo_SOURCES = $(srcdir)/src/compat/*.[ch]
+	CHANGES README COPYING VERSION examples/example_dainemo.conf \
+	$(srcdir)/src/platform/osdep-*.c tools/mdoc2man.awk docs/dainemo.1
+dist_EXTRA_dainemo_SOURCES = $(srcdir)/src/compat/*.[ch]
 
 # Preprocessor flags.
 AM_CPPFLAGS += @XOPEN_DEFINES@ \
 	-DTMUX_VERSION='"@VERSION@"' \
-	-DTMUX_CONF='"$(sysconfdir)/dianemo.conf:~/.dianemo.conf:$$XDG_CONFIG_HOME/dianemo/dianemo.conf:~/.config/dianemo/dianemo.conf"' \
+	-DTMUX_CONF='"$(sysconfdir)/dainemo.conf:~/.dainemo.conf:$$XDG_CONFIG_HOME/dainemo/dainemo.conf:~/.config/dainemo/dainemo.conf"' \
 	-DTMUX_LOCK_CMD='"@DEFAULT_LOCK_CMD@"' \
 	-DTMUX_TERM='"@DEFAULT_TERM@"' \
 	-DTMUX_MOUSE=1
@@ -95,7 +95,7 @@ AM_CPPFLAGS += -DTMUX_SOCK_PERM=0
 endif
 
 # List of sources.
-dist_dianemo_SOURCES = \
+dist_dainemo_SOURCES = \
 	src/server/alerts.c \
 	src/commands/arguments.c \
 	src/terminal/attributes.c \
@@ -245,31 +245,31 @@ dist_dianemo_SOURCES = \
 # The compile-time version comes from VERSION via configure.
 src/tmux.$(OBJEXT): $(srcdir)/VERSION
 
-nodist_dianemo_SOURCES = src/platform/osdep-@PLATFORM@.c
+nodist_dainemo_SOURCES = src/platform/osdep-@PLATFORM@.c
 
 # Add compat file for forkpty.
 if NEED_FORKPTY
-nodist_dianemo_SOURCES += src/compat/forkpty-@PLATFORM@.c
+nodist_dainemo_SOURCES += src/compat/forkpty-@PLATFORM@.c
 endif
 
 # Add compat file for Linux session keyrings.
 if HAVE_KEYCTL
-nodist_dianemo_SOURCES += src/compat/keyring-linux.c
+nodist_dainemo_SOURCES += src/compat/keyring-linux.c
 endif
 
 # Add compat file for systemd.
 if HAVE_SYSTEMD
-nodist_dianemo_SOURCES += src/compat/systemd.c
+nodist_dainemo_SOURCES += src/compat/systemd.c
 endif
 
 # Add compat file for utf8proc.
 if HAVE_UTF8PROC
-nodist_dianemo_SOURCES += src/compat/utf8proc.c
+nodist_dainemo_SOURCES += src/compat/utf8proc.c
 endif
 
 # Enable image support.
 if ENABLE_IMAGES
-dist_dianemo_SOURCES += \
+dist_dainemo_SOURCES += \
 	src/terminal/image.c \
 	src/terminal/image-decode.c \
 	src/terminal/image-grid.c \
@@ -292,40 +292,40 @@ check_PROGRAMS = \
 	fuzz/session-cmds-fuzzer \
 	fuzz/copy-mode-fuzzer
 fuzz_input_fuzzer_LDFLAGS = $(FUZZING_LIBS)
-fuzz_input_fuzzer_LDADD = $(LDADD) $(dianemo_OBJECTS)
+fuzz_input_fuzzer_LDADD = $(LDADD) $(dainemo_OBJECTS)
 fuzz_cmd_parse_fuzzer_LDFLAGS = $(FUZZING_LIBS)
-fuzz_cmd_parse_fuzzer_LDADD = $(LDADD) $(dianemo_OBJECTS)
+fuzz_cmd_parse_fuzzer_LDADD = $(LDADD) $(dainemo_OBJECTS)
 fuzz_format_fuzzer_LDFLAGS = $(FUZZING_LIBS)
-fuzz_format_fuzzer_LDADD = $(LDADD) $(dianemo_OBJECTS)
+fuzz_format_fuzzer_LDADD = $(LDADD) $(dainemo_OBJECTS)
 fuzz_style_fuzzer_LDFLAGS = $(FUZZING_LIBS)
-fuzz_style_fuzzer_LDADD = $(LDADD) $(dianemo_OBJECTS)
+fuzz_style_fuzzer_LDADD = $(LDADD) $(dainemo_OBJECTS)
 fuzz_layout_fuzzer_LDFLAGS = $(FUZZING_LIBS)
-fuzz_layout_fuzzer_LDADD = $(LDADD) $(dianemo_OBJECTS)
+fuzz_layout_fuzzer_LDADD = $(LDADD) $(dainemo_OBJECTS)
 fuzz_json_fuzzer_LDFLAGS = $(FUZZING_LIBS)
-fuzz_json_fuzzer_LDADD = $(LDADD) $(dianemo_OBJECTS)
+fuzz_json_fuzzer_LDADD = $(LDADD) $(dainemo_OBJECTS)
 fuzz_imsg_frame_fuzzer_LDFLAGS = $(FUZZING_LIBS)
-fuzz_imsg_frame_fuzzer_LDADD = $(LDADD) $(dianemo_OBJECTS)
+fuzz_imsg_frame_fuzzer_LDADD = $(LDADD) $(dainemo_OBJECTS)
 fuzz_modes_tree_fuzzer_LDFLAGS = $(FUZZING_LIBS)
-fuzz_modes_tree_fuzzer_LDADD = $(LDADD) $(dianemo_OBJECTS)
+fuzz_modes_tree_fuzzer_LDADD = $(LDADD) $(dainemo_OBJECTS)
 fuzz_session_cmds_fuzzer_LDFLAGS = $(FUZZING_LIBS)
-fuzz_session_cmds_fuzzer_LDADD = $(LDADD) $(dianemo_OBJECTS)
+fuzz_session_cmds_fuzzer_LDADD = $(LDADD) $(dainemo_OBJECTS)
 fuzz_copy_mode_fuzzer_LDFLAGS = $(FUZZING_LIBS)
-fuzz_copy_mode_fuzzer_LDADD = $(LDADD) $(dianemo_OBJECTS)
+fuzz_copy_mode_fuzzer_LDADD = $(LDADD) $(dainemo_OBJECTS)
 endif
 
-# Install dianemo.1 in the right format.
+# Install dainemo.1 in the right format.
 install-exec-hook:
 	if test x@MANFORMAT@ = xmdoc; then \
-	sed -e "s|@SYSCONFDIR@|$(sysconfdir)|g" $(srcdir)/docs/dianemo.1 \
-			>dianemo.1.mdoc; \
+	sed -e "s|@SYSCONFDIR@|$(sysconfdir)|g" $(srcdir)/docs/dainemo.1 \
+			>dainemo.1.mdoc; \
 	else \
-	sed -e "s|@SYSCONFDIR@|$(sysconfdir)|g" $(srcdir)/docs/dianemo.1| \
-		$(AWK) -f $(srcdir)/tools/mdoc2man.awk >dianemo.1.man; \
+	sed -e "s|@SYSCONFDIR@|$(sysconfdir)|g" $(srcdir)/docs/dainemo.1| \
+		$(AWK) -f $(srcdir)/tools/mdoc2man.awk >dainemo.1.man; \
 	fi
 	$(mkdir_p) $(DESTDIR)$(mandir)/man1
-	$(INSTALL_DATA) dianemo.1.@MANFORMAT@ \
-		$(DESTDIR)$(mandir)/man1/dianemo.1
+	$(INSTALL_DATA) dainemo.1.@MANFORMAT@ \
+		$(DESTDIR)$(mandir)/man1/dainemo.1
 
 # And uninstall it.
 uninstall-hook:
-	rm -f $(DESTDIR)$(mandir)/man1/dianemo.1
+	rm -f $(DESTDIR)$(mandir)/man1/dainemo.1

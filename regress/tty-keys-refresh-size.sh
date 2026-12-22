@@ -14,7 +14,7 @@
 PATH=/bin:/usr/bin:/usr/local/bin
 TERM=screen
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=../dianemo
+[ -z "$TEST_TMUX" ] && TEST_TMUX=../dainemo
 command -v python3 >/dev/null || exit 101
 
 python3 - "$TEST_TMUX" <<'PY'
@@ -29,11 +29,11 @@ import tempfile
 import termios
 import time
 
-dianemo = os.path.abspath(sys.argv[1])
-if os.path.isdir(dianemo):
-    dianemo = os.path.join(dianemo, "dianemo")
-tmpdir = tempfile.mkdtemp(prefix="dianemo-refresh-size-")
-server = [dianemo, "", "-f/dev/null"]
+dainemo = os.path.abspath(sys.argv[1])
+if os.path.isdir(dainemo):
+    dainemo = os.path.join(dainemo, "dainemo")
+tmpdir = tempfile.mkdtemp(prefix="dainemo-refresh-size-")
+server = [dainemo, "", "-f/dev/null"]
 
 def run(*args, check=True):
     p = subprocess.run(server + list(args), capture_output=True, cwd=tmpdir)
@@ -55,9 +55,9 @@ class Terminal:
             os.environ["TERM"] = "xterm-256color"
             fcntl.ioctl(0, termios.TIOCSWINSZ,
                         struct.pack("HHHH", 24, 80, 0, 0))
-            os.execv(dianemo, server + ["attach-session", "-t", session])
+            os.execv(dainemo, server + ["attach-session", "-t", session])
         # Fixed winsize: the size never changes in the kernel, so the
-        # only way Dianemo can learn about a resize is the size query.
+        # only way Dainemo can learn about a resize is the size query.
 
     def pump(self, seconds, rows, cols):
         end = time.monotonic() + seconds

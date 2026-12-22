@@ -1,24 +1,28 @@
 #!/bin/sh
+set -eu
 
-BUILD=$PWD/build
+ROOT=$(CDPATH='' cd "$(dirname "$0")/../.." && pwd)
+BUILD=$ROOT/build
+SOURCES=$BUILD/sources
+mkdir -p "$SOURCES" "$BUILD"
+cd "$SOURCES"
 
-LIBEVENT=https://github.com/libevent/libevent/releases/download/release-2.1.11-stable/libevent-2.1.11-stab\
-le.tar.gz
+LIBEVENT=https://github.com/libevent/libevent/releases/download/release-2.1.11-stable/libevent-2.1.11-stable.tar.gz
 NCURSES=https://ftp.gnu.org/gnu/ncurses/ncurses-6.2.tar.gz
 
-wget -4q $LIBEVENT || exit 1
-tar -zxf libevent-*.tar.gz || exit 1
-(cd libevent-*/ &&
-	 ./configure --prefix=$BUILD \
+wget -4q -O libevent-2.1.11-stable.tar.gz "$LIBEVENT"
+tar -zxf libevent-2.1.11-stable.tar.gz
+(cd libevent-2.1.11-stable/ &&
+	 ./configure --prefix="$BUILD" \
 		     --enable-shared \
 		     --disable-libevent-regress \
 		     --disable-samples &&
-	 make && make install) || exit 1
+	 "${MAKE:-make}" && "${MAKE:-make}" install)
 
-wget -4q $NCURSES || exit 1
-tar -zxf ncurses-*.tar.gz || exit 1
-(cd ncurses-*/ &&
-	CPPFLAGS=-P ./configure --prefix=$BUILD \
+wget -4q -O ncurses-6.2.tar.gz "$NCURSES"
+tar -zxf ncurses-6.2.tar.gz
+(cd ncurses-6.2/ &&
+	CPPFLAGS=-P ./configure --prefix="$BUILD" \
 				--with-shared \
 				--with-termlib \
 				--without-ada \
@@ -30,9 +34,13 @@ tar -zxf ncurses-*.tar.gz || exit 1
 				--disable-database \
 				--enable-termcap \
 				--enable-pc-files \
-				--with-pkg-config-libdir=$BUILD/lib/pkgconfig &&
-	 make && make install) || exit 1
+				--with-pkg-config-libdir="$BUILD/lib/pkgconfig" &&
+	 "${MAKE:-make}" && "${MAKE:-make}" install)
 
-sh autogen.sh || exit 1
-PKG_CONFIG_PATH=$BUILD/lib/pkgconfig ./configure --prefix=$BUILD "$@"
-make && make install || (cat config.log; exit 1)
+if ! PKG_CONFIG_PATH="$BUILD/lib/pkgconfig" sh "$ROOT/tools/autotools-build.sh" --prefix="$BUILD" "$@"; then
+	if [ -f "$BUILD/autotools/config.log" ]; then
+		cat "$BUILD/autotools/config.log"
+	fi
+	exit 1
+fi
+(cd "$BUILD/autotools" && "${MAKE:-make}" install)

@@ -10,7 +10,7 @@ just check
 just flash-test
 ~~~
 
-`just flash-test` runs the Flash snapshot suite against the local Dianemo binary;
+`just flash-test` runs the Flash snapshot suite against the local Dainemo binary;
 pass the Flash checkout path if it is not next to this repository.
 
 `just bump [patch|minor|major]` commits a version change on `master`. `just release`
@@ -25,14 +25,14 @@ Before opening an issue, please ensure that:
 - Your problem is a specific problem or question or suggestion, not a general
   complaint.
 
-- `$TERM` inside Dianemo is screen, screen-256color, tmux or tmux-256color.
-  Check by running `echo $TERM` inside Dianemo.
+- `$TERM` inside Dainemo is screen, screen-256color, tmux or tmux-256color.
+  Check by running `echo $TERM` inside Dainemo.
 
-- You can reproduce the problem with the latest Dianemo release, or a build from
+- You can reproduce the problem with the latest Dainemo release, or a build from
   Git master.
 
 - Your question or issue is not covered [in the
-  manual](https://github.com/and-rs/dainemo/blob/master/docs/dianemo.1) (run `man dianemo`).
+  manual](https://github.com/and-rs/dainemo/blob/master/docs/dainemo.1) (run `man dainemo`).
 
 - Your problem is not mentioned in [the CHANGES
   file](https://raw.githubusercontent.com/and-rs/dainemo/master/CHANGES).
@@ -44,7 +44,7 @@ Before opening an issue, please ensure that:
 Please include the output of:
 
 ~~~bash
-uname -sp && dianemo -V && echo $TERM
+uname -sp && dainemo -V && echo $TERM
 ~~~
 
 Also include:
@@ -53,48 +53,48 @@ Also include:
 
 - A brief description of the problem with steps to reproduce.
 
-- A minimal Dianemo config, if you can't reproduce without a config.
+- A minimal Dainemo config, if you can't reproduce without a config.
 
-- Your terminal, and `$TERM` inside and outside of Dianemo.
+- Your terminal, and `$TERM` inside and outside of Dainemo.
 
-- Logs from Dianemo (see below). Please attach logs to the issue directly rather
+- Logs from Dainemo (see below). Please attach logs to the issue directly rather
   than using a download site or pastebin. Put in a zip file if necessary.
 
 - At most one or two screenshots, if helpful.
 
-## How do I test without a Dianemo config?
+## How do I test without a Dainemo config?
 
-Run a separate Dianemo server with `-f/dev/null` to skip loading config files:
+Run a separate Dainemo server with `-f/dev/null` to skip loading config files:
 
 ~~~bash
-dianemo -Ltest kill-server
-dianemo -Ltest -f/dev/null new
+dainemo -Ltest kill-server
+dainemo -Ltest -f/dev/null new
 ~~~
 
-## How do I get logs from Dianemo?
+## How do I get logs from Dainemo?
 
-Add `-vv` to Dianemo to create three log files in the current directory. If you can
+Add `-vv` to Dainemo to create three log files in the current directory. If you can
 reproduce without a configuration file:
 
 ~~~bash
-dianemo -Ltest kill-server
-dianemo -vv -Ltest -f/dev/null new
+dainemo -Ltest kill-server
+dainemo -vv -Ltest -f/dev/null new
 ~~~
 
 Or if you need your configuration:
 
 ~~~bash
-dianemo kill-server
-dianemo -vv new
+dainemo kill-server
+dainemo -vv new
 ~~~
 
 The log files are:
 
-- `dianemo-server*.log`: server log file.
+- `dainemo-server*.log`: server log file.
 
-- `dianemo-client*.log`: client log file.
+- `dainemo-client*.log`: client log file.
 
-- `dianemo-out*.log`: output log file.
+- `dainemo-out*.log`: output log file.
 
 Please attach the log files to your issue.
 

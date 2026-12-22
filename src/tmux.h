@@ -88,7 +88,7 @@ struct winlink;
 
 /* Default configuration files and socket paths. */
 #ifndef TMUX_CONF
-#define TMUX_CONF "/etc/dianemo.conf:~/.dianemo.conf"
+#define TMUX_CONF "/etc/dainemo.conf:~/.dainemo.conf"
 #endif
 #ifndef TMUX_SOCK
 #define TMUX_SOCK "$TMUX_TMPDIR:" _PATH_TMP

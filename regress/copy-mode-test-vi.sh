@@ -5,7 +5,7 @@
 PATH=/bin:/usr/bin
 TERM=screen
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dainemo)
 TMUX="$TEST_TMUX -f/dev/null -LtestA$$"
 stop_server $TMUX || exit 1
 trap 'stop_server $TMUX' 0

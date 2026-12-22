@@ -16,7 +16,7 @@
 PATH=/bin:/usr/bin
 TERM=screen
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dainemo)
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 # A second server on its own socket provides a real terminal (an inner client
 # attached inside one of its panes) so client terminal variables are populated.
@@ -392,8 +392,8 @@ if [ "$($TMUX list-buffers -F '#{buffer_name}=#{buffer_sample}')" != \
 	fail "Unexpected list-buffers format output."
 fi
 
-# Version reported by the variable matches dianemo -V.
-VER=$($TMUX -V | sed 's/^dianemo //')
+# Version reported by the variable matches dainemo -V.
+VER=$($TMUX -V | sed 's/^dainemo //')
 test_var version "$VER" -t "$TGT"
 
 # Client variables from each kind of client.

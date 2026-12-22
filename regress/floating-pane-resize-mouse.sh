@@ -8,7 +8,7 @@ export PATH TERM
 
 . ./regress-common.inc
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dainemo)
 INNER="$TEST_TMUX -Lresize-inner-$$ -f/dev/null"
 OUTER="$TEST_TMUX -Lresize-outer-$$ -f/dev/null"
 

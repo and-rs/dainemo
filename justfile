@@ -1,5 +1,7 @@
 make := if os() == "macos" { "gmake" } else { "make" }
-build_dir := justfile_directory() / "build"
+build_root := justfile_directory() / "build"
+build_source_dir := build_root / "autotools-source"
+build_dir := build_root / "autotools"
 
 default: test
 
@@ -8,20 +10,13 @@ bootstrap:
 
 configure: bootstrap
     mkdir -p "{{build_dir}}"
-    cd "{{build_dir}}" && ../configure --enable-images --enable-utf8proc
+    cd "{{build_dir}}" && "{{build_source_dir}}/configure" --srcdir="{{build_source_dir}}" --enable-images --enable-utf8proc
 
-build: configure
-    #!/usr/bin/env sh
-    set -eu
-    if [ ! -x "{{build_dir}}/dianemo" ] && [ -n "$(find . -path ./build -prune -o -type f -name '*.o' -print -quit)" ]; then
-        {{make}} -B -C "{{build_dir}}" -j"$(getconf _NPROCESSORS_ONLN)"
-    else
-        {{make}} -C "{{build_dir}}" -j"$(getconf _NPROCESSORS_ONLN)"
-    fi
-    cp "{{build_dir}}/dianemo" dianemo
+build:
+    MAKE="{{make}}" sh tools/autotools-build.sh --enable-images --enable-utf8proc
 
 test: build
-    cd regress && {{make}} TEST_TMUX="$(pwd)/../dianemo" -j"$(getconf _NPROCESSORS_ONLN)"
+    cd regress && {{make}} TEST_TMUX="$(pwd)/../dainemo" -j"$(getconf _NPROCESSORS_ONLN)"
 
 check: fmt-check test
 
@@ -34,7 +29,7 @@ fmt-check:
 dist: build
     {{make}} -C "{{build_dir}}" dist
 
-# Run Flash's snapshot suite against this Dianemo binary via a temporary `tmux` shim.
+# Run Flash's snapshot suite against this Dainemo binary via a temporary `tmux` shim.
 flash-test flash_dir="../flash.tmux": build
     #!/usr/bin/env sh
     set -eu
@@ -42,7 +37,7 @@ flash-test flash_dir="../flash.tmux": build
     flash_dir=$(CDPATH= cd -- "{{flash_dir}}" && pwd)
     shim_dir=$(mktemp -d)
     trap 'rm -rf "$shim_dir"' EXIT
-    ln -s "$repo_dir/dianemo" "$shim_dir/tmux"
+    ln -s "$repo_dir/dainemo" "$shim_dir/tmux"
     cd "$flash_dir"
     PATH="$shim_dir:$PATH" just snapshot-test
 

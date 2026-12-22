@@ -1,25 +1,23 @@
 #!/bin/sh
+set -eu
 
-sh autogen.sh || exit 1
+repo_dir=$(CDPATH='' cd "$(dirname "$0")/../.." && pwd)
+cd "$repo_dir"
+
 case "$BUILD" in
 	static)
-		./configure --enable-static || exit 1
-		exec make
+		sh tools/autotools-build.sh --enable-static
 		;;
 	all)
-		sh $(dirname $0)/build-all.sh
-		exec make
+		sh .github/travis/build-all.sh
 		;;
 	musl)
-		CC=musl-gcc sh $(dirname $0)/build-all.sh
-		exec make
+		CC=musl-gcc sh .github/travis/build-all.sh
 		;;
 	musl-static)
-		CC=musl-gcc sh $(dirname $0)/build-all.sh --enable-static
-		exec make
+		CC=musl-gcc sh .github/travis/build-all.sh --enable-static
 		;;
 	*)
-		./configure || exit 1
-		exec make
+		sh tools/autotools-build.sh
 		;;
 esac

@@ -1726,7 +1726,7 @@ window_pane_utmp_add(struct window_pane *wp)
 	    (wp->flags & (PANE_EMPTY|PANE_EXITED|PANE_UTMP)) ||
 	    !options_get_number(global_options, "utmp"))
 		return;
-	xasprintf(&cp, "dianemo(%lu).%%%u", (long)getpid(), wp->id);
+	xasprintf(&cp, "dainemo(%lu).%%%u", (long)getpid(), wp->id);
 	utempter_add_record(wp->fd, cp);
 	kill(getpid(), SIGCHLD);
 	wp->flags |= PANE_UTMP;

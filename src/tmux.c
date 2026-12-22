@@ -61,7 +61,7 @@ __asan_default_options(void)
 	    "detect_stack_use_after_return=1:"
 	    "strict_string_checks=1:"
 	    "check_initialization_order=1:"
-	    "log_path=/tmp/dianemo-asan:"
+	    "log_path=/tmp/dainemo-asan:"
 	    "log_exe_name=1"
 	);
 }
@@ -266,7 +266,7 @@ make_label(const char *label, char **cause)
 		return (NULL);
 	}
 
-	xasprintf(&base, "%s/dianemo-%ld", path, (long)uid);
+	xasprintf(&base, "%s/dainemo-%ld", path, (long)uid);
 	free(path);
 	if (mkdir(base, S_IRWXU) != 0 && errno != EEXIST) {
 		xasprintf(cause, "couldn't create directory %s (%s)", base,
@@ -501,7 +501,7 @@ main(int argc, char **argv)
 		case 'h':
 			usage(0);
 		case 'V':
-			printf("dianemo %s\n", getversion());
+			printf("dainemo %s\n", getversion());
 			exit(0);
 		case 'l':
 			flags |= CLIENT_LOGIN;

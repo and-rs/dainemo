@@ -1,6 +1,6 @@
 TESTS!= echo *.sh
 LOGDIR=logs
-TEST_TMUX?=../dianemo
+TEST_TMUX?=../dainemo
 
 .PHONY: all prepare $(TESTS)
 

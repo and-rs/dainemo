@@ -1,6 +1,6 @@
-# Dianemo
+# Dainemo
 
-Dianemo is an independent fork of tmux, the terminal multiplexer. It lets you
+Dainemo is an independent fork of tmux, the terminal multiplexer. It lets you
 create, access, and control multiple terminals from one screen, and reattach to
 sessions that keep running in the background.
 
@@ -9,43 +9,44 @@ independently and does not routinely merge tmux upstream changes.
 
 ## Build and install
 
-Dianemo runs on OpenBSD, FreeBSD, NetBSD, Linux, macOS, and Solaris. It requires
+Dainemo runs on OpenBSD, FreeBSD, NetBSD, Linux, macOS, and Solaris. It requires
 libevent 2.x, ncurses, a C compiler, make, pkg-config, and yacc or bison. Building
 from Git also requires autoconf and automake.
 
 From a release tarball:
 
-	$ ./configure && make
+	$ mkdir -p build && cd build
+	$ ../configure && make
 	$ sudo make install
 
 From Git:
 
 	$ git clone https://github.com/and-rs/dainemo.git
 	$ cd dainemo
-	$ sh autogen.sh
-	$ ./configure && make
-	$ sudo make install
+	$ sh tools/autotools-build.sh --enable-images --enable-utf8proc
+	$ ./dainemo
+	$ sudo make -C build/autotools install
 
 The repository also includes a Nix development shell (`nix develop`).
 
 ## Configuration and compatibility
 
-By default, Dianemo reads `/etc/dianemo.conf`, `~/.dianemo.conf`,
-`$XDG_CONFIG_HOME/dianemo/dianemo.conf`, and `~/.config/dianemo/dianemo.conf`.
+By default, Dainemo reads `/etc/dainemo.conf`, `~/.dainemo.conf`,
+`$XDG_CONFIG_HOME/dainemo/dainemo.conf`, and `~/.config/dainemo/dainemo.conf`.
 Existing `~/.tmux.conf` files are not loaded automatically; pass one with
-`dianemo -f ~/.tmux.conf` if you want to reuse it.
+`dainemo -f ~/.tmux.conf` if you want to reuse it.
 
-Dianemo uses a separate default socket directory (`/tmp/dianemo-UID`) so it can
+Dainemo uses a separate default socket directory (`/tmp/dainemo-UID`) so it can
 run alongside tmux. It retains tmux's `$TMUX` environment variables, terminal
 types (`screen`, `tmux`, and `tmux-256color`), and terminal passthrough protocol
 for compatibility with existing tools.
 
 ## Documentation and tests
 
-The `docs/dianemo.1` manual documents the command; `examples/example_dianemo.conf`
+The `docs/dainemo.1` manual documents the command; `examples/example_dainemo.conf`
 is a sample configuration. View the manual from the source tree with:
 
-	$ nroff -mdoc docs/dianemo.1 | less
+	$ nroff -mdoc docs/dainemo.1 | less
 
 Run the regression suite with:
 

@@ -17,12 +17,12 @@ generate()
 for pane in 0 1; do
 	generate "$pane" >"$DIR/input-$pane-0"
 done
-dianemo new-session -d -s bench -x 120 -y 40 \
+dainemo new-session -d -s bench -x 120 -y 40 \
     /bin/sh "$BENCH_DIR/pane.inc" "$TEST_TMUX" "$SOCKET" 0 "$DIR" 1
-dianemo split-window -h -t bench:0 \
+dainemo split-window -h -t bench:0 \
     /bin/sh "$BENCH_DIR/pane.inc" "$TEST_TMUX" "$SOCKET" 1 "$DIR" 1
-dianemo wait-for ready-0-0
-dianemo wait-for ready-1-0
+dainemo wait-for ready-0-0
+dainemo wait-for ready-1-0
 bench_run attach-session -t bench \; wait-for -S start-0-0 \; \
     wait-for -S start-1-0 \; wait-for done-0-0 \; \
     wait-for done-1-0 \; run-shell "$BENCH_DRAIN" \; detach-client

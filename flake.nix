@@ -1,5 +1,5 @@
 {
-  description = "Dianemo development environment";
+  description = "Dainemo development environment";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
@@ -13,7 +13,7 @@
       formatter = forAllSystems (
         _: pkgs:
         pkgs.writeShellApplication {
-          name = "dianemo-fmt";
+          name = "dainemo-fmt";
           runtimeInputs = with pkgs; [
             treefmt
             nixfmt
@@ -52,7 +52,7 @@
             ];
 
             shellHook = ''
-              echo "dianemo: Zig $(zig version); C3 $(c3c --version | head -1)"
+              echo "dainemo: Zig $(zig version); C3 $(c3c --version | head -1)"
             '';
           };
         }

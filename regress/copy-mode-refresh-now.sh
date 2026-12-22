@@ -6,7 +6,7 @@ PATH=/bin:/usr/bin
 TERM=screen
 export PATH TERM
 
-[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dianemo)
+[ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dainemo)
 INNER="$TEST_TMUX -Lrefresh-inner-$$ -f/dev/null"
 OUTER="$TEST_TMUX -Lrefresh-outer-$$ -f/dev/null"
 trap 'set +e; stop_server $OUTER; stop_server $INNER' 0

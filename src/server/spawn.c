@@ -715,7 +715,7 @@ spawn_editor(struct client *c, const char *buf, size_t len,
 	struct environ			*env;
 	FILE				*f;
 	char				*cmd, *cause = NULL;
-	char				 path[] = _PATH_TMP "dianemo.XXXXXXXX";
+	char				 path[] = _PATH_TMP "dainemo.XXXXXXXX";
 	int				 fd;
 
 	if (w->modal != NULL)
