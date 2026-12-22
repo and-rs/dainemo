@@ -18,10 +18,15 @@ tmp_dir=$(mktemp -d "$build_root/.autotools-source.XXXXXX")
 trap 'rm -rf "$tmp_dir"' EXIT
 trap 'exit 1' HUP INT TERM
 
-git -C "$repo_dir" ls-files --cached --others --exclude-standard -z >"$tmp_dir/files"
+git -C "$repo_dir" ls-files --cached --others --exclude-standard >"$tmp_dir/files"
+while IFS= read -r path; do
+	if [ -e "$repo_dir/$path" ] || [ -L "$repo_dir/$path" ]; then
+		printf '%s\0' "$path"
+	fi
+done <"$tmp_dir/files" >"$tmp_dir/existing-files"
 (
 	cd "$repo_dir"
-	tar --null -T "$tmp_dir/files" -cf "$tmp_dir/source.tar"
+	tar --null -T "$tmp_dir/existing-files" -cf "$tmp_dir/source.tar"
 )
 mkdir "$tmp_dir/source"
 tar -xf "$tmp_dir/source.tar" -C "$tmp_dir/source"
@@ -51,4 +56,4 @@ jobs=${JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || printf '1')}
 )
 
 rm -f "$repo_dir/dainemo"
-ln -s build/autotools/dainemo "$repo_dir/dainemo"
+cp -p "$build_dir/dainemo" "$repo_dir/dainemo"
