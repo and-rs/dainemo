@@ -1,5 +1,6 @@
 TESTS!= echo *.sh
 LOGDIR=logs
+TEST_TMUX?=../dianemo
 
 .PHONY: all prepare $(TESTS)
 
@@ -32,7 +33,7 @@ $(TESTS): prepare
 	@base="$@"; base=$${base##*/}; \
 	log="$(LOGDIR)/$${base%.sh}.log"; \
 	start=$$(date +%s); \
-	env -i TEST_TMUX=../dianemo LC_CTYPE=C.UTF-8 MallocNanoZone=0 SHELL=/bin/sh \
+	env -i TEST_TMUX="$(TEST_TMUX)" LC_CTYPE=C.UTF-8 MallocNanoZone=0 SHELL=/bin/sh \
 	    sh -x "$@" >"$$log" 2>&1; \
 	result=$$?; \
 	end=$$(date +%s); \

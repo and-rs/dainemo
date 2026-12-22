@@ -1,6 +1,6 @@
 # configure.ac
 
-AC_INIT([dianemo], next-3.9)
+AC_INIT([dianemo], m4_esyscmd_s([sed 's/^v//' VERSION]))
 AC_PREREQ([2.60])
 
 AC_CONFIG_AUX_DIR(etc)

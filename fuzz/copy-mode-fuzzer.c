@@ -15,10 +15,10 @@
  */
 
 /*
- * Fuzz tmux copy mode (window-copy.c).
+ * Fuzz tmux copy mode (src/window/window-copy.c).
  *
  * No existing harness reaches the interactive layer of tmux: window-copy.c
- * alone is ~5.1k lines at 0% coverage (plus grid-reader.c). This harness
+ * alone is ~5.1k lines at 0% coverage (plus src/terminal/grid-reader.c). This harness
  * fills a pane grid by feeding terminal bytes through the real input
  * parser, enters copy mode over that attacker-controlled grid, then drives
  * the mode with key events (cursor motion, selection, search prompts,

@@ -1,3 +1,23 @@
+## Development
+
+Enter the locked Nix environment, then use Just to build and test:
+
+~~~sh
+nix develop
+just build
+just test
+just check
+just flash-test
+~~~
+
+`just flash-test` runs the Flash snapshot suite against the local Dianemo binary;
+pass the Flash checkout path if it is not next to this repository.
+
+`just bump [patch|minor|major]` commits a version change on `master`. `just release`
+requires a clean `master`, then atomically pushes the branch and its
+version tag. The tag workflow runs the build and regressions, creates the
+Autotools source archive, and publishes the GitHub release.
+
 ## What should I do before opening an issue?
 
 Before opening an issue, please ensure that:

@@ -1,0 +1,19 @@
+[global]
+excludes = [
+	"flake.lock",
+	"Makefile",
+	"Makefile.in",
+	"configure",
+	"src/commands/cmd-parse.c",
+	".zig-cache/**",
+	"zig-out/**",
+]
+
+[formatter.nix]
+command = "nixfmt"
+includes = ["flake.nix"]
+
+[formatter.zig]
+command = "zig"
+options = ["fmt"]
+includes = ["**/*.zig"]

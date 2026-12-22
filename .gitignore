@@ -8,11 +8,14 @@
 .deps/
 .dirstamp
 .serena/
+.treefmt-cache/
+.zig-cache/
 AGENTS.md
 Makefile
 Makefile.in
 aclocal.m4
 autom4te.cache/
+build/
 bench/logs/
 cmd-parse.c
 compat/.dirstamp
@@ -25,5 +28,7 @@ fuzz/*-fuzzer
 bench/logs/
 regress/logs/
 tags
+zig-out/
 dianemo
 dianemo.1.*
+dianemo-*.tar.gz

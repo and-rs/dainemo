@@ -1,12 +1,12 @@
 # Obvious program stuff.
 bin_PROGRAMS = dianemo
-CLEANFILES = dianemo.1.mdoc dianemo.1.man cmd-parse.c
+CLEANFILES = dianemo.1.mdoc dianemo.1.man src/commands/cmd-parse.c
 
 # Distribution tarball options.
 EXTRA_DIST = \
-	CHANGES README COPYING example_dianemo.conf \
-	osdep-*.c mdoc2man.awk dianemo.1
-dist_EXTRA_dianemo_SOURCES = compat/*.[ch]
+	CHANGES README COPYING VERSION example_dianemo.conf \
+	$(srcdir)/osdep-*.c mdoc2man.awk dianemo.1
+dist_EXTRA_dianemo_SOURCES = $(srcdir)/compat/*.[ch]
 
 # Preprocessor flags.
 AM_CPPFLAGS += @XOPEN_DEFINES@ \
@@ -51,7 +51,7 @@ AM_CFLAGS += -Wno-deprecated-declarations -Wno-macro-redefined
 endif
 AM_CPPFLAGS += -DDEBUG
 endif
-AM_CPPFLAGS += -iquote.
+AM_CPPFLAGS += -iquote$(srcdir)
 if IS_ASAN
 AM_CPPFLAGS += -DASAN
 AM_CFLAGS += -fsanitize=address -fno-omit-frame-pointer
@@ -96,76 +96,76 @@ endif
 # List of sources.
 dist_dianemo_SOURCES = \
 	alerts.c \
-	arguments.c \
-	attributes.c \
+	src/commands/arguments.c \
+	src/terminal/attributes.c \
 	cfg.c \
 	client.c \
-	cmd-attach-session.c \
-	cmd-bind-key.c \
-	cmd-break-pane.c \
-	cmd-capture-pane.c \
-	cmd-choose-tree.c \
-	cmd-command-prompt.c \
-	cmd-confirm-before.c \
-	cmd-copy-mode.c \
-	cmd-detach-client.c \
-	cmd-display-menu.c \
-	cmd-display-message.c \
-	cmd-find-window.c \
-	cmd-find.c \
-	cmd-if-shell.c \
-	cmd-join-pane.c \
-	cmd-kill-pane.c \
-	cmd-kill-server.c \
-	cmd-kill-session.c \
-	cmd-kill-window.c \
-	cmd-list-buffers.c \
-	cmd-list-clients.c \
-	cmd-list-commands.c \
-	cmd-list-keys.c \
-	cmd-list-panes.c \
-	cmd-list-sessions.c \
-	cmd-list-windows.c \
-	cmd-load-buffer.c \
-	cmd-lock-server.c \
-	cmd-move-window.c \
-	cmd-new-session.c \
-	cmd-new-window.c \
-	cmd-parse.y \
-	cmd-paste-buffer.c \
-	cmd-pipe-pane.c \
-	cmd-queue.c \
-	cmd-refresh-client.c \
-	cmd-rename-session.c \
-	cmd-rename-window.c \
-	cmd-resize-pane.c \
-	cmd-resize-window.c \
-	cmd-respawn-pane.c \
-	cmd-respawn-window.c \
-	cmd-rotate-window.c \
-	cmd-run-shell.c \
-	cmd-save-buffer.c \
-	cmd-select-layout.c \
-	cmd-select-pane.c \
-	cmd-select-window.c \
-	cmd-send-keys.c \
-	cmd-server-access.c \
-	cmd-set-buffer.c \
-	cmd-set-environment.c \
-	cmd-set-option.c \
-	cmd-show-environment.c \
-	cmd-show-messages.c \
-	cmd-show-options.c \
-	cmd-show-prompt-history.c \
-	cmd-source-file.c \
-	cmd-split-window.c \
-	cmd-swap-pane.c \
-	cmd-swap-window.c \
-	cmd-switch-client.c \
-	cmd-unbind-key.c \
-	cmd-wait-for.c \
-	cmd.c \
-	colour.c \
+	src/commands/cmd-attach-session.c \
+	src/commands/cmd-bind-key.c \
+	src/commands/cmd-break-pane.c \
+	src/commands/cmd-capture-pane.c \
+	src/commands/cmd-choose-tree.c \
+	src/commands/cmd-command-prompt.c \
+	src/commands/cmd-confirm-before.c \
+	src/commands/cmd-copy-mode.c \
+	src/commands/cmd-detach-client.c \
+	src/commands/cmd-display-menu.c \
+	src/commands/cmd-display-message.c \
+	src/commands/cmd-find-window.c \
+	src/commands/cmd-find.c \
+	src/commands/cmd-if-shell.c \
+	src/commands/cmd-join-pane.c \
+	src/commands/cmd-kill-pane.c \
+	src/commands/cmd-kill-server.c \
+	src/commands/cmd-kill-session.c \
+	src/commands/cmd-kill-window.c \
+	src/commands/cmd-list-buffers.c \
+	src/commands/cmd-list-clients.c \
+	src/commands/cmd-list-commands.c \
+	src/commands/cmd-list-keys.c \
+	src/commands/cmd-list-panes.c \
+	src/commands/cmd-list-sessions.c \
+	src/commands/cmd-list-windows.c \
+	src/commands/cmd-load-buffer.c \
+	src/commands/cmd-lock-server.c \
+	src/commands/cmd-move-window.c \
+	src/commands/cmd-new-session.c \
+	src/commands/cmd-new-window.c \
+	src/commands/cmd-parse.y \
+	src/commands/cmd-paste-buffer.c \
+	src/commands/cmd-pipe-pane.c \
+	src/commands/cmd-queue.c \
+	src/commands/cmd-refresh-client.c \
+	src/commands/cmd-rename-session.c \
+	src/commands/cmd-rename-window.c \
+	src/commands/cmd-resize-pane.c \
+	src/commands/cmd-resize-window.c \
+	src/commands/cmd-respawn-pane.c \
+	src/commands/cmd-respawn-window.c \
+	src/commands/cmd-rotate-window.c \
+	src/commands/cmd-run-shell.c \
+	src/commands/cmd-save-buffer.c \
+	src/commands/cmd-select-layout.c \
+	src/commands/cmd-select-pane.c \
+	src/commands/cmd-select-window.c \
+	src/commands/cmd-send-keys.c \
+	src/commands/cmd-server-access.c \
+	src/commands/cmd-set-buffer.c \
+	src/commands/cmd-set-environment.c \
+	src/commands/cmd-set-option.c \
+	src/commands/cmd-show-environment.c \
+	src/commands/cmd-show-messages.c \
+	src/commands/cmd-show-options.c \
+	src/commands/cmd-show-prompt-history.c \
+	src/commands/cmd-source-file.c \
+	src/commands/cmd-split-window.c \
+	src/commands/cmd-swap-pane.c \
+	src/commands/cmd-swap-window.c \
+	src/commands/cmd-switch-client.c \
+	src/commands/cmd-unbind-key.c \
+	src/commands/cmd-wait-for.c \
+	src/commands/cmd.c \
+	src/terminal/colour.c \
 	compat.h \
 	control-notify.c \
 	control.c \
@@ -176,23 +176,23 @@ dist_dianemo_SOURCES = \
 	format-draw.c \
 	format.c \
 	fuzzy.c \
-	grid-reader.c \
-	grid-view.c \
-	grid.c \
+	src/terminal/grid-reader.c \
+	src/terminal/grid-view.c \
+	src/terminal/grid.c \
 	hooks.c \
-	hyperlinks.c \
-	input-keys.c \
-	input.c \
+	src/terminal/hyperlinks.c \
+	src/terminal/input-keys.c \
+	src/terminal/input.c \
 	job.c \
 	json.c \
 	key-bindings.c \
 	key-string.c \
-	layout-custom.c \
-	layout-set.c \
-	layout.c \
+	src/window/layout-custom.c \
+	src/window/layout-set.c \
+	src/window/layout.c \
 	log.c \
 	menu.c \
-	mode-tree.c \
+	src/window/mode-tree.c \
 	monitor.c \
 	names.c \
 	options-table.c \
@@ -202,10 +202,10 @@ dist_dianemo_SOURCES = \
 	prompt-history.c \
 	prompt.c \
 	regsub.c \
-	resize.c \
-	screen-redraw.c \
-	screen-write.c \
-	screen.c \
+	src/window/resize.c \
+	src/terminal/screen-redraw.c \
+	src/terminal/screen-write.c \
+	src/terminal/screen.c \
 	server-acl.c \
 	server-client.c \
 	server-fn.c \
@@ -219,27 +219,31 @@ dist_dianemo_SOURCES = \
 	tmux.c \
 	tmux-image.h \
 	tmux.h \
-	tty-acs.c \
-	tty-draw.c \
-	tty-features.c \
-	tty-keys.c \
-	tty-term.c \
-	tty.c \
-	utf8-combined.c \
-	utf8.c \
-	window-border.c \
-	window-buffer.c \
-	window-client.c \
-	window-clock.c \
-	window-copy.c \
-	window-customize.c \
-	window-panes.c \
-	window-switch.c \
-	window-tree.c \
-	window-visible.c \
-	window.c \
+	src/terminal/tty-acs.c \
+	src/terminal/tty-draw.c \
+	src/terminal/tty-features.c \
+	src/terminal/tty-keys.c \
+	src/terminal/tty-term.c \
+	src/terminal/tty.c \
+	src/terminal/utf8-combined.c \
+	src/terminal/utf8.c \
+	src/window/window-border.c \
+	src/window/window-buffer.c \
+	src/window/window-client.c \
+	src/window/window-clock.c \
+	src/window/window-copy.c \
+	src/window/window-customize.c \
+	src/window/window-panes.c \
+	src/window/window-switch.c \
+	src/window/window-tree.c \
+	src/window/window-visible.c \
+	src/window/window.c \
 	xmalloc.c \
 	xmalloc.h
+
+# The compile-time version comes from VERSION via configure.
+tmux.$(OBJEXT): $(srcdir)/VERSION
+
 nodist_dianemo_SOURCES = osdep-@PLATFORM@.c
 
 # Add compat file for forkpty.
@@ -265,12 +269,12 @@ endif
 # Enable image support.
 if ENABLE_IMAGES
 dist_dianemo_SOURCES += \
-	image.c \
-	image-decode.c \
-	image-grid.c \
-	image-sixel.c \
-	image-kitty.c \
-	image-fallback.c
+	src/terminal/image.c \
+	src/terminal/image-decode.c \
+	src/terminal/image-grid.c \
+	src/terminal/image-sixel.c \
+	src/terminal/image-kitty.c \
+	src/terminal/image-fallback.c
 endif
 
 # Add bits for fuzzing if enabled.
@@ -312,13 +316,13 @@ endif
 install-exec-hook:
 	if test x@MANFORMAT@ = xmdoc; then \
 		sed -e "s|@SYSCONFDIR@|$(sysconfdir)|g" $(srcdir)/dianemo.1 \
-			>$(srcdir)/dianemo.1.mdoc; \
+			>dianemo.1.mdoc; \
 	else \
 		sed -e "s|@SYSCONFDIR@|$(sysconfdir)|g" $(srcdir)/dianemo.1| \
-			$(AWK) -f $(srcdir)/mdoc2man.awk >$(srcdir)/dianemo.1.man; \
+			$(AWK) -f $(srcdir)/mdoc2man.awk >dianemo.1.man; \
 	fi
 	$(mkdir_p) $(DESTDIR)$(mandir)/man1
-	$(INSTALL_DATA) $(srcdir)/dianemo.1.@MANFORMAT@ \
+	$(INSTALL_DATA) dianemo.1.@MANFORMAT@ \
 		$(DESTDIR)$(mandir)/man1/dianemo.1
 
 # And uninstall it.
