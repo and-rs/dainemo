@@ -1618,19 +1618,16 @@ static void
 tty_draw_pane(struct tty *tty, const struct tty_ctx *ctx, u_int py)
 {
 	struct screen *s = ctx->s;
-	u_int nx = ctx->sx, i, x, rx, ry;
+	u_int i = 0, x = ctx->xoff, rx = ctx->sx, ry = ctx->yoff + py;
 
 	log_debug("%s: %s %u", __func__, tty->client->name, py);
 
-	if (~ctx->flags & TTY_CTX_WINDOW_BIGGER) {
-		tty_draw_line(
-			tty, s, 0, py, nx, ctx->xoff, ctx->yoff + py,
-			&ctx->style_ctx
-		);
+	if ((ctx->flags & TTY_CTX_WINDOW_BIGGER) &&
+	    !tty_clamp_line(tty, ctx, 0, py, ctx->sx, &i, &x, &rx, &ry))
 		return;
-	}
-	if (tty_clamp_line(tty, ctx, 0, py, nx, &i, &x, &rx, &ry))
-		tty_draw_line(tty, s, i, py, rx, x, ry, &ctx->style_ctx);
+	tty_draw_line(tty, s, i, py, rx, x, ry, &ctx->style_ctx);
+	if (py == 0 && (ctx->flags & TTY_CTX_PANE_INDICATOR))
+		pane_indicator_draw_normal(tty, ctx->sx, i, rx, x, ry);
 }
 
 void
@@ -1638,12 +1635,16 @@ tty_cmd_redrawline(struct tty *tty, const struct tty_ctx *ctx)
 {
 	u_int i, x, rx, ry;
 
-	if (tty_clamp_line(
+	if (!tty_clamp_line(
 		    tty, ctx, ctx->ocx, ctx->ocy, ctx->n, &i, &x, &rx, &ry
 	    ))
-		tty_draw_line(
-			tty, ctx->s, ctx->ocx + i, ctx->ocy, rx, x, ry,
-			&ctx->style_ctx
+		return;
+	tty_draw_line(
+		tty, ctx->s, ctx->ocx + i, ctx->ocy, rx, x, ry, &ctx->style_ctx
+	);
+	if (ctx->ocy == 0 && (ctx->flags & TTY_CTX_PANE_INDICATOR))
+		pane_indicator_draw_normal(
+			tty, ctx->sx, ctx->ocx + i, rx, x, ry
 		);
 }
 

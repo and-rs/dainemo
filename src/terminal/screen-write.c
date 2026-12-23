@@ -285,6 +285,14 @@ screen_write_keep_pending(struct screen_write_ctx *ctx)
 	return (0);
 }
 
+/* Is this normal pane output with the display-only indicator? */
+static int
+screen_write_has_pane_indicator(struct screen_write_ctx *ctx)
+{
+	return (ctx->wp != NULL && ctx->s == &ctx->wp->base &&
+		options_get_number(global_options, "pane-indicator"));
+}
+
 /* Should we draw these cells? */
 static int
 screen_write_should_draw_cells(
@@ -299,7 +307,9 @@ screen_write_should_draw_cells(
 
 	if (wp != NULL && (wp->flags & (PANE_REDRAW | PANE_DROP)))
 		return (0);
-	if (screen_write_keep_pending(ctx)) {
+	/* Compose the normal-mode indicator with changes to the first row. */
+	if (screen_write_keep_pending(ctx) ||
+	    (py == 0 && screen_write_has_pane_indicator(ctx))) {
 		if (wp != NULL)
 			screen_write_collect_redraw(ctx, px, py, nx, ny);
 		return (0);
@@ -372,6 +382,8 @@ screen_write_initctx(
 			ttyctx->style_ctx.palette = &ctx->wp->palette;
 			ttyctx->set_client_cb = screen_write_set_client_cb;
 			ttyctx->arg = ctx->wp;
+			if (screen_write_has_pane_indicator(ctx))
+				ttyctx->flags |= TTY_CTX_PANE_INDICATOR;
 		}
 	}
 
@@ -1543,7 +1555,8 @@ screen_write_redraw_cells(
 		ttyctx->ocx = cx;
 		ttyctx->ocy = yy;
 
-		if (ttyctx->n != 1 || !allow_single) {
+		if (ttyctx->n != 1 || !allow_single ||
+		    (yy == 0 && (ttyctx->flags & TTY_CTX_PANE_INDICATOR))) {
 			tty_write(tty_cmd_redrawline, ttyctx);
 			continue;
 		}
@@ -2598,7 +2611,8 @@ screen_write_collect_scroll_lines(
 	struct screen *s = ctx->s;
 	u_int y, sx = screen_size_x(s);
 
-	if (~s->mode & MODE_SYNC || !screen_write_can_scroll_lines(ctx))
+	if (~s->mode & MODE_SYNC || !screen_write_can_scroll_lines(ctx) ||
+	    (s->cy == 0 && screen_write_has_pane_indicator(ctx)))
 		return (0);
 
 	/* Redraw the affected lines if another DL or IL arrives. */
@@ -2732,9 +2746,14 @@ screen_write_collect_flush_scrolled(struct screen_write_ctx *ctx)
 	ttyctx.bg = s->write_bg;
 	if (wp != NULL && (ctx->flags & SCREEN_WRITE_PENDING))
 		ttyctx.redraw_cb = screen_write_collect_redraw_cb;
-	if (s->scroll_type == SCREEN_SCROLL_UP)
+	if (s->scroll_type == SCREEN_SCROLL_UP) {
 		tty_write(tty_cmd_scrollup, &ttyctx);
-	else {
+		/* The first row needs the indicator again after scrolling up.
+		 */
+		if (ttyctx.orupper == 0 &&
+		    (ttyctx.flags & TTY_CTX_PANE_INDICATOR))
+			screen_write_collect_redraw(ctx, 0, 0, ttyctx.sx, 1);
+	} else {
 		ttyctx.ocx = 0;
 		ttyctx.ocy = s->scroll_y;
 		if (s->scroll_type == SCREEN_SCROLL_DL)
@@ -2760,12 +2779,14 @@ screen_write_collect_flush_line(struct screen_write_ctx *ctx, u_int y)
 	u_int w_length, i;
 	int w_start, w_end, xoff, yoff, written;
 	int r_start, r_end, c_start, c_end;
+	int draw_indicator;
 	struct tty_ctx ttyctx;
 	struct visible_ranges *r;
 	struct visible_range *ri;
 
 	if (TAILQ_EMPTY(&cl->items))
 		return (0);
+	draw_indicator = y == 0 && screen_write_has_pane_indicator(ctx);
 
 	if (wp != NULL) {
 		wsx = wp->window->sx;
@@ -2822,18 +2843,18 @@ screen_write_collect_flush_line(struct screen_write_ctx *ctx, u_int y)
 				continue;
 
 			screen_write_set_cursor(ctx, w_start, y);
-			if (ci->type == CLEAR) {
-				screen_write_initctx(ctx, &ttyctx, 1, 0);
-				ttyctx.bg = ci->bg;
-				ttyctx.n = w_length;
-				tty_write(tty_cmd_clearcharacter, &ttyctx);
-			} else if (ci->type == REDRAW) {
+			if (ci->type == REDRAW || draw_indicator) {
 				screen_write_initctx(ctx, &ttyctx, 1, 1);
 				ttyctx.n = w_length;
 				if (wp != NULL && wp->prompt != NULL)
 					screen_write_redraw_cb(&ttyctx, y, 1);
 				else
 					tty_write(tty_cmd_redrawline, &ttyctx);
+			} else if (ci->type == CLEAR) {
+				screen_write_initctx(ctx, &ttyctx, 1, 0);
+				ttyctx.bg = ci->bg;
+				ttyctx.n = w_length;
+				tty_write(tty_cmd_clearcharacter, &ttyctx);
 			} else {
 				screen_write_initctx(ctx, &ttyctx, 0, 1);
 				if (ttyctx.flags & TTY_CTX_PANE_OBSCURED) {

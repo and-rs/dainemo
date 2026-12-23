@@ -63,8 +63,12 @@ jobs:
             utf8proc \
             pkg-config
 
+      - uses: cachix/install-nix-action@1ca7d21a94afc7c957383a2d217460d980de4934 # v31.10.1
+
       - name: build
         env:
           MAKE: ${{ matrix.make }}
         run: |
+          C3C="$(nix build --no-link --print-out-paths .#c3c)/bin/c3c"
+          export C3C
           sh tools/autotools-build.sh --enable-images --enable-utf8proc ${{ matrix.configure }}

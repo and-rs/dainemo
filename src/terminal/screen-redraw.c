@@ -1489,6 +1489,9 @@ redraw_draw_pane_span(
 	px = span->data.p.px + (x - dctx->side_left - span->x);
 	py = span->data.p.py;
 	tty_draw_line(tty, s, px, py, n, x, y, &style_ctx);
+	if (py == 0 && s == &wp->base &&
+	    options_get_number(global_options, "pane-indicator"))
+		pane_indicator_draw_normal(tty, screen_size_x(s), px, n, x, y);
 }
 
 /* Get default border style for spans without a pane. */

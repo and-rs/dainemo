@@ -2053,6 +2053,7 @@ struct tty_ctx {
 #define TTY_CTX_SYNC 0x8
 #define TTY_CTX_CELL_INVALIDATE 0x20
 #define TTY_CTX_PANE_OBSCURED 0x40
+#define TTY_CTX_PANE_INDICATOR 0x80
 
 	union {
 		u_int n;
@@ -3299,6 +3300,7 @@ tty_putcode_ss(struct tty *, enum tty_code_code, const char *, const char *);
 void tty_puts(struct tty *, const char *);
 void tty_putc(struct tty *, u_char);
 void tty_putn(struct tty *, const void *, size_t, u_int);
+void tty_draw_pane_indicator(struct tty *, u_int, u_int, const char *, u_int);
 void
 tty_cell(struct tty *, const struct grid_cell *, const struct tty_style_ctx *);
 int tty_init(struct tty *, struct client *);
@@ -4793,6 +4795,20 @@ char *window_copy_get_line(struct window_pane *, u_int);
 int window_copy_get_current_offset(struct window_pane *, u_int *, u_int *);
 char *window_copy_get_hyperlink(struct window_pane *, u_int, u_int);
 void window_copy_set_line_numbers(struct window_pane *, int);
+
+/* pane-indicator.c3 */
+void pane_indicator_draw_copy(
+	struct screen_write_ctx *,
+	const struct grid_cell *,
+	struct options *,
+	struct format_tree *,
+	u_int,
+	u_int,
+	u_int,
+	int
+);
+void
+pane_indicator_draw_normal(struct tty *, u_int, u_int, u_int, u_int, u_int);
 
 /* window-customize.c */
 extern const struct window_mode window_customize_mode;

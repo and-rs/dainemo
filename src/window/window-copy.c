@@ -6249,8 +6249,6 @@ window_copy_write_line(
 	u_int hsize = screen_hsize(data->backing);
 	u_int width = data->line_width;
 	u_int absolute, line_number, content_sx = sx - width;
-	const char *value;
-	char *expanded;
 	struct format_tree *ft;
 	int current, mode;
 #ifdef ENABLE_IMAGES
@@ -6319,19 +6317,10 @@ window_copy_write_line(
 	ctx->flags |= SCREEN_WRITE_INPUT;
 #endif
 
-	if (py == 0 && s->rupper < s->rlower && !data->hide_position) {
-		value = options_get_string(oo, "copy-mode-position-format");
-		if (*value != '\0') {
-			expanded = format_expand(ft, value);
-			if (*expanded != '\0') {
-				screen_write_cursormove(ctx, width, 0, 0);
-				format_draw(
-					ctx, &gc, content_sx, expanded, NULL, 0
-				);
-			}
-			free(expanded);
-		}
-	}
+	pane_indicator_draw_copy(
+		ctx, &gc, oo, ft, py, width, content_sx,
+		s->rupper < s->rlower && !data->hide_position
+	);
 
 	if (width == 0 && py == data->cy && data->cx >= sx) {
 		screen_write_cursormove(ctx, sx - 1, py, 0);

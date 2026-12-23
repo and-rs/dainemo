@@ -1,0 +1,4 @@
+#!/bin/sh
+
+directory=${0%/*}
+exec "$directory/dainemo" -f "$directory/no-pane-indicator.conf" "$@"

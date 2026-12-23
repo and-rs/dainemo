@@ -43,6 +43,8 @@
         ++ pkgs.lib.optional (hasC3ls system) (c3ls system pkgs);
     in
     {
+      packages = forAllSystems (system: pkgs: { inherit (pkgs) c3c; });
+
       formatter = forAllSystems (
         system: pkgs:
         pkgs.writeShellApplication {

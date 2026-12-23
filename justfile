@@ -3,7 +3,10 @@ build_root := justfile_directory() / "build"
 build_source_dir := build_root / "autotools-source"
 build_dir := build_root / "autotools"
 
-default: test
+default: run
+
+run: build
+  ./dainemo -L preview new -A -s preview
 
 bootstrap: (_in-dev-shell "_bootstrap")
 

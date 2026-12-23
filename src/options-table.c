@@ -598,6 +598,12 @@ const struct options_table_entry options_table[] = {
      .text = "The timeout for the prefix key if no subsequent key is "
 	     "pressed. Zero means disabled."},
 
+    {.name = "pane-indicator",
+     .type = OPTIONS_TABLE_FLAG,
+     .scope = OPTIONS_TABLE_SERVER,
+     .default_num = 1,
+     .text = "Whether to show the Dainemo label in normal pane mode."},
+
     {.name = "prompt-history-limit",
      .type = OPTIONS_TABLE_NUMBER,
      .scope = OPTIONS_TABLE_SERVER,

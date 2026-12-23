@@ -9,6 +9,9 @@ just check
 just flash-test
 ~~~
 
+The build requires the C3 compiler (`c3c`). The dev shell provides the pinned
+version; for a native Autotools build, install `c3c` or set `C3C` to its path.
+
 Use `nix develop` to enter the shell interactively, for example to run
 `lefthook install` and enable the local pre-commit hook. The hook checks staged
 files without rewriting your working tree. If it fails, run `just fmt` and

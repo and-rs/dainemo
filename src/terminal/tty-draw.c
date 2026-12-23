@@ -213,6 +213,28 @@ tty_draw_line_collect(
 	return (n);
 }
 
+/* Draw a display-only label over a visible pane span. */
+void
+tty_draw_pane_indicator(
+	struct tty *tty,
+	u_int x,
+	u_int y,
+	const char *text,
+	u_int width
+)
+{
+	struct grid_cell gc = grid_default_cell;
+
+	if (x >= tty->sx || y >= tty->sy)
+		return;
+	if (width > tty->sx - x)
+		width = tty->sx - x;
+	gc.attr |= GRID_ATTR_REVERSE;
+	tty_cursor(tty, x, y);
+	tty_attributes(tty, &gc, NULL);
+	tty_putn(tty, text, width, width);
+}
+
 /* Draw a line from screen to tty. */
 void
 tty_draw_line(

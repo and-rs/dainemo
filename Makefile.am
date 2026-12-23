@@ -1,11 +1,12 @@
 # Obvious program stuff.
 bin_PROGRAMS = dainemo
-CLEANFILES = dainemo.1.mdoc dainemo.1.man src/commands/cmd-parse.c
+CLEANFILES = dainemo.1.mdoc dainemo.1.man src/commands/cmd-parse.c pane_indicator.o
 
 # Distribution tarball options.
 EXTRA_DIST = \
-	CHANGES README COPYING VERSION examples/example_dainemo.conf \
-	$(srcdir)/src/platform/osdep-*.c tools/mdoc2man.awk docs/dainemo.1
+	README COPYING VERSION examples/example_dainemo.conf \
+	$(srcdir)/src/platform/osdep-*.c tools/mdoc2man.awk docs/dainemo.1 \
+	src/window/pane-indicator.c3
 dist_EXTRA_dainemo_SOURCES = $(srcdir)/src/compat/*.[ch]
 
 # Preprocessor flags.
@@ -20,7 +21,7 @@ AM_CPPFLAGS += -DTMUX_SOCK='"@TMUX_SOCK@"'
 endif
 
 # Additional object files.
-LDADD = $(LIBOBJS)
+LDADD = $(LIBOBJS) pane_indicator.o
 
 # Set flags for gcc.
 if IS_GCC
@@ -312,6 +313,10 @@ fuzz_session_cmds_fuzzer_LDADD = $(LDADD) $(dainemo_OBJECTS)
 fuzz_copy_mode_fuzzer_LDFLAGS = $(FUZZING_LIBS)
 fuzz_copy_mode_fuzzer_LDADD = $(LDADD) $(dainemo_OBJECTS)
 endif
+
+# C3 components are linked by the C compiler with the rest of the program.
+pane_indicator.o: $(srcdir)/src/window/pane-indicator.c3 Makefile
+	$(AM_V_GEN)$(C3C) compile-only --obj-out . --use-stdlib=no --reloc=pic $(C3FLAGS) "$(srcdir)/src/window/pane-indicator.c3"
 
 # Install dainemo.1 in the right format.
 install-exec-hook:

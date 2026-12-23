@@ -51,6 +51,10 @@ AC_PROG_INSTALL
 AC_PROG_YACC
 PKG_PROG_PKG_CONFIG
 AC_USE_SYSTEM_EXTENSIONS
+AC_ARG_VAR([C3C], [C3 compiler command])
+AC_ARG_VAR([C3FLAGS], [C3 compiler flags])
+AC_PATH_PROG([C3C], [c3c])
+AS_IF([test -z "$C3C"], [AC_MSG_ERROR([c3c is required to build Dainemo])])
 
 # Default dainemo.conf goes in /etc not ${prefix}/etc.
 test "$sysconfdir" = '${prefix}/etc' && sysconfdir=/etc
