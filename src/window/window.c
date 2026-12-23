@@ -33,6 +33,7 @@
 #include <unistd.h>
 
 #include "tmux.h"
+#include "../flash/flash.h"
 
 /*
  * Each window is attached to a number of panes, each of which is a pty. This
@@ -2027,6 +2028,8 @@ window_pane_set_mode(
 	int kill;
 
 	wme = TAILQ_FIRST(&wp->modes);
+	if (wme != NULL && window_copy_flash_cancel(wme))
+		wme = TAILQ_FIRST(&wp->modes);
 	if (wme != NULL) {
 		if (wme->mode == mode)
 			return (1);

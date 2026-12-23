@@ -39,7 +39,7 @@ fn void draw_normal(
 	uint y
 ) @export("pane_indicator_draw_normal")
 {
-	const LABEL = "Dainemo";
+	const LABEL = " Dainemo ";
 	uint length = (uint)LABEL.len;
 	if (pane_width < length) return;
 

@@ -25,6 +25,7 @@
 #include <time.h>
 
 #include "tmux.h"
+#include "../flash/flash.h"
 
 struct window_copy_mode_data;
 
@@ -415,6 +416,16 @@ struct window_copy_cmd_state {
  * of output-lines from a command, it points at a newly-allocated screen
  * structure (which is deallocated when the mode ends).
  */
+struct window_copy_flash {
+	struct window_mode_entry *wme;
+	struct client *client;
+	int opened;
+	char *query;
+	struct flash_view view;
+	struct flash_results results;
+	const struct flash_match *target;
+};
+
 struct window_copy_mode_data {
 	struct screen screen;
 
@@ -462,6 +473,7 @@ struct window_copy_mode_data {
 	int scroll_exit;   /* exit on scroll to end? */
 	int hide_position; /* hide position marker */
 	int line_numbers;  /* 0 off, 1 from option, 2 default */
+	struct window_copy_flash *flash;
 
 	enum {
 		SEL_CHAR, /* select one char at a time */
@@ -874,6 +886,10 @@ window_copy_free(struct window_mode_entry *wme)
 {
 	struct window_copy_mode_data *data = wme->data;
 
+	if (data->flash != NULL) {
+		data->flash->wme = NULL;
+		status_prompt_clear(data->flash->client);
+	}
 	evtimer_del(&data->dragtimer);
 	evtimer_del(&data->refresh_timer);
 
@@ -1459,6 +1475,8 @@ window_copy_resize(struct window_mode_entry *wme, u_int sx, u_int sy)
 	int reflow;
 
 	if (screen_size_x(s) == sx && screen_size_y(s) == sy)
+		return;
+	if (window_copy_flash_cancel(wme))
 		return;
 
 	screen_resize(s, sx, sy, 0);
@@ -3634,8 +3652,8 @@ window_copy_refresh_timer(__unused int fd, __unused short events, void *arg)
 	 * Skip the refresh while a selection is being made, otherwise it would
 	 * move; only follow new output if the cursor is still at the bottom.
 	 */
-	if ((wp->flags & PANE_UNSEENCHANGES) && data->screen.sel == NULL &&
-	    data->cursordrag == CURSORDRAG_NONE) {
+	if ((wp->flags & PANE_UNSEENCHANGES) && data->flash == NULL &&
+	    data->screen.sel == NULL && data->cursordrag == CURSORDRAG_NONE) {
 		follow =
 			(data->oy == 0 &&
 			 data->cy == screen_size_y(&data->screen) - 1);
@@ -4454,6 +4472,10 @@ window_copy_command(
 			}
 			if (cs.wargs == NULL)
 				break;
+			if (window_copy_flash_cancel(wme)) {
+				args_free(cs.wargs);
+				return;
+			}
 
 			clear = window_copy_cmd_table[i].clear;
 			action = window_copy_cmd_table[i].f(&cs);
@@ -4531,6 +4553,243 @@ window_copy_scroll_to(
 		window_pane_scrollbar_show(wme->wp, 1);
 	if (!no_redraw)
 		window_copy_redraw_screen(wme);
+}
+
+static int
+window_copy_flash_line_art(const struct grid_cell *gc)
+{
+	u_int offset = 0;
+	int wc;
+
+	if (gc->attr & GRID_ATTR_CHARSET)
+		return (1);
+	return (gc->data.size >= 3 &&
+		utf8_next_codepoint(&gc->data, &offset, &wc) == UTF8_DONE &&
+		wc >= 0x2500 && wc <= 0x259f);
+}
+
+/* Expose terminal cell bytes without duplicating grid layout in C3. */
+int
+flash_grid_cell(struct grid *gd, u_int x, u_int y, char *bytes, u_int *width)
+{
+	struct grid_cell gc;
+
+	grid_get_cell(gd, x, y, &gc);
+	*width = gc.data.width;
+	if (gc.flags & GRID_FLAG_PADDING) {
+		*width = 0;
+		return (0);
+	}
+	if (gc.flags & GRID_FLAG_TAB)
+		return (0);
+	if (window_copy_flash_line_art(&gc))
+		return (-1);
+	memcpy(bytes, gc.data.data, gc.data.size);
+	return (gc.data.size);
+}
+
+static struct flash_view
+window_copy_flash_view(struct window_mode_entry *wme, struct client *c)
+{
+	struct window_copy_mode_data *data = wme->data;
+	struct window_pane *wp = wme->wp;
+	struct flash_view view;
+	u_int ox, oy, sx, sy, left, right, top, bottom, base_y;
+
+	tty_window_offset(&c->tty, &ox, &oy, &sx, &sy);
+	/* With status disabled the prompt covers one physical screen row. */
+	if (status_line_size(c) == 0 && sy != 0) {
+		if (options_get_number(
+			    c->session->options, "status-position"
+		    ) == 0) {
+			oy++;
+			sy--;
+		} else if (sy == c->tty.sy)
+			sy--;
+	}
+	left = wp->xoff + data->line_width;
+	if (left < ox)
+		left = ox;
+	right = wp->xoff + screen_size_x(&data->screen);
+	if (right > ox + sx)
+		right = ox + sx;
+	top = wp->yoff > oy ? wp->yoff : oy;
+	bottom = wp->yoff + screen_size_y(&data->screen);
+	if (bottom > oy + sy)
+		bottom = oy + sy;
+	base_y = screen_hsize(data->backing) - data->oy;
+	view.x = data->ox + left - wp->xoff - data->line_width;
+	view.y = base_y + top - wp->yoff;
+	view.width = right > left ? right - left : 0;
+	view.height = bottom > top ? bottom - top : 0;
+	view.cursor_x = data->cx;
+	view.cursor_y = base_y + data->cy;
+	return (view);
+}
+
+static void
+window_copy_flash_free(void *arg)
+{
+	struct window_copy_flash *flash = arg;
+	struct window_mode_entry *wme = flash->wme;
+	struct window_copy_mode_data *data;
+	struct window_pane *wp;
+
+	if (wme != NULL) {
+		data = wme->data;
+		wp = wme->wp;
+		data->flash = NULL;
+		if (TAILQ_FIRST(&wp->modes) == wme) {
+			wp->flags |= PANE_REDRAW;
+			if (flash->target != NULL)
+				window_copy_scroll_to(
+					wme, flash->target->x, flash->target->y,
+					0
+				);
+			else if (flash->opened)
+				window_pane_reset_mode(wp);
+			else
+				window_copy_redraw_screen(wme);
+		}
+	}
+	free(flash->query);
+	free(flash);
+}
+
+/* Return true if closing Flash also exited its temporary copy mode. */
+int
+window_copy_flash_cancel(struct window_mode_entry *wme)
+{
+	struct window_copy_mode_data *data = wme->data;
+	int opened;
+
+	if (wme->mode != &window_copy_mode || data->flash == NULL)
+		return (0);
+	opened = data->flash->opened;
+	status_prompt_clear(data->flash->client);
+	return (opened);
+}
+
+static enum prompt_result
+window_copy_flash_input(
+	struct client *c,
+	void *arg,
+	const char *input,
+	enum prompt_key_result key
+)
+{
+	struct window_copy_flash *flash = arg;
+	struct window_mode_entry *wme = flash->wme;
+	struct window_copy_mode_data *data = wme->data;
+	struct flash_results *results = &flash->results;
+	const struct flash_match *match;
+	struct flash_view view;
+	size_t length;
+	u_int i;
+
+	if (input == NULL || c->session == NULL ||
+	    c->session->curw->window != wme->wp->window ||
+	    TAILQ_FIRST(&wme->wp->modes) != wme)
+		return (PROMPT_CLOSE);
+	view = window_copy_flash_view(wme, c);
+	if (view.x != flash->view.x || view.y != flash->view.y ||
+	    view.width != flash->view.width ||
+	    view.height != flash->view.height ||
+	    view.cursor_x != flash->view.cursor_x ||
+	    view.cursor_y != flash->view.cursor_y)
+		return (PROMPT_CLOSE);
+	if (key == PROMPT_KEY_CLOSE) {
+		if (!results->found)
+			return (PROMPT_CONTINUE);
+		flash->target = &results->next;
+		return (PROMPT_CLOSE);
+	}
+	if (key != PROMPT_KEY_HANDLED || *input != '=')
+		return (PROMPT_CONTINUE);
+	input++; /* Incremental prompts prefix edits with '='. */
+	if (strcmp(input, flash->query) == 0)
+		return (PROMPT_CONTINUE);
+	length = strlen(flash->query);
+	if (strlen(input) == length + 1 &&
+	    strncmp(flash->query, input, length) == 0) {
+		for (i = 0; i < results->count; i++) {
+			match = &results->labels[i];
+			if (match->label == (u_char)input[length]) {
+				flash->target = match;
+				return (PROMPT_CLOSE);
+			}
+		}
+	}
+	free(flash->query);
+	flash->query = xstrdup(input);
+	flash_search(data->backing->grid, &flash->view, input, results);
+	wme->wp->flags |= PANE_REDRAW;
+	window_copy_redraw_screen(wme);
+	return (PROMPT_CONTINUE);
+}
+
+int
+window_copy_flash_start(struct window_pane *wp, struct client *c, int opened)
+{
+	struct window_mode_entry *wme = TAILQ_FIRST(&wp->modes);
+	struct window_copy_mode_data *data = wme->data;
+	struct window_copy_flash *flash;
+
+	if (data->flash != NULL)
+		return (-1);
+	flash = data->flash = xcalloc(1, sizeof *flash);
+	flash->wme = wme;
+	flash->client = c;
+	flash->opened = opened;
+	flash->query = xstrdup("");
+	flash->view = window_copy_flash_view(wme, c);
+	status_prompt_set(
+		c, NULL, "Flash: ", "", window_copy_flash_input,
+		window_copy_flash_free, flash, PROMPT_INCREMENTAL,
+		PROMPT_TYPE_SEARCH
+	);
+	wp->flags |= PANE_REDRAW;
+	window_copy_redraw_screen(wme);
+	return (0);
+}
+
+static void
+window_copy_flash_draw(
+	struct window_mode_entry *wme,
+	struct screen_write_ctx *ctx,
+	u_int row,
+	const struct grid_cell *style
+)
+{
+	struct window_copy_mode_data *data = wme->data;
+	struct window_copy_flash *flash = data->flash;
+	const struct flash_match *match;
+	struct grid_cell gc;
+	u_int i, x, width, y = screen_hsize(data->backing) - data->oy + row;
+	u_int right =
+		data->ox + screen_size_x(&data->screen) - data->line_width;
+
+	if (flash == NULL)
+		return;
+	for (i = 0; i < flash->results.count; i++) {
+		match = &flash->results.labels[i];
+		if (match->y != y || match->label_x < data->ox ||
+		    match->label_x >= right)
+			continue;
+		x = data->line_width + match->label_x - data->ox;
+		grid_get_cell(
+			data->backing->grid, match->label_x, match->y, &gc
+		);
+		width = gc.data.width;
+		if (width > right - match->label_x)
+			continue;
+		screen_write_cursormove(ctx, x, row, 0);
+		screen_write_putc(ctx, style, match->label);
+		/* The label replaces the whole glyph if it rests on a wide
+		 * cell. */
+		for (x = 1; x < width; x++)
+			screen_write_putc(ctx, style, ' ');
+	}
 }
 
 static int
@@ -5983,8 +6242,12 @@ window_copy_write_one(
 {
 	struct window_copy_mode_data *data = wme->data;
 	struct grid *gd = data->backing->grid;
+	const struct flash_view *view =
+		data->flash != NULL ? &data->flash->view : NULL;
 	struct grid_cell gc;
 	u_int fx, end = data->ox + nx, x, i, width;
+	int backdrop =
+		(view != NULL && fy >= view->y && fy - view->y < view->height);
 
 	screen_write_cursormove(ctx, px, py, 0);
 	for (fx = data->ox; fx < end; fx++) {
@@ -6002,9 +6265,16 @@ window_copy_write_one(
 				continue;
 			}
 #endif
-			window_copy_update_style(
-				wme, fx, fy, &gc, mgc, cgc, mkgc, clgc
-			);
+			if (!backdrop || fx < view->x ||
+			    fx - view->x >= view->width)
+				window_copy_update_style(
+					wme, fx, fy, &gc, mgc, cgc, mkgc, clgc
+				);
+			else if (!window_copy_flash_line_art(&gc)) {
+				gc.fg = COLOUR_FLAG_256 | 8;
+				gc.attr &= ~GRID_ATTR_REVERSE;
+				gc.flags |= GRID_FLAG_NOPALETTE;
+			}
 			if (gc.flags & GRID_FLAG_PADDING) {
 				if (ctx->s->cy == py && ctx->s->cx <= x) {
 					gc.flags &= ~GRID_FLAG_PADDING;
@@ -6326,6 +6596,7 @@ window_copy_write_line(
 		screen_write_cursormove(ctx, sx - 1, py, 0);
 		screen_write_putc(ctx, &grid_default_cell, '$');
 	}
+	window_copy_flash_draw(wme, ctx, py, &cgc);
 
 #ifdef ENABLE_IMAGES
 	ctx->flags = flags;

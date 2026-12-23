@@ -1,12 +1,12 @@
 # Obvious program stuff.
 bin_PROGRAMS = dainemo
-CLEANFILES = dainemo.1.mdoc dainemo.1.man src/commands/cmd-parse.c pane_indicator.o
+CLEANFILES = dainemo.1.mdoc dainemo.1.man src/commands/cmd-parse.c pane_indicator.o flash.o
 
 # Distribution tarball options.
 EXTRA_DIST = \
 	README.md COPYING.md TODO.md VERSION examples/example_dainemo.conf \
 	$(srcdir)/src/platform/osdep-*.c tools/mdoc2man.awk docs/dainemo.1 \
-	src/window/pane-indicator.c3
+	src/window/pane-indicator.c3 src/flash/flash.c3
 dist_EXTRA_dainemo_SOURCES = $(srcdir)/src/compat/*.[ch]
 
 # Preprocessor flags.
@@ -21,7 +21,7 @@ AM_CPPFLAGS += -DTMUX_SOCK='"@TMUX_SOCK@"'
 endif
 
 # Additional object files.
-LDADD = $(LIBOBJS) pane_indicator.o
+LDADD = $(LIBOBJS) pane_indicator.o flash.o
 
 # Set flags for gcc.
 if IS_GCC
@@ -114,6 +114,7 @@ dist_dainemo_SOURCES = \
 	src/commands/cmd-display-menu.c \
 	src/commands/cmd-display-message.c \
 	src/commands/cmd-find-window.c \
+	src/commands/cmd-flash.c \
 	src/commands/cmd-find.c \
 	src/commands/cmd-if-shell.c \
 	src/commands/cmd-join-pane.c \
@@ -234,6 +235,7 @@ dist_dainemo_SOURCES = \
 	src/window/window-client.c \
 	src/window/window-clock.c \
 	src/window/window-copy.c \
+	src/flash/flash.h \
 	src/window/window-customize.c \
 	src/window/window-panes.c \
 	src/window/window-switch.c \
@@ -317,6 +319,9 @@ endif
 # C3 components are linked by the C compiler with the rest of the program.
 pane_indicator.o: $(srcdir)/src/window/pane-indicator.c3 Makefile
 	$(AM_V_GEN)$(C3C) compile-only --obj-out . --use-stdlib=no --reloc=pic $(C3FLAGS) "$(srcdir)/src/window/pane-indicator.c3"
+
+flash.o: $(srcdir)/src/flash/flash.c3 Makefile
+	$(AM_V_GEN)$(C3C) compile-only --obj-out . --use-stdlib=no --reloc=pic $(C3FLAGS) "$(srcdir)/src/flash/flash.c3"
 
 # Install dainemo.1 in the right format.
 install-exec-hook:

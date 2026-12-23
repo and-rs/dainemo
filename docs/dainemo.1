@@ -2790,6 +2790,24 @@ bind PageDown copy\-mode \-ed
 .Pp
 .Fl k
 kills the pane when the mode is exited.
+.It Xo Ic flash
+.Op Fl t Ar target\-pane
+.Xc
+Search the visible text of an attached pane and label matches as you type.
+Press a label to jump to that match, or Enter to jump to the next match,
+wrapping at the end of the visible text.
+The jump leaves the pane in copy mode and extends an active selection.
+Escape cancels the search and returns to the previous view.
+.Pp
+For example, to bind Flash to prefix followed by
+.Ql M-f
+and to
+.Ql M-f
+in vi copy mode:
+.Bd -literal -offset indent
+bind M-f flash
+bind -T copy-mode-vi M-f flash
+.Ed
 .El
 .Pp
 A number of preset arrangements of panes are available, these are called
