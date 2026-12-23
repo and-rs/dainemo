@@ -4,7 +4,7 @@ CLEANFILES = dainemo.1.mdoc dainemo.1.man src/commands/cmd-parse.c pane_indicato
 
 # Distribution tarball options.
 EXTRA_DIST = \
-	README COPYING VERSION examples/example_dainemo.conf \
+	README.md COPYING.md TODO.md VERSION examples/example_dainemo.conf \
 	$(srcdir)/src/platform/osdep-*.c tools/mdoc2man.awk docs/dainemo.1 \
 	src/window/pane-indicator.c3
 dist_EXTRA_dainemo_SOURCES = $(srcdir)/src/compat/*.[ch]

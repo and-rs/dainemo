@@ -9,7 +9,6 @@
 .dirstamp
 .serena/
 .treefmt-cache/
-.zig-cache/
 AGENTS.md
 Makefile
 Makefile.in
@@ -27,7 +26,6 @@ fuzz/*-fuzzer
 bench/logs/
 regress/logs/
 tags
-zig-out/
 dainemo
 dainemo.1.*
 dainemo-*.tar.gz

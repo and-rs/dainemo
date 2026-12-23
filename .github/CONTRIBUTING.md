@@ -6,7 +6,6 @@ With Nix and Just installed, recipes enter the locked Nix development shell auto
 just build
 just test
 just check
-just flash-test
 ~~~
 
 The build requires the C3 compiler (`c3c`). The dev shell provides the pinned
@@ -16,14 +15,11 @@ Use `nix develop` to enter the shell interactively, for example to run
 `lefthook install` and enable the local pre-commit hook. The hook checks staged
 files without rewriting your working tree. If it fails, run `just fmt` and
 stage the intended formatting changes. `nix fmt` is also available on its own.
-The formatters cover C, C3, Nix, Python, shell, and Zig sources.
+The formatters cover C, C3, Nix, Python, and shell sources.
 The yacc grammar, standalone Perl and awk tools, and regression fixtures
 without source extensions are outside treefmt's coverage.
 Nix supplies `c3ls` on x86-64 and ARM64 Linux and ARM64 macOS. On other
 systems, install `c3ls` separately to format C3 files.
-
-`just flash-test` runs the Flash snapshot suite against the local Dainemo binary;
-pass the Flash checkout path if it is not next to this repository.
 
 `just bump [patch|minor|major]` commits a version change on `master`. `just release`
 requires a clean `master`, then atomically pushes the branch and its
@@ -46,8 +42,7 @@ Before opening an issue, please ensure that:
 - Your question or issue is not covered [in the
   manual](https://github.com/and-rs/dainemo/blob/master/docs/dainemo.1) (run `man dainemo`).
 
-- Your problem is not mentioned in [the CHANGES
-  file](https://raw.githubusercontent.com/and-rs/dainemo/master/CHANGES).
+- Your problem is not mentioned in the [release notes](https://github.com/and-rs/dainemo/releases).
 
 - Nobody else has opened the same issue recently.
 

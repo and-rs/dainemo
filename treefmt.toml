@@ -6,8 +6,6 @@ excludes = [
 	"Makefile.in",
 	"configure",
 	"src/commands/cmd-parse.c",
-	".zig-cache/**",
-	"zig-out/**",
 ]
 
 [formatter.c]
@@ -33,8 +31,3 @@ includes = ["*.py"]
 command = "shfmt"
 options = ["-w"]
 includes = ["*.sh", "bench/*.inc", "regress/*.inc"]
-
-[formatter.zig]
-command = "zig"
-options = ["fmt"]
-includes = ["*.zig"]

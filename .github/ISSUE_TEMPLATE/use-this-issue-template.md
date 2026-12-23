@@ -12,8 +12,8 @@ assignees: ''
 Please read https://github.com/and-rs/dainemo/blob/master/.github/CONTRIBUTING.md
 before opening an issue.
 
-If you have upgraded, make sure your issue is not covered in the CHANGES file
-for your version: https://raw.githubusercontent.com/and-rs/dainemo/master/CHANGES
+If you have upgraded, check the [release notes](https://github.com/and-rs/dainemo/releases)
+for your version before reporting an issue.
 
 Describe the problem and the steps to reproduce. Add a minimal Dainemo config if
 necessary. Screenshots can be helpful, but no more than one or two.

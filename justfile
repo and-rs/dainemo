@@ -24,9 +24,6 @@ fmt-check: (_in-dev-shell "_fmt-check")
 
 dist: (_in-dev-shell "_dist")
 
-# Run Flash's snapshot suite against this Dainemo binary via a temporary `tmux` shim.
-flash-test flash_dir="../flash.tmux": (_in-dev-shell "_flash-test" flash_dir)
-
 # Bump VERSION and commit it locally (patch, minor, or major).
 bump part="patch": (_in-dev-shell "_bump" part)
 
@@ -65,18 +62,6 @@ _fmt-check:
 
 _dist: _build
     {{make}} -C "{{build_dir}}" dist
-
-[positional-arguments]
-_flash-test flash_dir: _build
-    #!/usr/bin/env sh
-    set -eu
-    repo_dir=$(git rev-parse --show-toplevel)
-    flash_dir=$(CDPATH= cd -- "$1" && pwd)
-    shim_dir=$(mktemp -d)
-    trap 'rm -rf "$shim_dir"' EXIT
-    ln -s "$repo_dir/dainemo" "$shim_dir/tmux"
-    cd "$flash_dir"
-    PATH="$shim_dir:$PATH" just snapshot-test
 
 [positional-arguments]
 _bump part:

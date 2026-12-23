@@ -38,7 +38,6 @@
           nixfmt
           ruff
           shfmt
-          zig_0_16
         ])
         ++ pkgs.lib.optional (hasC3ls system) (c3ls system pkgs);
     in
@@ -90,7 +89,7 @@
               ++ formatPackages system pkgs;
 
             shellHook = ''
-              echo "dainemo: Zig $(zig version); C3 $(c3c --version | head -1)"
+              c3c --version | head -1
             '';
           };
         }
