@@ -24,22 +24,19 @@ INNER="$TEST_TMUX -LtestI$$ -f/dev/null"
 OUTER="$TEST_TMUX -LtestO$$ -f/dev/null"
 CAPTURE=$DIR/capture
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$OUTER kill-server 2>/dev/null
 	$INNER kill-server 2>/dev/null
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
 
-wait_for_marker()
-{
+wait_for_marker() {
 	marker=$1
 	i=0
 	while [ "$i" -lt 50 ]; do
@@ -75,7 +72,7 @@ sleep 100;
 PERL
 
 $INNER new-session -d -s inner -x 40 -y 20 \
-    "TRIGGER='$DIR/trigger' perl '$DIR/emitter.pl'" || exit 1
+	"TRIGGER='$DIR/trigger' perl '$DIR/emitter.pl'" || exit 1
 $INNER set -g window-size manual || exit 1
 $INNER set -g status 2 || exit 1
 $INNER set -g status-position top || exit 1

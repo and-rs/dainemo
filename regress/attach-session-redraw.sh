@@ -18,14 +18,12 @@ OUTER="$TEST_TMUX -Lattach-redraw-outer-$$ -f/dev/null"
 BEFORE=$DIR/before
 AFTER=$DIR/after
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$OUTER kill-server 2>/dev/null
 	$INNER kill-server 2>/dev/null
 	rm -rf "$DIR"
@@ -33,7 +31,7 @@ cleanup()
 trap cleanup 0 1 15
 
 LEFT=$($INNER new-session -dPF '#{pane_id}' -s inner -x 40 -y 8 \
-    "printf 'LEFT'; exec sleep 100") || exit 1
+	"printf 'LEFT'; exec sleep 100") || exit 1
 $INNER set-option -g status off || exit 1
 $INNER set-option -g window-size manual || exit 1
 $INNER set-option -g default-terminal screen || exit 1
@@ -47,8 +45,8 @@ $OUTER set-option -g status off || exit 1
 $OUTER set-option -g window-size manual || exit 1
 $OUTER set-option -g default-terminal screen || exit 1
 $OUTER respawn-pane -k -t outer:0.0 \
-    "$TEST_TMUX -Lattach-redraw-inner-$$ -f/dev/null attach-session -t inner" ||
-    exit 1
+	"$TEST_TMUX -Lattach-redraw-inner-$$ -f/dev/null attach-session -t inner" ||
+	exit 1
 
 wait_for_clients 1 $INNER || fail "inner client did not attach"
 CLIENT=$($INNER list-clients -F '#{client_name}') || exit 1
@@ -56,7 +54,7 @@ sleep 1
 $OUTER send-keys -t outer:0.0 x || exit 1
 sleep 1
 [ "$($INNER display-message -p -t inner '#{pane_id}')" = "$LEFT" ] ||
-    fail "attach-session did not select the target pane"
+	fail "attach-session did not select the target pane"
 $OUTER capture-pane -pe -t outer:0.0 >"$BEFORE" || exit 1
 
 # A forced redraw produces the correct scene. It must be identical to the
@@ -65,6 +63,6 @@ $INNER refresh-client -t "$CLIENT" || exit 1
 sleep 1
 $OUTER capture-pane -pe -t outer:0.0 >"$AFTER" || exit 1
 cmp -s "$BEFORE" "$AFTER" ||
-    fail "attach-session left stale active/inactive pane styles"
+	fail "attach-session left stale active/inactive pane styles"
 
 exit 0

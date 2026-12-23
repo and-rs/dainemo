@@ -13,37 +13,33 @@ INNER="$TEST_TMUX -Lresize-inner-$$ -f/dev/null"
 OUTER="$TEST_TMUX -Lresize-outer-$$ -f/dev/null"
 
 # Stop both servers after each test run.
-cleanup()
-{
+cleanup() {
 	$OUTER kill-server >/dev/null 2>&1
 	$INNER kill-server >/dev/null 2>&1
 }
 trap cleanup 0 1 15
 
 # Report the failing drag and its geometry.
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
 # Send a mouse event, then wait until the client has processed it.
-mouse()
-{
+mouse() {
 	$INNER set -g @mouse-ready '' || exit 1
 	sequence=$(printf '\033[<%s;%s;%s%s\033[24~' \
-	    "$1" "$(($2 + 1))" "$(($3 + 1))" "$4")
+		"$1" "$(($2 + 1))" "$(($3 + 1))" "$4")
 	$OUTER send-keys -t outer:0.0 -l "$sequence" || exit 1
 	wait_for_output done $INNER show -gv @mouse-ready || exit 1
 }
 
 # Reset the pane and find its border coordinates in window cells.
-reset_pane()
-{
+reset_pane() {
 	$INNER resize-pane -t "$FLOAT" -x 22 -y 10 || exit 1
 	$INNER move-pane -t "$FLOAT" -X "${1:-30}" -Y "${2:-10}" || exit 1
 	set -- $($INNER display -p -t "$FLOAT" \
-	    '#{pane_left} #{pane_top} #{pane_width} #{pane_height}')
+		'#{pane_left} #{pane_top} #{pane_width} #{pane_height}')
 	start_left=$1
 	start_top=$2
 	start_width=$3
@@ -59,14 +55,13 @@ reset_pane()
 }
 
 # Check both the size and position after a completed drag.
-check_geometry()
-{
+check_geometry() {
 	actual=$($INNER display -p -t "$FLOAT" \
-	    '#{pane_left} #{pane_top} #{pane_width} #{pane_height}')
+		'#{pane_left} #{pane_top} #{pane_width} #{pane_height}')
 	expected="$((start_left + $2)) $((start_top + $3))"
 	expected="$expected $((start_width + $4)) $((start_height + $5))"
 	[ "$actual" = "$expected" ] ||
-	    fail "$scrollbar $1: got $actual, expected $expected"
+		fail "$scrollbar $1: got $actual, expected $expected"
 }
 
 $INNER new-session -d -s inner -x 100 -y 40 'sleep 1000' || exit 1
@@ -78,7 +73,7 @@ $INNER set -g pane-scrollbars-style 'width=3,pad=1' || exit 1
 $INNER bind -n F12 set -g @mouse-ready done || exit 1
 # Leave room for the close button even on hosts with a long name.
 FLOAT=$($INNER new-pane -d -PF '#{pane_id}' -T test -x 20 -y 8 -X 30 -Y 10 \
-    'sleep 1000') || exit 1
+	'sleep 1000') || exit 1
 $OUTER new-session -d -s outer -x 100 -y 40 'sleep 1000' || exit 1
 $OUTER set -g status off || exit 1
 $OUTER respawn-pane -k -t outer:0.0 "$INNER attach -t inner" || exit 1
@@ -159,7 +154,7 @@ $INNER set -g pane-border-status top || exit 1
 $INNER bind -n MouseDown1Control9 set -g @close-button done || exit 1
 reset_pane
 wait_for_text '[x]' $OUTER capture-pane -p -t outer:0.0 -S "$top" -E "$top" ||
-    fail 'close button missing from floating pane border'
+	fail 'close button missing from floating pane border'
 mouse 0 "$((right - 1))" "$top" M
 wait_for_output done $INNER show -gv @close-button || exit 1
 mouse 32 "$((right + 1))" "$((top + 2))" M
@@ -175,13 +170,25 @@ CLIENT=$($INNER list-clients -F '#{client_name}') || exit 1
 $INNER refresh-client -t "$CLIENT" -U 500 || exit 1
 $INNER refresh-client -t "$CLIENT" -D 390 || exit 1
 wait_for_output 390 $INNER display -p -c "$CLIENT" \
-    '#{window_offset_y}' || exit 1
+	'#{window_offset_y}' || exit 1
 for part in bottom top-left top; do
 	reset_pane 8 400
 	case "$part" in
-	bottom) x=$((left + 8)); y=$bottom; set -- 0 0 0 2 ;;
-	top-left) x=$left; y=$top; set -- 2 2 -2 -2 ;;
-	top) x=$((left + 8)); y=$top; set -- 2 2 0 0 ;;
+	bottom)
+		x=$((left + 8))
+		y=$bottom
+		set -- 0 0 0 2
+		;;
+	top-left)
+		x=$left
+		y=$top
+		set -- 2 2 -2 -2
+		;;
+	top)
+		x=$((left + 8))
+		y=$top
+		set -- 2 2 0 0
+		;;
 	esac
 	y=$((y - 390))
 	mouse 0 "$x" "$y" M
@@ -197,7 +204,7 @@ $INNER set -g side-status-width 3 || exit 1
 $INNER resize-window -x 500 || exit 1
 $INNER refresh-client -t "$CLIENT" -R 390 || exit 1
 wait_for_output 390 $INNER display -p -c "$CLIENT" \
-    '#{window_offset_x}' || exit 1
+	'#{window_offset_x}' || exit 1
 reset_pane 400 400
 x=$((right - 390))
 y=$((top + 3 - 390))

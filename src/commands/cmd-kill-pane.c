@@ -26,33 +26,32 @@
  * Kill pane.
  */
 
-static enum cmd_retval	cmd_kill_pane_exec(struct cmd *, struct cmdq_item *);
-static enum cmd_retval	cmd_kill_pane_all(struct cmdq_item *, const char *);
-static int		cmd_kill_pane_filter(struct cmdq_item *,
-			    struct session *, struct winlink *,
-			    struct window_pane *, const char *);
+static enum cmd_retval cmd_kill_pane_exec(struct cmd *, struct cmdq_item *);
+static enum cmd_retval cmd_kill_pane_all(struct cmdq_item *, const char *);
+static int cmd_kill_pane_filter(struct cmdq_item *, struct session *,
+				struct winlink *, struct window_pane *,
+				const char *);
 
 const struct cmd_entry cmd_kill_pane_entry = {
-	.name = "kill-pane",
-	.description = "Destroy one or more panes.",
-	.alias = "killp",
+    .name = "kill-pane",
+    .description = "Destroy one or more panes.",
+    .alias = "killp",
 
-	.args = { "af:t:", 0, 0, NULL },
-	.usage = "[-a] [-f filter] " CMD_TARGET_PANE_USAGE,
+    .args = {"af:t:", 0, 0, NULL},
+    .usage = "[-a] [-f filter] " CMD_TARGET_PANE_USAGE,
 
-	.target = { 't', CMD_FIND_PANE, 0 },
+    .target = {'t', CMD_FIND_PANE, 0},
 
-	.flags = CMD_AFTERHOOK,
-	.exec = cmd_kill_pane_exec
-};
+    .flags = CMD_AFTERHOOK,
+    .exec = cmd_kill_pane_exec};
 
 static enum cmd_retval
 cmd_kill_pane_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		*args = cmd_get_args(self);
-	struct cmd_find_state	*target = cmdq_get_target(item);
-	struct window_pane	*wp = target->wp;
-	const char		*filter = args_get(args, 'f');
+	struct args	      *args = cmd_get_args(self);
+	struct cmd_find_state *target = cmdq_get_target(item);
+	struct window_pane    *wp = target->wp;
+	const char	      *filter = args_get(args, 'f');
 
 	if (filter != NULL && !args_has(args, 'a')) {
 		cmdq_error(item, "-f only valid with -a");
@@ -73,14 +72,15 @@ cmd_kill_pane_exec(struct cmd *self, struct cmdq_item *item)
 static enum cmd_retval
 cmd_kill_pane_all(struct cmdq_item *item, const char *filter)
 {
-	struct cmd_find_state	*target = cmdq_get_target(item);
-	struct session		*s = target->s;
-	struct winlink		*wl = target->wl;
-	struct window_pane	*wp = target->wp;
-	struct window_pane	*loopwp, *tmpwp;
+	struct cmd_find_state *target = cmdq_get_target(item);
+	struct session	      *s = target->s;
+	struct winlink	      *wl = target->wl;
+	struct window_pane    *wp = target->wp;
+	struct window_pane    *loopwp, *tmpwp;
 
 	server_unzoom_window(wl->window);
-	TAILQ_FOREACH_SAFE(loopwp, &wl->window->panes, entry, tmpwp) {
+	TAILQ_FOREACH_SAFE(loopwp, &wl->window->panes, entry, tmpwp)
+	{
 		if (loopwp == wp)
 			continue;
 		if (!cmd_kill_pane_filter(item, s, wl, loopwp, filter))
@@ -95,11 +95,12 @@ cmd_kill_pane_all(struct cmdq_item *item, const char *filter)
 
 static int
 cmd_kill_pane_filter(struct cmdq_item *item, struct session *s,
-    struct winlink *wl, struct window_pane *wp, const char *filter)
+		     struct winlink *wl, struct window_pane *wp,
+		     const char *filter)
 {
-	struct format_tree	*ft;
-	char			*expanded;
-	int			 flag;
+	struct format_tree *ft;
+	char		   *expanded;
+	int		    flag;
 
 	if (filter == NULL)
 		return (1);

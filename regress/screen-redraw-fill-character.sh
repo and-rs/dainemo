@@ -39,7 +39,7 @@ $TMUX2 set -g window-size manual || exit 1
 $TMUX2 setw fill-character '#{?is_inside,I,#{?is_outside,O,X}}' || exit 1
 $TMUX2 resizew -x28 -y8 || exit 1
 $TMUX2 new-pane -x12 -y4 -X8 -Y2 "sh -c 'printf FLOAT; exec sleep 100'" || exit 1
-tiled=$($TMUX2 list-panes -F '#{pane_floating_flag} #{pane_id}' | \
+tiled=$($TMUX2 list-panes -F '#{pane_floating_flag} #{pane_id}' |
 	awk '$1==0{print $2; exit}') || exit 1
 $TMUX2 kill-pane -t "$tiled" || exit 1
 
@@ -52,7 +52,7 @@ wait_until capture_has_text FLOAT "$TMP" $TMUX capturep -p ||
 	fail "floating pane did not appear"
 
 must_equal "$(sed -n '1p' $TMP | cut -c1-28)" \
-    "IIIIIIIIIIIIIIIIIIIIIIIIIIII"
+	"IIIIIIIIIIIIIIIIIIIIIIIIIIII"
 must_equal "$(sed -n '1p' $TMP | cut -c29-40)" "OOOOOOOOOOOO"
 must_equal "$(sed -n '9p' $TMP)" "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
 

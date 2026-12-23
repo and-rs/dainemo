@@ -27,8 +27,7 @@ HOLD2=
 CC1=
 CC2=
 
-cleanup()
-{
+cleanup() {
 	for pid in $HOLD1 $HOLD2 $CC1 $CC2; do
 		kill "$pid" 2>/dev/null
 		wait "$pid" 2>/dev/null
@@ -45,8 +44,7 @@ ESC=$(printf '\033')
 #
 # Expand $format with display-message and compare with $expected.  If $target
 # is given it is passed to display-message with -t.
-test_format()
-{
+test_format() {
 	fmt="$1"
 	exp="$2"
 	target="$3"
@@ -73,8 +71,7 @@ test_format()
 # through strftime(3), so a strftime specifier there must be doubled (%%H); in a
 # format_expand context a single specifier (%H) is applied directly to the
 # variable's time.
-test_expand()
-{
+test_expand() {
 	fmt="$1"
 	exp="$2"
 
@@ -92,8 +89,7 @@ test_expand()
 #
 # Check that the server is still responding (used after operations that could
 # in principle crash it, such as recursion and division by zero).
-assert_alive()
-{
+assert_alive() {
 	if [ "$($TMUX display-message -p alive)" != "alive" ]; then
 		echo "Server did not survive: $1"
 		exit 1
@@ -113,20 +109,19 @@ $TMUX new-session -d -s tf || exit 1
 $TMUX set -g @s 'abcdefghij' || exit 1
 $TMUX set -g @path '/usr/local/bin/foo' || exit 1
 $TMUX set -g @name 'window-name' || exit 1
-$TMUX set -g @greek 'αβγ' || exit 1   # 6 bytes, 3 columns wide
-$TMUX set -g @cjk '中文' || exit 1     # 6 bytes, 4 columns wide
+$TMUX set -g @greek 'αβγ' || exit 1 # 6 bytes, 3 columns wide
+$TMUX set -g @cjk '中文' || exit 1    # 6 bytes, 4 columns wide
 $TMUX set -g @host 'myhost' || exit 1
-$TMUX set -g @ts '1000000000' || exit 1  # 2001-09-09 01:46:40 UTC
-$TMUX set -g @sp 'a b$c' || exit 1     # shell-special characters for q:
-$TMUX set -g @hash 'a#b' || exit 1     # a "#" for q/e:
-$TMUX set -g @sq "a'b" || exit 1       # a single quote for q/s:
+$TMUX set -g @ts '1000000000' || exit 1 # 2001-09-09 01:46:40 UTC
+$TMUX set -g @sp 'a b$c' || exit 1      # shell-special characters for q:
+$TMUX set -g @hash 'a#b' || exit 1      # a "#" for q/e:
+$TMUX set -g @sq "a'b" || exit 1        # a single quote for q/s:
 $TMUX set -g @sub 'abABab' || exit 1
 $TMUX set -g @slash 'foo/bar foo/' || exit 1
 $TMUX set -g @nl "$(printf 'a\nb')" || exit 1
 $TMUX set -g @pad '  ab  ' || exit 1
 $TMUX set -g @ff 'foofoo' || exit 1
 q_s_nl=$(printf "'a\nb'")
-
 
 # --- Comparisons and matching --------------------------------------------
 
@@ -174,7 +169,6 @@ test_format "#{!!:}" "0"
 test_format "#{!!:0}" "0"
 test_format "#{!!:non-empty}" "1"
 
-
 # --- Quoting (q) ---------------------------------------------------------
 
 # q: escapes shell special characters with a backslash.
@@ -189,7 +183,6 @@ test_format "#{q/h:@hash}" 'a##b'
 # q/a quotes the value as a single shell argument.
 test_format "#{q/a:@sp}" '"a b\$c"'
 
-
 # --- Name existence (N) --------------------------------------------------
 
 # N/w is true if a window with the (expanded) name exists in the session, N/s
@@ -200,7 +193,6 @@ test_format "#{N/s:nosuchsession}" "0"
 test_format "#{N/w:knownwin}" "1" "main:"
 test_format "#{N/w:nosuchwindow}" "0" "main:"
 test_format "#{N:nosuchwindow}" "0" "main:"
-
 
 # --- Numeric operations (e) ----------------------------------------------
 
@@ -248,7 +240,6 @@ test_format "#{e|-|:-9223372036854775808,0}" "-9223372036854775808"
 test_format "#{e|/|f:5,0}" "inf"
 assert_alive "expressions with no integer value"
 
-
 # --- ASCII and repeat ----------------------------------------------------
 
 # a: numeric value to its ASCII character.
@@ -275,7 +266,6 @@ test_format "#{n:#{R:x,10000}}" "10000"
 test_format "#{R:x,10001}" ""
 # Fuzzy matching must not receive an enormous string from nested repeats.
 test_format "#{m/p:a,#{R:#{R:#{R:a,353},38},90}}" ""
-
 
 # --- Width, padding and truncation ---------------------------------------
 
@@ -321,12 +311,10 @@ test_format "#{w:@greek}" "3"
 test_format "#{n:@cjk}" "6"
 test_format "#{w:@cjk}" "4"
 
-
 # --- basename and dirname ------------------------------------------------
 
 test_format "#{b:@path}" "foo"
 test_format "#{d:@path}" "/usr/local/bin"
-
 
 # --- Time conversion -----------------------------------------------------
 
@@ -395,7 +383,6 @@ case "$diff" in
 	;;
 esac
 
-
 # --- Content search (C) --------------------------------------------------
 
 # Use a window running cat so the content is deterministic (no shell prompt).
@@ -408,7 +395,6 @@ test_format "#{C:Absent_String_999}" "0" "search:"
 test_format "#{C/r:Zebra_.*_42}" "1" "search:"
 test_format "#{C/i:zebra_marker_42}" "1" "search:"
 $TMUX kill-session -t search 2>/dev/null
-
 
 # --- Colour (c) ----------------------------------------------------------
 
@@ -424,7 +410,6 @@ test_format "#{c/b:colour4}" "${ESC}[48;5;4m"
 test_format "#{c/f:none}" "${ESC}[0m"
 test_format "#{c:notacolour}" ""
 test_format "#{c/f:notacolour}" ""
-
 
 # --- Nesting and limits --------------------------------------------------
 
@@ -447,7 +432,6 @@ $TMUX set @rec '#{E:@rec}'
 $TMUX display-message -p '#{E:@rec}' >/dev/null 2>&1
 assert_alive "recursive expansion"
 
-
 # --- Missing, malformed and limit inputs ---------------------------------
 
 # An undefined variable expands to empty; modifiers on it behave sensibly.
@@ -457,12 +441,12 @@ test_format "#{b:@undefined}" ""
 test_format "#{n:@undefined}" "0"
 
 # Malformed numeric expressions expand to empty rather than erroring out.
-test_format "#{e|+|:notanumber,2}" ""     # invalid left operand
-test_format "#{e|+|:2,notanumber}" ""     # invalid right operand
-test_format "#{e|badop|:1,2}" ""          # unknown operator
-test_format "#{e|+|f|x:1,2}" ""           # invalid precision
-test_format "#{e|+|:1}" ""                # too few operands
-test_format "#{e|+|f|2|extra:1,2}" ""     # too many arguments (limit is 3)
+test_format "#{e|+|:notanumber,2}" "" # invalid left operand
+test_format "#{e|+|:2,notanumber}" "" # invalid right operand
+test_format "#{e|badop|:1,2}" ""      # unknown operator
+test_format "#{e|+|f|x:1,2}" ""       # invalid precision
+test_format "#{e|+|:1}" ""            # too few operands
+test_format "#{e|+|f|2|extra:1,2}" "" # too many arguments (limit is 3)
 
 # Repeat with a non-numeric or zero count yields an empty string.
 test_format "#{R:a,notanumber}" ""
@@ -486,12 +470,11 @@ test_format "#{I/c:RGB}" ""
 test_format "#{I/f:overline}" ""
 test_format "#{I:x}" ""
 
-
 # --- Escaping inside modifiers -------------------------------------------
 
 # A "," or "#" inside a modifier argument is escaped with "#".
-test_format "#{s/#,/-/:#{l:a,b,c}}" "a-b-c"   # escaped comma in the pattern
-test_format "#{=/3/#,:@s}" "abc,"             # escaped comma in the marker
+test_format "#{s/#,/-/:#{l:a,b,c}}" "a-b-c" # escaped comma in the pattern
+test_format "#{=/3/#,:@s}" "abc,"           # escaped comma in the marker
 # The truncation marker is itself expanded as a format.
 test_format "#{=/3/#{l:>}:@s}" "abc>"
 
@@ -517,12 +500,11 @@ test_format "#{s/(^| )foo/X/:@ff}" "Xfoo"
 # An invalid regular expression leaves the text unchanged.
 test_format "#{s/[/X/:@s}" "abcdefghij"
 
-
 # --- Unicode in modifier arguments ---------------------------------------
 
 # Wide (CJK) and emoji text: matching, substitution, repeat and markers all
 # operate on characters, and n/w report bytes/columns.
-$TMUX set -g @emoji '😀😀' || exit 1   # 8 bytes, 4 columns
+$TMUX set -g @emoji '😀😀' || exit 1 # 8 bytes, 4 columns
 test_format "#{m:*中*,#{@cjk}}" "1"
 test_format "#{s/文/X/:@cjk}" "中X"
 test_format "#{R:中,3}" "中中中"
@@ -531,7 +513,6 @@ test_format "#{w:@emoji}" "4"
 test_format "#{n:@emoji}" "8"
 test_format "#{=2:@emoji}" "😀"
 
-
 # --- Server messages (show-messages) -------------------------------------
 
 # show-messages formats each logged message (this exercises the message-time
@@ -539,27 +520,25 @@ test_format "#{=2:@emoji}" "😀"
 $TMUX show-messages >/dev/null 2>&1
 assert_alive "show-messages"
 
-
 # --- Verbose expansion (logging) -----------------------------------------
 
 # display-message -v turns on format logging, so re-expanding a representative
 # set of formats with -v exercises the logging code paths.  Only survival is
 # checked; the log text itself is not asserted.
 for f in \
-    '#{=3:@s}' \
-    '#{e|+|:2,3}' \
-    '#{e|*|f|2:2.5,2}' \
-    '#{m:*a*,abc}' \
-    '#{<:3,5}' \
-    '#{s/a/X/:@s}' \
-    '#{b:@path}' \
-    '#{t:@ts}' \
-    '#{p6:@name}' \
-    '#{=3:#{b:@path}}'; do
+	'#{=3:@s}' \
+	'#{e|+|:2,3}' \
+	'#{e|*|f|2:2.5,2}' \
+	'#{m:*a*,abc}' \
+	'#{<:3,5}' \
+	'#{s/a/X/:@s}' \
+	'#{b:@path}' \
+	'#{t:@ts}' \
+	'#{p6:@name}' \
+	'#{=3:#{b:@path}}'; do
 	$TMUX display-message -v -p "$f" >/dev/null 2>&1
 done
 assert_alive "verbose expansion"
-
 
 # --- Loops and sorting (S, W, P, L) --------------------------------------
 #

@@ -43,14 +43,14 @@
 /* An image. */
 TAILQ_HEAD(image_list, image);
 struct image {
-	u_int			 id;
-	enum image_type		 type;
-	u_int			 references;
-	struct image_geom	 geom;
+	u_int		  id;
+	enum image_type	  type;
+	u_int		  references;
+	struct image_geom geom;
 
-	struct image		*parent;
-	struct image_list	 children;
-	u_int			 order_id;
+	struct image	 *parent;
+	struct image_list children;
+	u_int		  order_id;
 
 	/*
 	 * RGBA pixels use four bytes each. Stride is the number of bytes
@@ -58,13 +58,13 @@ struct image {
 	 * containing all of this image's pixels - it may include pixels that
 	 * are part of the parent image but not part of this image.
 	 */
-	size_t			 stride;
-	size_t			 size;
-	u_char			*pixels;
+	size_t	stride;
+	size_t	size;
+	u_char *pixels;
 
-	RB_ENTRY(image)		 entry;
-	TAILQ_ENTRY(image)	 all_entry;
-	TAILQ_ENTRY(image)	 child_entry;
+	RB_ENTRY(image) entry;
+	TAILQ_ENTRY(image) all_entry;
+	TAILQ_ENTRY(image) child_entry;
 };
 RB_HEAD(images, image);
 static struct images images = RB_INITIALIZER(&images);
@@ -73,7 +73,7 @@ static struct images images = RB_INITIALIZER(&images);
 static struct image_list all_images = TAILQ_HEAD_INITIALIZER(all_images);
 
 /* Number of images and size. */
-static u_int image_count;
+static u_int  image_count;
 static size_t image_size;
 
 /* Next image ID. */
@@ -107,7 +107,7 @@ image_touch(struct image *im)
 struct image *
 image_find(u_int id)
 {
-	struct image	find;
+	struct image find;
 
 	find.id = id;
 	return (RB_FIND(images, &images, &find));
@@ -167,11 +167,12 @@ image_remove_all(struct image *im)
 static struct image *
 image_find_oldest(struct image *keep, size_t size)
 {
-	struct image	*im, *parent;
-	size_t		 limit;
+	struct image *im, *parent;
+	size_t	      limit;
 
 	limit = options_get_number(global_options, "image-total-size-limit");
-	TAILQ_FOREACH_REVERSE(im, &all_images, image_list, all_entry) {
+	TAILQ_FOREACH_REVERSE(im, &all_images, image_list, all_entry)
+	{
 		if (im->parent != NULL &&
 		    (image_size > limit || size > limit - image_size))
 			continue;
@@ -189,8 +190,8 @@ image_find_oldest(struct image *keep, size_t size)
 static int
 image_can_add(size_t size)
 {
-	u_int	count;
-	size_t	limit;
+	u_int  count;
+	size_t limit;
 
 	count = options_get_number(global_options, "image-total-count-limit");
 	if (image_count >= count)
@@ -205,9 +206,9 @@ image_can_add(size_t size)
 static int
 image_check_limits(struct image *keep, size_t size)
 {
-	struct image	*oldest;
-	struct client	*c;
-	size_t		 limit;
+	struct image  *oldest;
+	struct client *c;
+	size_t	       limit;
 
 	limit = options_get_number(global_options, "image-total-size-limit");
 	if (size > limit)
@@ -216,7 +217,7 @@ image_check_limits(struct image *keep, size_t size)
 		return (0);
 
 	TAILQ_FOREACH(c, &clients, entry)
-		image_tty_free(&c->tty, 1);
+	image_tty_free(&c->tty, 1);
 	while (!image_can_add(size)) {
 		oldest = image_find_oldest(keep, size);
 		if (oldest == NULL)
@@ -224,7 +225,7 @@ image_check_limits(struct image *keep, size_t size)
 		image_remove_all(oldest);
 	}
 	TAILQ_FOREACH(c, &clients, entry)
-		server_redraw_client(c);
+	server_redraw_client(c);
 	if (!image_can_add(size))
 		return (-1);
 	return (0);
@@ -233,10 +234,10 @@ image_check_limits(struct image *keep, size_t size)
 /* Allocate an image and assign a unique ID. */
 static struct image *
 image_alloc(enum image_type type, struct image_geom *ig, size_t stride,
-    u_char *pixels)
+	    u_char *pixels)
 {
-	struct image	*im;
-	u_int		 id;
+	struct image *im;
+	u_int	      id;
 
 	do {
 		if (++image_next_id == 0)
@@ -263,7 +264,7 @@ image_alloc(enum image_type type, struct image_geom *ig, size_t stride,
 struct image *
 image_create(enum image_type type, struct image_geom *ig, u_char *pixels)
 {
-	size_t	stride = ig->src_w * 4;
+	size_t stride = ig->src_w * 4;
 
 	return (image_create_with_parent(type, NULL, ig, stride, pixels));
 }
@@ -271,10 +272,10 @@ image_create(enum image_type type, struct image_geom *ig, u_char *pixels)
 /* Create an image based on a parent image. */
 struct image *
 image_create_with_parent(enum image_type type, struct image *parent,
-    struct image_geom *ig, size_t stride, u_char *pixels)
+			 struct image_geom *ig, size_t stride, u_char *pixels)
 {
-	struct image	*im;
-	size_t		 size = 0, limit;
+	struct image *im;
+	size_t	      size = 0, limit;
 
 	limit = options_get_number(global_options, "image-size-limit");
 	if (ig->src_w == 0 || ig->src_h == 0)
@@ -364,7 +365,7 @@ image_get_pixels(struct image *im, size_t *stride, size_t *size)
 static double
 image_map_x(struct image_geom *ig, u_int x, u_int w)
 {
-	double	p;
+	double p;
 
 	p = (double)x * ig->canvas_width;
 	p -= (double)ig->canvas_xoff * w;
@@ -376,7 +377,7 @@ image_map_x(struct image_geom *ig, u_int x, u_int w)
 static double
 image_map_y(struct image_geom *ig, u_int y, u_int h)
 {
-	double	p;
+	double p;
 
 	p = ((double)y * ig->canvas_height) - ((double)ig->canvas_yoff * h);
 	return ((p * ig->src_h) / (h * ig->scaled_height));
@@ -385,7 +386,7 @@ image_map_y(struct image_geom *ig, u_int y, u_int h)
 /* Find source image bounds for part of an output. */
 int
 image_get_bounds(struct image_geom *ig, u_int x, u_int y, u_int w, u_int h,
-    u_int sx, u_int sy, struct image_bounds *ib)
+		 u_int sx, u_int sy, struct image_bounds *ib)
 {
 	if (x >= sx || y >= sy || w == 0 || h == 0)
 		return (0);
@@ -399,9 +400,7 @@ image_get_bounds(struct image_geom *ig, u_int x, u_int y, u_int w, u_int h,
 	ib->top = image_map_y(ig, y, sy);
 	ib->right = image_map_x(ig, x + w, sx);
 	ib->bottom = image_map_y(ig, y + h, sy);
-	if (ib->left >= ig->src_w ||
-	    ib->top >= ig->src_h ||
-	    ib->right <= 0 ||
+	if (ib->left >= ig->src_w || ib->top >= ig->src_h || ib->right <= 0 ||
 	    ib->bottom <= 0)
 		return (0);
 	ib->area = (ib->right - ib->left) * (ib->bottom - ib->top);
@@ -421,10 +420,10 @@ image_get_bounds(struct image_geom *ig, u_int x, u_int y, u_int w, u_int h,
 u_char *
 image_get_pixel(struct image *im, u_int x, u_int y, u_int w, u_int h)
 {
-	static u_char		 empty[4];
-	struct image_geom	*ig = &im->geom;
-	double			 px, py;
-	u_int			 sx, sy;
+	static u_char	   empty[4];
+	struct image_geom *ig = &im->geom;
+	double		   px, py;
+	u_int		   sx, sy;
 
 	px = image_map_x(ig, x, w);
 	py = image_map_y(ig, y, h);
@@ -438,7 +437,7 @@ image_get_pixel(struct image *im, u_int x, u_int y, u_int w, u_int h)
 /* Calculate the cell size. */
 void
 image_size_in_cells(u_int w, u_int h, u_int xpixel, u_int ypixel, u_int *sx,
-    u_int *sy)
+		    u_int *sy)
 {
 	if (xpixel == 0)
 		xpixel = 8;
@@ -451,10 +450,10 @@ image_size_in_cells(u_int w, u_int h, u_int xpixel, u_int ypixel, u_int *sx,
 /* Find the source pixels covered by a rectangle of placement cells. */
 void
 image_get_pixel_area(struct image *im, u_int x, u_int y, u_int w, u_int h,
-    u_int *px, u_int *py, u_int *pw, u_int *ph)
+		     u_int *px, u_int *py, u_int *pw, u_int *ph)
 {
-	struct image_geom	*ig;
-	struct image_bounds	 ib;
+	struct image_geom  *ig;
+	struct image_bounds ib;
 
 	*px = *py = *pw = *ph = 0;
 

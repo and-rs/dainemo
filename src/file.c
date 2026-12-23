@@ -33,7 +33,7 @@
  * are for use either in client or server but not both.
  */
 
-static int	file_next_stream = 3;
+static int file_next_stream = 3;
 
 RB_GENERATE(client_files, client_file, entry, file_cmp);
 
@@ -41,8 +41,8 @@ RB_GENERATE(client_files, client_file, entry, file_cmp);
 static char *
 file_get_path(struct client *c, const char *file)
 {
-	const char	*home;
-	char		*path, *full_path;
+	const char *home;
+	char	   *path, *full_path;
 
 	if (strncmp(file, "~/", 2) != 0)
 		path = xstrdup(file);
@@ -78,9 +78,9 @@ file_cmp(struct client_file *cf1, struct client_file *cf2)
  */
 struct client_file *
 file_create_with_peer(struct tmuxpeer *peer, struct client_files *files,
-    int stream, client_file_cb cb, void *cbdata)
+		      int stream, client_file_cb cb, void *cbdata)
 {
-	struct client_file	*cf;
+	struct client_file *cf;
 
 	cf = xcalloc(1, sizeof *cf);
 	cf->c = NULL;
@@ -104,9 +104,9 @@ file_create_with_peer(struct tmuxpeer *peer, struct client_files *files,
 /* Create a file object in the server, communicating with the given client. */
 struct client_file *
 file_create_with_client(struct client *c, int stream, client_file_cb cb,
-    void *cbdata)
+			void *cbdata)
 {
-	struct client_file	*cf;
+	struct client_file *cf;
 
 	if (c != NULL && (c->flags & CLIENT_ATTACHED))
 		c = NULL;
@@ -155,7 +155,7 @@ file_free(struct client_file *cf)
 static void
 file_fire_done_cb(__unused int fd, __unused short events, void *arg)
 {
-	struct client_file	*cf = arg;
+	struct client_file *cf = arg;
 
 	if (cf->cb != NULL)
 		cf->cb(cf->c, cf->path, cf->error, 1, cf->buffer, cf->data);
@@ -184,10 +184,8 @@ file_fire_read(struct client_file *cf)
 int
 file_can_print(struct client *c)
 {
-	if (c == NULL ||
-	    (c->flags & CLIENT_ATTACHED) ||
-	    (c->flags & CLIENT_DEAD) ||
-	    (c->flags & CLIENT_CONTROL))
+	if (c == NULL || (c->flags & CLIENT_ATTACHED) ||
+	    (c->flags & CLIENT_DEAD) || (c->flags & CLIENT_CONTROL))
 		return (0);
 	return (1);
 }
@@ -196,7 +194,7 @@ file_can_print(struct client *c)
 void
 file_print(struct client *c, const char *fmt, ...)
 {
-	va_list	ap;
+	va_list ap;
 
 	va_start(ap, fmt);
 	file_vprint(c, fmt, ap);
@@ -207,8 +205,8 @@ file_print(struct client *c, const char *fmt, ...)
 void
 file_vprint(struct client *c, const char *fmt, va_list ap)
 {
-	struct client_file	 find, *cf;
-	struct msg_write_open	 msg;
+	struct client_file    find, *cf;
+	struct msg_write_open msg;
 
 	if (!file_can_print(c))
 		return;
@@ -234,8 +232,8 @@ file_vprint(struct client *c, const char *fmt, va_list ap)
 void
 file_print_buffer(struct client *c, void *data, size_t size)
 {
-	struct client_file	 find, *cf;
-	struct msg_write_open	 msg;
+	struct client_file    find, *cf;
+	struct msg_write_open msg;
 
 	if (!file_can_print(c))
 		return;
@@ -261,9 +259,9 @@ file_print_buffer(struct client *c, void *data, size_t size)
 void
 file_error(struct client *c, const char *fmt, ...)
 {
-	struct client_file	 find, *cf;
-	struct msg_write_open	 msg;
-	va_list			 ap;
+	struct client_file    find, *cf;
+	struct msg_write_open msg;
+	va_list		      ap;
 
 	if (!file_can_print(c))
 		return;
@@ -292,23 +290,22 @@ file_error(struct client *c, const char *fmt, ...)
 /* Write data to a file. */
 void
 file_write(struct client *c, const char *path, int flags, const void *bdata,
-    size_t bsize, client_file_cb cb, void *cbdata)
+	   size_t bsize, client_file_cb cb, void *cbdata)
 {
-	struct client_file	*cf;
-	struct msg_write_open	*msg;
-	size_t			 msglen;
-	int			 fd = -1;
-	u_int			 stream = file_next_stream++;
-	FILE			*f;
-	const char		*mode;
+	struct client_file    *cf;
+	struct msg_write_open *msg;
+	size_t		       msglen;
+	int		       fd = -1;
+	u_int		       stream = file_next_stream++;
+	FILE		      *f;
+	const char	      *mode;
 
 	if (strcmp(path, "-") == 0) {
 		cf = file_create_with_client(c, stream, cb, cbdata);
 		cf->path = xstrdup("-");
 
 		fd = STDOUT_FILENO;
-		if (c == NULL ||
-		    (c->flags & CLIENT_ATTACHED) ||
+		if (c == NULL || (c->flags & CLIENT_ATTACHED) ||
 		    (c->flags & CLIENT_CONTROL)) {
 			cf->error = EBADF;
 			goto done;
@@ -367,22 +364,21 @@ done:
 struct client_file *
 file_read(struct client *c, const char *path, client_file_cb cb, void *cbdata)
 {
-	struct client_file	*cf;
-	struct msg_read_open	*msg;
-	size_t			 msglen;
-	int			 fd = -1;
-	u_int			 stream = file_next_stream++;
-	FILE			*f = NULL;
-	size_t			 size;
-	char			 buffer[BUFSIZ];
+	struct client_file   *cf;
+	struct msg_read_open *msg;
+	size_t		      msglen;
+	int		      fd = -1;
+	u_int		      stream = file_next_stream++;
+	FILE		     *f = NULL;
+	size_t		      size;
+	char		      buffer[BUFSIZ];
 
 	if (strcmp(path, "-") == 0) {
 		cf = file_create_with_client(c, stream, cb, cbdata);
 		cf->path = xstrdup("-");
 
 		fd = STDIN_FILENO;
-		if (c == NULL ||
-		    (c->flags & CLIENT_ATTACHED) ||
+		if (c == NULL || (c->flags & CLIENT_ATTACHED) ||
 		    (c->flags & CLIENT_CONTROL)) {
 			cf->error = EBADF;
 			goto done;
@@ -448,7 +444,7 @@ done:
 void
 file_cancel(struct client_file *cf)
 {
-	struct msg_read_cancel	 msg;
+	struct msg_read_cancel msg;
 
 	log_debug("read cancel file %d", cf->stream);
 
@@ -464,7 +460,7 @@ file_cancel(struct client_file *cf)
 static void
 file_push_cb(__unused int fd, __unused short events, void *arg)
 {
-	struct client_file	*cf = arg;
+	struct client_file *cf = arg;
 
 	if (cf->c == NULL || ~cf->c->flags & CLIENT_DEAD)
 		file_push(cf);
@@ -475,9 +471,9 @@ file_push_cb(__unused int fd, __unused short events, void *arg)
 void
 file_push(struct client_file *cf)
 {
-	struct msg_write_data	*msg;
-	size_t			 msglen, sent, left;
-	struct msg_write_close	 close;
+	struct msg_write_data *msg;
+	size_t		       msglen, sent, left;
+	struct msg_write_close close;
 
 	msg = xmalloc(sizeof *msg);
 	left = EVBUFFER_LENGTH(cf->buffer);
@@ -513,11 +509,12 @@ file_push(struct client_file *cf)
 int
 file_write_left(struct client_files *files)
 {
-	struct client_file	*cf;
-	size_t			 left;
-	int			 waiting = 0;
+	struct client_file *cf;
+	size_t		    left;
+	int		    waiting = 0;
 
-	RB_FOREACH(cf, client_files, files) {
+	RB_FOREACH(cf, client_files, files)
+	{
 		if (cf->event == NULL)
 			continue;
 		left = EVBUFFER_LENGTH(cf->event->output);
@@ -533,7 +530,7 @@ file_write_left(struct client_files *files)
 static void
 file_write_finished(struct client_file *cf)
 {
-	struct msg_write_done	 msg;
+	struct msg_write_done msg;
 
 	if (cf->event != NULL) {
 		bufferevent_free(cf->event);
@@ -557,10 +554,10 @@ file_write_finished(struct client_file *cf)
 /* Client file write error callback. */
 static void
 file_write_error_callback(__unused struct bufferevent *bev, short what,
-    void *arg)
+			  void *arg)
 {
-	struct client_file	*cf = arg;
-	int			 error;
+	struct client_file *cf = arg;
+	int		    error;
 
 	if (what & EVBUFFER_ERROR)
 		error = errno;
@@ -591,7 +588,7 @@ file_write_error_callback(__unused struct bufferevent *bev, short what,
 static void
 file_write_callback(__unused struct bufferevent *bev, void *arg)
 {
-	struct client_file	*cf = arg;
+	struct client_file *cf = arg;
 
 	log_debug("write check file %d", cf->stream);
 
@@ -604,16 +601,16 @@ file_write_callback(__unused struct bufferevent *bev, void *arg)
 /* Handle a file write open message (client). */
 void
 file_write_open(struct client_files *files, struct tmuxpeer *peer,
-    struct imsg *imsg, int allow_streams, int close_received,
-    client_file_cb cb, void *cbdata)
+		struct imsg *imsg, int allow_streams, int close_received,
+		client_file_cb cb, void *cbdata)
 {
-	struct msg_write_open	*msg = imsg->data;
-	size_t			 msglen = imsg->hdr.len - IMSG_HEADER_SIZE;
-	const char		*path;
-	struct msg_write_ready	 reply;
-	struct client_file	 find, *cf;
-	const int		 flags = O_NONBLOCK|O_WRONLY|O_CREAT;
-	int			 error = 0;
+	struct msg_write_open *msg = imsg->data;
+	size_t		       msglen = imsg->hdr.len - IMSG_HEADER_SIZE;
+	const char	      *path;
+	struct msg_write_ready reply;
+	struct client_file     find, *cf;
+	const int	       flags = O_NONBLOCK | O_WRONLY | O_CREAT;
+	int		       error = 0;
 
 	if (msglen < sizeof *msg)
 		fatalx("bad MSG_WRITE_OPEN size");
@@ -636,7 +633,7 @@ file_write_open(struct client_files *files, struct tmuxpeer *peer,
 
 	cf->fd = -1;
 	if (msg->fd == -1)
-		cf->fd = open(path, msg->flags|flags, 0644);
+		cf->fd = open(path, msg->flags | flags, 0644);
 	else if (allow_streams) {
 		if (msg->fd != STDOUT_FILENO && msg->fd != STDERR_FILENO)
 			errno = EBADF;
@@ -646,14 +643,14 @@ file_write_open(struct client_files *files, struct tmuxpeer *peer,
 				close(msg->fd); /* can only be used once */
 		}
 	} else
-	      errno = EBADF;
+		errno = EBADF;
 	if (cf->fd == -1) {
 		error = errno;
 		goto reply;
 	}
 
 	cf->event = bufferevent_new(cf->fd, NULL, file_write_callback,
-	    file_write_error_callback, cf);
+				    file_write_error_callback, cf);
 	if (cf->event == NULL)
 		fatalx("out of memory");
 	bufferevent_enable(cf->event, EV_WRITE);
@@ -669,10 +666,10 @@ reply:
 void
 file_write_data(struct client_files *files, struct imsg *imsg)
 {
-	struct msg_write_data	*msg = imsg->data;
-	size_t			 msglen = imsg->hdr.len - IMSG_HEADER_SIZE;
-	struct client_file	 find, *cf;
-	size_t			 size = msglen - sizeof *msg;
+	struct msg_write_data *msg = imsg->data;
+	size_t		       msglen = imsg->hdr.len - IMSG_HEADER_SIZE;
+	struct client_file     find, *cf;
+	size_t		       size = msglen - sizeof *msg;
 
 	if (msglen < sizeof *msg)
 		fatalx("bad MSG_WRITE size");
@@ -689,9 +686,9 @@ file_write_data(struct client_files *files, struct imsg *imsg)
 void
 file_write_close(struct client_files *files, struct imsg *imsg)
 {
-	struct msg_write_close	*msg = imsg->data;
-	size_t			 msglen = imsg->hdr.len - IMSG_HEADER_SIZE;
-	struct client_file	 find, *cf;
+	struct msg_write_close *msg = imsg->data;
+	size_t			msglen = imsg->hdr.len - IMSG_HEADER_SIZE;
+	struct client_file	find, *cf;
 
 	if (msglen != sizeof *msg)
 		fatalx("bad MSG_WRITE_CLOSE size");
@@ -709,10 +706,10 @@ file_write_close(struct client_files *files, struct imsg *imsg)
 /* Client file read error callback. */
 static void
 file_read_error_callback(__unused struct bufferevent *bev, short what,
-    void *arg)
+			 void *arg)
 {
-	struct client_file	*cf = arg;
-	struct msg_read_done	 msg;
+	struct client_file  *cf = arg;
+	struct msg_read_done msg;
 
 	log_debug("read error file %d", cf->stream);
 
@@ -730,11 +727,11 @@ file_read_error_callback(__unused struct bufferevent *bev, short what,
 static void
 file_read_callback(__unused struct bufferevent *bev, void *arg)
 {
-	struct client_file	*cf = arg;
-	void			*bdata;
-	size_t			 bsize;
-	struct msg_read_data	*msg;
-	size_t			 msglen;
+	struct client_file   *cf = arg;
+	void		     *bdata;
+	size_t		      bsize;
+	struct msg_read_data *msg;
+	size_t		      msglen;
 
 	msg = xmalloc(sizeof *msg);
 	for (;;) {
@@ -764,16 +761,16 @@ static int file_stdin_closed;
 /* Handle a file read open message (client). */
 void
 file_read_open(struct client_files *files, struct tmuxpeer *peer,
-    struct imsg *imsg, int allow_streams, int close_received, client_file_cb cb,
-    void *cbdata)
+	       struct imsg *imsg, int allow_streams, int close_received,
+	       client_file_cb cb, void *cbdata)
 {
-	struct msg_read_open	*msg = imsg->data;
-	size_t			 msglen = imsg->hdr.len - IMSG_HEADER_SIZE;
-	const char		*path;
-	struct msg_read_done	 reply;
-	struct client_file	 find, *cf;
-	const int		 flags = O_NONBLOCK|O_RDONLY;
-	int			 error;
+	struct msg_read_open *msg = imsg->data;
+	size_t		      msglen = imsg->hdr.len - IMSG_HEADER_SIZE;
+	const char	     *path;
+	struct msg_read_done  reply;
+	struct client_file    find, *cf;
+	const int	      flags = O_NONBLOCK | O_RDONLY;
+	int		      error;
 
 	if (msglen < sizeof *msg)
 		fatalx("bad MSG_READ_OPEN size");
@@ -815,7 +812,7 @@ file_read_open(struct client_files *files, struct tmuxpeer *peer,
 	}
 
 	cf->event = bufferevent_new(cf->fd, file_read_callback, NULL,
-	    file_read_error_callback, cf);
+				    file_read_error_callback, cf);
 	if (cf->event == NULL)
 		fatalx("out of memory");
 	bufferevent_enable(cf->event, EV_READ);
@@ -831,9 +828,9 @@ reply:
 void
 file_read_cancel(struct client_files *files, struct imsg *imsg)
 {
-	struct msg_read_cancel	*msg = imsg->data;
-	size_t			 msglen = imsg->hdr.len - IMSG_HEADER_SIZE;
-	struct client_file	 find, *cf;
+	struct msg_read_cancel *msg = imsg->data;
+	size_t			msglen = imsg->hdr.len - IMSG_HEADER_SIZE;
+	struct client_file	find, *cf;
 
 	if (msglen != sizeof *msg)
 		fatalx("bad MSG_READ_CANCEL size");
@@ -849,9 +846,9 @@ file_read_cancel(struct client_files *files, struct imsg *imsg)
 int
 file_write_ready(struct client_files *files, struct imsg *imsg)
 {
-	struct msg_write_ready	*msg = imsg->data;
-	size_t			 msglen = imsg->hdr.len - IMSG_HEADER_SIZE;
-	struct client_file	 find, *cf;
+	struct msg_write_ready *msg = imsg->data;
+	size_t			msglen = imsg->hdr.len - IMSG_HEADER_SIZE;
+	struct client_file	find, *cf;
 
 	if (msglen != sizeof *msg)
 		return (-1);
@@ -871,9 +868,9 @@ file_write_ready(struct client_files *files, struct imsg *imsg)
 int
 file_write_done(struct client_files *files, struct imsg *imsg)
 {
-	struct msg_write_done	*msg = imsg->data;
-	size_t			 msglen = imsg->hdr.len - IMSG_HEADER_SIZE;
-	struct client_file	 find, *cf;
+	struct msg_write_done *msg = imsg->data;
+	size_t		       msglen = imsg->hdr.len - IMSG_HEADER_SIZE;
+	struct client_file     find, *cf;
 
 	if (msglen != sizeof *msg)
 		return (-1);
@@ -894,11 +891,11 @@ file_write_done(struct client_files *files, struct imsg *imsg)
 int
 file_read_data(struct client_files *files, struct imsg *imsg)
 {
-	struct msg_read_data	*msg = imsg->data;
-	size_t			 msglen = imsg->hdr.len - IMSG_HEADER_SIZE;
-	struct client_file	 find, *cf;
-	void			*bdata = msg + 1;
-	size_t			 bsize = msglen - sizeof *msg;
+	struct msg_read_data *msg = imsg->data;
+	size_t		      msglen = imsg->hdr.len - IMSG_HEADER_SIZE;
+	struct client_file    find, *cf;
+	void		     *bdata = msg + 1;
+	size_t		      bsize = msglen - sizeof *msg;
 
 	if (msglen < sizeof *msg)
 		return (-1);
@@ -922,9 +919,9 @@ file_read_data(struct client_files *files, struct imsg *imsg)
 int
 file_read_done(struct client_files *files, struct imsg *imsg)
 {
-	struct msg_read_done	*msg = imsg->data;
-	size_t			 msglen = imsg->hdr.len - IMSG_HEADER_SIZE;
-	struct client_file	 find, *cf;
+	struct msg_read_done *msg = imsg->data;
+	size_t		      msglen = imsg->hdr.len - IMSG_HEADER_SIZE;
+	struct client_file    find, *cf;
 
 	if (msglen != sizeof *msg)
 		return (-1);

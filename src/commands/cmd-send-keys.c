@@ -27,65 +27,64 @@
  * Send keys to client.
  */
 
-static enum cmd_retval	cmd_send_keys_exec(struct cmd *, struct cmdq_item *);
+static enum cmd_retval cmd_send_keys_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_send_keys_entry = {
-	.name = "send-keys",
-	.description = "Send keys to a pane or client.",
-	.alias = "send",
+    .name = "send-keys",
+    .description = "Send keys to a pane or client.",
+    .alias = "send",
 
-	.args = { "c:FHKlMN:Rt:X", 0, -1, NULL },
-	.usage = "[-FHKlMRX] [-c target-client] [-N repeat-count] "
-	         CMD_TARGET_PANE_USAGE " [key ...]",
+    .args = {"c:FHKlMN:Rt:X", 0, -1, NULL},
+    .usage =
+	"[-FHKlMRX] [-c target-client] [-N repeat-count] " CMD_TARGET_PANE_USAGE
+	" [key ...]",
 
-	.target = { 't', CMD_FIND_PANE, 0 },
+    .target = {'t', CMD_FIND_PANE, 0},
 
-	.flags = CMD_AFTERHOOK|CMD_CLIENT_CFLAG|CMD_CLIENT_CANFAIL|
-		 CMD_READONLY,
-	.exec = cmd_send_keys_exec
-};
+    .flags =
+	CMD_AFTERHOOK | CMD_CLIENT_CFLAG | CMD_CLIENT_CANFAIL | CMD_READONLY,
+    .exec = cmd_send_keys_exec};
 
 const struct cmd_entry cmd_send_prefix_entry = {
-	.name = "send-prefix",
-	.description = "Send the prefix key to a pane.",
-	.alias = NULL,
+    .name = "send-prefix",
+    .description = "Send the prefix key to a pane.",
+    .alias = NULL,
 
-	.args = { "2t:", 0, 0, NULL },
-	.usage = "[-2] " CMD_TARGET_PANE_USAGE,
+    .args = {"2t:", 0, 0, NULL},
+    .usage = "[-2] " CMD_TARGET_PANE_USAGE,
 
-	.target = { 't', CMD_FIND_PANE, 0 },
+    .target = {'t', CMD_FIND_PANE, 0},
 
-	.flags = CMD_AFTERHOOK,
-	.exec = cmd_send_keys_exec
-};
+    .flags = CMD_AFTERHOOK,
+    .exec = cmd_send_keys_exec};
 
 static struct cmdq_item *
 cmd_send_keys_inject_key(struct cmdq_item *item, struct cmdq_item *after,
-    struct args *args, key_code key)
+			 struct args *args, key_code key)
 {
-	struct cmd_find_state		*target = cmdq_get_target(item);
-	struct client			*tc = cmdq_get_target_client(item);
-	struct session			*s = target->s;
-	struct winlink			*wl = target->wl;
-	struct window_pane		*wp = target->wp;
-	struct window_mode_entry	*wme;
-	struct key_table		*table = NULL;
-	struct key_binding		*bd;
-	struct key_event		*event;
-	struct cmdq_item		*new_after = after;
+	struct cmd_find_state	 *target = cmdq_get_target(item);
+	struct client		 *tc = cmdq_get_target_client(item);
+	struct session		 *s = target->s;
+	struct winlink		 *wl = target->wl;
+	struct window_pane	 *wp = target->wp;
+	struct window_mode_entry *wme;
+	struct key_table	 *table = NULL;
+	struct key_binding	 *bd;
+	struct key_event	 *event;
+	struct cmdq_item	 *new_after = after;
 
 	if (args_has(args, 'K')) {
 		if (tc == NULL)
 			return (item);
 		event = xcalloc(1, sizeof *event);
-		event->key = key|KEYC_SENT;
+		event->key = key | KEYC_SENT;
 		memset(&event->m, 0, sizeof event->m);
 		if (after == NULL) {
 			if (server_client_handle_key(tc, event) != 0)
 				return (item);
 		} else {
 			if (server_client_handle_key_after(tc, event, after,
-			    &new_after) != 0)
+							   &new_after) != 0)
 				return (new_after);
 		}
 		free(event->buf);
@@ -112,30 +111,30 @@ cmd_send_keys_inject_key(struct cmdq_item *item, struct cmdq_item *after,
 
 static struct cmdq_item *
 cmd_send_keys_inject_string(struct cmdq_item *item, struct cmdq_item *after,
-    struct args *args, int i)
+			    struct args *args, int i)
 {
-	const char		*s = args_string(args, i);
-	struct utf8_data	*ud, *loop;
-	utf8_char		 uc;
-	key_code		 key;
-	char			*endptr;
-	long			 n;
-	int			 literal;
+	const char	 *s = args_string(args, i);
+	struct utf8_data *ud, *loop;
+	utf8_char	  uc;
+	key_code	  key;
+	char		 *endptr;
+	long		  n;
+	int		  literal;
 
 	if (args_has(args, 'H')) {
 		n = strtol(s, &endptr, 16);
-		if (*s =='\0' || n < 0 || n > 0xff || *endptr != '\0')
+		if (*s == '\0' || n < 0 || n > 0xff || *endptr != '\0')
 			return (item);
 		return (cmd_send_keys_inject_key(item, after, args,
-		    KEYC_LITERAL|n));
+						 KEYC_LITERAL | n));
 	}
 
 	literal = args_has(args, 'l');
 	if (!literal) {
 		key = key_string_lookup_string(s);
 		if (key != KEYC_NONE && key != KEYC_UNKNOWN) {
-			after = cmd_send_keys_inject_key(item, after, args,
-			    key);
+			after =
+			    cmd_send_keys_inject_key(item, after, args, key);
 			if (after != NULL)
 				return (after);
 		}
@@ -151,8 +150,8 @@ cmd_send_keys_inject_string(struct cmdq_item *item, struct cmdq_item *after,
 					continue;
 				key = uc;
 			}
-			after = cmd_send_keys_inject_key(item, after, args,
-			    key);
+			after =
+			    cmd_send_keys_inject_key(item, after, args, key);
 		}
 		free(ud);
 	}
@@ -162,35 +161,30 @@ cmd_send_keys_inject_string(struct cmdq_item *item, struct cmdq_item *after,
 static enum cmd_retval
 cmd_send_keys_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args			*args = cmd_get_args(self);
-	struct cmd_find_state		*target = cmdq_get_target(item);
-	struct client			*c = cmdq_get_client(item);
-	struct client			*tc = cmdq_get_target_client(item);
-	struct session			*s = target->s;
-	struct winlink			*wl = target->wl;
-	struct window_pane		*wp = target->wp;
-	struct key_event		*event = cmdq_get_event(item);
-	struct mouse_event		*m = &event->m;
-	struct window_mode_entry	*wme = TAILQ_FIRST(&wp->modes);
-	struct cmdq_item		*after = item;
-	key_code			 key;
-	u_int				 i, np = 1;
-	u_int				 count = args_count(args);
-	char				*cause = NULL;
-	int				 Xflag = args_has(args, 'X');
+	struct args		 *args = cmd_get_args(self);
+	struct cmd_find_state	 *target = cmdq_get_target(item);
+	struct client		 *c = cmdq_get_client(item);
+	struct client		 *tc = cmdq_get_target_client(item);
+	struct session		 *s = target->s;
+	struct winlink		 *wl = target->wl;
+	struct window_pane	 *wp = target->wp;
+	struct key_event	 *event = cmdq_get_event(item);
+	struct mouse_event	 *m = &event->m;
+	struct window_mode_entry *wme = TAILQ_FIRST(&wp->modes);
+	struct cmdq_item	 *after = item;
+	key_code		  key;
+	u_int			  i, np = 1;
+	u_int			  count = args_count(args);
+	char			 *cause = NULL;
+	int			  Xflag = args_has(args, 'X');
 
-	if (c != NULL &&
-	    (c->flags & CLIENT_READONLY) &&
-	    cmdq_running(NULL) != item &&
-	    (c != tc || !Xflag)) {
+	if (c != NULL && (c->flags & CLIENT_READONLY) &&
+	    cmdq_running(NULL) != item && (c != tc || !Xflag)) {
 		cmdq_error(item, "client is read-only");
 		return (CMD_RETURN_ERROR);
 	}
-	if (!Xflag &&
-	    !args_has(args, 'M') &&
-	    args_has(args, 'K') &&
-	    tc != NULL &&
-	    (tc->flags & CLIENT_READONLY)) {
+	if (!Xflag && !args_has(args, 'M') && args_has(args, 'K') &&
+	    tc != NULL && (tc->flags & CLIENT_READONLY)) {
 		cmdq_error(item, "client is read-only");
 		return (CMD_RETURN_ERROR);
 	}
@@ -244,7 +238,8 @@ cmd_send_keys_exec(struct cmd *self, struct cmdq_item *item)
 	if (args_has(args, 'R')) {
 		colour_palette_clear(&wp->palette);
 		input_reset(wp->ictx, 1);
-		wp->flags |= (PANE_STYLECHANGED|PANE_THEMECHANGED|PANE_REDRAW);
+		wp->flags |=
+		    (PANE_STYLECHANGED | PANE_THEMECHANGED | PANE_REDRAW);
 	}
 
 	if (count == 0) {
@@ -253,14 +248,14 @@ cmd_send_keys_exec(struct cmd *self, struct cmdq_item *item)
 		after = args_has(args, 'K') ? item : NULL;
 		for (; np != 0; np--)
 			after = cmd_send_keys_inject_key(item, after, args,
-			    event->key);
+							 event->key);
 		return (CMD_RETURN_NORMAL);
 	}
 
 	for (; np != 0; np--) {
 		for (i = 0; i < count; i++) {
-			after = cmd_send_keys_inject_string(item, after, args,
-			    i);
+			after =
+			    cmd_send_keys_inject_string(item, after, args, i);
 		}
 	}
 

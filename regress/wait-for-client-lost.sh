@@ -12,8 +12,7 @@ OUT=$(test_tmpdir)
 TMUX="$TEST_TMUX -S$OUT/socket -f/dev/null"
 pids=
 
-cleanup()
-{
+cleanup() {
 	for pid in $pids; do
 		kill "$pid" 2>/dev/null || true
 	done
@@ -22,14 +21,12 @@ cleanup()
 }
 trap cleanup EXIT
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-wait_list()
-{
+wait_list() {
 	expected=$1
 	shift
 	wait_for_output "$expected" $TMUX wait-for -l "$@" ||
@@ -43,12 +40,19 @@ for signal in TERM KILL; do
 	for kind in channel lock event; do
 		name="$kind-$signal"
 		case $kind in
-		channel) args="$name"; list_args="$name" ;;
+		channel)
+			args="$name"
+			list_args="$name"
+			;;
 		lock)
 			$TMUX wait-for -L "$name" || fail "lock failed"
-			args="-L $name"; list_args="$name"
+			args="-L $name"
+			list_args="$name"
 			;;
-		event) args="-E @$name"; list_args="-E @$name" ;;
+		event)
+			args="-E @$name"
+			list_args="-E @$name"
+			;;
 		esac
 
 		$TMUX wait-for $args \; set -g @continued 1 &
@@ -60,7 +64,7 @@ for signal in TERM KILL; do
 		live=$!
 		pids="$dead $live"
 		wait_list "$(printf 'client-%s\nclient-%s' "$dead" "$live")" \
-		    $list_args
+			$list_args
 
 		kill -"$signal" "$dead" || fail "kill failed"
 		wait "$dead" 2>/dev/null || true

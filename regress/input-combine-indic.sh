@@ -34,9 +34,9 @@ start_pane conjunct 10 3 "$KA$VIRAMA${TA}X"
 check_capture conjunct 'क्तX'
 check_cursor conjunct '3,0'
 check_raw_matches conjunct \
-    'C 0,0 data=\(2,9,क्त\) flags=NONE\[0\]' \
-    'C 0,1 .*flags=PADDING\[[0-9a-f]+\]' \
-    'C 0,2 data=\(1,1,X\) flags=NONE\[0\]'
+	'C 0,0 data=\(2,9,क्त\) flags=NONE\[0\]' \
+	'C 0,1 .*flags=PADDING\[[0-9a-f]+\]' \
+	'C 0,2 data=\(1,1,X\) flags=NONE\[0\]'
 
 # The vowel sign joins a cell that is already wide without widening it.
 start_pane conjunct-sign 10 3 "$LA$KA$VIRAMA$TA${AA}X"
@@ -106,8 +106,7 @@ check_raw_matches wide-mark-alone 'C 0,0 data=\(2,6,का\) flags=NONE\[0\]'
 $TMUX set -s codepoint-widths "$WIDTHS" || exit 1
 
 # Formats measure and trim the same clusters.
-check_format()
-{
+check_format() {
 	actual=$($TMUX display-message -p "$1")
 	if [ "$actual" != "$2" ]; then
 		printf "%s\n" "$2" >"$EXP"
@@ -126,7 +125,7 @@ check_format '#{w:@mark}' 5
 
 # A style inside a cluster does not split it.
 $TMUX set -g @style "$(printf "a$KA$VIRAMA")#[fg=red]$(printf "${TA}b")" ||
-    exit 1
+	exit 1
 check_format '#{w:@style}' 4
 check_format '#{=2:@style}' 'a#[fg=red]'
 check_format '#{=3:@style}' 'aक्#[fg=red]त'
@@ -139,8 +138,8 @@ start_pane narrow 10 3 "$KA$VIRAMA${TA}X"
 check_capture narrow 'क्तX'
 check_cursor narrow '2,0'
 check_raw_matches narrow \
-    'C 0,0 data=\(1,9,क्त\) flags=NONE\[0\]' \
-    'C 0,1 data=\(1,1,X\) flags=NONE\[0\]'
+	'C 0,0 data=\(1,9,क्त\) flags=NONE\[0\]' \
+	'C 0,1 data=\(1,1,X\) flags=NONE\[0\]'
 
 start_pane narrow-mark 10 3 "$KA${AA}X"
 check_capture narrow-mark 'काX'
@@ -184,11 +183,11 @@ check_format '#{=-2:@style}' 'क्#[fg=red]तb'
 # #[] which leaves drawing in the same part of the line, but a change of
 # alignment splits it.
 $TMUX set -g @styles "$(printf "$KA$VIRAMA")#[fg=red]#[bold]$(printf "$TA")" ||
-    exit 1
+	exit 1
 check_format '#{w:@styles}' 1
 check_format '#{=1:@styles}' 'क्#[fg=red]#[bold]त'
 $TMUX set -g @align "$(printf "$KA$VIRAMA")#[align=right]$(printf "$TA")" ||
-    exit 1
+	exit 1
 check_format '#{w:@align}' 2
 check_format '#{=1:@align}' 'क्'
 check_format '#{=-1:@align}' '#[align=right]त'
@@ -200,7 +199,7 @@ check_format '#{w:@same}' 1
 check_format '#{=1:@same}' '#[align=right]क्#[align=right]त'
 for style in bogus list=focus list=left-marker; do
 	$TMUX set -g @same "$(printf "$KA$VIRAMA")#[$style]$(printf "$TA")" ||
-	    exit 1
+		exit 1
 	check_format '#{w:@same}' 1
 done
 

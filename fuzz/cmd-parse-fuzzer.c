@@ -37,7 +37,7 @@ int
 LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 {
 	struct cmd_parse_input	 pi;
-	struct cmd_parse_result	*pr;
+	struct cmd_parse_result *pr;
 
 	if (size > 2048 || size == 0)
 		return 0;
@@ -63,7 +63,7 @@ LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 int
 LLVMFuzzerInitialize(__unused int *argc, __unused char ***argv)
 {
-	const struct options_table_entry	*oe;
+	const struct options_table_entry *oe;
 
 	global_environ = environ_create();
 	global_options = options_create(NULL);

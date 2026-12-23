@@ -17,7 +17,7 @@ $TMUX splitw -d
 $TMUX new-pane -d
 
 echo $($TMUX lsp -F'#{pane_id}:#{pane_floating_flag}') >$TMP
-(echo "%0:0 %1:0 %2:1"|cmp -s - $TMP) || exit 1
+(echo "%0:0 %1:0 %2:1" | cmp -s - $TMP) || exit 1
 
 $TMUX resize-pane -Z -t %0
 [ "$($TMUX display -p '#{window_zoomed_flag}')" = 1 ] || exit 1
@@ -33,7 +33,7 @@ $TMUX swap-pane -Z -U -t %2
 # A swap that is allowed still happens.
 $TMUX swap-pane -D -t %0 || exit 1
 echo $($TMUX lsp -F'#{pane_id}') >$TMP
-(echo "%1 %0 %2"|cmp -s - $TMP) || exit 1
+(echo "%1 %0 %2" | cmp -s - $TMP) || exit 1
 
 $TMUX kill-server 2>/dev/null
 

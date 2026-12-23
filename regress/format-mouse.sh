@@ -23,13 +23,11 @@ TERM=screen
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	$TMUX kill-server >/dev/null 2>&1
 	$TMUX2 kill-server >/dev/null 2>&1
 }
-fail()
-{
+fail() {
 	echo "$1"
 	cleanup
 	exit 1
@@ -39,8 +37,7 @@ fail()
 #
 # Write an SGR mouse press then release (button 0) at 1-based COL/ROW to the
 # outer pane holding the inner client.
-click()
-{
+click() {
 	# Let the previous click expire before sending another press.
 	sleep 0.4
 	option=${3:-@m}
@@ -64,7 +61,7 @@ wait_for_text 'alpha beta gamma' $TMUX capture-pane -pt cov:0.0 || exit 1
 
 # Record every pane mouse variable when the pane is clicked.
 $TMUX bind -n MouseDown1Pane run-shell \
-    "$TMUX set -g @m 'x=#{mouse_x} y=#{mouse_y} word=#{mouse_word} line=#{mouse_line} pane=#{mouse_pane} hl=[#{mouse_hyperlink}]'"
+	"$TMUX set -g @m 'x=#{mouse_x} y=#{mouse_y} word=#{mouse_word} line=#{mouse_line} pane=#{mouse_pane} hl=[#{mouse_hyperlink}]'"
 
 # Attach a real client inside an outer tmux pane.  Clicks all target the first
 # row, which lines up with the inner client regardless of the outer status line.
@@ -110,7 +107,7 @@ esac
 # and line come from the mode, not the live grid).  A binding in the copy-mode
 # key table fires while copy mode is active.
 $TMUX bind -T copy-mode MouseDown1Pane run-shell \
-    "$TMUX set -g @cm 'x=#{mouse_x} word=#{mouse_word} line=#{mouse_line}'"
+	"$TMUX set -g @cm 'x=#{mouse_x} word=#{mouse_word} line=#{mouse_line}'"
 $TMUX copy-mode -t cov:0.0
 click 8 1 @cm
 CM=$($TMUX show -gv @cm 2>/dev/null)

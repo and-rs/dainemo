@@ -39,7 +39,7 @@ compare() {
 		echo "generated $1"
 	else
 		wait_until capture_matches_file "$RESULTS/$1.result" "$TMP" $TMUX capturep -p $2 ||
-		    fail "scene $1 differs from $RESULTS/$1.result"
+			fail "scene $1 differs from $RESULTS/$1.result"
 	fi
 }
 
@@ -58,7 +58,7 @@ new_scene() {
 	fi
 
 	window=$($TMUX2 neww -dP -F '#{window_id}' \
-	    "sh -c 'printf base; exec sleep 100'") || exit 1
+		"sh -c 'printf base; exec sleep 100'") || exit 1
 	$TMUX2 selectw -t"$window" || exit 1
 	$TMUX2 resizew -x$1 -y$2 || exit 1
 }
@@ -242,7 +242,7 @@ compare floating-over-status
 $TMUX2 set -g fill-character '#[acs]~' || exit 1
 new_scene 40 12
 $TMUX2 new-pane -x20 -y6 -X8 -Y3 "sh -c 'printf FLOAT; exec sleep 100'" || exit 1
-tiled=$($TMUX2 list-panes -F '#{pane_floating_flag} #{pane_id}' | \
+tiled=$($TMUX2 list-panes -F '#{pane_floating_flag} #{pane_id}' |
 	awk '$1==0{print $2; exit}') || exit 1
 $TMUX2 kill-pane -t "$tiled" || exit 1
 compare floating-empty

@@ -92,10 +92,10 @@
 #ifdef HAVE_ERR_H
 #include <err.h>
 #else
-void	err(int, const char *, ...);
-void	errx(int, const char *, ...);
-void	warn(const char *, ...);
-void	warnx(const char *, ...);
+void err(int, const char *, ...);
+void errx(int, const char *, ...);
+void warn(const char *, ...);
+void warnx(const char *, ...);
 #endif
 
 #ifdef HAVE_PATHS_H
@@ -235,14 +235,14 @@ void	warnx(const char *, ...);
 #endif
 
 #ifndef timercmp
-#define	timercmp(tvp, uvp, cmp)						\
+#define timercmp(tvp, uvp, cmp)						\
 	(((tvp)->tv_sec == (uvp)->tv_sec) ?				\
 	    ((tvp)->tv_usec cmp (uvp)->tv_usec) :			\
 	    ((tvp)->tv_sec cmp (uvp)->tv_sec))
 #endif
 
 #ifndef timeradd
-#define	timeradd(tvp, uvp, vvp)						\
+#define timeradd(tvp, uvp, vvp)						\
 	do {								\
 		(vvp)->tv_sec = (tvp)->tv_sec + (uvp)->tv_sec;		\
 		(vvp)->tv_usec = (tvp)->tv_usec + (uvp)->tv_usec;	\
@@ -289,175 +289,174 @@ void	warnx(const char *, ...);
 
 #ifndef HAVE_EXPLICIT_BZERO
 /* explicit_bzero.c */
-void		 explicit_bzero(void *, size_t);
+void explicit_bzero(void *, size_t);
 #endif
 
 #ifndef HAVE_GETDTABLECOUNT
 /* getdtablecount.c */
-int		 getdtablecount(void);
+int getdtablecount(void);
 #endif
 
 #ifndef HAVE_GETDTABLESIZE
 /* getdtablesize.c */
-int		 getdtablesize(void);
+int getdtablesize(void);
 #endif
 
 #ifndef HAVE_CLOSEFROM
 /* closefrom.c */
-void		 closefrom(int);
+void closefrom(int);
 #endif
 
 #ifndef HAVE_STRCASESTR
 /* strcasestr.c */
-char		*strcasestr(const char *, const char *);
+char *strcasestr(const char *, const char *);
 #endif
 
 #ifndef HAVE_STRSEP
 /* strsep.c */
-char		*strsep(char **, const char *);
+char *strsep(char **, const char *);
 #endif
 
 #ifndef HAVE_STRTONUM
 /* strtonum.c */
-long long	 strtonum(const char *, long long, long long, const char **);
+long long strtonum(const char *, long long, long long, const char **);
 #endif
 
 #ifndef HAVE_STRLCPY
 /* strlcpy.c */
-size_t	 	 strlcpy(char *, const char *, size_t);
+size_t strlcpy(char *, const char *, size_t);
 #endif
 
 #ifndef HAVE_STRLCAT
 /* strlcat.c */
-size_t	 	 strlcat(char *, const char *, size_t);
+size_t strlcat(char *, const char *, size_t);
 #endif
 
 #ifndef HAVE_STRNLEN
 /* strnlen.c */
-size_t		 strnlen(const char *, size_t);
+size_t strnlen(const char *, size_t);
 #endif
 
 #ifndef HAVE_STRNDUP
 /* strndup.c */
-char		*strndup(const char *, size_t);
+char *strndup(const char *, size_t);
 #endif
 
 #ifndef HAVE_MEMMEM
 /* memmem.c */
-void		*memmem(const void *, size_t, const void *, size_t);
+void *memmem(const void *, size_t, const void *, size_t);
 #endif
 
 #ifndef HAVE_HTONLL
 /* htonll.c */
 #undef htonll
-uint64_t	 htonll(uint64_t);
+uint64_t htonll(uint64_t);
 #endif
 
 #ifndef HAVE_NTOHLL
 /* ntohll.c */
 #undef ntohll
-uint64_t	 ntohll(uint64_t);
+uint64_t ntohll(uint64_t);
 #endif
 
 #ifndef HAVE_GETPEEREID
 /* getpeereid.c */
-int		getpeereid(int, uid_t *, gid_t *);
+int getpeereid(int, uid_t *, gid_t *);
 #endif
 
 #ifndef HAVE_DAEMON
 /* daemon.c */
-int	 	 daemon(int, int);
+int daemon(int, int);
 #endif
 
 #ifndef HAVE_GETPROGNAME
 /* getprogname.c */
-const char	*getprogname(void);
+const char *getprogname(void);
 #endif
 
 #ifndef HAVE_SETPROCTITLE
 /* setproctitle.c */
-void		 setproctitle(const char *, ...);
+void setproctitle(const char *, ...);
 #endif
 
 #ifndef HAVE_CLOCK_GETTIME
 /* clock_gettime.c */
-int		 clock_gettime(int, struct timespec *);
+int clock_gettime(int, struct timespec *);
 #endif
 
 #ifndef HAVE_B64_NTOP
 /* base64.c */
 #undef b64_ntop
 #undef b64_pton
-int		 b64_ntop(const u_char *, size_t, char *, size_t);
-int		 b64_pton(const char *, u_char *, size_t);
+int b64_ntop(const u_char *, size_t, char *, size_t);
+int b64_pton(const char *, u_char *, size_t);
 #endif
 
 #ifndef HAVE_FDFORKPTY
 /* fdforkpty.c */
-int		 getptmfd(void);
-pid_t		 fdforkpty(int, int *, char *, struct termios *,
-		     struct winsize *);
+int   getptmfd(void);
+pid_t fdforkpty(int, int *, char *, struct termios *, struct winsize *);
 #endif
 
 #ifndef HAVE_FORKPTY
 /* forkpty.c */
-pid_t		 forkpty(int *, char *, struct termios *, struct winsize *);
+pid_t forkpty(int *, char *, struct termios *, struct winsize *);
 #endif
 
 #ifndef HAVE_ASPRINTF
 /* asprintf.c */
-int		 asprintf(char **, const char *, ...);
-int		 vasprintf(char **, const char *, va_list);
+int asprintf(char **, const char *, ...);
+int vasprintf(char **, const char *, va_list);
 #endif
 
 #ifndef HAVE_GETLINE
 /* getline.c */
-ssize_t		 getline(char **, size_t *, FILE *);
+ssize_t getline(char **, size_t *, FILE *);
 #endif
 
 #ifndef HAVE_SETENV
 /* setenv.c */
-int		 setenv(const char *, const char *, int);
-int		 unsetenv(const char *);
+int setenv(const char *, const char *, int);
+int unsetenv(const char *);
 #endif
 
 #ifndef HAVE_CFMAKERAW
 /* cfmakeraw.c */
-void		 cfmakeraw(struct termios *);
+void cfmakeraw(struct termios *);
 #endif
 
 #ifndef HAVE_FREEZERO
 /* freezero.c */
-void		 freezero(void *, size_t);
+void freezero(void *, size_t);
 #endif
 
 #ifndef HAVE_REALLOCARRAY
 /* reallocarray.c */
-void		*reallocarray(void *, size_t, size_t);
+void *reallocarray(void *, size_t, size_t);
 #endif
 
 #ifndef HAVE_RECALLOCARRAY
 /* recallocarray.c */
-void		*recallocarray(void *, size_t, size_t, size_t);
+void *recallocarray(void *, size_t, size_t, size_t);
 #endif
 
 #ifdef HAVE_KEYCTL
 /* keyring-linux.c */
-void		 fork_session_keyring(void);
+void fork_session_keyring(void);
 #endif
 
 #ifdef HAVE_SYSTEMD
 /* systemd.c */
-int		 systemd_activated(void);
-int		 systemd_create_socket(int, char **);
-int		 systemd_move_to_new_cgroup(char **);
+int systemd_activated(void);
+int systemd_create_socket(int, char **);
+int systemd_move_to_new_cgroup(char **);
 #endif
 
 #ifdef HAVE_UTF8PROC
 /* utf8proc.c */
-int		 utf8proc_wcwidth(int);
-int		 utf8proc_mbtowc(int *, const char *, size_t);
-int		 utf8proc_wctomb(char *, int);
+int utf8proc_wcwidth(int);
+int utf8proc_mbtowc(int *, const char *, size_t);
+int utf8proc_wctomb(char *, int);
 #endif
 
 #ifdef NEED_FUZZING
@@ -470,12 +469,12 @@ int		 utf8proc_wctomb(char *, int);
 #endif
 
 /* getopt.c */
-extern int	 BSDopterr;
-extern int	 BSDoptind;
-extern int	 BSDoptopt;
-extern int	 BSDoptreset;
-extern char	*BSDoptarg;
-int	BSDgetopt(int, char *const *, const char *);
+extern int   BSDopterr;
+extern int   BSDoptind;
+extern int   BSDoptopt;
+extern int   BSDoptreset;
+extern char *BSDoptarg;
+int	     BSDgetopt(int, char *const *, const char *);
 #define getopt(ac, av, o)  BSDgetopt(ac, av, o)
 #define opterr             BSDopterr
 #define optind             BSDoptind

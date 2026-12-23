@@ -26,48 +26,46 @@
  * Destroy window.
  */
 
-static enum cmd_retval	cmd_kill_window_exec(struct cmd *, struct cmdq_item *);
-static enum cmd_retval	cmd_kill_window_all(struct cmdq_item *, const char *);
-static int		cmd_kill_window_filter(struct cmdq_item *,
-			    struct session *, struct winlink *, const char *);
+static enum cmd_retval cmd_kill_window_exec(struct cmd *, struct cmdq_item *);
+static enum cmd_retval cmd_kill_window_all(struct cmdq_item *, const char *);
+static int cmd_kill_window_filter(struct cmdq_item *, struct session *,
+				  struct winlink *, const char *);
 
 const struct cmd_entry cmd_kill_window_entry = {
-	.name = "kill-window",
-	.description = "Destroy one or more windows.",
-	.alias = "killw",
+    .name = "kill-window",
+    .description = "Destroy one or more windows.",
+    .alias = "killw",
 
-	.args = { "af:t:", 0, 0, NULL },
-	.usage = "[-a] [-f filter] " CMD_TARGET_WINDOW_USAGE,
+    .args = {"af:t:", 0, 0, NULL},
+    .usage = "[-a] [-f filter] " CMD_TARGET_WINDOW_USAGE,
 
-	.target = { 't', CMD_FIND_WINDOW, 0 },
+    .target = {'t', CMD_FIND_WINDOW, 0},
 
-	.flags = 0,
-	.exec = cmd_kill_window_exec
-};
+    .flags = 0,
+    .exec = cmd_kill_window_exec};
 
 const struct cmd_entry cmd_unlink_window_entry = {
-	.name = "unlink-window",
-	.description = "Unlink a window from a session.",
-	.alias = "unlinkw",
+    .name = "unlink-window",
+    .description = "Unlink a window from a session.",
+    .alias = "unlinkw",
 
-	.args = { "kt:", 0, 0, NULL },
-	.usage = "[-k] " CMD_TARGET_WINDOW_USAGE,
+    .args = {"kt:", 0, 0, NULL},
+    .usage = "[-k] " CMD_TARGET_WINDOW_USAGE,
 
-	.target = { 't', CMD_FIND_WINDOW, 0 },
+    .target = {'t', CMD_FIND_WINDOW, 0},
 
-	.flags = 0,
-	.exec = cmd_kill_window_exec
-};
+    .flags = 0,
+    .exec = cmd_kill_window_exec};
 
 static enum cmd_retval
 cmd_kill_window_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		*args = cmd_get_args(self);
-	struct cmd_find_state	*target = cmdq_get_target(item);
-	struct winlink		*wl = target->wl;
-	struct window		*w = wl->window;
-	struct session		*s = target->s;
-	const char		*filter = args_get(args, 'f');
+	struct args	      *args = cmd_get_args(self);
+	struct cmd_find_state *target = cmdq_get_target(item);
+	struct winlink	      *wl = target->wl;
+	struct window	      *w = wl->window;
+	struct session	      *s = target->s;
+	const char	      *filter = args_get(args, 'f');
 
 	if (filter != NULL && !args_has(args, 'a')) {
 		cmdq_error(item, "-f only valid with -a");
@@ -94,12 +92,12 @@ cmd_kill_window_exec(struct cmd *self, struct cmdq_item *item)
 static enum cmd_retval
 cmd_kill_window_all(struct cmdq_item *item, const char *filter)
 {
-	struct cmd_find_state	*target = cmdq_get_target(item);
-	struct session		*s = target->s;
-	struct winlink		*wl = target->wl;
-	struct window		*w = wl->window;
-	struct winlink	*loop;
-	u_int		 found, kill_current;
+	struct cmd_find_state *target = cmdq_get_target(item);
+	struct session	      *s = target->s;
+	struct winlink	      *wl = target->wl;
+	struct window	      *w = wl->window;
+	struct winlink	      *loop;
+	u_int		       found, kill_current;
 
 	if (RB_PREV(winlinks, &s->windows, wl) == NULL &&
 	    RB_NEXT(winlinks, &s->windows, wl) == NULL)
@@ -108,7 +106,8 @@ cmd_kill_window_all(struct cmdq_item *item, const char *filter)
 	/* Kill all windows except the current one. */
 	do {
 		found = 0;
-		RB_FOREACH(loop, winlinks, &s->windows) {
+		RB_FOREACH(loop, winlinks, &s->windows)
+		{
 			if (loop->window != w &&
 			    cmd_kill_window_filter(item, s, loop, filter)) {
 				server_kill_window(loop->window, 0);
@@ -123,7 +122,8 @@ cmd_kill_window_all(struct cmdq_item *item, const char *filter)
 	 * as well if it matches the filter.
 	 */
 	found = kill_current = 0;
-	RB_FOREACH(loop, winlinks, &s->windows) {
+	RB_FOREACH(loop, winlinks, &s->windows)
+	{
 		if (loop->window == w) {
 			found++;
 			if (cmd_kill_window_filter(item, s, loop, filter))
@@ -139,11 +139,11 @@ cmd_kill_window_all(struct cmdq_item *item, const char *filter)
 
 static int
 cmd_kill_window_filter(struct cmdq_item *item, struct session *s,
-    struct winlink *wl, const char *filter)
+		       struct winlink *wl, const char *filter)
 {
-	struct format_tree	*ft;
-	char			*expanded;
-	int			 flag;
+	struct format_tree *ft;
+	char		   *expanded;
+	int		    flag;
 
 	if (filter == NULL)
 		return (1);

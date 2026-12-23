@@ -19,8 +19,7 @@ DIR=$(mktemp -d) || exit 1
 TRIGGER=$DIR/trigger
 CAPTURE=$DIR/capture
 
-cleanup()
-{
+cleanup() {
 	stop_server $TMUX2 || exit 1
 	stop_server $TMUX || exit 1
 	rm -f "$TRIGGER" "$CAPTURE"
@@ -28,8 +27,7 @@ cleanup()
 }
 trap cleanup 0 1 15
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	[ -s "$CAPTURE" ] && cat "$CAPTURE" >&2
 	exit 1
@@ -37,8 +35,7 @@ fail()
 
 # Start the inner server with one pane running $1, then attach a big and a
 # small client from outer panes of sizes $2 and $3 (WxH).
-start()
-{
+start() {
 	stop_server $TMUX || exit 1
 	stop_server $TMUX2 || exit 1
 	rm -f "$TRIGGER"
@@ -49,24 +46,22 @@ start()
 	$TMUX set -g window-size largest || exit 1
 	$TMUX set -g side-status left || exit 1
 }
-attach()
-{
+attach() {
 	$TMUX2 new-session -d -s big -x "${1%x*}" -y "${1#*x}" 'sleep 100' ||
-	    exit 1
+		exit 1
 	$TMUX2 set -g status off || exit 1
 	$TMUX2 set -g window-size manual || exit 1
 	$TMUX2 new-session -d -s small -x "${2%x*}" -y "${2#*x}" 'sleep 100' ||
-	    exit 1
+		exit 1
 	$TMUX2 respawn-pane -k -t big:0.0 "$TMUX attach -t inner" || exit 1
 	wait_for_clients 1 $TMUX || fail "large client did not attach"
 	$TMUX2 respawn-pane -k -t small:0.0 "$TMUX attach -t inner" || exit 1
 	wait_for_clients 2 $TMUX || fail "small client did not attach"
 	$TMUX has-session 2>/dev/null || fail "server exited on attach"
 	SMALL=$($TMUX list-clients -F '#{client_width} #{client_name}' |
-	    sort -n | head -n 1 | cut -d' ' -f2)
+		sort -n | head -n 1 | cut -d' ' -f2)
 }
-alive()
-{
+alive() {
 	$TMUX has-session 2>/dev/null || fail "server exited: $1"
 }
 

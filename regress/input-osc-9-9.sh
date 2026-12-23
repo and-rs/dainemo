@@ -8,8 +8,7 @@
 
 HOST=$(uname -n)
 
-check_path()
-{
+check_path() {
 	name=$1
 	want=$2
 

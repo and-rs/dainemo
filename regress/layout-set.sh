@@ -16,26 +16,22 @@ export TMUX_TMPDIR
 TMUX="$TEST_TMUX -Ltest$$ -f/dev/null"
 SEEN="$DIR/layouts"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	stop_server $TMUX || exit 1
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
 
-layout()
-{
+layout() {
 	$TMUX display-message -p -t layouts:many '#{window_layout}'
 }
 
-check_layout()
-{
+check_layout() {
 	name=$1
 	$TMUX select-layout -t layouts:many "$name" ||
 		fail "select-layout $name failed"
@@ -47,32 +43,30 @@ check_layout()
 	printf '%s\n' "$value" >>"$SEEN"
 	[ "$($TMUX list-panes -t layouts:many -F x | wc -l)" -eq 5 ] ||
 		fail "$name lost a pane"
-	[ "$($TMUX list-panes -t layouts:many -F '#{pane_floating_flag}' | \
-	    grep -c '^1$')" -eq 1 ] || fail "$name did not preserve the floating pane"
+	[ "$($TMUX list-panes -t layouts:many -F '#{pane_floating_flag}' |
+		grep -c '^1$')" -eq 1 ] || fail "$name did not preserve the floating pane"
 }
 
-tiled_grid()
-{
+tiled_grid() {
 	printf '%sx%s' \
-	    "$($TMUX list-panes -t layouts:columns -F '#{pane_left}' | \
-	    sort -nu | wc -l | tr -d ' ')" \
-	    "$($TMUX list-panes -t layouts:columns -F '#{pane_top}' | \
-	    sort -nu | wc -l | tr -d ' ')"
+		"$($TMUX list-panes -t layouts:columns -F '#{pane_left}' |
+			sort -nu | wc -l | tr -d ' ')" \
+		"$($TMUX list-panes -t layouts:columns -F '#{pane_top}' |
+			sort -nu | wc -l | tr -d ' ')"
 }
 
-check_tiled_grid()
-{
+check_tiled_grid() {
 	minimum=$1
 	maximum=$2
 	expected=$3
 	$TMUX set-option -w -t layouts:columns tiled-layout-min-columns \
-	    "$minimum" || exit 1
+		"$minimum" || exit 1
 	$TMUX set-option -w -t layouts:columns tiled-layout-max-columns \
-	    "$maximum" || exit 1
+		"$maximum" || exit 1
 	$TMUX select-layout -t layouts:columns tiled || exit 1
 	actual=$(tiled_grid)
 	[ "$actual" = "$expected" ] ||
-	    fail "tiled min=$minimum max=$maximum produced $actual, expected $expected"
+		fail "tiled min=$minimum max=$maximum produced $actual, expected $expected"
 }
 
 $TMUX new-session -d -s layouts -n many -x100 -y40 'exec sleep 100' || exit 1
@@ -81,7 +75,7 @@ $TMUX split-window -d -h -t layouts:many 'exec sleep 100' || exit 1
 $TMUX split-window -d -v -t layouts:many 'exec sleep 100' || exit 1
 $TMUX split-window -d -h -t layouts:many 'exec sleep 100' || exit 1
 floating=$($TMUX new-pane -dP -F '#{pane_id}' -t layouts:many \
-    -x20 -y8 -X10 -Y5 'exec sleep 100') || exit 1
+	-x20 -y8 -X10 -Y5 'exec sleep 100') || exit 1
 : >"$SEEN"
 
 # Options exercise percentage and explicit secondary-size calculations.
@@ -91,7 +85,7 @@ $TMUX set-option -w -t layouts:many main-pane-width 35% || exit 1
 $TMUX set-option -w -t layouts:many other-pane-width 20 || exit 1
 
 for name in even-horizontal even-vertical main-horizontal \
-    main-horizontal-mirrored main-vertical main-vertical-mirrored tiled; do
+	main-horizontal-mirrored main-vertical main-vertical-mirrored tiled; do
 	check_layout "$name"
 done
 
@@ -152,7 +146,7 @@ check_tiled_grid 5 2 2x5
 $TMUX new-window -d -t layouts: -n one 'exec sleep 100' || exit 1
 one=$($TMUX display-message -p -t layouts:one '#{window_layout}')
 for name in even-horizontal even-vertical main-horizontal \
-    main-horizontal-mirrored main-vertical main-vertical-mirrored tiled; do
+	main-horizontal-mirrored main-vertical main-vertical-mirrored tiled; do
 	$TMUX select-layout -t layouts:one "$name" || exit 1
 	[ "$($TMUX display-message -p -t layouts:one '#{window_layout}')" = "$one" ] ||
 		fail "$name changed a one-pane layout"
@@ -161,7 +155,7 @@ done
 # Force the minimum-size paths without requiring a terminal client.
 $TMUX resize-window -t layouts:many -x10 -y6 || exit 1
 for name in even-horizontal even-vertical main-horizontal \
-    main-horizontal-mirrored main-vertical main-vertical-mirrored tiled; do
+	main-horizontal-mirrored main-vertical main-vertical-mirrored tiled; do
 	$TMUX select-layout -t layouts:many "$name" || exit 1
 done
 

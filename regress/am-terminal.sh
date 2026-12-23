@@ -19,10 +19,10 @@ $TMUX2 set -g status-left 'LLL' || exit 1
 $TMUX2 set -g window-status-current-format 'WWW' || exit 1
 $TMUX -f/dev/null new -x20 -y2 -d "$TMUX2 attach" || exit 1
 sleep 1
-$TMUX capturep -p|tail -1 >$TMP || exit 1
+$TMUX capturep -p | tail -1 >$TMP || exit 1
 $TMUX kill-server 2>/dev/null
 $TMUX2 kill-server 2>/dev/null
-cat <<EOF|cmp -s $TMP - || exit 1
+cat <<EOF | cmp -s $TMP - || exit 1
 LLLWWW           RR
 EOF
 

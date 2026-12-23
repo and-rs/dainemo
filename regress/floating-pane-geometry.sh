@@ -18,21 +18,18 @@ TERM=screen
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 $TMUX kill-server 2>/dev/null
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	$TMUX kill-server 2>/dev/null
 	exit 1
 }
 
-must_fail()
-{
+must_fail() {
 	"$@" >/dev/null 2>&1 && fail "unexpected success: $*"
 	return 0
 }
 
-must_equal()
-{
+must_equal() {
 	got=$1
 	want=$2
 	[ "$got" = "$want" ] || fail "got '$got', expected '$want'"
@@ -45,12 +42,12 @@ $TMUX new-session -d -x 80 -y 24 || exit 1
 # Explicit values: border subtracts 2 from size and adds 1 to position.
 # -x 20 -> pane_width 18; -y 6 -> pane_height 4;
 # -X 8  -> pane_left  9;  -Y 3 -> pane_top    4.
-id=$($TMUX new-pane -dPF '#{pane_id}' -x 20 -y 6 -X 8 -Y 3 'sleep 100') \
-	|| fail "new-pane with explicit geometry failed"
-must_equal "$($TMUX display-message -p -t "$id" '#{pane_width}')"  18
+id=$($TMUX new-pane -dPF '#{pane_id}' -x 20 -y 6 -X 8 -Y 3 'sleep 100') ||
+	fail "new-pane with explicit geometry failed"
+must_equal "$($TMUX display-message -p -t "$id" '#{pane_width}')" 18
 must_equal "$($TMUX display-message -p -t "$id" '#{pane_height}')" 4
-must_equal "$($TMUX display-message -p -t "$id" '#{pane_left}')"   9
-must_equal "$($TMUX display-message -p -t "$id" '#{pane_top}')"    4
+must_equal "$($TMUX display-message -p -t "$id" '#{pane_left}')" 9
+must_equal "$($TMUX display-message -p -t "$id" '#{pane_top}')" 4
 
 # resize-pane with border: requested size decremented by 2.
 $TMUX resize-pane -t "$id" -x 30 || fail "resize-pane -x 30 failed"
@@ -69,35 +66,35 @@ $TMUX kill-pane -t "$id" || exit 1
 # Percentage width, height and position with border.
 # 50% of 80 = 40, 40-2 = 38; 50% of 24 = 12, 12-2 = 10.
 # 10% of 80 =  8,  8+1 =  9; 10% of 24 =  2,  2+1 =  3.
-id=$($TMUX new-pane -dPF '#{pane_id}' -x 50% -y 50% -X 10% -Y 10% 'sleep 100') \
-	|| fail "new-pane with percentage geometry failed"
-must_equal "$($TMUX display-message -p -t "$id" '#{pane_width}')"  38
+id=$($TMUX new-pane -dPF '#{pane_id}' -x 50% -y 50% -X 10% -Y 10% 'sleep 100') ||
+	fail "new-pane with percentage geometry failed"
+must_equal "$($TMUX display-message -p -t "$id" '#{pane_width}')" 38
 must_equal "$($TMUX display-message -p -t "$id" '#{pane_height}')" 10
-must_equal "$($TMUX display-message -p -t "$id" '#{pane_left}')"   9
-must_equal "$($TMUX display-message -p -t "$id" '#{pane_top}')"    3
+must_equal "$($TMUX display-message -p -t "$id" '#{pane_left}')" 9
+must_equal "$($TMUX display-message -p -t "$id" '#{pane_top}')" 3
 
 # move-pane -X/-Y with border: border lands at the given column/row, content
 # is one cell inside. -X 5 -> pane_left 6; -Y 1 -> pane_top 2.
 $TMUX move-pane -t "$id" -X 5 || fail "move-pane -X 5 failed"
 must_equal "$($TMUX display-message -p -t "$id" '#{pane_left}')" 6
 $TMUX move-pane -t "$id" -Y 1 || fail "move-pane -Y 1 failed"
-must_equal "$($TMUX display-message -p -t "$id" '#{pane_top}')"  2
+must_equal "$($TMUX display-message -p -t "$id" '#{pane_top}')" 2
 # 25% of 80 = 20, 20+1 = 21; 25% of 24 = 6, 6+1 = 7.
 $TMUX move-pane -t "$id" -X 25% || fail "move-pane -X 25% failed"
 must_equal "$($TMUX display-message -p -t "$id" '#{pane_left}')" 21
 $TMUX move-pane -t "$id" -Y 25% || fail "move-pane -Y 25% failed"
-must_equal "$($TMUX display-message -p -t "$id" '#{pane_top}')"  7
+must_equal "$($TMUX display-message -p -t "$id" '#{pane_top}')" 7
 $TMUX kill-pane -t "$id" || exit 1
 
 # --- -B none ---
 
 # Without a border all values are used directly.
-id=$($TMUX new-pane -dPF '#{pane_id}' -B none -x 20 -y 6 -X 8 -Y 3 'sleep 100') \
-	|| fail "new-pane -B none with explicit geometry failed"
-must_equal "$($TMUX display-message -p -t "$id" '#{pane_width}')"  20
+id=$($TMUX new-pane -dPF '#{pane_id}' -B none -x 20 -y 6 -X 8 -Y 3 'sleep 100') ||
+	fail "new-pane -B none with explicit geometry failed"
+must_equal "$($TMUX display-message -p -t "$id" '#{pane_width}')" 20
 must_equal "$($TMUX display-message -p -t "$id" '#{pane_height}')" 6
-must_equal "$($TMUX display-message -p -t "$id" '#{pane_left}')"   8
-must_equal "$($TMUX display-message -p -t "$id" '#{pane_top}')"    3
+must_equal "$($TMUX display-message -p -t "$id" '#{pane_left}')" 8
+must_equal "$($TMUX display-message -p -t "$id" '#{pane_top}')" 3
 
 # resize-pane without border: size used directly.
 $TMUX resize-pane -t "$id" -x 30 || fail "resize-pane -x 30 failed"
@@ -113,24 +110,24 @@ must_equal "$($TMUX display-message -p -t "$id" '#{pane_height}')" 18
 $TMUX kill-pane -t "$id" || exit 1
 
 # Percentage geometry without border: 50% of 80 = 40; 10% of 80 = 8 etc.
-id=$($TMUX new-pane -dPF '#{pane_id}' -B none -x 50% -y 50% -X 10% -Y 10% 'sleep 100') \
-	|| fail "new-pane -B none with percentage geometry failed"
-must_equal "$($TMUX display-message -p -t "$id" '#{pane_width}')"  40
+id=$($TMUX new-pane -dPF '#{pane_id}' -B none -x 50% -y 50% -X 10% -Y 10% 'sleep 100') ||
+	fail "new-pane -B none with percentage geometry failed"
+must_equal "$($TMUX display-message -p -t "$id" '#{pane_width}')" 40
 must_equal "$($TMUX display-message -p -t "$id" '#{pane_height}')" 12
-must_equal "$($TMUX display-message -p -t "$id" '#{pane_left}')"   8
-must_equal "$($TMUX display-message -p -t "$id" '#{pane_top}')"    2
+must_equal "$($TMUX display-message -p -t "$id" '#{pane_left}')" 8
+must_equal "$($TMUX display-message -p -t "$id" '#{pane_top}')" 2
 
 # move-pane without border: -X/-Y set the content position directly.
 # -X 5 -> pane_left 5; -Y 1 -> pane_top 1.
 $TMUX move-pane -t "$id" -X 5 || fail "move-pane -X 5 failed"
 must_equal "$($TMUX display-message -p -t "$id" '#{pane_left}')" 5
 $TMUX move-pane -t "$id" -Y 1 || fail "move-pane -Y 1 failed"
-must_equal "$($TMUX display-message -p -t "$id" '#{pane_top}')"  1
+must_equal "$($TMUX display-message -p -t "$id" '#{pane_top}')" 1
 # 25% of 80 = 20; 25% of 24 = 6.
 $TMUX move-pane -t "$id" -X 25% || fail "move-pane -X 25% failed"
 must_equal "$($TMUX display-message -p -t "$id" '#{pane_left}')" 20
 $TMUX move-pane -t "$id" -Y 25% || fail "move-pane -Y 25% failed"
-must_equal "$($TMUX display-message -p -t "$id" '#{pane_top}')"  6
+must_equal "$($TMUX display-message -p -t "$id" '#{pane_top}')" 6
 $TMUX kill-pane -t "$id" || exit 1
 
 # --- Window option pane-border-lines none ---
@@ -138,12 +135,12 @@ $TMUX kill-pane -t "$id" || exit 1
 $TMUX set-option -w pane-border-lines none || exit 1
 
 # Inherits none from window option: same behaviour as -B none.
-id=$($TMUX new-pane -dPF '#{pane_id}' -x 20 -y 6 -X 8 -Y 3 'sleep 100') \
-	|| fail "new-pane with window pane-border-lines none failed"
-must_equal "$($TMUX display-message -p -t "$id" '#{pane_width}')"  20
+id=$($TMUX new-pane -dPF '#{pane_id}' -x 20 -y 6 -X 8 -Y 3 'sleep 100') ||
+	fail "new-pane with window pane-border-lines none failed"
+must_equal "$($TMUX display-message -p -t "$id" '#{pane_width}')" 20
 must_equal "$($TMUX display-message -p -t "$id" '#{pane_height}')" 6
-must_equal "$($TMUX display-message -p -t "$id" '#{pane_left}')"   8
-must_equal "$($TMUX display-message -p -t "$id" '#{pane_top}')"    3
+must_equal "$($TMUX display-message -p -t "$id" '#{pane_left}')" 8
+must_equal "$($TMUX display-message -p -t "$id" '#{pane_top}')" 3
 
 $TMUX resize-pane -t "$id" -x 30 || fail "resize-pane -x 30 failed"
 must_equal "$($TMUX display-message -p -t "$id" '#{pane_width}')" 30
@@ -156,22 +153,22 @@ $TMUX resize-pane -t "$id" -y 75% || fail "resize-pane -y 75% failed"
 must_equal "$($TMUX display-message -p -t "$id" '#{pane_height}')" 18
 $TMUX kill-pane -t "$id" || exit 1
 
-id=$($TMUX new-pane -dPF '#{pane_id}' -x 50% -y 50% -X 10% -Y 10% 'sleep 100') \
-	|| fail "new-pane with window pane-border-lines none and percentages failed"
-must_equal "$($TMUX display-message -p -t "$id" '#{pane_width}')"  40
+id=$($TMUX new-pane -dPF '#{pane_id}' -x 50% -y 50% -X 10% -Y 10% 'sleep 100') ||
+	fail "new-pane with window pane-border-lines none and percentages failed"
+must_equal "$($TMUX display-message -p -t "$id" '#{pane_width}')" 40
 must_equal "$($TMUX display-message -p -t "$id" '#{pane_height}')" 12
-must_equal "$($TMUX display-message -p -t "$id" '#{pane_left}')"   8
-must_equal "$($TMUX display-message -p -t "$id" '#{pane_top}')"    2
+must_equal "$($TMUX display-message -p -t "$id" '#{pane_left}')" 8
+must_equal "$($TMUX display-message -p -t "$id" '#{pane_top}')" 2
 
 # move-pane with window pane-border-lines none: same behaviour as -B none.
 $TMUX move-pane -t "$id" -X 5 || fail "move-pane -X 5 failed"
 must_equal "$($TMUX display-message -p -t "$id" '#{pane_left}')" 5
 $TMUX move-pane -t "$id" -Y 1 || fail "move-pane -Y 1 failed"
-must_equal "$($TMUX display-message -p -t "$id" '#{pane_top}')"  1
+must_equal "$($TMUX display-message -p -t "$id" '#{pane_top}')" 1
 $TMUX move-pane -t "$id" -X 25% || fail "move-pane -X 25% failed"
 must_equal "$($TMUX display-message -p -t "$id" '#{pane_left}')" 20
 $TMUX move-pane -t "$id" -Y 25% || fail "move-pane -Y 25% failed"
-must_equal "$($TMUX display-message -p -t "$id" '#{pane_top}')"  6
+must_equal "$($TMUX display-message -p -t "$id" '#{pane_top}')" 6
 $TMUX kill-pane -t "$id" || exit 1
 
 # --- Invalid sizes ---
@@ -182,8 +179,8 @@ must_fail $TMUX new-pane -d -x 0 -y 6 -X 8 -Y 3 'sleep 100'
 must_fail $TMUX new-pane -d -x 20 -y 0 -X 8 -Y 3 'sleep 100'
 
 # Zero width and height must be rejected by resize-pane.
-id=$($TMUX new-pane -dPF '#{pane_id}' -x 20 -y 6 -X 8 -Y 3 'sleep 100') \
-	|| fail "new-pane for resize-pane invalid size tests failed"
+id=$($TMUX new-pane -dPF '#{pane_id}' -x 20 -y 6 -X 8 -Y 3 'sleep 100') ||
+	fail "new-pane for resize-pane invalid size tests failed"
 must_fail $TMUX resize-pane -t "$id" -x 0
 must_fail $TMUX resize-pane -t "$id" -y 0
 $TMUX kill-pane -t "$id" || exit 1
@@ -193,8 +190,8 @@ $TMUX set-option -w pane-border-lines none || exit 1
 must_fail $TMUX new-pane -d -x 0 -y 6 -X 8 -Y 3 'sleep 100'
 must_fail $TMUX new-pane -d -x 20 -y 0 -X 8 -Y 3 'sleep 100'
 
-id=$($TMUX new-pane -dPF '#{pane_id}' -x 20 -y 6 -X 8 -Y 3 'sleep 100') \
-	|| fail "new-pane for resize-pane invalid size tests (no border) failed"
+id=$($TMUX new-pane -dPF '#{pane_id}' -x 20 -y 6 -X 8 -Y 3 'sleep 100') ||
+	fail "new-pane for resize-pane invalid size tests (no border) failed"
 must_fail $TMUX resize-pane -t "$id" -x 0
 must_fail $TMUX resize-pane -t "$id" -y 0
 $TMUX kill-pane -t "$id" || exit 1
@@ -289,29 +286,29 @@ win=$($TMUX new-window -dPF '#{window_id}') ||
 # window's right and bottom edges, so the float fits before it is shrunk.
 $TMUX break-pane -W -s "$win" -x 20 -y 6 -X 60 -Y 18 ||
 	fail "break-pane -W for lone float failed"
-must_equal "$($TMUX display-message -p -t "$win" '#{pane_width}')"  18
+must_equal "$($TMUX display-message -p -t "$win" '#{pane_width}')" 18
 must_equal "$($TMUX display-message -p -t "$win" '#{pane_height}')" 4
-must_equal "$($TMUX display-message -p -t "$win" '#{pane_left}')"   61
-must_equal "$($TMUX display-message -p -t "$win" '#{pane_top}')"    19
+must_equal "$($TMUX display-message -p -t "$win" '#{pane_left}')" 61
+must_equal "$($TMUX display-message -p -t "$win" '#{pane_top}')" 19
 
 # Shrink to 40x16. The float still fits at its own size (18 <= 40-2, 4 <=
 # 16-2) so only its position moves, flush to the new right/bottom edges:
 # xoff = 40 - 18 - 1 = 21; yoff = 16 - 4 - 1 = 11.
 $TMUX resize-window -t "$win" -x 40 -y 16 ||
 	fail "resize-window (lone float) failed"
-must_equal "$($TMUX display-message -p -t "$win" '#{pane_width}')"  18
+must_equal "$($TMUX display-message -p -t "$win" '#{pane_width}')" 18
 must_equal "$($TMUX display-message -p -t "$win" '#{pane_height}')" 4
-must_equal "$($TMUX display-message -p -t "$win" '#{pane_left}')"   21
-must_equal "$($TMUX display-message -p -t "$win" '#{pane_top}')"    11
+must_equal "$($TMUX display-message -p -t "$win" '#{pane_left}')" 21
+must_equal "$($TMUX display-message -p -t "$win" '#{pane_top}')" 11
 
 # Case 5: grow the window back. The clamp must not chase the window back
 # outward -- it only ever pulls a float in, never restores where it was.
 $TMUX resize-window -t "$win" -x 80 -y 24 ||
 	fail "resize-window grow (lone float) failed"
-must_equal "$($TMUX display-message -p -t "$win" '#{pane_width}')"  18
+must_equal "$($TMUX display-message -p -t "$win" '#{pane_width}')" 18
 must_equal "$($TMUX display-message -p -t "$win" '#{pane_height}')" 4
-must_equal "$($TMUX display-message -p -t "$win" '#{pane_left}')"   21
-must_equal "$($TMUX display-message -p -t "$win" '#{pane_top}')"    11
+must_equal "$($TMUX display-message -p -t "$win" '#{pane_left}')" 21
+must_equal "$($TMUX display-message -p -t "$win" '#{pane_top}')" 11
 $TMUX kill-window -t "$win" || exit 1
 
 # Case 2: the same float, but with a tiled sibling surviving alongside it, so
@@ -324,17 +321,17 @@ $TMUX split-window -t "$win" 'sleep 100' ||
 	fail "split-window for tiled sibling failed"
 $TMUX break-pane -W -s "$win" -x 20 -y 6 -X 60 -Y 18 ||
 	fail "break-pane -W for tiled sibling failed"
-must_equal "$($TMUX display-message -p -t "$win" '#{pane_width}')"  18
+must_equal "$($TMUX display-message -p -t "$win" '#{pane_width}')" 18
 must_equal "$($TMUX display-message -p -t "$win" '#{pane_height}')" 4
-must_equal "$($TMUX display-message -p -t "$win" '#{pane_left}')"   61
-must_equal "$($TMUX display-message -p -t "$win" '#{pane_top}')"    19
+must_equal "$($TMUX display-message -p -t "$win" '#{pane_left}')" 61
+must_equal "$($TMUX display-message -p -t "$win" '#{pane_top}')" 19
 
 $TMUX resize-window -t "$win" -x 40 -y 16 ||
 	fail "resize-window (tiled sibling) failed"
-must_equal "$($TMUX display-message -p -t "$win" '#{pane_width}')"  18
+must_equal "$($TMUX display-message -p -t "$win" '#{pane_width}')" 18
 must_equal "$($TMUX display-message -p -t "$win" '#{pane_height}')" 4
-must_equal "$($TMUX display-message -p -t "$win" '#{pane_left}')"   21
-must_equal "$($TMUX display-message -p -t "$win" '#{pane_top}')"    11
+must_equal "$($TMUX display-message -p -t "$win" '#{pane_left}')" 21
+must_equal "$($TMUX display-message -p -t "$win" '#{pane_top}')" 11
 $TMUX kill-window -t "$win" || exit 1
 
 # Case 3: new-pane float, the original repro from issue #5581 and the PR
@@ -348,18 +345,18 @@ $TMUX resize-window -t "$win" -x 120 -y 40 ||
 floating=$($TMUX new-pane -t "$win" -dPF '#{pane_id}' \
 	-x 30 -y 10 -X 85 -Y 25 'sleep 100') ||
 	fail "new-pane for new-pane repro failed"
-must_equal "$($TMUX display-message -p -t "$floating" '#{pane_width}')"  28
+must_equal "$($TMUX display-message -p -t "$floating" '#{pane_width}')" 28
 must_equal "$($TMUX display-message -p -t "$floating" '#{pane_height}')" 8
-must_equal "$($TMUX display-message -p -t "$floating" '#{pane_left}')"   86
-must_equal "$($TMUX display-message -p -t "$floating" '#{pane_top}')"    26
+must_equal "$($TMUX display-message -p -t "$floating" '#{pane_left}')" 86
+must_equal "$($TMUX display-message -p -t "$floating" '#{pane_top}')" 26
 
 # Shrink to 60x20: xoff = 60 - 28 - 1 = 31; yoff = 20 - 8 - 1 = 11.
 $TMUX resize-window -t "$win" -x 60 -y 20 ||
 	fail "resize-window (new-pane repro) failed"
-must_equal "$($TMUX display-message -p -t "$floating" '#{pane_width}')"  28
+must_equal "$($TMUX display-message -p -t "$floating" '#{pane_width}')" 28
 must_equal "$($TMUX display-message -p -t "$floating" '#{pane_height}')" 8
-must_equal "$($TMUX display-message -p -t "$floating" '#{pane_left}')"   31
-must_equal "$($TMUX display-message -p -t "$floating" '#{pane_top}')"    11
+must_equal "$($TMUX display-message -p -t "$floating" '#{pane_left}')" 31
+must_equal "$($TMUX display-message -p -t "$floating" '#{pane_top}')" 11
 $TMUX kill-window -t "$win" || exit 1
 
 # Case 4: a float that already fits inside the shrunk window is left alone --
@@ -372,17 +369,17 @@ win=$($TMUX new-window -dPF '#{window_id}') ||
 floating=$($TMUX new-pane -t "$win" -dPF '#{pane_id}' \
 	-x 20 -y 6 -X 8 -Y 3 'sleep 100') ||
 	fail "new-pane for untouched float failed"
-must_equal "$($TMUX display-message -p -t "$floating" '#{pane_width}')"  18
+must_equal "$($TMUX display-message -p -t "$floating" '#{pane_width}')" 18
 must_equal "$($TMUX display-message -p -t "$floating" '#{pane_height}')" 4
-must_equal "$($TMUX display-message -p -t "$floating" '#{pane_left}')"   9
-must_equal "$($TMUX display-message -p -t "$floating" '#{pane_top}')"    4
+must_equal "$($TMUX display-message -p -t "$floating" '#{pane_left}')" 9
+must_equal "$($TMUX display-message -p -t "$floating" '#{pane_top}')" 4
 
 $TMUX resize-window -t "$win" -x 60 -y 20 ||
 	fail "resize-window (untouched float) failed"
-must_equal "$($TMUX display-message -p -t "$floating" '#{pane_width}')"  18
+must_equal "$($TMUX display-message -p -t "$floating" '#{pane_width}')" 18
 must_equal "$($TMUX display-message -p -t "$floating" '#{pane_height}')" 4
-must_equal "$($TMUX display-message -p -t "$floating" '#{pane_left}')"   9
-must_equal "$($TMUX display-message -p -t "$floating" '#{pane_top}')"    4
+must_equal "$($TMUX display-message -p -t "$floating" '#{pane_left}')" 9
+must_equal "$($TMUX display-message -p -t "$floating" '#{pane_top}')" 4
 $TMUX kill-window -t "$win" || exit 1
 
 # Case 6: pad = 0, via the pane-border-lines window option set to none. The
@@ -398,18 +395,18 @@ $TMUX set-option -w -t "$win" pane-border-lines none ||
 # rows 18-23: flush right/bottom of the 80x24 window, same as case 1.
 $TMUX break-pane -W -s "$win" -x 20 -y 6 -X 60 -Y 18 ||
 	fail "break-pane -W for pad=0 float failed"
-must_equal "$($TMUX display-message -p -t "$win" '#{pane_width}')"  20
+must_equal "$($TMUX display-message -p -t "$win" '#{pane_width}')" 20
 must_equal "$($TMUX display-message -p -t "$win" '#{pane_height}')" 6
-must_equal "$($TMUX display-message -p -t "$win" '#{pane_left}')"   60
-must_equal "$($TMUX display-message -p -t "$win" '#{pane_top}')"    18
+must_equal "$($TMUX display-message -p -t "$win" '#{pane_left}')" 60
+must_equal "$($TMUX display-message -p -t "$win" '#{pane_top}')" 18
 
 # Shrink to 40x16 with pad=0: xoff = 40 - 20 - 0 = 20; yoff = 16 - 6 - 0 = 10.
 $TMUX resize-window -t "$win" -x 40 -y 16 ||
 	fail "resize-window (pad=0 float) failed"
-must_equal "$($TMUX display-message -p -t "$win" '#{pane_width}')"  20
+must_equal "$($TMUX display-message -p -t "$win" '#{pane_width}')" 20
 must_equal "$($TMUX display-message -p -t "$win" '#{pane_height}')" 6
-must_equal "$($TMUX display-message -p -t "$win" '#{pane_left}')"   20
-must_equal "$($TMUX display-message -p -t "$win" '#{pane_top}')"    10
+must_equal "$($TMUX display-message -p -t "$win" '#{pane_left}')" 20
+must_equal "$($TMUX display-message -p -t "$win" '#{pane_top}')" 10
 $TMUX kill-window -t "$win" || exit 1
 
 $TMUX kill-server 2>/dev/null

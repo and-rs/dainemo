@@ -17,33 +17,28 @@ export TMUX_TMPDIR
 INNER="$TEST_TMUX -LtestI$$ -f/dev/null"
 OUTER="$TEST_TMUX -LtestO$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	stop_server $OUTER || exit 1
 	stop_server $INNER || exit 1
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
 
-capture()
-{
+capture() {
 	$OUTER capture-pane -p -t outer:0.0 2>/dev/null
 }
 
-wait_mode()
-{
+wait_mode() {
 	wait_for_output "$1" $INNER display-message -p -t find:base.0 \
-	    '#{pane_mode}' || fail "expected pane mode '$1'"
+		'#{pane_mode}' || fail "expected pane mode '$1'"
 }
 
-run_find()
-{
+run_find() {
 	label=$1
 	expected=$2
 	shift 2

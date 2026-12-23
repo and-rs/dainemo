@@ -14,28 +14,24 @@ export PATH TERM
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	$TMUX2 kill-server >/dev/null 2>&1
 	$TMUX kill-server >/dev/null 2>&1
 }
 trap cleanup 0 1 15
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-mouse()
-{
+mouse() {
 	seq=$(printf '\033[<%s;%s;%s%s' "$1" "$2" "$3" "$4")
 	$TMUX2 send-keys -t outer:0.0 -l "$seq" || fail "send mouse failed"
 	sleep 0.2
 }
 
-check_drag()
-{
+check_drag() {
 	sx=$1
 	sy=$2
 	ex=$3
@@ -51,7 +47,7 @@ check_drag()
 	panes=$($TMUX list-panes -s -F '#{pane_id}') || fail "server exited"
 	panes=$(echo "$panes" | sort)
 	[ "$panes" = "$BASE" ] ||
-	    fail "side status drag from $sx,$sy created a pane: $panes"
+		fail "side status drag from $sx,$sy created a pane: $panes"
 }
 
 $TMUX new-session -d -s inner -x 60 -y 20 'sleep 100' || exit 1

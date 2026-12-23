@@ -17,14 +17,12 @@ TMUX_TMPDIR="$OUT"
 export TMUX_TMPDIR
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	stop_server $TMUX || exit 1
 	rm -rf "$OUT"
 }

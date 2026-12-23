@@ -26,22 +26,21 @@
  * Swap two panes.
  */
 
-static enum cmd_retval	cmd_swap_pane_exec(struct cmd *, struct cmdq_item *);
+static enum cmd_retval cmd_swap_pane_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_swap_pane_entry = {
-	.name = "swap-pane",
-	.description = "Swap two panes.",
-	.alias = "swapp",
+    .name = "swap-pane",
+    .description = "Swap two panes.",
+    .alias = "swapp",
 
-	.args = { "dDs:t:UZ", 0, 0, NULL },
-	.usage = "[-dDUZ] " CMD_SRCDST_PANE_USAGE,
+    .args = {"dDs:t:UZ", 0, 0, NULL},
+    .usage = "[-dDUZ] " CMD_SRCDST_PANE_USAGE,
 
-	.source = { 's', CMD_FIND_PANE, CMD_FIND_DEFAULT_MARKED },
-	.target = { 't', CMD_FIND_PANE, 0 },
+    .source = {'s', CMD_FIND_PANE, CMD_FIND_DEFAULT_MARKED},
+    .target = {'t', CMD_FIND_PANE, 0},
 
-	.flags = 0,
-	.exec = cmd_swap_pane_exec
-};
+    .flags = 0,
+    .exec = cmd_swap_pane_exec};
 
 static struct window_pane *
 cmd_swap_pane_next_tiled_pane(struct window_pane *wp)
@@ -61,7 +60,7 @@ cmd_swap_pane_prev_tiled_pane(struct window_pane *wp)
 
 static void
 cmd_swap_pane_set_active(struct window *w, struct window_pane *wp,
-    struct window_pane *gone)
+			 struct window_pane *gone)
 {
 	window_set_active_pane(w, wp, 1);
 	window_pane_stack_remove(&w->last_panes, gone);
@@ -70,14 +69,14 @@ cmd_swap_pane_set_active(struct window *w, struct window_pane *wp,
 static enum cmd_retval
 cmd_swap_pane_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		*args = cmd_get_args(self);
-	struct cmd_find_state	*source = cmdq_get_source(item);
-	struct cmd_find_state	*target = cmdq_get_target(item);
-	struct window		*src_w, *dst_w;
-	struct window_pane	*tmp_wp, *src_wp, *dst_wp;
-	struct layout_cell	*src_lc, *dst_lc;
-	u_int			 sx, sy, xoff, yoff;
-	int			 src_idx, dst_idx;
+	struct args	      *args = cmd_get_args(self);
+	struct cmd_find_state *source = cmdq_get_source(item);
+	struct cmd_find_state *target = cmdq_get_target(item);
+	struct window	      *src_w, *dst_w;
+	struct window_pane    *tmp_wp, *src_wp, *dst_wp;
+	struct layout_cell    *src_lc, *dst_lc;
+	u_int		       sx, sy, xoff, yoff;
+	int		       src_idx, dst_idx;
 
 	dst_w = target->wl->window;
 	dst_wp = target->wp;
@@ -158,16 +157,20 @@ cmd_swap_pane_exec(struct cmd *self, struct cmdq_item *item)
 
 	src_wp->window = dst_w;
 	options_set_parent(src_wp->options, dst_w->options);
-	src_wp->flags |= (PANE_STYLECHANGED|PANE_THEMECHANGED);
+	src_wp->flags |= (PANE_STYLECHANGED | PANE_THEMECHANGED);
 	dst_wp->window = src_w;
 	options_set_parent(dst_wp->options, src_w->options);
-	dst_wp->flags |= (PANE_STYLECHANGED|PANE_THEMECHANGED);
+	dst_wp->flags |= (PANE_STYLECHANGED | PANE_THEMECHANGED);
 
-	sx = src_wp->sx; sy = src_wp->sy;
-	xoff = src_wp->xoff; yoff = src_wp->yoff;
-	src_wp->xoff = dst_wp->xoff; src_wp->yoff = dst_wp->yoff;
+	sx = src_wp->sx;
+	sy = src_wp->sy;
+	xoff = src_wp->xoff;
+	yoff = src_wp->yoff;
+	src_wp->xoff = dst_wp->xoff;
+	src_wp->yoff = dst_wp->yoff;
 	window_pane_resize(src_wp, dst_wp->sx, dst_wp->sy);
-	dst_wp->xoff = xoff; dst_wp->yoff = yoff;
+	dst_wp->xoff = xoff;
+	dst_wp->yoff = yoff;
 	window_pane_resize(dst_wp, sx, sy);
 
 	/* Keep always-on-top panes above ordinary floating panes. */

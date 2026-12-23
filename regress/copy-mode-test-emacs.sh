@@ -12,8 +12,7 @@ trap 'rm -rf "$OUT"; stop_server $TMUX || exit 1' 0
 set -e
 
 # Compare the complete selection, including any trailing newlines.
-check_selection()
-{
+check_selection() {
 	$TMUX set-buffer sentinel
 	$TMUX send-keys -X copy-selection
 	$TMUX save-buffer "$OUT/actual"
@@ -22,7 +21,7 @@ check_selection()
 }
 
 $TMUX new -d -x40 -y10 \
-    "cat copy-mode-test.txt; printf '\e[9;15H\033]2;ready\007'; cat"
+	"cat copy-mode-test.txt; printf '\e[9;15H\033]2;ready\007'; cat"
 wait_for_output ready $TMUX display -p '#{pane_title}'
 $TMUX set -g window-size manual
 

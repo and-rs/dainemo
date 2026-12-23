@@ -22,7 +22,7 @@ fail() {
 
 check_line() {
 	wait_for_output "$1" $TMUX capturep -pS0 -E0 ||
-	    fail "expected first line '$1'"
+		fail "expected first line '$1'"
 }
 
 check_no_grep() {
@@ -33,7 +33,7 @@ check_no_grep() {
 redraw() {
 	$TMUX2 send -X cursor-right || exit 1
 	wait_until capture_has_text "$1" "$TMP" $TMUX capturep -p ||
-	    fail "missing position indicator: $1"
+		fail "missing position indicator: $1"
 }
 
 $TMUX kill-server 2>/dev/null
@@ -110,7 +110,7 @@ $TMUX resizew -x40 -y8 || exit 1
 wait_for_output 40 $TMUX2 display -p '#{window_width}' || exit 1
 $TMUX2 refresh -t"$CLIENT" -c || exit 1
 $TMUX2 new-window \
-	"printf 'LONGTAIL-ABCDEFGHIJKLMNOPQRSTUV\nA\tB\nLONGTAIL-123456789012345678\nS\n'; i=0; while [ \$i -lt 20 ]; do printf 'FILLER-%02d\n' \$i; i=\$((i + 1)); done; exec sleep 100" || \
+	"printf 'LONGTAIL-ABCDEFGHIJKLMNOPQRSTUV\nA\tB\nLONGTAIL-123456789012345678\nS\n'; i=0; while [ \$i -lt 20 ]; do printf 'FILLER-%02d\n' \$i; i=\$((i + 1)); done; exec sleep 100" ||
 	exit 1
 wait_for_text FILLER-19 $TMUX2 capturep -p || exit 1
 $TMUX2 copy-mode -H || exit 1

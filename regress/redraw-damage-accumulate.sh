@@ -13,20 +13,17 @@ export PATH TERM LC_ALL
 DIR=$(mktemp -d) || exit 1
 INNER="$TEST_TMUX -Laccumulate-inner-$$ -f/dev/null"
 OUTER="$TEST_TMUX -Laccumulate-outer-$$ -f/dev/null"
-cleanup()
-{
+cleanup() {
 	$OUTER kill-server 2>/dev/null
 	$INNER kill-server 2>/dev/null
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
-wait_marker()
-{
+wait_marker() {
 	wait_for_text "$1" $OUTER capture-pane -p -t outer:0.0 ||
 		fail "client did not receive $1"
 }
@@ -63,7 +60,7 @@ syswrite STDOUT, $output;
 sleep 100;
 PERL
 $INNER new-session -d -s inner -x 80 -y 80 \
-    "TRIGGER='$DIR/trigger' perl '$DIR/emitter.pl'" || exit 1
+	"TRIGGER='$DIR/trigger' perl '$DIR/emitter.pl'" || exit 1
 $INNER set -g status off || exit 1
 $INNER set -g window-size manual || exit 1
 $INNER set -g automatic-rename off || exit 1
@@ -90,7 +87,7 @@ region=0
 while [ "$region" -lt 18 ]; do
 	marker=$(printf 'DAMAGE%02d' "$region")
 	sed -n "$((2 + region * 4))p" "$DIR/before" | grep -q "$marker" ||
-	    fail "missing damage for region $region"
+		fail "missing damage for region $region"
 	region=$((region + 1))
 done
 $INNER refresh-client -t "$CLIENT" || exit 1

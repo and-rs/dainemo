@@ -10,7 +10,7 @@ trap 'stop_server $TMUX' EXIT
 
 # All keys in this batch use the copy-mode table, even after q exits.
 $TMUX new -d 'IFS= read -r line; printf "received=<%s>\n" "$line"; exec cat' ||
-    exit 1
+	exit 1
 $TMUX set -w mode-keys vi || exit 1
 $TMUX bind -T copy-mode-vi z 'set -g @handled yes' || exit 1
 $TMUX unbind -T copy-mode-vi Enter || exit 1

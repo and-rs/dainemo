@@ -26,35 +26,33 @@
  * Increase or decrease window size.
  */
 
-static enum cmd_retval	cmd_resize_window_exec(struct cmd *,
-			    struct cmdq_item *);
+static enum cmd_retval cmd_resize_window_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_resize_window_entry = {
-	.name = "resize-window",
-	.description = "Resize a window.",
-	.alias = "resizew",
+    .name = "resize-window",
+    .description = "Resize a window.",
+    .alias = "resizew",
 
-	.args = { "aADLRt:Ux:y:", 0, 1, NULL },
-	.usage = "[-aADLRU] [-x width] [-y height] " CMD_TARGET_WINDOW_USAGE " "
-		 "[adjustment]",
+    .args = {"aADLRt:Ux:y:", 0, 1, NULL},
+    .usage = "[-aADLRU] [-x width] [-y height] " CMD_TARGET_WINDOW_USAGE " "
+	     "[adjustment]",
 
-	.target = { 't', CMD_FIND_WINDOW, 0 },
+    .target = {'t', CMD_FIND_WINDOW, 0},
 
-	.flags = CMD_AFTERHOOK,
-	.exec = cmd_resize_window_exec
-};
+    .flags = CMD_AFTERHOOK,
+    .exec = cmd_resize_window_exec};
 
 static enum cmd_retval
 cmd_resize_window_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		*args = cmd_get_args(self);
-	struct cmd_find_state	*target = cmdq_get_target(item);
-	struct winlink		*wl = target->wl;
-	struct window		*w = wl->window;
-	struct session		*s = target->s;
-	const char	       	*errstr;
-	char			*cause;
-	u_int			 adjust, sx, sy, xpixel = 0, ypixel = 0;
+	struct args	      *args = cmd_get_args(self);
+	struct cmd_find_state *target = cmdq_get_target(item);
+	struct winlink	      *wl = target->wl;
+	struct window	      *w = wl->window;
+	struct session	      *s = target->s;
+	const char	      *errstr;
+	char		      *cause;
+	u_int		       adjust, sx, sy, xpixel = 0, ypixel = 0;
 
 	if (args_count(args) == 0)
 		adjust = 1;
@@ -71,7 +69,7 @@ cmd_resize_window_exec(struct cmd *self, struct cmdq_item *item)
 
 	if (args_has(args, 'x')) {
 		sx = args_strtonum(args, 'x', WINDOW_MINIMUM, WINDOW_MAXIMUM,
-		    &cause);
+				   &cause);
 		if (cause != NULL) {
 			cmdq_error(item, "width %s", cause);
 			free(cause);
@@ -80,7 +78,7 @@ cmd_resize_window_exec(struct cmd *self, struct cmdq_item *item)
 	}
 	if (args_has(args, 'y')) {
 		sy = args_strtonum(args, 'y', WINDOW_MINIMUM, WINDOW_MAXIMUM,
-		    &cause);
+				   &cause);
 		if (cause != NULL) {
 			cmdq_error(item, "height %s", cause);
 			free(cause);
@@ -101,10 +99,10 @@ cmd_resize_window_exec(struct cmd *self, struct cmdq_item *item)
 
 	if (args_has(args, 'A')) {
 		default_window_size(NULL, s, w, &sx, &sy, &xpixel, &ypixel,
-		    WINDOW_SIZE_LARGEST);
+				    WINDOW_SIZE_LARGEST);
 	} else if (args_has(args, 'a')) {
 		default_window_size(NULL, s, w, &sx, &sy, &xpixel, &ypixel,
-		    WINDOW_SIZE_SMALLEST);
+				    WINDOW_SIZE_SMALLEST);
 	}
 
 	options_set_number(w->options, "window-size", WINDOW_SIZE_MANUAL);

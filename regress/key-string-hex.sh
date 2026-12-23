@@ -12,12 +12,11 @@ trap '$TMUX kill-server 2>/dev/null' 0
 trap 'exit 1' 1 2 15
 $TMUX new-session -d || exit 1
 
-check()
-{
+check() {
 	$TMUX unbind -a -T hex 2>/dev/null
 	$TMUX bind -T hex "$1" list-keys || exit 1
 	out=$($TMUX list-keys -T hex | awk '{ print $4 }' | od -An -tx1 |
-	    tr -d ' \n')
+		tr -d ' \n')
 	if [ "$out" != "$2" ]; then
 		echo "$1: expected $2, got $out"
 		exit 1

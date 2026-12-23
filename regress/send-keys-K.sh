@@ -15,8 +15,7 @@ DIR=$(test_tmpdir) || exit 1
 INNER="$TEST_TMUX -LtestI$$ -f/dev/null"
 OUTER="$TEST_TMUX -LtestO$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	stop_server $OUTER || exit 1
 	stop_server $INNER || exit 1
 	rm -rf "$DIR"

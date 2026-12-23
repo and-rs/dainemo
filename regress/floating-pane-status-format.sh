@@ -17,35 +17,30 @@ INNER="$TEST_TMUX -Lfloating-status-inner-$$ -f/dev/null"
 OUTER="$TEST_TMUX -Lfloating-status-outer-$$ -f/dev/null"
 CAPTURE=$DIR/capture
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	[ -s "$CAPTURE" ] && cat "$CAPTURE" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$OUTER kill-server 2>/dev/null
 	$INNER kill-server 2>/dev/null
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
 
-outer_status()
-{
+outer_status() {
 	$OUTER capture-pane -p -t outer:0.0 >"$CAPTURE" || return 1
 	tail -1 "$CAPTURE"
 }
 
-wait_outer_has_status()
-{
+wait_outer_has_status() {
 	wait_for_text "$1" outer_status ||
 		fail "outer client status did not show $1"
 }
 
-mouse()
-{
+mouse() {
 	sequence=$(printf '\033[<%s;%s;%s%s' "$1" "$2" "$3" "$4")
 	$OUTER send-keys -t outer:0.0 -l "$sequence" || exit 1
 	sleep 0.1
@@ -53,7 +48,7 @@ mouse()
 
 $INNER new-session -d -s inner -x 50 -y 12 'sleep 100' || exit 1
 FLOAT=$($INNER new-pane -PF '#{pane_id}' -x 10 -y 5 -X 5 -Y 3 \
-    'sleep 100') || fail "could not create floating pane"
+	'sleep 100') || fail "could not create floating pane"
 $INNER set-option -g window-size manual || exit 1
 $INNER set-option -g mouse on || exit 1
 $INNER set-option -g status on || exit 1
@@ -66,8 +61,8 @@ $OUTER new-session -d -s outer -x 50 -y 12 'sleep 100' || exit 1
 $OUTER set-option -g status off || exit 1
 $OUTER set-option -g window-size manual || exit 1
 $OUTER respawn-pane -k -t outer:0.0 \
-    "$TEST_TMUX -Lfloating-status-inner-$$ -f/dev/null attach-session -t inner" ||
-    exit 1
+	"$TEST_TMUX -Lfloating-status-inner-$$ -f/dev/null attach-session -t inner" ||
+	exit 1
 
 wait_for_clients 1 $INNER || fail "inner client did not attach"
 OLD_WIDTH=$($INNER display-message -p -t "$FLOAT" '#{pane_width}')

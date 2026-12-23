@@ -28,7 +28,7 @@ cmd="${cmd}printf X; sleep 2"
 start_cmd title-stack 20 3 "$cmd"
 check_capture title-stack 'X'
 $TMUX respawn-pane -k -t title-stack: \
-    "printf '\\033[22;0tY'; sleep 2" || exit 1
+	"printf '\\033[22;0tY'; sleep 2" || exit 1
 sleep 0.3
 check_capture title-stack 'Y'
 
@@ -36,7 +36,7 @@ stop_server $TMUX || exit 1
 $TMUX new-session -d -x 20 -y 3 -s osc52 "sleep 2" || exit 1
 $TMUX set-option -s set-clipboard on || exit 1
 $TMUX respawn-pane -k -t osc52: \
-    "printf '\033]52;c;SGVsbG8=\007'; sleep 2" || exit 1
+	"printf '\033]52;c;SGVsbG8=\007'; sleep 2" || exit 1
 sleep 0.3
 $TMUX save-buffer -b buffer0 - >"$TMP"
 printf "Hello" >"$EXP"

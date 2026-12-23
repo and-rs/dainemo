@@ -119,7 +119,7 @@ int
 xasprintf(char **ret, const char *fmt, ...)
 {
 	va_list ap;
-	int i;
+	int	i;
 
 	va_start(ap, fmt);
 	i = xvasprintf(ret, fmt, ap);
@@ -142,7 +142,7 @@ int
 xsnprintf(char *str, size_t len, const char *fmt, ...)
 {
 	va_list ap;
-	int i;
+	int	i;
 
 	va_start(ap, fmt);
 	i = xvsnprintf(str, len, fmt, ap);

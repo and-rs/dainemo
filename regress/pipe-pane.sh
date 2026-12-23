@@ -14,22 +14,19 @@ export TERM LANG LC_ALL
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 $TMUX kill-server 2>/dev/null
 
-fail()
-{
+fail() {
 	echo "$1"
 	$TMUX kill-server 2>/dev/null
 	exit 1
 }
 
-check_ok()
-{
+check_ok() {
 	if ! $TMUX "$@"; then
 		fail "Command failed: $*"
 	fi
 }
 
-check_alive()
-{
+check_alive() {
 	if [ "$($TMUX display-message -p alive 2>&1)" != "alive" ]; then
 		fail "Server died"
 	fi

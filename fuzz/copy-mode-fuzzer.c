@@ -18,8 +18,8 @@
  * Fuzz tmux copy mode (src/window/window-copy.c).
  *
  * No existing harness reaches the interactive layer of tmux: window-copy.c
- * alone is ~5.1k lines at 0% coverage (plus src/terminal/grid-reader.c). This harness
- * fills a pane grid by feeding terminal bytes through the real input
+ * alone is ~5.1k lines at 0% coverage (plus src/terminal/grid-reader.c). This
+ * harness fills a pane grid by feeding terminal bytes through the real input
  * parser, enters copy mode over that attacker-controlled grid, then drives
  * the mode with key events (cursor motion, selection, search prompts,
  * scrolling, history) and pane resizes.
@@ -50,18 +50,30 @@ static key_code
 copy_mode_fuzzer_key(u_char b)
 {
 	switch (b) {
-	case 0x80: return (KEYC_UP);
-	case 0x81: return (KEYC_DOWN);
-	case 0x82: return (KEYC_LEFT);
-	case 0x83: return (KEYC_RIGHT);
-	case 0x84: return (KEYC_NPAGE);
-	case 0x85: return (KEYC_PPAGE);
-	case 0x86: return (KEYC_HOME);
-	case 0x87: return (KEYC_END);
-	case 0x88: return (KEYC_IC);
-	case 0x89: return (KEYC_DC);
-	case 0x8a: return (KEYC_BTAB);
-	case 0x8b: return (KEYC_BSPACE);
+	case 0x80:
+		return (KEYC_UP);
+	case 0x81:
+		return (KEYC_DOWN);
+	case 0x82:
+		return (KEYC_LEFT);
+	case 0x83:
+		return (KEYC_RIGHT);
+	case 0x84:
+		return (KEYC_NPAGE);
+	case 0x85:
+		return (KEYC_PPAGE);
+	case 0x86:
+		return (KEYC_HOME);
+	case 0x87:
+		return (KEYC_END);
+	case 0x88:
+		return (KEYC_IC);
+	case 0x89:
+		return (KEYC_DC);
+	case 0x8a:
+		return (KEYC_BTAB);
+	case 0x8b:
+		return (KEYC_BSPACE);
 	}
 	if (b < 0x20)
 		return (b == 0 ? KEYC_CTRL | ' ' : b); /* control chars */
@@ -73,13 +85,13 @@ copy_mode_fuzzer_key(u_char b)
 int
 LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 {
-	struct window		*w;
-	struct window_pane	*wp;
-	struct args		*args;
-	size_t			 keys_off, stream_len, i;
-	u_int			 sx, sy;
-	key_code		 key;
-	int			 error;
+	struct window	   *w;
+	struct window_pane *wp;
+	struct args	   *args;
+	size_t		    keys_off, stream_len, i;
+	u_int		    sx, sy;
+	key_code	    key;
+	int		    error;
 
 	/*
 	 * Since AFL doesn't support -max_len parameter we have to
@@ -92,7 +104,7 @@ LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 	sy = 2 + (data[1] % 59); /* pane height 2..60 */
 
 	options_set_number(global_w_options, "mode-keys",
-	    (data[2] & 1) ? MODEKEY_VI : MODEKEY_EMACS);
+			   (data[2] & 1) ? MODEKEY_VI : MODEKEY_EMACS);
 
 	/* Split the payload into a terminal stream and a key stream. */
 	stream_len = ((size - 4) * (u_int)data[3]) / 255;
@@ -130,7 +142,7 @@ LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 	for (i = keys_off; i < size; i++) {
 		if (data[i] == 0xff) {
 			window_pane_resize(wp, 2 + ((i * 37) % 79),
-			    2 + ((i * 53) % 59));
+					   2 + ((i * 53) % 59));
 			continue;
 		}
 		key = copy_mode_fuzzer_key(data[i]);
@@ -156,7 +168,7 @@ LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 int
 LLVMFuzzerInitialize(__unused int *argc, __unused char ***argv)
 {
-	const struct options_table_entry	*oe;
+	const struct options_table_entry *oe;
 
 	global_environ = environ_create();
 	global_options = options_create(NULL);

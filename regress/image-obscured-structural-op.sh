@@ -14,13 +14,11 @@ export TERM LC_ALL
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	$TMUX kill-server >/dev/null 2>&1
 	$TMUX2 kill-server >/dev/null 2>&1
 }
-fail()
-{
+fail() {
 	echo "$*" >&2
 	cleanup
 	exit 1
@@ -36,7 +34,7 @@ trap "cleanup; rm -f $TMP" 0 1 15
 SIXEL='\033Pq"1;1;26;26#0;2;100;100;100#0!26~-!26~-!26~-!26~-!26B\033\\'
 TRIGGER='\033[H\033[L\033[M'
 $TMUX new-session -d -s inner -x 40 -y 15 \
-    "printf '$SIXEL'; $TMUX wait-for image-ops-$$; printf '$TRIGGER'; sleep 100" || exit 1
+	"printf '$SIXEL'; $TMUX wait-for image-ops-$$; printf '$TRIGGER'; sleep 100" || exit 1
 sleep 0.5
 BASE=$($TMUX list-panes -F '#{pane_id}' | head -1)
 [ -n "$BASE" ] || fail "No base pane."

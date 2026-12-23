@@ -13,8 +13,7 @@ stop_server $TMUX || exit 1
 trap 'stop_server $TMUX' 0
 trap 'exit 1' 1 2 15
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }

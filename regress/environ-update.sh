@@ -23,13 +23,11 @@ TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 # A second server on its own socket hosts the pane that runs the inner client.
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	stop_server $TMUX || exit 1
 	stop_server $TMUX2 || exit 1
 }
-fail()
-{
+fail() {
 	echo "$1"
 	cleanup
 	exit 1
@@ -38,8 +36,7 @@ fail()
 # check_value $var $expected
 #
 # Compare show-environment of $var on the session with $expected.
-check_value()
-{
+check_value() {
 	out=$($TMUX show-environment -t main "$1" 2>&1)
 	if [ "$out" != "$2" ]; then
 		echo "show-environment $1 failed."
@@ -53,8 +50,7 @@ check_value()
 # wait_clients $n
 #
 # Wait (up to ~10s) until the test server has exactly $n clients attached.
-wait_clients()
-{
+wait_clients() {
 	wait_for_clients "$1" $TMUX || fail "expected $1 clients"
 }
 
@@ -77,8 +73,8 @@ $TMUX set-environment -t main ABSENTVAR pre-existing || exit 1
 # MYVAR and TEST_GLOB are present in the inner client's environment; ABSENTVAR
 # is deliberately absent; OTHER is present but not named by update-environment.
 $TMUX2 new-session -d -x 90 -y 30 \
-	"MYVAR=fromclient TEST_GLOB=globval OTHER=nope $TMUX attach -t main" \
-	|| fail "could not start inner client"
+	"MYVAR=fromclient TEST_GLOB=globval OTHER=nope $TMUX attach -t main" ||
+	fail "could not start inner client"
 wait_clients 1 || fail "no client attached to test server"
 
 # MYVAR matched by name and present in the client -> imported (overwrites).
@@ -91,7 +87,7 @@ check_value ABSENTVAR "-ABSENTVAR"
 # OTHER is in the client environment but not named by update-environment, so it
 # is not imported at all.
 out=$($TMUX show-environment -t main OTHER 2>&1)
-[ "$out" = "unknown variable: OTHER" ] || \
+[ "$out" = "unknown variable: OTHER" ] ||
 	fail "OTHER was imported but should not have been: '$out'"
 
 # --- -E disables the update-environment import -----------------------------
@@ -105,8 +101,8 @@ $TMUX set-environment -t main MYVAR oldvalue2 || exit 1
 $TMUX set-environment -t main ABSENTVAR pre2 || exit 1
 
 $TMUX2 new-session -d -x 90 -y 30 \
-	"MYVAR=fromclientE $TMUX attach -E -t main" \
-	|| fail "could not start inner -E client"
+	"MYVAR=fromclientE $TMUX attach -E -t main" ||
+	fail "could not start inner -E client"
 wait_clients 1 || fail "no -E client attached to test server"
 
 # With -E neither variable is touched by the attach.

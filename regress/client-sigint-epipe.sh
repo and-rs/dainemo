@@ -11,8 +11,7 @@ OUT=$(test_tmpdir) || exit 1
 TMUX="$TEST_TMUX -S$OUT/socket -f/dev/null"
 pid=
 
-cleanup()
-{
+cleanup() {
 	if [ -n "$pid" ]; then
 		kill -KILL "$pid" 2>/dev/null
 		wait "$pid" 2>/dev/null
@@ -22,14 +21,12 @@ cleanup()
 }
 trap cleanup EXIT
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-check_exit()
-{
+check_exit() {
 	wait_for_exit "$pid" || fail "$1 did not exit"
 	status=0
 	wait "$pid" || status=$?
@@ -69,7 +66,7 @@ done
 # Close the only reader before letting the client write to the pipe.
 mkfifo "$OUT/pipe" || exit 1
 $TMUX wait-for write \; display-message -p output \; wait-for blocked \
-    >"$OUT/pipe" &
+	>"$OUT/pipe" &
 pid=$!
 : <"$OUT/pipe"
 $TMUX wait-for -S write || fail "could not release writer"

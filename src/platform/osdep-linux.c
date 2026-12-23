@@ -29,16 +29,16 @@
 char *
 osdep_get_name(int fd, __unused char *tty)
 {
-	FILE	*f;
-	char	*path, *buf;
-	size_t	 len;
-	int	 ch;
-	pid_t	 pgrp;
+	FILE  *f;
+	char  *path, *buf;
+	size_t len;
+	int    ch;
+	pid_t  pgrp;
 
 	if ((pgrp = tcgetpgrp(fd)) == -1)
 		return (NULL);
 
-	xasprintf(&path, "/proc/%lld/cmdline", (long long) pgrp);
+	xasprintf(&path, "/proc/%lld/cmdline", (long long)pgrp);
 	if ((f = fopen(path, "r")) == NULL) {
 		free(path);
 		return (NULL);
@@ -63,20 +63,20 @@ osdep_get_name(int fd, __unused char *tty)
 char *
 osdep_get_cwd(int fd)
 {
-	static char	 target[MAXPATHLEN + 1];
-	char		*path;
-	pid_t		 pgrp, sid;
-	ssize_t		 n;
+	static char target[MAXPATHLEN + 1];
+	char	   *path;
+	pid_t	    pgrp, sid;
+	ssize_t	    n;
 
 	if ((pgrp = tcgetpgrp(fd)) == -1)
 		return (NULL);
 
-	xasprintf(&path, "/proc/%lld/cwd", (long long) pgrp);
+	xasprintf(&path, "/proc/%lld/cwd", (long long)pgrp);
 	n = readlink(path, target, MAXPATHLEN);
 	free(path);
 
 	if (n == -1 && ioctl(fd, TIOCGSID, &sid) != -1) {
-		xasprintf(&path, "/proc/%lld/cwd", (long long) sid);
+		xasprintf(&path, "/proc/%lld/cwd", (long long)sid);
 		n = readlink(path, target, MAXPATHLEN);
 		free(path);
 	}
@@ -91,7 +91,7 @@ osdep_get_cwd(int fd)
 struct event_base *
 osdep_event_init(void)
 {
-	struct event_base	*base;
+	struct event_base *base;
 
 	/* On Linux, epoll doesn't work on /dev/null (yes, really). */
 	setenv("EVENT_NOEPOLL", "1", 1);

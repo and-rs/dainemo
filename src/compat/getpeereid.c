@@ -30,8 +30,8 @@ int
 getpeereid(int s, uid_t *uid, gid_t *gid)
 {
 #ifdef HAVE_SO_PEERCRED
-	struct ucred	uc;
-	socklen_t	len = sizeof uc;
+	struct ucred uc;
+	socklen_t    len = sizeof uc;
 
 	if (getsockopt(s, SOL_SOCKET, SO_PEERCRED, &uc, &len) == -1)
 		return (-1);
@@ -39,16 +39,16 @@ getpeereid(int s, uid_t *uid, gid_t *gid)
 	*gid = uc.gid;
 	return (0);
 #elif defined(HAVE_GETPEERUCRED)
-        ucred_t *ucred = NULL;
+	ucred_t *ucred = NULL;
 
-        if (getpeerucred(s, &ucred) == -1)
-                return (-1);
-        if ((*uid = ucred_geteuid(ucred)) == -1)
-                return (-1);
-        if ((*gid = ucred_getrgid(ucred)) == -1)
-                return (-1);
-        ucred_free(ucred);
-        return (0);
+	if (getpeerucred(s, &ucred) == -1)
+		return (-1);
+	if ((*uid = ucred_geteuid(ucred)) == -1)
+		return (-1);
+	if ((*gid = ucred_getrgid(ucred)) == -1)
+		return (-1);
+	ucred_free(ucred);
+	return (0);
 #else
 	*uid = geteuid();
 	*gid = getegid();

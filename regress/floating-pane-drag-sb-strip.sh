@@ -29,21 +29,18 @@ export TERM LC_ALL
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	$TMUX kill-server >/dev/null 2>&1
 	$TMUX2 kill-server >/dev/null 2>&1
 }
-fail()
-{
+fail() {
 	echo "$*" >&2
 	cleanup
 	exit 1
 }
 
 # drag STARTCOL STARTROW ENDCOL ENDROW
-drag()
-{
+drag() {
 	scol="$1"
 	srow="$2"
 	ecol="$3"
@@ -90,7 +87,7 @@ AHEIGHT=$($TMUX display-message -p -t "$LEFT" '#{pane_height}')
 # A small floating pane placed well inside the left pane's content area,
 # clear of its (right-hand) scrollbar column by several columns.
 FLOAT=$($TMUX new-pane -d -PF '#{pane_id}' -x 8 -y 5 \
-    -X $((ALEFT + 2)) -Y $((ATOP + 2))) || fail "new-pane -X -Y failed"
+	-X $((ALEFT + 2)) -Y $((ATOP + 2))) || fail "new-pane -X -Y failed"
 FTOP=$($TMUX display-message -p -t "$FLOAT" '#{pane_top}')
 FLEFT=$($TMUX display-message -p -t "$FLOAT" '#{pane_left}')
 FWIDTH=$($TMUX display-message -p -t "$FLOAT" '#{pane_width}')

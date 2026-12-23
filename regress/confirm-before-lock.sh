@@ -18,32 +18,27 @@ export TMUX_TMPDIR
 INNER="$TEST_TMUX -LtestI$$ -f/dev/null"
 OUTER="$TEST_TMUX -LtestO$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	stop_server $OUTER || exit 1
 	stop_server $INNER || exit 1
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
 
-capture()
-{
+capture() {
 	$OUTER capture-pane -p -t outer:0.0 2>/dev/null
 }
 
-wait_capture()
-{
+wait_capture() {
 	wait_for_text "$1" capture || fail "timed out waiting for '$1'"
 }
 
-wait_option()
-{
+wait_option() {
 	wait_for_output "$1" $INNER show-option -gqv @confirmed ||
 		fail "expected @confirmed to be '$1'"
 }
@@ -100,11 +95,11 @@ wait_option default
 
 # Reject invalid multi-character and control confirmation keys.
 if $INNER confirm-before -b -t "$client" -c xx 'display-message x' \
-    >/dev/null 2>&1; then
+	>/dev/null 2>&1; then
 	fail "multi-character confirm key was accepted"
 fi
 if $INNER confirm-before -b -t "$client" -c "$(printf '\001')" \
-    'display-message x' >/dev/null 2>&1; then
+	'display-message x' >/dev/null 2>&1; then
 	fail "control confirm key was accepted"
 fi
 

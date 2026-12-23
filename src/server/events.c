@@ -25,13 +25,13 @@
 
 /* Event sink. */
 struct events_sink {
-	char				*name;
-	events_cb			 cb;
-	void				*data;
-	int				 dead;
-	u_int				 generation;
+	char	 *name;
+	events_cb cb;
+	void	 *data;
+	int	  dead;
+	u_int	  generation;
 
-	TAILQ_ENTRY(events_sink)	 entry;
+	TAILQ_ENTRY(events_sink) entry;
 };
 
 TAILQ_HEAD(events_sinks, events_sink);
@@ -53,9 +53,10 @@ events_free_sink(struct events_sink *es)
 static void
 events_free_dead(void)
 {
-	struct events_sink	*es, *es1;
+	struct events_sink *es, *es1;
 
-	TAILQ_FOREACH_SAFE(es, &events_sinks, entry, es1) {
+	TAILQ_FOREACH_SAFE(es, &events_sinks, entry, es1)
+	{
 		if (es->dead)
 			events_free_sink(es);
 	}
@@ -65,7 +66,7 @@ events_free_dead(void)
 struct events_sink *
 events_add_sink(const char *name, events_cb cb, void *data)
 {
-	struct events_sink	*es;
+	struct events_sink *es;
 
 	es = xcalloc(1, sizeof *es);
 	es->name = xstrdup(name);
@@ -93,8 +94,8 @@ events_remove_sink(struct events_sink *es)
 void
 events_fire(const char *name, struct event_payload *ep)
 {
-	struct events_sink	*es;
-	u_int			 generation = events_generation;
+	struct events_sink *es;
+	u_int		    generation = events_generation;
 
 	event_payload_set_string(ep, "event", "%s", name);
 
@@ -102,7 +103,8 @@ events_fire(const char *name, struct event_payload *ep)
 		event_payload_log(ep, "%s: %s: ", __func__, name);
 
 	events_dispatching++;
-	TAILQ_FOREACH(es, &events_sinks, entry) {
+	TAILQ_FOREACH(es, &events_sinks, entry)
+	{
 		if (es->dead || es->generation > generation)
 			continue;
 		if (strcmp(es->name, name) == 0)
@@ -117,8 +119,8 @@ events_fire(const char *name, struct event_payload *ep)
 void
 events_fire_client(const char *name, struct client *c)
 {
-	struct event_payload	*ep;
-	struct cmd_find_state	 fs;
+	struct event_payload *ep;
+	struct cmd_find_state fs;
 
 	ep = event_payload_create();
 	cmd_find_from_client(&fs, c, 0);
@@ -141,8 +143,8 @@ events_fire_client(const char *name, struct client *c)
 void
 events_fire_session(const char *name, struct session *s)
 {
-	struct event_payload	*ep;
-	struct cmd_find_state	 fs;
+	struct event_payload *ep;
+	struct cmd_find_state fs;
 
 	ep = event_payload_create();
 	if (session_alive(s)) {
@@ -157,8 +159,8 @@ events_fire_session(const char *name, struct session *s)
 void
 events_fire_window(const char *name, struct window *w)
 {
-	struct event_payload	*ep;
-	struct cmd_find_state	 fs;
+	struct event_payload *ep;
+	struct cmd_find_state fs;
 
 	ep = event_payload_create();
 	cmd_find_from_window(&fs, w, 0);
@@ -171,8 +173,8 @@ events_fire_window(const char *name, struct window *w)
 void
 events_fire_pane(const char *name, struct window_pane *wp)
 {
-	struct event_payload	*ep;
-	struct cmd_find_state	 fs;
+	struct event_payload *ep;
+	struct cmd_find_state fs;
 
 	ep = event_payload_create();
 	cmd_find_from_pane(&fs, wp, 0);
@@ -186,8 +188,8 @@ events_fire_pane(const char *name, struct window_pane *wp)
 void
 events_fire_winlink(const char *name, struct winlink *wl)
 {
-	struct event_payload	*ep;
-	struct cmd_find_state	 fs;
+	struct event_payload *ep;
+	struct cmd_find_state fs;
 
 	ep = event_payload_create();
 	cmd_find_from_winlink(&fs, wl, 0);

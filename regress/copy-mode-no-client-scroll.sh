@@ -14,14 +14,12 @@ TMUX_TMPDIR=$OUT
 export TMUX_TMPDIR
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	stop_server $TMUX || exit 1
 	rm -rf "$OUT"
 }
@@ -35,6 +33,6 @@ $TMUX set-hook -g pane-died 'copy-mode -S' ||
 $TMUX respawn-pane -k -t test:0 'exit 0' || fail "respawn-pane failed"
 
 wait_for_output 1:copy-mode $TMUX display-message -p -t test:0 \
-    '#{pane_dead}:#{pane_mode}' || fail "pane-died did not enter copy mode"
+	'#{pane_dead}:#{pane_mode}' || fail "pane-died did not enter copy mode"
 
 exit 0

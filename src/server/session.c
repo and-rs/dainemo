@@ -26,16 +26,16 @@
 
 #include "tmux.h"
 
-struct sessions		sessions;
-u_int			next_session_id;
-struct session_groups	session_groups = RB_INITIALIZER(&session_groups);
+struct sessions	      sessions;
+u_int		      next_session_id;
+struct session_groups session_groups = RB_INITIALIZER(&session_groups);
 
-static void	session_free(int, short, void *);
-static void	session_lock_timer(int, short, void *);
+static void	       session_free(int, short, void *);
+static void	       session_lock_timer(int, short, void *);
 static struct winlink *session_next_alert(struct winlink *);
 static struct winlink *session_previous_alert(struct winlink *);
-static void	session_group_remove(struct session *);
-static void	session_group_synchronize1(struct session *, struct session *);
+static void	       session_group_remove(struct session *);
+static void session_group_synchronize1(struct session *, struct session *);
 
 int
 session_cmp(struct session *s1, struct session *s2)
@@ -60,7 +60,8 @@ session_alive(struct session *s)
 {
 	struct session *s_loop;
 
-	RB_FOREACH(s_loop, sessions, &sessions) {
+	RB_FOREACH(s_loop, sessions, &sessions)
+	{
 		if (s_loop == s)
 			return (1);
 	}
@@ -71,9 +72,9 @@ session_alive(struct session *s)
 struct session *
 session_find(const char *name)
 {
-	struct session	s;
+	struct session s;
 
-	s.name = (char *) name;
+	s.name = (char *)name;
 	return (RB_FIND(sessions, &sessions, &s));
 }
 
@@ -81,8 +82,8 @@ session_find(const char *name)
 struct session *
 session_find_by_id_str(const char *s)
 {
-	const char	*errstr;
-	u_int		 id;
+	const char *errstr;
+	u_int	    id;
 
 	if (*s != '$')
 		return (NULL);
@@ -97,9 +98,10 @@ session_find_by_id_str(const char *s)
 struct session *
 session_find_by_id(u_int id)
 {
-	struct session	*s;
+	struct session *s;
 
-	RB_FOREACH(s, sessions, &sessions) {
+	RB_FOREACH(s, sessions, &sessions)
+	{
 		if (s->id == id)
 			return (s);
 	}
@@ -109,9 +111,9 @@ session_find_by_id(u_int id)
 /* Create a new session. */
 struct session *
 session_create(const char *prefix, const char *name, const char *cwd,
-    struct environ *env, struct options *oo, struct termios *tio)
+	       struct environ *env, struct options *oo, struct termios *tio)
 {
-	struct session	*s;
+	struct session *s;
 
 	s = xcalloc(1, sizeof *s);
 	s->references = 1;
@@ -179,7 +181,7 @@ session_remove_ref(struct session *s, const char *from)
 static void
 session_free(__unused int fd, __unused short events, void *arg)
 {
-	struct session	*s = arg;
+	struct session *s = arg;
 
 	log_debug("session %s freed (%d references)", s->name, s->references);
 
@@ -196,7 +198,7 @@ session_free(__unused int fd, __unused short events, void *arg)
 void
 session_destroy(struct session *s, int notify, const char *from)
 {
-	struct winlink	*wl;
+	struct winlink *wl;
 
 	log_debug("session %s destroyed (%s)", s->name, from);
 
@@ -233,13 +235,13 @@ session_destroy(struct session *s, int notify, const char *from)
 static void
 session_lock_timer(__unused int fd, __unused short events, void *arg)
 {
-	struct session	*s = arg;
+	struct session *s = arg;
 
 	if (s->attached == 0)
 		return;
 
 	log_debug("session %s locked, activity time %lld", s->name,
-	    (long long)s->activity_time.tv_sec);
+		  (long long)s->activity_time.tv_sec);
 
 	server_lock_session(s);
 	recalculate_sizes();
@@ -249,16 +251,16 @@ session_lock_timer(__unused int fd, __unused short events, void *arg)
 void
 session_update_activity(struct session *s, struct timeval *from)
 {
-	struct timeval	 tv;
+	struct timeval tv;
 
 	if (from == NULL)
 		gettimeofday(&s->activity_time, NULL);
 	else
 		memcpy(&s->activity_time, from, sizeof s->activity_time);
 
-	log_debug("session $%u %s activity %lld.%06d", s->id,
-	    s->name, (long long)s->activity_time.tv_sec,
-	    (int)s->activity_time.tv_usec);
+	log_debug("session $%u %s activity %lld.%06d", s->id, s->name,
+		  (long long)s->activity_time.tv_sec,
+		  (int)s->activity_time.tv_usec);
 
 	if (evtimer_initialized(&s->lock_timer))
 		evtimer_del(&s->lock_timer);
@@ -277,8 +279,8 @@ session_update_activity(struct session *s, struct timeval *from)
 struct session *
 session_next_session(struct session *s, struct sort_criteria *sort_crit)
 {
-	struct session	**l, *next;
-	u_int		  n, i;
+	struct session **l, *next;
+	u_int		 n, i;
 
 	if (RB_EMPTY(&sessions) || !session_alive(s))
 		return (NULL);
@@ -302,8 +304,8 @@ session_next_session(struct session *s, struct sort_criteria *sort_crit)
 struct session *
 session_previous_session(struct session *s, struct sort_criteria *sort_crit)
 {
-	struct session	**l, *prev;
-	u_int		  n, i;
+	struct session **l, *prev;
+	u_int		 n, i;
 
 	if (RB_EMPTY(&sessions) || !session_alive(s))
 		return (NULL);
@@ -327,7 +329,7 @@ session_previous_session(struct session *s, struct sort_criteria *sort_crit)
 struct winlink *
 session_attach(struct session *s, struct window *w, int idx, char **cause)
 {
-	struct winlink	*wl;
+	struct winlink *wl;
 
 	if ((wl = winlink_add(&s->windows, idx)) == NULL) {
 		xasprintf(cause, "index in use: %d", idx);
@@ -352,8 +354,7 @@ session_detach(struct session *s, struct winlink *wl)
 	    RB_MAX(winlinks, &s->windows) == wl)
 		return (1);
 
-	if (s->curw == wl &&
-	    session_last(s) != 0 &&
+	if (s->curw == wl && session_last(s) != 0 &&
 	    session_previous(s, 0) != 0)
 		session_next(s, 0);
 
@@ -371,9 +372,10 @@ session_detach(struct session *s, struct winlink *wl)
 int
 session_has(struct session *s, struct window *w)
 {
-	struct winlink	*wl;
+	struct winlink *wl;
 
-	TAILQ_FOREACH(wl, &w->winlinks, wentry) {
+	TAILQ_FOREACH(wl, &w->winlinks, wentry)
+	{
 		if (wl->session == s)
 			return (1);
 	}
@@ -387,7 +389,7 @@ session_has(struct session *s, struct window *w)
 int
 session_is_linked(struct session *s, struct window *w)
 {
-	struct session_group	*sg;
+	struct session_group *sg;
 
 	if ((sg = session_group_contains(s)) != NULL)
 		return (w->references != session_group_count(sg));
@@ -409,7 +411,7 @@ session_next_alert(struct winlink *wl)
 int
 session_next(struct session *s, int alert)
 {
-	struct winlink	*wl;
+	struct winlink *wl;
 
 	if (s->curw == NULL)
 		return (-1);
@@ -440,7 +442,7 @@ session_previous_alert(struct winlink *wl)
 int
 session_previous(struct session *s, int alert)
 {
-	struct winlink	*wl;
+	struct winlink *wl;
 
 	if (s->curw == NULL)
 		return (-1);
@@ -460,7 +462,7 @@ session_previous(struct session *s, int alert)
 int
 session_select(struct session *s, int idx)
 {
-	struct winlink	*wl;
+	struct winlink *wl;
 
 	wl = winlink_find_by_index(&s->windows, idx);
 	return (session_set_current(s, wl));
@@ -470,7 +472,7 @@ session_select(struct session *s, int idx)
 int
 session_last(struct session *s)
 {
-	struct winlink	*wl;
+	struct winlink *wl;
 
 	wl = TAILQ_FIRST(&s->lastw);
 	if (wl == NULL)
@@ -484,10 +486,10 @@ session_last(struct session *s)
 /* Fire session window changed. */
 static void
 session_fire_window_changed(struct session *s, struct winlink *wl,
-    struct winlink *old)
+			    struct winlink *old)
 {
-	struct event_payload	*ep;
-	struct cmd_find_state	 fs;
+	struct event_payload *ep;
+	struct cmd_find_state fs;
 
 	ep = event_payload_create();
 	cmd_find_from_winlink(&fs, wl, 0);
@@ -508,7 +510,7 @@ session_fire_window_changed(struct session *s, struct winlink *wl,
 int
 session_set_current(struct session *s, struct winlink *wl)
 {
-	struct winlink	*old = s->curw;
+	struct winlink *old = s->curw;
 
 	if (wl == NULL)
 		return (-1);
@@ -535,11 +537,13 @@ session_set_current(struct session *s, struct winlink *wl)
 struct session_group *
 session_group_contains(struct session *target)
 {
-	struct session_group	*sg;
-	struct session		*s;
+	struct session_group *sg;
+	struct session	     *s;
 
-	RB_FOREACH(sg, session_groups, &session_groups) {
-		TAILQ_FOREACH(s, &sg->sessions, gentry) {
+	RB_FOREACH(sg, session_groups, &session_groups)
+	{
+		TAILQ_FOREACH(s, &sg->sessions, gentry)
+		{
 			if (s == target)
 				return (sg);
 		}
@@ -551,7 +555,7 @@ session_group_contains(struct session *target)
 struct session_group *
 session_group_find(const char *name)
 {
-	struct session_group	sg;
+	struct session_group sg;
 
 	sg.name = name;
 	return (RB_FIND(session_groups, &session_groups, &sg));
@@ -561,7 +565,7 @@ session_group_find(const char *name)
 struct session_group *
 session_group_new(const char *name)
 {
-	struct session_group	*sg;
+	struct session_group *sg;
 
 	if ((sg = session_group_find(name)) != NULL)
 		return (sg);
@@ -577,10 +581,10 @@ session_group_new(const char *name)
 /* Fire session group changed. */
 static void
 session_group_fire(const char *name, struct session_group *sg,
-    struct session *s)
+		   struct session *s)
 {
-	struct event_payload	*ep;
-	struct cmd_find_state	 fs;
+	struct event_payload *ep;
+	struct cmd_find_state fs;
 
 	ep = event_payload_create();
 	if (session_alive(s)) {
@@ -597,7 +601,7 @@ session_group_fire(const char *name, struct session_group *sg,
 void
 session_group_add(struct session_group *sg, struct session *s)
 {
-	struct session	*target = TAILQ_FIRST(&sg->sessions);
+	struct session *target = TAILQ_FIRST(&sg->sessions);
 
 	if (session_group_contains(s) == NULL) {
 		TAILQ_INSERT_TAIL(&sg->sessions, s, gentry);
@@ -611,7 +615,7 @@ session_group_add(struct session_group *sg, struct session *s)
 static void
 session_group_remove(struct session *s)
 {
-	struct session_group	*sg;
+	struct session_group *sg;
 
 	if ((sg = session_group_contains(s)) == NULL)
 		return;
@@ -628,12 +632,12 @@ session_group_remove(struct session *s)
 u_int
 session_group_count(struct session_group *sg)
 {
-	struct session	*s;
-	u_int		 n;
+	struct session *s;
+	u_int		n;
 
 	n = 0;
 	TAILQ_FOREACH(s, &sg->sessions, gentry)
-		n++;
+	n++;
 	return (n);
 }
 
@@ -641,12 +645,12 @@ session_group_count(struct session_group *sg)
 u_int
 session_group_attached_count(struct session_group *sg)
 {
-	struct session	*s;
-	u_int		 n;
+	struct session *s;
+	u_int		n;
 
 	n = 0;
 	TAILQ_FOREACH(s, &sg->sessions, gentry)
-		n += s->attached;
+	n += s->attached;
 	return (n);
 }
 
@@ -654,13 +658,14 @@ session_group_attached_count(struct session_group *sg)
 void
 session_group_synchronize_from(struct session *target)
 {
-	struct session_group	*sg;
-	struct session		*s;
+	struct session_group *sg;
+	struct session	     *s;
 
 	if ((sg = session_group_contains(target)) == NULL)
 		return;
 
-	TAILQ_FOREACH(s, &sg->sessions, gentry) {
+	TAILQ_FOREACH(s, &sg->sessions, gentry)
+	{
 		if (s != target)
 			session_group_synchronize1(target, s);
 	}
@@ -674,9 +679,9 @@ session_group_synchronize_from(struct session *target)
 static void
 session_group_synchronize1(struct session *target, struct session *s)
 {
-	struct winlinks		 old_windows, *ww;
-	struct winlink_stack	 old_lastw;
-	struct winlink		*wl, *wl2;
+	struct winlinks	     old_windows, *ww;
+	struct winlink_stack old_lastw;
+	struct winlink	    *wl, *wl2;
 
 	/* Don't do anything if the session is empty (it'll be destroyed). */
 	ww = &target->windows;
@@ -694,7 +699,8 @@ session_group_synchronize1(struct session *target, struct session *s)
 	RB_INIT(&s->windows);
 
 	/* Link all the windows from the target. */
-	RB_FOREACH(wl, winlinks, ww) {
+	RB_FOREACH(wl, winlinks, ww)
+	{
 		wl2 = winlink_add(&s->windows, wl->idx);
 		wl2->session = s;
 		winlink_set_window(wl2, wl->window);
@@ -711,7 +717,8 @@ session_group_synchronize1(struct session *target, struct session *s)
 	/* Fix up the last window stack. */
 	memcpy(&old_lastw, &s->lastw, sizeof old_lastw);
 	TAILQ_INIT(&s->lastw);
-	TAILQ_FOREACH(wl, &old_lastw, sentry) {
+	TAILQ_FOREACH(wl, &old_lastw, sentry)
+	{
 		wl2 = winlink_find_by_index(&s->windows, wl->idx);
 		if (wl2 != NULL) {
 			TAILQ_INSERT_TAIL(&s->lastw, wl2, sentry);
@@ -733,11 +740,11 @@ session_group_synchronize1(struct session *target, struct session *s)
 void
 session_renumber_windows(struct session *s)
 {
-	struct winlink		*wl, *wl1, *wl_new;
-	struct winlinks		 old_wins;
-	struct winlink_stack	 old_lastw;
-	u_int			 n;
-	int			 new_idx, new_curw_idx, marked_idx = -1;
+	struct winlink	    *wl, *wl1, *wl_new;
+	struct winlinks	     old_wins;
+	struct winlink_stack old_lastw;
+	u_int		     n;
+	int		     new_idx, new_curw_idx, marked_idx = -1;
 
 	/* Start renumbering from the base-index if it's set. */
 	new_idx = options_get_number(s->options, "base-index");
@@ -754,7 +761,8 @@ session_renumber_windows(struct session *s)
 	new_curw_idx = 0;
 
 	/* Go through the winlinks and assign new indexes. */
-	RB_FOREACH(wl, winlinks, &old_wins) {
+	RB_FOREACH(wl, winlinks, &old_wins)
+	{
 		wl_new = winlink_add(&s->windows, new_idx);
 		wl_new->session = s;
 		winlink_set_window(wl_new, wl->window);
@@ -772,7 +780,8 @@ session_renumber_windows(struct session *s)
 	/* Fix the stack of last windows now. */
 	memcpy(&old_lastw, &s->lastw, sizeof old_lastw);
 	TAILQ_INIT(&s->lastw);
-	TAILQ_FOREACH(wl, &old_lastw, sentry) {
+	TAILQ_FOREACH(wl, &old_lastw, sentry)
+	{
 		wl->flags &= ~WINLINK_VISITED;
 		wl_new = winlink_find_by_window(&s->windows, wl->window);
 		if (wl_new != NULL) {
@@ -791,20 +800,21 @@ session_renumber_windows(struct session *s)
 
 	/* Free the old winlinks (reducing window references too). */
 	RB_FOREACH_SAFE(wl, winlinks, &old_wins, wl1)
-		winlink_remove(&old_wins, wl);
+	winlink_remove(&old_wins, wl);
 }
 
 /* Set the PANE_THEMECHANGED flag for every pane in this session. */
 void
 session_theme_changed(struct session *s)
 {
-	struct window_pane	*wp;
-	struct winlink		*wl;
+	struct window_pane *wp;
+	struct winlink	   *wl;
 
 	if (s != NULL) {
-		RB_FOREACH(wl, winlinks, &s->windows) {
+		RB_FOREACH(wl, winlinks, &s->windows)
+		{
 			TAILQ_FOREACH(wp, &wl->window->panes, entry)
-			    wp->flags |= PANE_THEMECHANGED;
+			wp->flags |= PANE_THEMECHANGED;
 		}
 	}
 }
@@ -813,14 +823,16 @@ session_theme_changed(struct session *s)
 void
 session_update_history(struct session *s)
 {
-	struct winlink		*wl;
-	struct window_pane	*wp;
-	struct grid		*gd;
-	u_int			 limit, osize;
+	struct winlink	   *wl;
+	struct window_pane *wp;
+	struct grid	   *gd;
+	u_int		    limit, osize;
 
 	limit = options_get_number(s->options, "history-limit");
-	RB_FOREACH(wl, winlinks, &s->windows) {
-		TAILQ_FOREACH(wp, &wl->window->panes, entry) {
+	RB_FOREACH(wl, winlinks, &s->windows)
+	{
+		TAILQ_FOREACH(wp, &wl->window->panes, entry)
+		{
 			gd = wp->base.grid;
 
 			osize = gd->hsize;
@@ -829,7 +841,7 @@ session_update_history(struct session *s)
 
 			if (gd->hsize != osize) {
 				log_debug("%s: %%%u %u -> %u", __func__, wp->id,
-				    osize, gd->hsize);
+					  osize, gd->hsize);
 			}
 		}
 	}

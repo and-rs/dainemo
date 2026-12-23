@@ -596,8 +596,8 @@ awk '
 		{ "yellow3", 0xcdcd00 },
 		{ "yellow4", 0x8b8b00 }
 COLOURS
-LC_ALL=C sort -f |
-awk -F '|' '
+	LC_ALL=C sort -f |
+	awk -F '|' '
 function h2d(s,  i, n, c, p) {
 	n = 0
 	for (i = 1; i <= length(s); i++) {

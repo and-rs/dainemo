@@ -24,34 +24,29 @@ export TMUX_TMPDIR
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	stop_server $TMUX || exit 1
 	stop_server $TMUX2 || exit 1
 	rm -rf "$TMP"
 }
 trap cleanup EXIT
 
-fail()
-{
+fail() {
 	echo "$1" >&2
 	exit 1
 }
 
 # Capture the screen shown by the inner client.
-capture()
-{
+capture() {
 	$TMUX2 capture-pane -p -t out:0 2>/dev/null
 }
 
-wait_for()
-{
+wait_for() {
 	wait_until capture_has_text "$1" "$TMP/capture" capture ||
 		fail "timed out waiting for '$1'"
 }
 
-wait_gone()
-{
+wait_gone() {
 	wait_until capture_has_count "$1" 0 "$TMP/capture" capture ||
 		fail "timed out waiting for '$1' to disappear"
 }
@@ -59,10 +54,9 @@ wait_gone()
 # first_line
 #
 # Print the name of the first buffer in the matching capture.
-first_line()
-{
-	grep -F ': S1' "$TMP/capture" | head -1 | \
-	    sed 's/.*\(buf[0-9a-z]*\): S1.*/\1/'
+first_line() {
+	grep -F ': S1' "$TMP/capture" | head -1 |
+		sed 's/.*\(buf[0-9a-z]*\): S1.*/\1/'
 }
 
 $TMUX new-session -d -s aaa -x 80 -y 24 'cat' || exit 1
@@ -123,7 +117,7 @@ $TMUX refresh-client -S || exit 1
 wait_gone 'buf29: S1'
 top=$(first_line)
 [ "$top" = "buf30" ] || fail "top line after shrinking is $top, not buf30"
-[ "$(grep -F -c ': S1' "$TMP/capture")" -eq 10 ] || \
+[ "$(grep -F -c ': S1' "$TMP/capture")" -eq 10 ] ||
 	fail "expected 10 buffers after shrinking"
 
 $TMUX send-keys -t aaa:0 q

@@ -9,23 +9,20 @@ TERM=screen
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 $TMUX kill-server 2>/dev/null
 
-fail()
-{
+fail() {
 	echo "$1"
 	$TMUX kill-server 2>/dev/null
 	exit 1
 }
 
-check()
-{
+check() {
 	actual=$($TMUX display-message -plj "$1" 2>&1) ||
-	    fail "JSON was rejected: $1: $actual"
+		fail "JSON was rejected: $1: $actual"
 	[ "$actual" = "$2" ] ||
-	    fail "JSON output mismatch: $1: expected $2, got $actual"
+		fail "JSON output mismatch: $1: expected $2, got $actual"
 }
 
-check_fail()
-{
+check_fail() {
 	if $TMUX display-message -plj "$1" >/dev/null 2>&1; then
 		fail "invalid JSON was accepted: $1"
 	fi
@@ -35,28 +32,26 @@ $TMUX new-session -d || exit 1
 
 check '{}' '{}'
 check ' { "z":true, "a":-9223372036854775808, "m":[{}, {"x":false}] } ' \
-    '{"a":-9223372036854775808,"m":[{},{"x":false}],"z":true}'
+	'{"a":-9223372036854775808,"m":[{},{"x":false}],"z":true}'
 check '{"max":9223372036854775807,"min":-9223372036854775808}' \
-    '{"max":9223372036854775807,"min":-9223372036854775808}'
+	'{"max":9223372036854775807,"min":-9223372036854775808}'
 check '{" key":" value","{key":"[value"}' \
-    '{" key":" value","{key":"[value"}'
-check '{"brace":"{value","bracket":"[value","colon":":value",'\
-'"comma":",value","space":" value"}' \
-    '{"brace":"{value","bracket":"[value","colon":":value",'\
-'"comma":",value","space":" value"}'
+	'{" key":" value","{key":"[value"}'
+check '{"brace":"{value","bracket":"[value","colon":":value",''"comma":",value","space":" value"}' \
+	'{"brace":"{value","bracket":"[value","colon":":value",''"comma":",value","space":" value"}'
 check '{"esc":"\"\\\/\b\f\n\r\t\u0041"}' \
-    '{"esc":"\"\\\/\b\f\n\r\t\u0041"}'
+	'{"esc":"\"\\\/\b\f\n\r\t\u0041"}'
 check '{"unicode":"\u0123\uabcd\uABCD"}' \
-    '{"unicode":"\u0123\uabcd\uABCD"}'
+	'{"unicode":"\u0123\uabcd\uABCD"}'
 
 actual=$($TMUX display-message -palj '{}' 2>&1) ||
-    fail "display-message -aj rejected JSON: $actual"
+	fail "display-message -aj rejected JSON: $actual"
 [ "$actual" = '{}' ] ||
-    fail "display-message -aj did not ignore -a: got $actual"
+	fail "display-message -aj did not ignore -a: got $actual"
 actual=$($TMUX display-message -pIlj '{}' 2>&1) ||
-    fail "display-message -Ij rejected JSON: $actual"
+	fail "display-message -Ij rejected JSON: $actual"
 [ "$actual" = '{}' ] ||
-    fail "display-message -Ij did not ignore -I: got $actual"
+	fail "display-message -Ij did not ignore -I: got $actual"
 
 check_fail ''
 check_fail '   '

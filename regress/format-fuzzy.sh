@@ -11,8 +11,7 @@ trap '$TMUX kill-server 2>/dev/null' 0
 trap 'exit 1' 1 2 15
 
 # test_format $format $expected_result
-test_format()
-{
+test_format() {
 	fmt="$1"
 	exp="$2"
 

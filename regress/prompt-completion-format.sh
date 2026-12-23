@@ -21,14 +21,12 @@ $TMUX2 set -g status off || exit 1
 wait_for_clients 1 $TMUX || exit 1
 
 # Open the prompt with a word ready for completion.
-open_prompt()
-{
+open_prompt() {
 	$TMUX command-prompt -b -p cmd -I "$1" 'set -g @result "%%"'
 }
 
 # Click a terminal column on the prompt row.
-click_column()
-{
+click_column() {
 	seq=$(printf '\033[<0;%s;24M\033[<0;%s;24m' "$1" "$1")
 	$TMUX2 send-keys -l "$seq"
 }
@@ -42,18 +40,17 @@ wait_for_text 'cmd move- move-pane move-window' $TMUX2 capture-pane -p ||
 # Check the prefix, suffix and following separator on the rendered line.
 cells=$($TMUX2 capture-pane -pR) || exit 1
 for expected in '10 .*attr=DIM\[' '15 .*attr=BRIGHT,UNDERSCORE\[' \
-    '19 .*attr=NONE\['; do
+	'19 .*attr=NONE\['; do
 	printf '%s\n' "$cells" | grep -q "C 23,${expected}" || exit 1
 done
 $TMUX2 send-keys Enter || exit 1
 wait_for_output 'move-' $TMUX show -gv @result || exit 1
 
 # The second Tab reverses both parts of the leftmost match.
-selected_cells()
-{
+selected_cells() {
 	cells=$($TMUX2 capture-pane -pR) || return 1
 	for expected in '10 .*attr=DIM,REVERSE\[' \
-	    '15 .*attr=BRIGHT,UNDERSCORE,REVERSE\[' '20 .*attr=DIM\['; do
+		'15 .*attr=BRIGHT,UNDERSCORE,REVERSE\[' '20 .*attr=DIM\['; do
 		printf '%s\n' "$cells" | grep -q "C 23,${expected}" || return 1
 	done
 }
@@ -83,7 +80,7 @@ wait_for_output 'move-window ' $TMUX show -gv @result || exit 1
 
 # A custom label can change width. Cycle across the right edge and wrap.
 $TMUX set -g prompt-completion-format \
-    '#{?is_selected,(#{prompt_input}#{completion_suffix}),#{completion_suffix}}' || exit 1
+	'#{?is_selected,(#{prompt_input}#{completion_suffix}),#{completion_suffix}}' || exit 1
 $TMUX2 resize-window -x 23 || exit 1
 open_prompt mov || exit 1
 $TMUX2 send-keys Tab Tab Tab || exit 1

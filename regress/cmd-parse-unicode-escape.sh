@@ -14,8 +14,7 @@ trap '$TMUX kill-server 2>/dev/null; rm -f "$CONF"' 0
 trap 'exit 1' 1 2 15
 $TMUX new-session -d || exit 1
 
-check()
-{
+check() {
 	printf 'set -g @x "%s"\n' "$1" >"$CONF"
 	$TMUX source-file "$CONF" || exit 1
 	val=$($TMUX show-options -gv @x) || exit 1

@@ -15,14 +15,12 @@ export PATH TERM LC_ALL
 [ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dainemo)
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$TMUX kill-server 2>/dev/null
 }
 trap cleanup 0 1 15
@@ -129,7 +127,7 @@ for mode in emacs vi; do
 	before=$($TMUX display-message -p '#{copy_cursor_x},#{copy_cursor_y}')
 	$TMUX send-keys -X selection-mode word || exit 1
 	[ "$($TMUX display-message -p '#{copy_cursor_x},#{copy_cursor_y}')" = \
-	    "$before" ] || fail "$mode: word-mode switch moved a stopped cursor"
+		"$before" ] || fail "$mode: word-mode switch moved a stopped cursor"
 	$TMUX send-keys -X copy-selection-no-clear -C || exit 1
 	[ "$($TMUX show-buffer)" = beta ] ||
 		fail "$mode: stopped word-mode selection did not contain the whole word"

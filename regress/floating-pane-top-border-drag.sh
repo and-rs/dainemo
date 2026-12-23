@@ -15,14 +15,12 @@ export PATH TERM LC_ALL
 TMUX="$TEST_TMUX -Ltopborder-inner-$$ -f/dev/null"
 TMUX2="$TEST_TMUX -Ltopborder-outer-$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$TMUX2 kill-server 2>/dev/null
 	$TMUX kill-server 2>/dev/null
 }
@@ -32,8 +30,7 @@ trap cleanup 0 1 15
 # to the outer pane holding the inner client. This matches the default
 # MouseDown1Border/MouseDrag1Border bindings used to move a floating pane by
 # its border.
-drag()
-{
+drag() {
 	seq=$(printf '\033[<0;%s;%sM' "$1" "$2")
 	$TMUX2 send-keys -t "$OUTER" -l "$seq" 2>/dev/null
 	sleep 0.2
@@ -45,8 +42,7 @@ drag()
 	sleep 0.5
 }
 
-pane_top()
-{
+pane_top() {
 	$TMUX display-message -p -t "$FLOAT" '#{pane_top}'
 }
 
@@ -57,7 +53,7 @@ $TMUX set -g mouse on || exit 1
 $TMUX set -g pane-border-status top || exit 1
 
 FLOAT=$($TMUX new-pane -d -PF '#{pane_id}' -x 20 -y 8 -X 15 -Y 8 'sleep 100') ||
-    fail "new-pane failed"
+	fail "new-pane failed"
 FLEFT=$($TMUX display-message -p -t "$FLOAT" '#{pane_left}')
 COL=$((FLEFT + 6))
 
@@ -82,6 +78,6 @@ done
 # Now drag it back down by the top border in row 0.
 drag $((COL + 1)) 1 $((COL + 1)) 4
 [ "$(pane_top)" -gt 1 ] ||
-    fail "floating pane at the top could not be dragged by its top border"
+	fail "floating pane at the top could not be dragged by its top border"
 
 exit 0

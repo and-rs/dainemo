@@ -1,8 +1,7 @@
 # Poll immediately, then at short intervals. Keep the counter in a subshell:
 # predicates and callers often have their own loop variables. Allow at least
 # ten seconds on slow CI machines without delaying successful checks.
-wait_until()
-(
+wait_until() (
 	regress_tries=0
 	until "$@"; do
 		if [ "$regress_tries" -eq 200 ]; then
@@ -14,34 +13,29 @@ wait_until()
 	done
 )
 
-output_is()
-(
+output_is() (
 	regress_expected=$1
 	shift
 	regress_actual=$("$@") || return 1
 	[ "$regress_actual" = "$regress_expected" ]
 )
 
-wait_for_output()
-{
+wait_for_output() {
 	wait_until output_is "$@"
 }
 
-output_has()
-(
+output_has() (
 	regress_text=$1
 	shift
 	regress_output=$("$@") || return 1
 	printf '%s\n' "$regress_output" | grep -Fq -- "$regress_text"
 )
 
-wait_for_text()
-{
+wait_for_text() {
 	wait_until output_has "$@"
 }
 
-clients_are()
-(
+clients_are() (
 	regress_count=$1
 	shift
 	regress_clients=$("$@" list-clients -F x 2>/dev/null) || return 1
@@ -49,14 +43,12 @@ clients_are()
 	[ "$regress_actual" -eq "$regress_count" ]
 )
 
-wait_for_clients()
-{
+wait_for_clients() {
 	wait_until clients_are "$@"
 }
 
 # Keep the matching capture for further checks or failure diagnostics.
-capture_has_text()
-(
+capture_has_text() (
 	regress_text=$1
 	regress_capture=$2
 	shift 2
@@ -65,8 +57,7 @@ capture_has_text()
 )
 
 # Count matching lines, including zero when waiting for text to disappear.
-capture_has_count()
-(
+capture_has_count() (
 	regress_text=$1
 	regress_count=$2
 	regress_capture=$3
@@ -77,8 +68,7 @@ capture_has_count()
 	[ "$regress_actual" = "$regress_count" ]
 )
 
-capture_matches_file()
-(
+capture_matches_file() (
 	regress_expected=$1
 	regress_capture=$2
 	shift 2
@@ -86,21 +76,18 @@ capture_matches_file()
 	cmp -s "$regress_capture" "$regress_expected"
 )
 
-process_exited()
-{
+process_exited() {
 	! kill -0 "$1" 2>/dev/null
 }
 
-wait_for_exit()
-{
+wait_for_exit() {
 	wait_until process_exited "$1"
 }
 
 # kill-server can return before the old server has closed its socket and
 # reaped its panes. Wait for the process, not merely for the socket to vanish.
 # Pass the Dainemo command and its flags, for example: stop_server $TMUX.
-stop_server()
-(
+stop_server() (
 	[ "$#" -ne 0 ] || return 0
 	regress_pid=$("$@" display-message -p '#{pid}' 2>/dev/null)
 	"$@" kill-server >/dev/null 2>&1
@@ -108,15 +95,13 @@ stop_server()
 	wait_for_exit "$regress_pid" || exit 1
 )
 
-stop_servers()
-{
+stop_servers() {
 	stop_server $TMUX || exit 1
 	stop_server $TMUX2 || exit 1
 }
 
 # macOS's default temporary directory can leave too little room for a Unix
 # socket name. Use a short, private directory for tests which create sockets.
-test_tmpdir()
-{
+test_tmpdir() {
 	mktemp -d /tmp/tmux-regress.XXXXXX
 }

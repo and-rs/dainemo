@@ -42,19 +42,17 @@
  * floating or hiding.
  */
 
-static u_int	layout_resize_check(struct window *, struct layout_cell *,
-		    enum layout_type);
-static int	layout_resize_pane_grow(struct window *, struct layout_cell *,
-		    enum layout_type, int, int);
-static int	layout_resize_pane_shrink(struct window *, struct layout_cell *,
-		    enum layout_type, int);
-static u_int	layout_new_pane_size(struct window *, u_int,
-		    struct layout_cell *, enum layout_type, u_int, u_int,
-		    u_int);
-static int	layout_set_size_check(struct window *, struct layout_cell *,
-		    enum layout_type, int);
-static void	layout_resize_child_cells(struct window *,
-		    struct layout_cell *);
+static u_int layout_resize_check(struct window *, struct layout_cell *,
+				 enum layout_type);
+static int   layout_resize_pane_grow(struct window *, struct layout_cell *,
+				     enum layout_type, int, int);
+static int   layout_resize_pane_shrink(struct window *, struct layout_cell *,
+				       enum layout_type, int);
+static u_int layout_new_pane_size(struct window *, u_int, struct layout_cell *,
+				  enum layout_type, u_int, u_int, u_int);
+static int   layout_set_size_check(struct window *, struct layout_cell *,
+				   enum layout_type, int);
+static void  layout_resize_child_cells(struct window *, struct layout_cell *);
 
 /* Initializes cell geometry to sentinel values. */
 static void
@@ -70,7 +68,7 @@ layout_geometry_init(struct layout_geometry *lg)
 struct layout_cell *
 layout_create_cell(struct layout_cell *lcparent)
 {
-	struct layout_cell	*lc;
+	struct layout_cell *lc;
 
 	lc = xcalloc(1, sizeof *lc);
 	lc->type = LAYOUT_WINDOWPANE;
@@ -88,7 +86,7 @@ layout_create_cell(struct layout_cell *lcparent)
 void
 layout_free_cell(struct layout_cell *lc, int only_nodes)
 {
-	struct layout_cell	*lcchild, *lcnext;
+	struct layout_cell *lcchild, *lcnext;
 
 	if (lc == NULL || (only_nodes && lc->type == LAYOUT_WINDOWPANE))
 		return;
@@ -120,8 +118,8 @@ layout_free_cell(struct layout_cell *lc, int only_nodes)
 void
 layout_print_cell(struct layout_cell *lc, const char *hdr, u_int n)
 {
-	struct layout_cell	*lcchild;
-	const char		*type;
+	struct layout_cell *lcchild;
+	const char	   *type;
 
 	if (lc == NULL)
 		return;
@@ -141,13 +139,13 @@ layout_print_cell(struct layout_cell *lc, const char *hdr, u_int n)
 		break;
 	}
 	log_debug("%s:%*s%p type %s [parent %p] wp=%p [%d,%d %ux%u]", hdr, n,
-	    " ", lc, type, lc->parent, lc->wp, lc->g.xoff, lc->g.yoff, lc->g.sx,
-	    lc->g.sy);
+		  " ", lc, type, lc->parent, lc->wp, lc->g.xoff, lc->g.yoff,
+		  lc->g.sx, lc->g.sy);
 	switch (lc->type) {
 	case LAYOUT_LEFTRIGHT:
 	case LAYOUT_TOPBOTTOM:
 		TAILQ_FOREACH(lcchild, &lc->cells, entry)
-			layout_print_cell(lcchild, hdr, n + 1);
+		layout_print_cell(lcchild, hdr, n + 1);
 		break;
 	case LAYOUT_WINDOWPANE:
 		break;
@@ -158,9 +156,10 @@ layout_print_cell(struct layout_cell *lc, const char *hdr, u_int n)
 struct layout_cell *
 layout_search_by_border(struct layout_cell *lc, u_int x, u_int y)
 {
-	struct layout_cell	*lcchild, *last = NULL;
+	struct layout_cell *lcchild, *last = NULL;
 
-	TAILQ_FOREACH(lcchild, &lc->cells, entry) {
+	TAILQ_FOREACH(lcchild, &lc->cells, entry)
+	{
 		if (lcchild->flags & LAYOUT_CELL_FLOATING)
 			continue;
 		if ((int)x >= lcchild->g.xoff &&
@@ -201,8 +200,8 @@ layout_search_by_border(struct layout_cell *lc, u_int x, u_int y)
 void
 layout_set_size(struct layout_cell *lc, u_int sx, u_int sy, int xoff, int yoff)
 {
-	struct layout_cell	*parent = lc->parent;
-	int			 sx_changed, sy_changed;
+	struct layout_cell *parent = lc->parent;
+	int		    sx_changed, sy_changed;
 
 	sx_changed = lc->g.sx != sx;
 	sy_changed = lc->g.sy != sy;
@@ -211,7 +210,7 @@ layout_set_size(struct layout_cell *lc, u_int sx, u_int sy, int xoff, int yoff)
 		lc->generation++;
 	if (parent != NULL &&
 	    ((parent->type == LAYOUT_LEFTRIGHT && sx_changed) ||
-	    (parent->type == LAYOUT_TOPBOTTOM && sy_changed)) &&
+	     (parent->type == LAYOUT_TOPBOTTOM && sy_changed)) &&
 	    (layout_cell_is_tiled(lc) || layout_cell_has_tiled_child(lc)))
 		parent->generation++;
 	lc->g.sx = sx;
@@ -251,8 +250,8 @@ layout_make_node(struct layout_cell *lc, enum layout_type type)
 int
 layout_cell_is_tiled(struct layout_cell *lc)
 {
-	int	is_leaf = lc->type == LAYOUT_WINDOWPANE;
-	int	is_floating = lc->flags & LAYOUT_CELL_FLOATING;
+	int is_leaf = lc->type == LAYOUT_WINDOWPANE;
+	int is_floating = lc->flags & LAYOUT_CELL_FLOATING;
 
 	return is_leaf && !is_floating;
 }
@@ -260,12 +259,13 @@ layout_cell_is_tiled(struct layout_cell *lc)
 int
 layout_cell_has_tiled_child(struct layout_cell *lc)
 {
-	struct layout_cell      *lcchild;
+	struct layout_cell *lcchild;
 
 	if (lc->type == LAYOUT_WINDOWPANE)
 		return (0);
 
-	TAILQ_FOREACH(lcchild, &lc->cells, entry) {
+	TAILQ_FOREACH(lcchild, &lc->cells, entry)
+	{
 		if (layout_cell_is_tiled(lcchild) ||
 		    layout_cell_has_tiled_child(lcchild))
 			return (1);
@@ -276,12 +276,13 @@ layout_cell_has_tiled_child(struct layout_cell *lc)
 static int
 layout_cell_is_first_tiled(struct layout_cell *lc)
 {
-	struct layout_cell      *lcchild, *lcparent = lc->parent;
+	struct layout_cell *lcchild, *lcparent = lc->parent;
 
 	if (lcparent == NULL)
 		return (layout_cell_is_tiled(lc));
 
-	TAILQ_FOREACH(lcchild, &lcparent->cells, entry) {
+	TAILQ_FOREACH(lcchild, &lcparent->cells, entry)
+	{
 		if (layout_cell_is_tiled(lcchild) ||
 		    layout_cell_has_tiled_child(lcchild))
 			break;
@@ -293,14 +294,15 @@ layout_cell_is_first_tiled(struct layout_cell *lc)
 static struct layout_cell *
 layout_cell_get_first_tiled(struct layout_cell *lc)
 {
-	struct layout_cell	*lcchild, *lcchild2;
+	struct layout_cell *lcchild, *lcchild2;
 
 	if (layout_cell_is_tiled(lc))
 		return (lc);
 	if (lc->type == LAYOUT_WINDOWPANE)
 		return (NULL);
 
-	TAILQ_FOREACH(lcchild, &lc->cells, entry) {
+	TAILQ_FOREACH(lcchild, &lc->cells, entry)
+	{
 		if (layout_cell_is_tiled(lcchild))
 			return (lcchild);
 		if (lcchild->type != LAYOUT_WINDOWPANE) {
@@ -316,12 +318,13 @@ layout_cell_get_first_tiled(struct layout_cell *lc)
 static void
 layout_fix_offsets1(struct layout_cell *lc)
 {
-	struct layout_cell	*lcchild;
-	int			 xoff, yoff;
+	struct layout_cell *lcchild;
+	int		    xoff, yoff;
 
 	if (lc->type == LAYOUT_LEFTRIGHT) {
 		xoff = lc->g.xoff;
-		TAILQ_FOREACH(lcchild, &lc->cells, entry) {
+		TAILQ_FOREACH(lcchild, &lc->cells, entry)
+		{
 			if (!layout_cell_is_tiled(lcchild) &&
 			    !layout_cell_has_tiled_child(lcchild))
 				continue;
@@ -333,7 +336,8 @@ layout_fix_offsets1(struct layout_cell *lc)
 		}
 	} else {
 		yoff = lc->g.yoff;
-		TAILQ_FOREACH(lcchild, &lc->cells, entry) {
+		TAILQ_FOREACH(lcchild, &lc->cells, entry)
+		{
 			if (!layout_cell_is_tiled(lcchild) &&
 			    !layout_cell_has_tiled_child(lcchild))
 				continue;
@@ -370,12 +374,13 @@ layout_fix_offsets(struct window *w)
 static int
 layout_cell_is_last_tiled(struct layout_cell *lc)
 {
-	struct layout_cell      *lcchild, *lcparent = lc->parent;
+	struct layout_cell *lcchild, *lcparent = lc->parent;
 
 	if (lcparent == NULL)
 		return (layout_cell_is_tiled(lc));
 
-	TAILQ_FOREACH_REVERSE(lcchild, &lcparent->cells, layout_cells, entry) {
+	TAILQ_FOREACH_REVERSE(lcchild, &lcparent->cells, layout_cells, entry)
+	{
 		if (layout_cell_is_tiled(lcchild) ||
 		    layout_cell_has_tiled_child(lcchild))
 			break;
@@ -388,7 +393,7 @@ layout_cell_is_last_tiled(struct layout_cell *lc)
 static int
 layout_cell_is_top(struct layout_cell *root, struct layout_cell *lc)
 {
-	struct layout_cell	*next;
+	struct layout_cell *next;
 
 	while (lc != root) {
 		next = lc->parent;
@@ -406,7 +411,7 @@ layout_cell_is_top(struct layout_cell *root, struct layout_cell *lc)
 static int
 layout_cell_is_bottom(struct layout_cell *root, struct layout_cell *lc)
 {
-	struct layout_cell	*next;
+	struct layout_cell *next;
 
 	while (lc != root) {
 		next = lc->parent;
@@ -424,7 +429,7 @@ layout_cell_is_bottom(struct layout_cell *root, struct layout_cell *lc)
 static int
 layout_cell_is_right(struct layout_cell *root, struct layout_cell *lc)
 {
-	struct layout_cell	*next;
+	struct layout_cell *next;
 
 	while (lc != root) {
 		next = lc->parent;
@@ -444,7 +449,7 @@ layout_cell_is_right(struct layout_cell *root, struct layout_cell *lc)
  */
 static u_int
 layout_separate_borders(struct window *w, struct layout_cell *root,
-    struct layout_cell *lc, enum layout_type type)
+			struct layout_cell *lc, enum layout_type type)
 {
 	if (!window_border_type_is_separate(w) ||
 	    (lc->flags & LAYOUT_CELL_FLOATING))
@@ -467,7 +472,7 @@ layout_full_root(struct window *w)
 static u_int
 layout_cell_scrollbar_size(struct window *w, struct layout_cell *lc)
 {
-	struct window_pane	*wp = lc->wp;
+	struct window_pane *wp = lc->wp;
 
 	if (wp == NULL)
 		wp = w->active;
@@ -477,15 +482,16 @@ layout_cell_scrollbar_size(struct window *w, struct layout_cell *lc)
 /* Smallest size of a pane cell including scrollbar, status and borders. */
 static u_int
 layout_pane_minimum_size(struct window *w, struct layout_cell *lc,
-    struct layout_cell *root, enum layout_type type)
+			 struct layout_cell *root, enum layout_type type)
 {
-	u_int			 minimum = PANE_MINIMUM;
+	u_int minimum = PANE_MINIMUM;
 
 	if (type == LAYOUT_LEFTRIGHT) {
 		if (w->sb == PANE_SCROLLBARS_ALWAYS)
 			minimum += layout_cell_scrollbar_size(w, lc);
 	} else if (!window_border_type_is_separate(w) &&
-	    layout_add_horizontal_border(root, lc, window_get_pane_status(w)))
+		   layout_add_horizontal_border(root, lc,
+						window_get_pane_status(w)))
 		minimum++;
 	return (minimum + layout_separate_borders(w, root, lc, type));
 }
@@ -493,7 +499,7 @@ layout_pane_minimum_size(struct window *w, struct layout_cell *lc,
 /* Minimum cell size when laying out; joined borders only need PANE_MINIMUM. */
 static u_int
 layout_cell_minimum(struct window *w, struct layout_cell *lc,
-    struct layout_cell *root, enum layout_type type)
+		    struct layout_cell *root, enum layout_type type)
 {
 	if (!window_border_type_is_separate(w))
 		return (PANE_MINIMUM);
@@ -503,14 +509,15 @@ layout_cell_minimum(struct window *w, struct layout_cell *lc,
 /* Minimum size of a cell including all its tiled children and separators. */
 static u_int
 layout_cell_tree_minimum(struct window *w, struct layout_cell *lc,
-    struct layout_cell *root, enum layout_type type)
+			 struct layout_cell *root, enum layout_type type)
 {
-	struct layout_cell	*lcchild;
-	u_int			 n = 0, size, total = 0;
+	struct layout_cell *lcchild;
+	u_int		    n = 0, size, total = 0;
 
 	if (lc->type == LAYOUT_WINDOWPANE)
 		return (layout_cell_minimum(w, lc, root, type));
-	TAILQ_FOREACH(lcchild, &lc->cells, entry) {
+	TAILQ_FOREACH(lcchild, &lc->cells, entry)
+	{
 		if (!layout_cell_is_tiled(lcchild) &&
 		    !layout_cell_has_tiled_child(lcchild))
 			continue;
@@ -548,16 +555,18 @@ layout_set_cell_size(struct layout_cell *lc, enum layout_type type, u_int size)
 /* Find the child with the most space above its minimum. */
 static struct layout_cell *
 layout_fit_spare(struct window *w, struct layout_cell *root,
-    struct layout_cell *lc, struct layout_cell *except, u_int *most)
+		 struct layout_cell *lc, struct layout_cell *except,
+		 u_int *most)
 {
-	struct layout_cell	*lcchild, *found = NULL;
-	u_int			 size, min;
+	struct layout_cell *lcchild, *found = NULL;
+	u_int		    size, min;
 
 	*most = 0;
-	TAILQ_FOREACH(lcchild, &lc->cells, entry) {
+	TAILQ_FOREACH(lcchild, &lc->cells, entry)
+	{
 		if (lcchild == except ||
 		    (!layout_cell_is_tiled(lcchild) &&
-		    !layout_cell_has_tiled_child(lcchild)))
+		     !layout_cell_has_tiled_child(lcchild)))
 			continue;
 		size = layout_get_cell_size(lcchild, lc->type);
 		min = layout_cell_tree_minimum(w, lcchild, root, lc->type);
@@ -572,13 +581,13 @@ layout_fit_spare(struct window *w, struct layout_cell *root,
 /* Make the children of a cell fill it, keeping each above its minimum. */
 static int
 layout_fit_cell(struct window *w, struct layout_cell *root,
-    struct layout_cell *lc)
+		struct layout_cell *lc)
 {
-	struct layout_cell	*lcchild, *lcspare, *last = NULL;
-	enum layout_type	 type = lc->type, cross;
-	u_int			 size, cross_size, min, need, most, total = 0;
-	u_int			 child_size, spare_size;
-	int			 changed = 0;
+	struct layout_cell *lcchild, *lcspare, *last = NULL;
+	enum layout_type    type = lc->type, cross;
+	u_int		    size, cross_size, min, need, most, total = 0;
+	u_int		    child_size, spare_size;
+	int		    changed = 0;
 
 	if (type == LAYOUT_WINDOWPANE)
 		return (0);
@@ -589,7 +598,8 @@ layout_fit_cell(struct window *w, struct layout_cell *root,
 	size = layout_get_cell_size(lc, type);
 	cross_size = layout_get_cell_size(lc, cross);
 
-	TAILQ_FOREACH(lcchild, &lc->cells, entry) {
+	TAILQ_FOREACH(lcchild, &lc->cells, entry)
+	{
 		if (!layout_cell_is_tiled(lcchild) &&
 		    !layout_cell_has_tiled_child(lcchild))
 			continue;
@@ -623,7 +633,8 @@ layout_fit_cell(struct window *w, struct layout_cell *root,
 		changed = 1;
 	}
 
-	TAILQ_FOREACH(lcchild, &lc->cells, entry) {
+	TAILQ_FOREACH(lcchild, &lc->cells, entry)
+	{
 		if (!layout_cell_is_tiled(lcchild) &&
 		    !layout_cell_has_tiled_child(lcchild))
 			continue;
@@ -643,7 +654,8 @@ layout_fit_cell(struct window *w, struct layout_cell *root,
 			changed = 1;
 		}
 	}
-	TAILQ_FOREACH(lcchild, &lc->cells, entry) {
+	TAILQ_FOREACH(lcchild, &lc->cells, entry)
+	{
 		if (layout_cell_has_tiled_child(lcchild))
 			changed |= layout_fit_cell(w, root, lcchild);
 	}
@@ -657,15 +669,14 @@ layout_fit_cell(struct window *w, struct layout_cell *root,
 struct layout_cell *
 layout_fit(struct window *w, int *changed)
 {
-	struct layout_cell	*root = layout_full_root(w);
-	u_int			 min;
-	int			 fitted = 0;
+	struct layout_cell *root = layout_full_root(w);
+	u_int		    min;
+	int		    fitted = 0;
 
 	if (changed != NULL)
 		*changed = 0;
 	if (root == NULL || !window_border_type_is_separate(w) ||
-	    (!layout_cell_is_tiled(root) &&
-	    !layout_cell_has_tiled_child(root)))
+	    (!layout_cell_is_tiled(root) && !layout_cell_has_tiled_child(root)))
 		return (root);
 	min = layout_cell_tree_minimum(w, root, root, LAYOUT_LEFTRIGHT);
 	if (root->g.sx < min) {
@@ -690,7 +701,7 @@ layout_fit(struct window *w, int *changed)
  */
 int
 layout_add_horizontal_border(struct layout_cell *root, struct layout_cell *lc,
-    int status)
+			     int status)
 {
 	if (status == PANE_STATUS_TOP)
 		return (layout_cell_is_top(root, lc));
@@ -701,8 +712,8 @@ layout_add_horizontal_border(struct layout_cell *root, struct layout_cell *lc,
 
 /* Leave room for the borders around pane content. */
 static void
-layout_reserve_border_space(u_int bx, u_int by, int *xoff, int *yoff,
-    u_int *sx, u_int *sy)
+layout_reserve_border_space(u_int bx, u_int by, int *xoff, int *yoff, u_int *sx,
+			    u_int *sy)
 {
 	if (bx != 0 && *sx >= bx + PANE_MINIMUM) {
 		(*xoff)++;
@@ -717,9 +728,10 @@ layout_reserve_border_space(u_int bx, u_int by, int *xoff, int *yoff,
 /* Leave room for separate borders: L/T always, R/B on the window edge. */
 void
 layout_apply_borders(struct window *w, struct layout_cell *root,
-    struct layout_cell *lc, int *xoff, int *yoff, u_int *sx, u_int *sy)
+		     struct layout_cell *lc, int *xoff, int *yoff, u_int *sx,
+		     u_int *sy)
 {
-	u_int	bx, by;
+	u_int bx, by;
 
 	if (lc == NULL || root == NULL)
 		return;
@@ -731,13 +743,13 @@ layout_apply_borders(struct window *w, struct layout_cell *root,
 /* Get the pane content rectangle in the live or unzoomed layout. */
 int
 layout_get_pane_geometry(struct window_pane *wp, int unzoomed,
-    struct layout_geometry *g)
+			 struct layout_geometry *g)
 {
-	struct window			*w = wp->window;
-	struct layout_cell		*lc = wp->layout_cell;
-	struct layout_cell		*root = w->layout_root;
-	struct window_mode_entry	*wme;
-	int				 reserve, status, width, pad;
+	struct window		 *w = wp->window;
+	struct layout_cell	 *lc = wp->layout_cell;
+	struct layout_cell	 *root = w->layout_root;
+	struct window_mode_entry *wme;
+	int			  reserve, status, width, pad;
 
 	if (unzoomed) {
 		root = layout_full_root(w);
@@ -749,12 +761,10 @@ layout_get_pane_geometry(struct window_pane *wp, int unzoomed,
 	memcpy(g, &lc->g, sizeof *g);
 
 	wme = TAILQ_FIRST(&wp->modes);
-	if (unzoomed ||
-	    (~w->flags & WINDOW_ZOOMED) ||
-	    wme == NULL ||
+	if (unzoomed || (~w->flags & WINDOW_ZOOMED) || wme == NULL ||
 	    (~wme->mode->flags & WINDOW_MODE_FILL_WINDOW)) {
 		layout_apply_borders(w, root, lc, &g->xoff, &g->yoff, &g->sx,
-		    &g->sy);
+				     &g->sy);
 	}
 
 	if (unzoomed && wp->saved_layout_cell != NULL) {
@@ -767,8 +777,7 @@ layout_get_pane_geometry(struct window_pane *wp, int unzoomed,
 		status = window_pane_get_pane_status(wp);
 		reserve = window_pane_scrollbar_reserve(wp);
 	}
-	if (root != NULL &&
-	    (~lc->flags & LAYOUT_CELL_FLOATING) &&
+	if (root != NULL && (~lc->flags & LAYOUT_CELL_FLOATING) &&
 	    !window_border_type_is_separate(w) &&
 	    layout_add_horizontal_border(root, lc, status)) {
 		if (status == PANE_STATUS_TOP)
@@ -796,12 +805,13 @@ layout_get_pane_geometry(struct window_pane *wp, int unzoomed,
 int
 layout_fix_panes(struct window *w, struct window_pane *skip)
 {
-	struct window_pane	*wp;
-	struct layout_geometry	 g;
-	int			 old_xoff, old_yoff, changed = 0;
-	u_int			 old_sx, old_sy;
+	struct window_pane    *wp;
+	struct layout_geometry g;
+	int		       old_xoff, old_yoff, changed = 0;
+	u_int		       old_sx, old_sy;
 
-	TAILQ_FOREACH(wp, &w->panes, entry) {
+	TAILQ_FOREACH(wp, &w->panes, entry)
+	{
 		if (wp == skip || !layout_get_pane_geometry(wp, 0, &g))
 			continue;
 
@@ -814,10 +824,8 @@ layout_fix_panes(struct window *w, struct window_pane *skip)
 		wp->yoff = g.yoff;
 		window_pane_resize(wp, g.sx, g.sy);
 
-		if (wp->xoff != old_xoff ||
-		    wp->yoff != old_yoff ||
-		    wp->sx != old_sx ||
-		    wp->sy != old_sy) {
+		if (wp->xoff != old_xoff || wp->yoff != old_yoff ||
+		    wp->sx != old_sx || wp->sy != old_sy) {
 			if (window_pane_scrollbar_reserve(wp))
 				wp->flags |= PANE_REDRAWSCROLLBAR;
 			changed = 1;
@@ -832,8 +840,8 @@ layout_fix_panes(struct window *w, struct window_pane *skip)
 u_int
 layout_count_cells(struct layout_cell *lc, int with_floating)
 {
-	struct layout_cell	*lcchild;
-	u_int			 count = 0;
+	struct layout_cell *lcchild;
+	u_int		    count = 0;
 
 	switch (lc->type) {
 	case LAYOUT_WINDOWPANE:
@@ -843,7 +851,7 @@ layout_count_cells(struct layout_cell *lc, int with_floating)
 	case LAYOUT_LEFTRIGHT:
 	case LAYOUT_TOPBOTTOM:
 		TAILQ_FOREACH(lcchild, &lc->cells, entry)
-			count += layout_count_cells(lcchild, with_floating);
+		count += layout_count_cells(lcchild, with_floating);
 		return (count);
 	default:
 		fatalx("bad layout type");
@@ -853,10 +861,10 @@ layout_count_cells(struct layout_cell *lc, int with_floating)
 /* Calculate how much size is available to be removed from a cell. */
 static u_int
 layout_resize_check(struct window *w, struct layout_cell *lc,
-    enum layout_type type)
+		    enum layout_type type)
 {
-	struct layout_cell	*lcchild;
-	u_int			 available, minimum;
+	struct layout_cell *lcchild;
+	u_int		    available, minimum;
 
 	/* Floating cells do not take space from the tiled layout. */
 	if (!layout_cell_is_tiled(lc) && !layout_cell_has_tiled_child(lc))
@@ -877,11 +885,12 @@ layout_resize_check(struct window *w, struct layout_cell *lc,
 		/* Same type: total of available space in all child cells. */
 		available = 0;
 		TAILQ_FOREACH(lcchild, &lc->cells, entry)
-			available += layout_resize_check(w, lcchild, type);
+		available += layout_resize_check(w, lcchild, type);
 	} else {
 		/* Different type: minimum of available space in child cells. */
 		minimum = UINT_MAX;
-		TAILQ_FOREACH(lcchild, &lc->cells, entry) {
+		TAILQ_FOREACH(lcchild, &lc->cells, entry)
+		{
 			if (!layout_cell_is_tiled(lcchild) &&
 			    !layout_cell_has_tiled_child(lcchild))
 				continue;
@@ -901,10 +910,10 @@ layout_resize_check(struct window *w, struct layout_cell *lc,
  */
 void
 layout_resize_adjust(struct window *w, struct layout_cell *lc,
-    enum layout_type type, int change)
+		     enum layout_type type, int change)
 {
-	struct layout_cell	*lcchild;
-	int			 changed;
+	struct layout_cell *lcchild;
+	int		    changed;
 
 	/* Track size changes along the split. */
 	if (change != 0) {
@@ -926,7 +935,8 @@ layout_resize_adjust(struct window *w, struct layout_cell *lc,
 
 	/* Child cell runs in a different direction. */
 	if (lc->type != type) {
-		TAILQ_FOREACH(lcchild, &lc->cells, entry) {
+		TAILQ_FOREACH(lcchild, &lc->cells, entry)
+		{
 			if (!layout_cell_is_tiled(lcchild) &&
 			    !layout_cell_has_tiled_child(lcchild))
 				continue;
@@ -947,7 +957,8 @@ layout_resize_adjust(struct window *w, struct layout_cell *lc,
 	 */
 	while (change != 0) {
 		changed = 0;
-		TAILQ_FOREACH(lcchild, &lc->cells, entry) {
+		TAILQ_FOREACH(lcchild, &lc->cells, entry)
+		{
 			if (change == 0)
 				break;
 			if (!layout_cell_is_tiled(lcchild) &&
@@ -973,9 +984,9 @@ layout_resize_adjust(struct window *w, struct layout_cell *lc,
 /* Resizes a cell to a specified size */
 void
 layout_resize_set_size(struct window *w, struct layout_cell *lc,
-    enum layout_type type, u_int size)
+		       enum layout_type type, u_int size)
 {
-	int	change;
+	int change;
 
 	if (type == LAYOUT_LEFTRIGHT)
 		change = size - lc->g.sx;
@@ -988,7 +999,7 @@ layout_resize_set_size(struct window *w, struct layout_cell *lc,
 static struct layout_cell *
 layout_cell_get_neighbour_dir(struct layout_cell *lc, int direction)
 {
-	struct layout_cell	*lcn = lc;
+	struct layout_cell *lcn = lc;
 
 	while (1) {
 		if (direction)
@@ -996,8 +1007,7 @@ layout_cell_get_neighbour_dir(struct layout_cell *lc, int direction)
 		else
 			lcn = TAILQ_PREV(lcn, layout_cells, entry);
 
-		if (lcn == NULL ||
-		    layout_cell_is_tiled(lcn) ||
+		if (lcn == NULL || layout_cell_is_tiled(lcn) ||
 		    layout_cell_has_tiled_child(lcn))
 			return (lcn);
 	}
@@ -1007,7 +1017,7 @@ layout_cell_get_neighbour_dir(struct layout_cell *lc, int direction)
 struct layout_cell *
 layout_cell_get_neighbour(struct layout_cell *lc)
 {
-	struct layout_cell	*lcother;
+	struct layout_cell *lcother;
 
 	if (lc->parent == NULL)
 		return (NULL);
@@ -1019,14 +1029,13 @@ layout_cell_get_neighbour(struct layout_cell *lc)
 	return (lcother);
 }
 
-
 /* Destroy a cell and redistribute the space. */
 void
 layout_destroy_cell(struct window *w, struct layout_cell *lc,
-    struct layout_cell **lcroot)
+		    struct layout_cell **lcroot)
 {
-	struct layout_cell	*lcother = NULL, *lcparent;
-	int			 change;
+	struct layout_cell *lcother = NULL, *lcparent;
+	int		    change;
 
 	/* If no parent, this is the last pane in a window. */
 	lcparent = lc->parent;
@@ -1087,7 +1096,7 @@ out:
 void
 layout_init(struct window *w, struct window_pane *wp)
 {
-	struct layout_cell	*lc;
+	struct layout_cell *lc;
 
 	lc = w->layout_root = layout_create_cell(NULL);
 	layout_set_size(lc, w->sx, w->sy, 0, 0);
@@ -1106,11 +1115,12 @@ layout_free(struct window *w, int only_nodes)
 static void
 layout_clamp_floating_panes(struct window *w, u_int sx, u_int sy)
 {
-	struct window_pane	*wp;
-	struct layout_cell	*lc;
-	u_int			 pad, avail, csx, csy;
+	struct window_pane *wp;
+	struct layout_cell *lc;
+	u_int		    pad, avail, csx, csy;
 
-	TAILQ_FOREACH(wp, &w->z_index, zentry) {
+	TAILQ_FOREACH(wp, &w->z_index, zentry)
+	{
 		lc = wp->layout_cell;
 		if (lc == NULL || (~lc->flags & LAYOUT_CELL_FLOATING))
 			continue;
@@ -1149,8 +1159,8 @@ layout_clamp_floating_panes(struct window *w, u_int sx, u_int sy)
 void
 layout_resize(struct window *w, u_int sx, u_int sy)
 {
-	struct layout_cell	*lc = w->layout_root;
-	int			 xlimit, ylimit, xchange, ychange;
+	struct layout_cell *lc = w->layout_root;
+	int		    xlimit, ylimit, xchange, ychange;
 
 	/*
 	 * Adjust horizontally. Do not attempt to reduce the layout lower than
@@ -1177,7 +1187,7 @@ layout_resize(struct window *w, u_int sx, u_int sy)
 	if (xchange < 0 && xchange < -xlimit)
 		xchange = -xlimit;
 	if (xlimit == 0) {
-		if (sx <= lc->g.sx)	/* lc->g.sx is minimum possible */
+		if (sx <= lc->g.sx) /* lc->g.sx is minimum possible */
 			xchange = 0;
 		else
 			xchange = sx - lc->g.sx;
@@ -1191,7 +1201,7 @@ layout_resize(struct window *w, u_int sx, u_int sy)
 	if (ychange < 0 && ychange < -ylimit)
 		ychange = -ylimit;
 	if (ylimit == 0) {
-		if (sy <= lc->g.sy)	/* lc->g.sy is minimum possible */
+		if (sy <= lc->g.sy) /* lc->g.sy is minimum possible */
 			ychange = 0;
 		else
 			ychange = sy - lc->g.sy;
@@ -1208,11 +1218,11 @@ layout_resize(struct window *w, u_int sx, u_int sy)
 /* Resize a pane to an absolute size. */
 void
 layout_resize_pane_to(struct window_pane *wp, enum layout_type type,
-    u_int new_size)
+		      u_int new_size)
 {
-	struct window	       *w = wp->window;
-	struct layout_cell     *lc, *lcparent;
-	int			change, size;
+	struct window	   *w = wp->window;
+	struct layout_cell *lc, *lcparent;
+	int		    change, size;
 
 	lc = wp->layout_cell;
 
@@ -1245,9 +1255,9 @@ layout_resize_pane_to(struct window_pane *wp, enum layout_type type,
 /* Resize a floating pane to an absolute size. */
 int
 layout_resize_floating_pane_to(struct window_pane *wp, enum layout_type type,
-    u_int size, char **cause)
+			       u_int size, char **cause)
 {
-	struct layout_cell	*lc = wp->layout_cell;
+	struct layout_cell *lc = wp->layout_cell;
 
 	if (~lc->flags & LAYOUT_CELL_FLOATING) {
 		*cause = xstrdup("pane is not floating");
@@ -1278,10 +1288,10 @@ layout_resize_floating_pane_to(struct window_pane *wp, enum layout_type type,
 /* Resize a floating pane relative to its current size. */
 int
 layout_resize_floating_pane(struct window_pane *wp, enum layout_type type,
-    int change, int opposite, char **cause)
+			    int change, int opposite, char **cause)
 {
-	struct layout_cell	*lc = wp->layout_cell;
-	u_int			 size;
+	struct layout_cell *lc = wp->layout_cell;
+	u_int		    size;
 
 	if (~lc->flags & LAYOUT_CELL_FLOATING) {
 		*cause = xstrdup("pane is not floating");
@@ -1316,23 +1326,23 @@ layout_resize_floating_pane(struct window_pane *wp, enum layout_type type,
 /* Resize a layout cell. */
 void
 layout_resize_layout(struct window *w, struct layout_cell *lc,
-    enum layout_type type, int change, int opposite)
+		     enum layout_type type, int change, int opposite)
 {
-	int	needed, size;
+	int needed, size;
 
 	/* Grow or shrink the cell. */
 	needed = change;
 	while (needed != 0) {
 		if (change > 0) {
 			size = layout_resize_pane_grow(w, lc, type, needed,
-			    opposite);
+						       opposite);
 			needed -= size;
 		} else {
 			size = layout_resize_pane_shrink(w, lc, type, needed);
 			needed += size;
 		}
 
-		if (size == 0)	/* no more change possible */
+		if (size == 0) /* no more change possible */
 			break;
 	}
 
@@ -1345,9 +1355,9 @@ layout_resize_layout(struct window *w, struct layout_cell *lc,
 /* Resize a single pane within the layout. */
 void
 layout_resize_pane(struct window_pane *wp, enum layout_type type, int change,
-    int opposite)
+		   int opposite)
 {
-	struct layout_cell	*lc = wp->layout_cell, *lcparent;
+	struct layout_cell *lc = wp->layout_cell, *lcparent;
 
 	/* Find next parent of the same type. */
 	lcparent = lc->parent;
@@ -1371,10 +1381,10 @@ layout_resize_pane(struct window_pane *wp, enum layout_type type, int change,
 /* Helper function to grow pane. */
 static int
 layout_resize_pane_grow(struct window *w, struct layout_cell *lc,
-    enum layout_type type, int needed, int opposite)
+			enum layout_type type, int needed, int opposite)
 {
-	struct layout_cell	*lcadd, *lcremove;
-	u_int			 size = 0;
+	struct layout_cell *lcadd, *lcremove;
+	u_int		    size = 0;
 
 	/* Growing. Always add to the current cell. */
 	lcadd = lc;
@@ -1402,7 +1412,7 @@ layout_resize_pane_grow(struct window *w, struct layout_cell *lc,
 		return (0);
 
 	/* Change the cells. */
-	if (size > (u_int) needed)
+	if (size > (u_int)needed)
 		size = needed;
 	layout_resize_adjust(w, lcadd, type, size);
 	layout_resize_adjust(w, lcremove, type, -size);
@@ -1412,10 +1422,10 @@ layout_resize_pane_grow(struct window *w, struct layout_cell *lc,
 /* Helper function to shrink pane. */
 static int
 layout_resize_pane_shrink(struct window *w, struct layout_cell *lc,
-    enum layout_type type, int needed)
+			  enum layout_type type, int needed)
 {
-	struct layout_cell	*lcadd, *lcremove;
-	u_int			 size;
+	struct layout_cell *lcadd, *lcremove;
+	u_int		    size;
 
 	/* Shrinking. Find cell to remove from by walking towards head. */
 	lcremove = lc;
@@ -1434,7 +1444,7 @@ layout_resize_pane_shrink(struct window *w, struct layout_cell *lc,
 		return (0);
 
 	/* Change the cells. */
-	if (size > (u_int) -needed)
+	if (size > (u_int)-needed)
 		size = -needed;
 	layout_resize_adjust(w, lcadd, type, size);
 	layout_resize_adjust(w, lcremove, type, -size);
@@ -1444,7 +1454,7 @@ layout_resize_pane_shrink(struct window *w, struct layout_cell *lc,
 /* Assign window pane to new cell. */
 void
 layout_assign_pane(struct layout_cell *lc, struct window_pane *wp,
-    int do_not_resize)
+		   int do_not_resize)
 {
 	layout_make_leaf(lc, wp);
 	if (do_not_resize)
@@ -1456,9 +1466,10 @@ layout_assign_pane(struct layout_cell *lc, struct window_pane *wp,
 /* Calculate the new pane size for resized parent. */
 static u_int
 layout_new_pane_size(struct window *w, u_int previous, struct layout_cell *lc,
-    enum layout_type type, u_int size, u_int count_left, u_int size_left)
+		     enum layout_type type, u_int size, u_int count_left,
+		     u_int size_left)
 {
-	u_int	new_size, min, max, available, minimum;
+	u_int new_size, min, max, available, minimum;
 
 	/* If this is the last cell, it can take all of the remaining size. */
 	if (count_left == 1)
@@ -1495,11 +1506,11 @@ layout_new_pane_size(struct window *w, u_int previous, struct layout_cell *lc,
 /* Check if the cell and all its children can be resized to a specific size. */
 static int
 layout_set_size_check(struct window *w, struct layout_cell *lc,
-    enum layout_type type, int size)
+		      enum layout_type type, int size)
 {
-	struct layout_cell	*lcchild;
-	u_int			 new_size, available, previous, count, idx;
-	int			 minimum;
+	struct layout_cell *lcchild;
+	u_int		    new_size, available, previous, count, idx;
+	int		    minimum;
 
 	/* Cells with no children must just be bigger than minimum. */
 	if (lc->type == LAYOUT_WINDOWPANE) {
@@ -1511,7 +1522,7 @@ layout_set_size_check(struct window *w, struct layout_cell *lc,
 	/* Count number of children. */
 	count = 0;
 	TAILQ_FOREACH(lcchild, &lc->cells, entry)
-		count++;
+	count++;
 
 	/* Check new size will work for each child. */
 	if (lc->type == type) {
@@ -1524,9 +1535,11 @@ layout_set_size_check(struct window *w, struct layout_cell *lc,
 			previous = lc->g.sy;
 
 		idx = 0;
-		TAILQ_FOREACH(lcchild, &lc->cells, entry) {
-			new_size = layout_new_pane_size(w, previous, lcchild,
-			    type, size, count - idx, available);
+		TAILQ_FOREACH(lcchild, &lc->cells, entry)
+		{
+			new_size =
+			    layout_new_pane_size(w, previous, lcchild, type,
+						 size, count - idx, available);
 			if (idx == count - 1) {
 				if (new_size > available)
 					return (0);
@@ -1541,7 +1554,8 @@ layout_set_size_check(struct window *w, struct layout_cell *lc,
 			idx++;
 		}
 	} else {
-		TAILQ_FOREACH(lcchild, &lc->cells, entry) {
+		TAILQ_FOREACH(lcchild, &lc->cells, entry)
+		{
 			if (lcchild->type == LAYOUT_WINDOWPANE)
 				continue;
 			if (!layout_set_size_check(w, lcchild, type, size))
@@ -1556,8 +1570,8 @@ layout_set_size_check(struct window *w, struct layout_cell *lc,
 static void
 layout_resize_child_cells(struct window *w, struct layout_cell *lc)
 {
-	struct layout_cell	*lcchild;
-	u_int			 prev, available, count, idx;
+	struct layout_cell *lcchild;
+	u_int		    prev, available, count, idx;
 
 	if (lc->type == LAYOUT_WINDOWPANE)
 		return;
@@ -1567,7 +1581,8 @@ layout_resize_child_cells(struct window *w, struct layout_cell *lc)
 	/* What is the current size used? */
 	count = 0;
 	prev = 0;
-	TAILQ_FOREACH(lcchild, &lc->cells, entry) {
+	TAILQ_FOREACH(lcchild, &lc->cells, entry)
+	{
 		if (!layout_cell_is_tiled(lcchild) &&
 		    !layout_cell_has_tiled_child(lcchild))
 			continue;
@@ -1590,7 +1605,8 @@ layout_resize_child_cells(struct window *w, struct layout_cell *lc)
 
 	/* Resize children into the new size. */
 	idx = 0;
-	TAILQ_FOREACH(lcchild, &lc->cells, entry) {
+	TAILQ_FOREACH(lcchild, &lc->cells, entry)
+	{
 		if (!layout_cell_is_tiled(lcchild) &&
 		    !layout_cell_has_tiled_child(lcchild))
 			continue;
@@ -1598,16 +1614,18 @@ layout_resize_child_cells(struct window *w, struct layout_cell *lc)
 			lcchild->g.sx = lc->g.sx;
 			lcchild->g.xoff = lc->g.xoff;
 		} else {
-			lcchild->g.sx = layout_new_pane_size(w, prev, lcchild,
-			    lc->type, lc->g.sx, count - idx, available);
+			lcchild->g.sx = layout_new_pane_size(
+			    w, prev, lcchild, lc->type, lc->g.sx, count - idx,
+			    available);
 			available -= (lcchild->g.sx + 1);
 		}
 		if (lc->type == LAYOUT_LEFTRIGHT) {
 			lcchild->g.sy = lc->g.sy;
 			lcchild->g.yoff = lc->g.yoff;
 		} else {
-			lcchild->g.sy = layout_new_pane_size(w, prev, lcchild,
-			    lc->type, lc->g.sy, count - idx, available);
+			lcchild->g.sy = layout_new_pane_size(
+			    w, prev, lcchild, lc->type, lc->g.sy, count - idx,
+			    available);
 			available -= (lcchild->g.sy + 1);
 		}
 		layout_resize_child_cells(w, lcchild);
@@ -1622,9 +1640,9 @@ layout_resize_child_cells(struct window *w, struct layout_cell *lc)
  */
 struct layout_cell *
 layout_replace_with_node(struct window *w, struct layout_cell *lc,
-    enum layout_type type)
+			 enum layout_type type)
 {
-	struct layout_cell	*lcparent;
+	struct layout_cell *lcparent;
 
 	lcparent = layout_create_cell(lc->parent);
 	layout_make_node(lcparent, type);
@@ -1647,13 +1665,13 @@ layout_replace_with_node(struct window *w, struct layout_cell *lc,
 /* Checks if there is enough space for two new panes. */
 static int
 layout_split_check_space(struct window *w, struct window_pane *wp,
-    struct layout_cell *lc, enum layout_type type)
+			 struct layout_cell *lc, enum layout_type type)
 {
-	struct layout_cell	*root = w->layout_root;
-	struct style		*sb_style = &wp->scrollbar_style;
-	u_int			 minimum, sx = lc->g.sx, sy = lc->g.sy;
-	u_int			 borders;
-	int			 status;
+	struct layout_cell *root = w->layout_root;
+	struct style	   *sb_style = &wp->scrollbar_style;
+	u_int		    minimum, sx = lc->g.sx, sy = lc->g.sy;
+	u_int		    borders;
+	int		    status;
 
 	if (lc->flags & LAYOUT_CELL_FLOATING)
 		fatalx("floating cells cannot be split");
@@ -1666,10 +1684,11 @@ layout_split_check_space(struct window *w, struct window_pane *wp,
 		if (borders != 0) {
 			minimum = PANE_MINIMUM * 2 + 2 + borders;
 			if (w->sb == PANE_SCROLLBARS_ALWAYS)
-				minimum += 2 * (sb_style->width + sb_style->pad);
+				minimum +=
+				    2 * (sb_style->width + sb_style->pad);
 		} else if (w->sb == PANE_SCROLLBARS_ALWAYS) {
-			minimum = PANE_MINIMUM * 2 + sb_style->width +
-			    sb_style->pad;
+			minimum =
+			    PANE_MINIMUM * 2 + sb_style->width + sb_style->pad;
 		} else
 			minimum = PANE_MINIMUM * 2 + 1;
 		if (sx < minimum)
@@ -1695,12 +1714,12 @@ layout_split_check_space(struct window *w, struct window_pane *wp,
 /* Calculates the new cell sizes when splitting a pane. */
 void
 layout_split_sizes(struct window *w, struct layout_cell *lc, int size,
-    int before, enum layout_type type, u_int *size1, u_int *size2,
-    u_int *saved_size)
+		   int before, enum layout_type type, u_int *size1,
+		   u_int *size2, u_int *saved_size)
 {
-	u_int		 s1, s2, ss, borders;
-	u_int		 min1 = PANE_MINIMUM, min2 = PANE_MINIMUM;
-	u_int		 sx = lc->g.sx, sy = lc->g.sy;
+	u_int s1, s2, ss, borders;
+	u_int min1 = PANE_MINIMUM, min2 = PANE_MINIMUM;
+	u_int sx = lc->g.sx, sy = lc->g.sy;
 
 	if (type == LAYOUT_LEFTRIGHT)
 		ss = sx;
@@ -1745,13 +1764,14 @@ layout_split_sizes(struct window *w, struct layout_cell *lc, int size,
  */
 static struct layout_cell *
 layout_split_pane(struct window *w, struct layout_cell *lc,
-    struct window_pane *wp, enum layout_type type, int size, int flags)
+		  struct window_pane *wp, enum layout_type type, int size,
+		  int flags)
 {
-	struct layout_cell	*lcparent, *lcnew, *lc1, *lc2;
-	u_int			 sx, sy, xoff, yoff, size1, size2;
-	u_int			 new_size, saved_size, resize_first = 0;
-	int			 full_size = (flags & SPAWN_FULLSIZE);
-	int			 before = (flags & SPAWN_BEFORE);
+	struct layout_cell *lcparent, *lcnew, *lc1, *lc2;
+	u_int		    sx, sy, xoff, yoff, size1, size2;
+	u_int		    new_size, saved_size, resize_first = 0;
+	int		    full_size = (flags & SPAWN_FULLSIZE);
+	int		    before = (flags & SPAWN_BEFORE);
 
 	/* Copy the old cell size. */
 	sx = lc->g.sx;
@@ -1768,7 +1788,7 @@ layout_split_pane(struct window *w, struct layout_cell *lc,
 	 * split, size1 is the size of the top/left and size2 the bottom/right.
 	 */
 	layout_split_sizes(w, lc, size, before, type, &size1, &size2,
-	    &saved_size);
+			   &saved_size);
 
 	/* Which size are we using? */
 	if (flags & SPAWN_BEFORE)
@@ -1870,9 +1890,9 @@ layout_split_pane(struct window *w, struct layout_cell *lc,
  */
 struct layout_cell *
 layout_floating_pane(struct window *w, struct window_pane *wp,
-    struct layout_geometry *lg)
+		     struct layout_geometry *lg)
 {
-	struct layout_cell	*lc, *lcnew, *lcparent;
+	struct layout_cell *lc, *lcnew, *lcparent;
 
 	if (wp == NULL)
 		lc = w->layout_root;
@@ -1900,7 +1920,7 @@ layout_floating_pane(struct window *w, struct window_pane *wp,
 void
 layout_remove_pane_cell(struct window_pane *wp)
 {
-	struct window	*w = wp->window;
+	struct window *w = wp->window;
 
 	if (wp->layout_cell == NULL)
 		return;
@@ -1914,7 +1934,7 @@ layout_remove_pane_cell(struct window_pane *wp)
 void
 layout_close_pane(struct window_pane *wp)
 {
-	struct window	*w = wp->window;
+	struct window *w = wp->window;
 
 	if (wp->layout_cell == NULL)
 		return;
@@ -1931,7 +1951,7 @@ layout_close_pane(struct window_pane *wp)
 /* Minimum cell size when spreading; top to bottom counts status lines. */
 static u_int
 layout_spread_minimum(struct window *w, struct layout_cell *lc,
-    enum layout_type type)
+		      enum layout_type type)
 {
 	if (window_border_type_is_separate(w))
 		return (layout_cell_tree_minimum(w, lc, w->layout_root, type));
@@ -1944,14 +1964,15 @@ layout_spread_minimum(struct window *w, struct layout_cell *lc,
 int
 layout_spread_cell(struct window *w, struct layout_cell *parent)
 {
-	struct layout_cell	*lc;
-	u_int			 number, size, this, remainder, total_min, min;
-	u_int			 available, extra;
-	int			 change, changed;
-	enum layout_type	 type = parent->type;
+	struct layout_cell *lc;
+	u_int		    number, size, this, remainder, total_min, min;
+	u_int		    available, extra;
+	int		    change, changed;
+	enum layout_type    type = parent->type;
 
 	number = 0;
-	TAILQ_FOREACH (lc, &parent->cells, entry) {
+	TAILQ_FOREACH(lc, &parent->cells, entry)
+	{
 		if (layout_cell_is_tiled(lc) || layout_cell_has_tiled_child(lc))
 			number++;
 	}
@@ -1973,7 +1994,8 @@ layout_spread_cell(struct window *w, struct layout_cell *parent)
 	 */
 	available = size - (number - 1);
 	total_min = 0;
-	TAILQ_FOREACH (lc, &parent->cells, entry) {
+	TAILQ_FOREACH(lc, &parent->cells, entry)
+	{
 		if (!layout_cell_is_tiled(lc) &&
 		    !layout_cell_has_tiled_child(lc))
 			continue;
@@ -1986,7 +2008,8 @@ layout_spread_cell(struct window *w, struct layout_cell *parent)
 	extra = extra / number;
 
 	changed = 0;
-	TAILQ_FOREACH (lc, &parent->cells, entry) {
+	TAILQ_FOREACH(lc, &parent->cells, entry)
+	{
 		if (!layout_cell_is_tiled(lc) &&
 		    !layout_cell_has_tiled_child(lc))
 			continue;
@@ -2012,8 +2035,8 @@ layout_spread_cell(struct window *w, struct layout_cell *parent)
 void
 layout_spread_out(struct window_pane *wp)
 {
-	struct layout_cell	*parent;
-	struct window		*w = wp->window;
+	struct layout_cell *parent;
+	struct window	   *w = wp->window;
 
 	parent = wp->layout_cell->parent;
 	if (parent == NULL)
@@ -2031,13 +2054,14 @@ layout_spread_out(struct window_pane *wp)
 /* Get a new tiled cell. */
 struct layout_cell *
 layout_get_tiled_cell(struct cmdq_item *item, struct args *args,
-    struct window *w, struct window_pane *wp, int flags, char **cause)
+		      struct window *w, struct window_pane *wp, int flags,
+		      char **cause)
 {
-	struct layout_cell	*lc;
-	enum layout_type	 type = LAYOUT_TOPBOTTOM;
-	u_int			 curval;
-	int			 size = -1;
-	char			*error = NULL;
+	struct layout_cell *lc;
+	enum layout_type    type = LAYOUT_TOPBOTTOM;
+	u_int		    curval;
+	int		    size = -1;
+	char		   *error = NULL;
 
 	if (window_pane_is_floating(wp)) {
 		*cause = xstrdup("can't split a floating pane");
@@ -2063,10 +2087,10 @@ layout_get_tiled_cell(struct cmdq_item *item, struct args *args,
 
 	if (args_has(args, 'l')) {
 		size = args_percentage_and_expand(args, 'l', 0, INT_MAX, curval,
-		    item, &error);
+						  item, &error);
 	} else if (args_has(args, 'p')) {
-		size = args_strtonum_and_expand(args, 'p', 0, 100, item,
-		    &error);
+		size =
+		    args_strtonum_and_expand(args, 'p', 0, 100, item, &error);
 		if (error == NULL)
 			size = curval * size / 100;
 	}
@@ -2094,20 +2118,20 @@ layout_get_tiled_cell(struct cmdq_item *item, struct args *args,
 
 struct layout_cell *
 layout_get_floating_cell(struct cmdq_item *item, struct args *args,
-    enum pane_lines lines, struct window *w, struct window_pane *wp, int flags,
-    char **cause)
+			 enum pane_lines lines, struct window *w,
+			 struct window_pane *wp, int flags, char **cause)
 {
-	struct layout_cell	*lcnew, *lc = wp->layout_cell;
-	struct layout_geometry	 fg;
+	struct layout_cell    *lcnew, *lc = wp->layout_cell;
+	struct layout_geometry fg;
 
 	layout_geometry_init(&fg);
 	if (flags & SPAWN_SPLIT) {
-		if (layout_split_floating_cell(lc, w, &fg, lines, flags, cause)
-		    != 0)
+		if (layout_split_floating_cell(lc, w, &fg, lines, flags,
+					       cause) != 0)
 			return (NULL);
 	} else {
-		if (layout_floating_args_parse(item, args, lines, w, &fg, cause)
-		    != 0)
+		if (layout_floating_args_parse(item, args, lines, w, &fg,
+					       cause) != 0)
 			return (NULL);
 	}
 
@@ -2123,11 +2147,11 @@ layout_get_floating_cell(struct cmdq_item *item, struct args *args,
 
 int
 layout_floating_args_parse(struct cmdq_item *item, struct args *args,
-    enum pane_lines lines, struct window *w, struct layout_geometry *lg,
-    char **cause)
+			   enum pane_lines lines, struct window *w,
+			   struct layout_geometry *lg, char **cause)
 {
-	int	 sx, sy, ox, oy, pad;
-	char	*error = NULL;
+	int   sx, sy, ox, oy, pad;
+	char *error = NULL;
 
 	sx = lg->sx == UINT_MAX ? w->sx / 2 : lg->sx;
 	sy = lg->sy == UINT_MAX ? w->sy / 4 : lg->sy;
@@ -2136,7 +2160,7 @@ layout_floating_args_parse(struct cmdq_item *item, struct args *args,
 
 	if (args_has(args, 'x')) {
 		sx = args_percentage_and_expand(args, 'x', 0, PANE_MAXIMUM,
-		    w->sx, item, &error);
+						w->sx, item, &error);
 		if (error != NULL) {
 			xasprintf(cause, "position %s", error);
 			free(error);
@@ -2147,7 +2171,7 @@ layout_floating_args_parse(struct cmdq_item *item, struct args *args,
 	}
 	if (args_has(args, 'y')) {
 		sy = args_percentage_and_expand(args, 'y', 0, PANE_MAXIMUM,
-		    w->sy, item, &error);
+						w->sy, item, &error);
 		if (error != NULL) {
 			xasprintf(cause, "position %s", error);
 			free(error);
@@ -2157,8 +2181,8 @@ layout_floating_args_parse(struct cmdq_item *item, struct args *args,
 			sy -= 2;
 	}
 	if (args_has(args, 'X')) {
-		ox = args_percentage_and_expand(args, 'X', -sx, w->sx,
-		    w->sx, item, &error);
+		ox = args_percentage_and_expand(args, 'X', -sx, w->sx, w->sx,
+						item, &error);
 		if (error != NULL) {
 			xasprintf(cause, "position %s", error);
 			free(error);
@@ -2166,8 +2190,8 @@ layout_floating_args_parse(struct cmdq_item *item, struct args *args,
 		}
 	}
 	if (args_has(args, 'Y')) {
-		oy = args_percentage_and_expand(args, 'Y', -sy, w->sy,
-		    w->sy, item, &error);
+		oy = args_percentage_and_expand(args, 'Y', -sy, w->sy, w->sy,
+						item, &error);
 		if (error != NULL) {
 			xasprintf(cause, "position %s", error);
 			free(error);
@@ -2230,14 +2254,14 @@ layout_floating_args_parse(struct cmdq_item *item, struct args *args,
 
 int
 layout_split_floating_cell(struct layout_cell *lc, struct window *w,
-    struct layout_geometry *out, enum pane_lines lines, int flags,
-    char **cause)
+			   struct layout_geometry *out, enum pane_lines lines,
+			   int flags, char **cause)
 {
-	struct layout_geometry	 old, new;
-	int			 tborder = 1, bborder = w->sy - 1;
-	int			 lborder = 3, rborder = w->sx - 3;
-	int			 border = lines != PANE_LINES_NONE ? 1 : 0;
-	int			 size, space;
+	struct layout_geometry old, new;
+	int		       tborder = 1, bborder = w->sy - 1;
+	int		       lborder = 3, rborder = w->sx - 3;
+	int		       border = lines != PANE_LINES_NONE ? 1 : 0;
+	int		       size, space;
 
 	/* First, move the target cell in-bounds. */
 	memcpy(&old, &lc->g, sizeof old);
@@ -2357,10 +2381,10 @@ layout_split_floating_cell(struct layout_cell *lc, struct window *w,
 void
 layout_remove_tiled_cell(struct window *w, struct layout_cell *lc)
 {
-	struct layout_cell	*neighbour, *parent = lc->parent;
-	enum layout_type	 type;
-	u_int			 generation = lc->generation;
-	int			 change;
+	struct layout_cell *neighbour, *parent = lc->parent;
+	enum layout_type    type;
+	u_int		    generation = lc->generation;
+	int		    change;
 
 	if (lc->flags & LAYOUT_CELL_FLOATING)
 		return;
@@ -2389,11 +2413,11 @@ layout_remove_tiled_cell(struct window *w, struct layout_cell *lc)
 /* Grow a tiled cell, borrowing from siblings before enlarging the window. */
 static void
 layout_grow_cell(struct window *w, struct layout_cell *lc,
-    enum layout_type type, u_int needed)
+		 enum layout_type type, u_int needed)
 {
-	struct layout_cell	*parent = lc->parent;
-	u_int			 before, after;
-	int			 change;
+	struct layout_cell *parent = lc->parent;
+	u_int		    before, after;
+	int		    change;
 
 	while (needed != 0) {
 		if (parent == NULL) {
@@ -2402,8 +2426,8 @@ layout_grow_cell(struct window *w, struct layout_cell *lc,
 			break;
 		}
 		if (parent->type == type) {
-			change = layout_resize_pane_grow(w, lc, type,
-			    needed, 1);
+			change =
+			    layout_resize_pane_grow(w, lc, type, needed, 1);
 			if (change != 0) {
 				needed -= change;
 				continue;
@@ -2420,12 +2444,12 @@ layout_grow_cell(struct window *w, struct layout_cell *lc,
 static void
 layout_restore_tiled_cell(struct window *w, struct layout_cell *lc)
 {
-	struct layout_cell	*neighbour, *parent = lc->parent, *tiled;
-	struct layout_geometry	*saved = &lc->saved.g;
-	enum layout_type	 type;
-	u_int			 size, available, other, old, minimum;
-	u_int			 generation = lc->generation;
-	int			 changed = 0;
+	struct layout_cell     *neighbour, *parent = lc->parent, *tiled;
+	struct layout_geometry *saved = &lc->saved.g;
+	enum layout_type	type;
+	u_int			size, available, other, old, minimum;
+	u_int			generation = lc->generation;
+	int			changed = 0;
 
 	if (parent == NULL) {
 		lc->flags &= ~LAYOUT_CELL_FLOATING;
@@ -2443,7 +2467,7 @@ layout_restore_tiled_cell(struct window *w, struct layout_cell *lc)
 	} else {
 		tiled = layout_cell_get_first_tiled(neighbour);
 		while (!window_border_type_is_separate(w) &&
-		    !layout_split_check_space(w, tiled->wp, neighbour, type))
+		       !layout_split_check_space(w, tiled->wp, neighbour, type))
 			layout_grow_cell(w, neighbour, type, 1);
 		if (type == LAYOUT_LEFTRIGHT)
 			size = saved->sx;
@@ -2459,15 +2483,15 @@ layout_restore_tiled_cell(struct window *w, struct layout_cell *lc)
 			if (size < available)
 				available = size + 1;
 			layout_resize_adjust(w, neighbour, type,
-			    -(int)available);
+					     -(int)available);
 		} else if (changed || size < minimum || size >= available) {
 			layout_split_sizes(w, neighbour, -1, 0, type, &size,
-			    &other, &old);
+					   &other, &old);
 			layout_resize_set_size(w, neighbour, type, other);
 			changed = 1;
 		} else {
 			layout_resize_adjust(w, neighbour, type,
-			    -(int)(size + 1));
+					     -(int)(size + 1));
 		}
 		if (type == LAYOUT_LEFTRIGHT)
 			layout_set_size(lc, size, parent->g.sy, 0, 0);
@@ -2491,7 +2515,7 @@ layout_restore_tiled_cell(struct window *w, struct layout_cell *lc)
 void
 layout_insert_tiled_cell(struct window *w, struct layout_cell *lc)
 {
-	struct layout_cell	*root;
+	struct layout_cell *root;
 
 	layout_restore_tiled_cell(w, lc);
 	if (window_border_type_is_separate(w)) {

@@ -18,25 +18,22 @@ OUTER="$TEST_TMUX -Loffscreen-outer-$$ -f/dev/null"
 EMITTER=$DIR/emitter.pl
 CAPTURE=$DIR/capture
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	[ -s "$CAPTURE" ] && cat "$CAPTURE" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$OUTER kill-server 2>/dev/null
 	$INNER kill-server 2>/dev/null
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
 
-wait_outer_has()
-{
+wait_outer_has() {
 	wait_until capture_has_text "$1" "$CAPTURE" \
-	    $OUTER capture-pane -p -t outer:0.0 ||
+		$OUTER capture-pane -p -t outer:0.0 ||
 		fail "outer client did not show $1"
 }
 
@@ -71,19 +68,28 @@ $OUTER set-option -g status off || exit 1
 $OUTER set-option -g window-size manual || exit 1
 $OUTER set-option -g default-terminal screen-256color || exit 1
 $OUTER respawn-pane -k -t outer:0.0 \
-    "$TEST_TMUX -Loffscreen-inner-$$ -f/dev/null attach-session -t inner" ||
-    exit 1
+	"$TEST_TMUX -Loffscreen-inner-$$ -f/dev/null attach-session -t inner" ||
+	exit 1
 
 for position in left top both; do
 	case "$position" in
-	left) x=-5; y=2 ;;
-	top) x=5; y=-2 ;;
-	both) x=-5; y=-2 ;;
+	left)
+		x=-5
+		y=2
+		;;
+	top)
+		x=5
+		y=-2
+		;;
+	both)
+		x=-5
+		y=-2
+		;;
 	esac
 	FLOAT=$($INNER new-pane -d -PF '#{pane_id}' -x 15 -y 5 -X "$x" -Y "$y" \
-	    "TRIGGER='$DIR/$position' perl '$EMITTER'") || exit 1
+		"TRIGGER='$DIR/$position' perl '$EMITTER'") || exit 1
 	[ "$($INNER display-message -p -t "$FLOAT" '#{pane_left},#{pane_top}')" = "$((x + 1)),$((y + 1))" ] ||
-	    fail "$position: floating pane has unexpected position"
+		fail "$position: floating pane has unexpected position"
 	wait_outer_has AAAAA
 	cp "$CAPTURE" "$DIR/primary"
 	: >"$DIR/$position-alternate"
@@ -91,7 +97,7 @@ for position in left top both; do
 	: >"$DIR/$position-restore"
 	wait_outer_has AAAAA
 	cmp -s "$DIR/primary" "$CAPTURE" ||
-	    fail "$position: primary screen was not completely restored"
+		fail "$position: primary screen was not completely restored"
 	$INNER kill-pane -t "$FLOAT" || exit 1
 done
 

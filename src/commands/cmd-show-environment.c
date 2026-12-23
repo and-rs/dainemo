@@ -27,32 +27,31 @@
  * Show environment.
  */
 
-static enum cmd_retval	cmd_show_environment_exec(struct cmd *,
-			    struct cmdq_item *);
+static enum cmd_retval cmd_show_environment_exec(struct cmd *,
+						 struct cmdq_item *);
 
-static char	*cmd_show_environment_escape(struct environ_entry *);
-static void	 cmd_show_environment_print(struct cmd *, struct cmdq_item *,
-		     struct environ_entry *);
+static char *cmd_show_environment_escape(struct environ_entry *);
+static void  cmd_show_environment_print(struct cmd *, struct cmdq_item *,
+					struct environ_entry *);
 
 const struct cmd_entry cmd_show_environment_entry = {
-	.name = "show-environment",
-	.description = "Show environment variables.",
-	.alias = "showenv",
+    .name = "show-environment",
+    .description = "Show environment variables.",
+    .alias = "showenv",
 
-	.args = { "hgst:", 0, 1, NULL },
-	.usage = "[-hgs] " CMD_TARGET_SESSION_USAGE " [variable]",
+    .args = {"hgst:", 0, 1, NULL},
+    .usage = "[-hgs] " CMD_TARGET_SESSION_USAGE " [variable]",
 
-	.target = { 't', CMD_FIND_SESSION, CMD_FIND_CANFAIL },
+    .target = {'t', CMD_FIND_SESSION, CMD_FIND_CANFAIL},
 
-	.flags = CMD_AFTERHOOK,
-	.exec = cmd_show_environment_exec
-};
+    .flags = CMD_AFTERHOOK,
+    .exec = cmd_show_environment_exec};
 
 static char *
 cmd_show_environment_escape(struct environ_entry *envent)
 {
-	const char	*value = envent->value;
-	char		 c, *out, *ret;
+	const char *value = envent->value;
+	char	    c, *out, *ret;
 
 	out = ret = xmalloc(strlen(value) * 2 + 1); /* at most twice the size */
 	while ((c = *value++) != '\0') {
@@ -68,10 +67,10 @@ cmd_show_environment_escape(struct environ_entry *envent)
 
 static void
 cmd_show_environment_print(struct cmd *self, struct cmdq_item *item,
-    struct environ_entry *envent)
+			   struct environ_entry *envent)
 {
-	struct args	*args = cmd_get_args(self);
-	char		*escaped;
+	struct args *args = cmd_get_args(self);
+	char	    *escaped;
 
 	if (!args_has(args, 'h') && (envent->flags & ENVIRON_HIDDEN))
 		return;
@@ -89,7 +88,7 @@ cmd_show_environment_print(struct cmd *self, struct cmdq_item *item,
 	if (envent->value != NULL) {
 		escaped = cmd_show_environment_escape(envent);
 		cmdq_print(item, "%s=\"%s\"; export %s;", envent->name, escaped,
-		    envent->name);
+			   envent->name);
 		free(escaped);
 	} else
 		cmdq_print(item, "unset %s;", envent->name);
@@ -98,11 +97,11 @@ cmd_show_environment_print(struct cmd *self, struct cmdq_item *item,
 static enum cmd_retval
 cmd_show_environment_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		*args = cmd_get_args(self);
-	struct cmd_find_state	*target = cmdq_get_target(item);
-	struct environ		*env;
-	struct environ_entry	*envent;
-	const char		*tflag, *name = args_string(args, 0);
+	struct args	      *args = cmd_get_args(self);
+	struct cmd_find_state *target = cmdq_get_target(item);
+	struct environ	      *env;
+	struct environ_entry  *envent;
+	const char	      *tflag, *name = args_string(args, 0);
 
 	if ((tflag = args_get(args, 't')) != NULL) {
 		if (target->s == NULL) {

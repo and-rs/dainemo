@@ -30,16 +30,12 @@
  */
 
 /* UTF-8 characters used for image fallback. */
-static const struct utf8_data fallback_shades[5] = {
-	{ " ", 1, 1, 1 },
-	{ "\342\226\221", 3, 3, 1 },
-	{ "\342\226\222", 3, 3, 1 },
-	{ "\342\226\223", 3, 3, 1 },
-	{ "\342\226\210", 3, 3, 1 }
-};
-static const struct utf8_data fallback_half_lower = {
-	"\342\226\204", 3, 3, 1
-};
+static const struct utf8_data fallback_shades[5] = {{" ", 1, 1, 1},
+						    {"\342\226\221", 3, 3, 1},
+						    {"\342\226\222", 3, 3, 1},
+						    {"\342\226\223", 3, 3, 1},
+						    {"\342\226\210", 3, 3, 1}};
+static const struct utf8_data fallback_half_lower = {"\342\226\204", 3, 3, 1};
 
 /* Fallback output is available on every terminal. */
 int
@@ -58,15 +54,15 @@ fallback_get_flags(__unused struct tty *tty)
 /* Get the average colour and brightness of an area. */
 static int
 fallback_sample(struct image *im, u_int px, u_int py, u_int pw, u_int ph,
-    u_char *brightness)
+		u_char *brightness)
 {
-	struct image_geom	*ig = image_get_geometry(im);
-	struct image_bounds	 ib;
-	const u_char		*pixels, *p;
-	double			 red = 0, green = 0, blue = 0, sum = 0;
-	double			 wx, wy, weight, area;
-	u_int			 x0, x1, y0, y1, x, y;
-	size_t			 stride;
+	struct image_geom  *ig = image_get_geometry(im);
+	struct image_bounds ib;
+	const u_char	   *pixels, *p;
+	double		    red = 0, green = 0, blue = 0, sum = 0;
+	double		    wx, wy, weight, area;
+	u_int		    x0, x1, y0, y1, x, y;
+	size_t		    stride;
 
 	if (!image_get_bounds(ig, px, py, 1, 1, pw, ph, &ib)) {
 		if (brightness != NULL)
@@ -91,8 +87,10 @@ fallback_sample(struct image *im, u_int px, u_int py, u_int pw, u_int ph,
 			green += (p[1] * p[3] / 255) * weight;
 			blue += (p[2] * p[3] / 255) * weight;
 
-			sum += ((2126ULL * p[0] + 7152ULL * p[1] +
-			    722ULL * p[2]) / 10000) * p[3] / 255 * weight;
+			sum +=
+			    ((2126ULL * p[0] + 7152ULL * p[1] + 722ULL * p[2]) /
+			     10000) *
+			    p[3] / 255 * weight;
 		}
 	}
 	if (brightness != NULL)
@@ -103,14 +101,14 @@ fallback_sample(struct image *im, u_int px, u_int py, u_int pw, u_int ph,
 /* Set a cell to a character representing part of an image. */
 static void
 fallback_get_cell(struct tty *tty, struct image *im, u_int x, u_int y,
-    const struct grid_cell *gc, struct grid_cell *out)
+		  const struct grid_cell *gc, struct grid_cell *out)
 {
-	static const char	 a[] = " .:-=+*#%@";
-	static const u_char	 bold_shades[8] = { 0, 1, 1, 2, 2, 3, 4, 4 };
-	struct image_geom	*ig = image_get_geometry(im);
-	u_int			 ch, level, nlevels, colours;
-	u_int			 sx = ig->sx, sy = ig->sy;
-	u_char			 brightness;
+	static const char   a[] = " .:-=+*#%@";
+	static const u_char bold_shades[8] = {0, 1, 1, 2, 2, 3, 4, 4};
+	struct image_geom  *ig = image_get_geometry(im);
+	u_int		    ch, level, nlevels, colours;
+	u_int		    sx = ig->sx, sy = ig->sy;
+	u_char		    brightness;
 
 	if (out != gc)
 		memcpy(out, gc, sizeof *out);
@@ -128,7 +126,7 @@ fallback_get_cell(struct tty *tty, struct image *im, u_int x, u_int y,
 		return;
 	}
 
-	if (tty->term->flags & (TERM_RGBCOLOURS|TERM_256COLOURS))
+	if (tty->term->flags & (TERM_RGBCOLOURS | TERM_256COLOURS))
 		colours = 256;
 	else
 		colours = tty_term_number(tty->term, TTYC_COLORS);
@@ -162,11 +160,11 @@ fallback_get_cell(struct tty *tty, struct image *im, u_int x, u_int y,
 /* Get a text cell for an image grid cell, if there is one. */
 const struct grid_cell *
 fallback_map_cell(struct tty *tty, struct grid *gd, u_int x, u_int y,
-    const struct grid_cell *gc, struct grid_cell *out, int *empty)
+		  const struct grid_cell *gc, struct grid_cell *out, int *empty)
 {
-	struct image	*im;
-	u_int		 src_x, src_y;
-	int		 status;
+	struct image *im;
+	u_int	      src_x, src_y;
+	int	      status;
 
 	status = image_grid_get_at(gd, x, y, &im, &src_x, &src_y);
 	if (status == 1) {

@@ -14,16 +14,15 @@ trap 'exit 1' 1 2 15
 
 set -e
 
-terminal_line()
-{
+terminal_line() {
 	$OUTER capture-pane -p -t outer: -S 5 -E 5
 }
 
 $INNER new-session -d -s inner -x40 -y12 'exec sleep 300' \; \
-    set -g status off \; new-window -t inner: ''
+	set -g status off \; new-window -t inner: ''
 printf '\033[6;1HAAAAA\033[10;1H' | $INNER display-message -I -t inner:
 $OUTER new-session -d -s outer -x40 -y12 "$INNER attach -t inner" \; \
-    set -g status off
+	set -g status off
 
 $INNER copy-mode -t inner:
 wait_for_text '[0/0]' $OUTER capture-pane -p -t outer: -S 0 -E 0

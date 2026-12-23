@@ -35,8 +35,7 @@ $TMUX kill-server 2>/dev/null
 # check_ok $cmd...
 #
 # Run a command and require that it succeeds.
-check_ok()
-{
+check_ok() {
 	if ! $TMUX "$@" </dev/null; then
 		echo "Command failed (expected success): $*"
 		exit 1
@@ -46,8 +45,7 @@ check_ok()
 # check_fail $expected_error $cmd...
 #
 # Run a command and require that it fails with the given error message.
-check_fail()
-{
+check_fail() {
 	exp="$1"
 	shift
 	out=$($TMUX "$@" </dev/null 2>&1)
@@ -66,8 +64,7 @@ check_fail()
 # check_fmt $target $format $expected
 #
 # Expand a format in a target's context and compare with $expected.
-check_fmt()
-{
+check_fmt() {
 	out=$($TMUX display-message -p -t "$1" "$2" 2>&1)
 	if [ "$out" != "$3" ]; then
 		echo "Format '$2' for '$1' wrong."
@@ -81,8 +78,7 @@ check_fmt()
 #
 # Compare the session list (as "name name ...", sorted by name) with
 # $expected.
-check_sessions()
-{
+check_sessions() {
 	out=$(echo $($TMUX list-sessions -F '#{session_name}' | LC_ALL=C sort))
 	if [ "$out" != "$1" ]; then
 		echo "Session list wrong."
@@ -95,10 +91,9 @@ check_sessions()
 # check_windows $session $expected
 #
 # Compare the window list of a session (as "index:name ...") with $expected.
-check_windows()
-{
+check_windows() {
 	out=$(echo $($TMUX list-windows -t "$1" -F \
-	    '#{window_index}:#{window_name}'))
+		'#{window_index}:#{window_name}'))
 	if [ "$out" != "$2" ]; then
 		echo "Window list of '$1' wrong."
 		echo "Expected: '$2'"
@@ -110,16 +105,14 @@ check_windows()
 # wait_client_session $expected
 #
 # Wait for the only test client to be attached to $expected.
-wait_client_session()
-{
+wait_client_session() {
 	wait_for_output "$1" $TMUX list-clients -F '#{client_session}' || exit 1
 }
 
 # attach_control_client $session
 #
 # Attach a control client to $session and keep its input open on fd 9.
-attach_control_client()
-{
+attach_control_client() {
 	fifo=$(mktemp -u)
 
 	mkfifo "$fifo" || exit 1
@@ -133,8 +126,7 @@ attach_control_client()
 # check_attached_destroy $mode
 #
 # Run an attached tmux inside a pane and destroy its only session.
-check_attached_destroy()
-{
+check_attached_destroy() {
 	mode=$1
 	outer=DODouter$mode
 	outdir=$(mktemp -d) || exit 1
@@ -142,10 +134,10 @@ check_attached_destroy()
 	rcfile=$outdir/rc
 
 	cat >"$script" <<-EOF
-	#!/bin/sh
-	"$TEST_TMUX" -LtestInner$$-$mode -f/dev/null new \\; \
-		set -g detach-on-destroy $mode \\; send exit Enter
-	printf '%s\n' \$? >"$rcfile"
+		#!/bin/sh
+		"$TEST_TMUX" -LtestInner$$-$mode -f/dev/null new \\; \
+			set -g detach-on-destroy $mode \\; send exit Enter
+		printf '%s\n' \$? >"$rcfile"
 	EOF
 	chmod +x "$script" || exit 1
 

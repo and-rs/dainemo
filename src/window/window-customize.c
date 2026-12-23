@@ -24,16 +24,16 @@
 
 #include "tmux.h"
 
-static struct screen	*window_customize_init(struct window_mode_entry *,
-			     struct cmdq_item *, struct cmd_find_state *,
-			     struct args *);
-static void		 window_customize_free(struct window_mode_entry *);
-static void		 window_customize_resize(struct window_mode_entry *,
-			      u_int, u_int);
-static void		 window_customize_update(struct window_mode_entry *);
-static void		 window_customize_key(struct window_mode_entry *,
-			     struct client *, struct session *,
-			     struct winlink *, key_code, struct mouse_event *);
+static struct screen *window_customize_init(struct window_mode_entry *,
+					    struct cmdq_item *,
+					    struct cmd_find_state *,
+					    struct args *);
+static void	      window_customize_free(struct window_mode_entry *);
+static void window_customize_resize(struct window_mode_entry *, u_int, u_int);
+static void window_customize_update(struct window_mode_entry *);
+static void window_customize_key(struct window_mode_entry *, struct client *,
+				 struct session *, struct winlink *, key_code,
+				 struct mouse_event *);
 
 #define WINDOW_CUSTOMIZE_DEFAULT_FORMAT \
 	"#{?is_option," \
@@ -49,30 +49,24 @@ static void		 window_customize_key(struct window_mode_entry *,
 	"}"
 
 static const struct menu_item window_customize_menu_items[] = {
-	{ "Select", '\r', NULL },
-	{ "Edit", 'e', NULL },
-	{ "Expand", KEYC_RIGHT, NULL },
-	{ "", KEYC_NONE, NULL },
-	{ "Tag", 't', NULL },
-	{ "Tag All", '\024', NULL },
-	{ "Tag None", 'T', NULL },
-	{ "", KEYC_NONE, NULL },
-	{ "Changed Only", 'C', NULL },
-	{ "", KEYC_NONE, NULL },
-	{ "Cancel", 'q', NULL },
+    {"Select", '\r', NULL},	  {"Edit", 'e', NULL},
+    {"Expand", KEYC_RIGHT, NULL}, {"", KEYC_NONE, NULL},
+    {"Tag", 't', NULL},		  {"Tag All", '\024', NULL},
+    {"Tag None", 'T', NULL},	  {"", KEYC_NONE, NULL},
+    {"Changed Only", 'C', NULL},  {"", KEYC_NONE, NULL},
+    {"Cancel", 'q', NULL},
 
-	{ NULL, KEYC_NONE, NULL }
-};
+    {NULL, KEYC_NONE, NULL}};
 
 const struct window_mode window_customize_mode = {
-	.name = "options-mode",
-	.default_format = WINDOW_CUSTOMIZE_DEFAULT_FORMAT,
+    .name = "options-mode",
+    .default_format = WINDOW_CUSTOMIZE_DEFAULT_FORMAT,
 
-	.init = window_customize_init,
-	.free = window_customize_free,
-	.resize = window_customize_resize,
-	.update = window_customize_update,
-	.key = window_customize_key,
+    .init = window_customize_init,
+    .free = window_customize_free,
+    .resize = window_customize_resize,
+    .update = window_customize_update,
+    .key = window_customize_key,
 };
 
 enum window_customize_scope {
@@ -112,65 +106,65 @@ enum window_customize_edit_type {
 };
 
 struct window_customize_itemdata {
-	struct window_customize_modedata	 *data;
+	struct window_customize_modedata *data;
 	enum window_customize_item_type	  type;
-	enum window_customize_option_type  option_type;
-	enum window_customize_scope		  scope;
+	enum window_customize_option_type option_type;
+	enum window_customize_scope	  scope;
 
-	char					 *table;
-	key_code				  key;
+	char	*table;
+	key_code key;
 
-	struct options				 *oo;
-	struct environ				 *environ;
-	int					  environ_flags;
-	char					 *name;
-	char					 *array_key;
+	struct options *oo;
+	struct environ *environ;
+	int		environ_flags;
+	char	       *name;
+	char	       *array_key;
 };
 
 struct window_customize_modedata {
-	struct window_pane			 *wp;
-	int					  dead;
-	int					  references;
+	struct window_pane *wp;
+	int		    dead;
+	int		    references;
 
-	struct mode_tree_data			 *data;
-	struct spawn_editor_state		 *editor;
-	struct window_customize_editdata	 *edit;
-	char					 *format;
-	int					  hide_global;
-	int					  hide_default;
-	int					  prompt_flags;
+	struct mode_tree_data		 *data;
+	struct spawn_editor_state	 *editor;
+	struct window_customize_editdata *edit;
+	char				 *format;
+	int				  hide_global;
+	int				  hide_default;
+	int				  prompt_flags;
 
-	struct window_customize_itemdata	**item_list;
-	u_int					  item_size;
+	struct window_customize_itemdata **item_list;
+	u_int				   item_size;
 
-	struct cmd_find_state			  fs;
-	enum window_customize_change		  change;
+	struct cmd_find_state	     fs;
+	enum window_customize_change change;
 };
 
 struct window_customize_editdata {
-	u_int					  wp_id;
-	enum window_customize_edit_type		  edit_type;
-	struct window_customize_itemdata	 *item;
-	struct spawn_editor_state		 *editor;
+	u_int				  wp_id;
+	enum window_customize_edit_type	  edit_type;
+	struct window_customize_itemdata *item;
+	struct spawn_editor_state	 *editor;
 };
 
 static uint64_t
 window_customize_get_tag(struct options_entry *o, struct options_array_item *a,
-    const struct options_table_entry *oe)
+			 const struct options_table_entry *oe)
 {
-	uint64_t	offset;
+	uint64_t offset;
 
 	if (a != NULL)
 		return ((uint64_t)(uintptr_t)a);
 	if (oe == NULL)
 		return ((uint64_t)o);
 	offset = ((char *)oe - (char *)options_table) / sizeof *options_table;
-	return ((2ULL << 62)|(offset << 32)|1);
+	return ((2ULL << 62) | (offset << 32) | 1);
 }
 
 static struct options *
 window_customize_get_tree(enum window_customize_scope scope,
-    struct cmd_find_state *fs)
+			  struct cmd_find_state	     *fs)
 {
 	switch (scope) {
 	case WINDOW_CUSTOMIZE_NONE:
@@ -197,7 +191,7 @@ window_customize_get_tree(enum window_customize_scope scope,
 
 static struct environ *
 window_customize_get_environment(enum window_customize_scope scope,
-    struct cmd_find_state *fs)
+				 struct cmd_find_state	    *fs)
 {
 	switch (scope) {
 	case WINDOW_CUSTOMIZE_GLOBAL_ENVIRONMENT:
@@ -211,9 +205,10 @@ window_customize_get_environment(enum window_customize_scope scope,
 
 static int
 window_customize_check_item(struct window_customize_modedata *data,
-    struct window_customize_itemdata *item, struct cmd_find_state *fsp)
+			    struct window_customize_itemdata *item,
+			    struct cmd_find_state	     *fsp)
 {
-	struct cmd_find_state	fs;
+	struct cmd_find_state fs;
 
 	if (fsp == NULL)
 		fsp = &fs;
@@ -224,17 +219,17 @@ window_customize_check_item(struct window_customize_modedata *data,
 		cmd_find_from_pane(fsp, data->wp, 0);
 	if (item->type == WINDOW_CUSTOMIZE_ITEM_ENVIRONMENT) {
 		return (item->environ ==
-		    window_customize_get_environment(item->scope, fsp));
+			window_customize_get_environment(item->scope, fsp));
 	}
 	return (item->oo == window_customize_get_tree(item->scope, fsp));
 }
 
 static int
 window_customize_get_key(struct window_customize_itemdata *item,
-    struct key_table **ktp, struct key_binding **bdp)
+			 struct key_table **ktp, struct key_binding **bdp)
 {
-	struct key_table	*kt;
-	struct key_binding	*bd;
+	struct key_table   *kt;
+	struct key_binding *bd;
 
 	kt = key_bindings_get_table(item->table, 0);
 	if (kt == NULL)
@@ -252,10 +247,10 @@ window_customize_get_key(struct window_customize_itemdata *item,
 
 static char *
 window_customize_scope_text(enum window_customize_scope scope,
-    struct cmd_find_state *fs)
+			    struct cmd_find_state      *fs)
 {
-	char	*s;
-	u_int	 idx;
+	char *s;
+	u_int idx;
 
 	switch (scope) {
 	case WINDOW_CUSTOMIZE_PANE:
@@ -278,11 +273,11 @@ window_customize_scope_text(enum window_customize_scope scope,
 
 static int
 window_customize_write_hook_fire(struct screen_write_ctx *ctx, u_int cx,
-    u_int sx, u_int sy, struct options_entry *o)
+				 u_int sx, u_int sy, struct options_entry *o)
 {
-	char	*fire_time_string;
-	u_int	 fire_count;
-	time_t	 fire_time;
+	char  *fire_time_string;
+	u_int  fire_count;
+	time_t fire_time;
 
 	if (options_get_monitor_data(o) != NULL) {
 		fire_count = hooks_monitor_get_fire_count(o);
@@ -293,9 +288,10 @@ window_customize_write_hook_fire(struct screen_write_ctx *ctx, u_int cx,
 	}
 	if (fire_time != 0) {
 		fire_time_string = format_pretty_time(fire_time, 0);
-		if (!screen_write_text(ctx, cx, sx, sy, 0, &grid_default_cell,
-		    "This hook has been fired %u times, last %s.", fire_count,
-		    fire_time_string)) {
+		if (!screen_write_text(
+			ctx, cx, sx, sy, 0, &grid_default_cell,
+			"This hook has been fired %u times, last %s.",
+			fire_count, fire_time_string)) {
 			free(fire_time_string);
 			return (0);
 		}
@@ -303,42 +299,44 @@ window_customize_write_hook_fire(struct screen_write_ctx *ctx, u_int cx,
 		return (1);
 	}
 	return (screen_write_text(ctx, cx, sx, sy, 0, &grid_default_cell,
-	    "This hook has been fired %u times.", fire_count));
+				  "This hook has been fired %u times.",
+				  fire_count));
 }
 
 static struct window_customize_itemdata *
 window_customize_add_item(struct window_customize_modedata *data)
 {
-	struct window_customize_itemdata	*item;
+	struct window_customize_itemdata *item;
 
 	data->item_list = xreallocarray(data->item_list, data->item_size + 1,
-	    sizeof *data->item_list);
+					sizeof *data->item_list);
 	item = data->item_list[data->item_size++] = xcalloc(1, sizeof *item);
 	return (item);
 }
 
 static int printflike(7, 8)
-window_customize_write_value(struct screen_write_ctx *ctx, u_int cx,
-    u_int sx, u_int sy, int more, const char *label, const char *fmt, ...)
+    window_customize_write_value(struct screen_write_ctx *ctx, u_int cx,
+				 u_int sx, u_int sy, int more,
+				 const char *label, const char *fmt, ...)
 {
-	struct screen		*s = ctx->s;
-	struct grid_cell	 gc;
-	va_list			 ap;
-	char			*value;
-	u_int			 cy = s->cy;
-	int			 retval;
+	struct screen	*s = ctx->s;
+	struct grid_cell gc;
+	va_list		 ap;
+	char		*value;
+	u_int		 cy = s->cy;
+	int		 retval;
 
 	if (sy == 0)
 		return (0);
 	if (!screen_write_text(ctx, cx, sx, sy, 1, &grid_default_cell, "%s",
-	    label))
+			       label))
 		return (0);
 	if (s->cy - cy >= sy)
 		return (0);
 	sy -= s->cy - cy;
 
 	memcpy(&gc, &grid_default_cell, sizeof gc);
-	gc.fg = COLOUR_THEME_LIGHT_GREY|COLOUR_FLAG_THEME;
+	gc.fg = COLOUR_THEME_LIGHT_GREY | COLOUR_FLAG_THEME;
 
 	va_start(ap, fmt);
 	xvasprintf(&value, fmt, ap);
@@ -361,7 +359,7 @@ window_customize_free_item(struct window_customize_itemdata *item)
 static struct window_customize_itemdata *
 window_customize_copy_item(struct window_customize_itemdata *item)
 {
-	struct window_customize_itemdata	*new_item;
+	struct window_customize_itemdata *new_item;
 
 	new_item = xcalloc(1, sizeof *new_item);
 	new_item->data = item->data;
@@ -391,13 +389,13 @@ window_customize_finish_edit(struct window_customize_editdata *ed)
 static void
 window_customize_draw_waiting(struct window_customize_modedata *data)
 {
-	struct screen_write_ctx	 ctx;
-	struct screen		*s = data->wp->screen;
-	struct grid_cell	 gc;
-	char			 text[128];
-	u_int			 sx, sy, box_w, box_h, x, y, text_x;
-	size_t			 textlen;
-	pid_t			 pid;
+	struct screen_write_ctx ctx;
+	struct screen	       *s = data->wp->screen;
+	struct grid_cell	gc;
+	char			text[128];
+	u_int			sx, sy, box_w, box_h, x, y, text_x;
+	size_t			textlen;
+	pid_t			pid;
 
 	if (data->editor == NULL)
 		return;
@@ -411,7 +409,7 @@ window_customize_draw_waiting(struct window_customize_modedata *data)
 		xsnprintf(text, sizeof text, "WAITING FOR EDITOR");
 	else {
 		xsnprintf(text, sizeof text, "WAITING FOR EDITOR (PID %ld)",
-		    (long)pid);
+			  (long)pid);
 	}
 
 	textlen = strlen(text);
@@ -436,15 +434,15 @@ window_customize_draw_waiting(struct window_customize_modedata *data)
 
 static int
 window_customize_set_option_value(struct window_customize_itemdata *item,
-    const char *s, char **cause)
+				  const char *s, char **cause)
 {
-	struct options_entry			*o;
-	const struct options_table_entry	*oe;
-	struct options				*oo = item->oo;
-	const char				*name = item->name;
-	const char				*array_key = item->array_key;
-	u_int					 idx;
-	char					 keybuf[32];
+	struct options_entry		 *o;
+	const struct options_table_entry *oe;
+	struct options			 *oo = item->oo;
+	const char			 *name = item->name;
+	const char			 *array_key = item->array_key;
+	u_int				  idx;
+	char				  keybuf[32];
 
 	o = options_get(oo, name);
 	if (o == NULL)
@@ -475,10 +473,10 @@ window_customize_set_option_value(struct window_customize_itemdata *item,
 
 static int
 window_customize_option_editable(struct window_customize_modedata *data,
-    struct window_customize_itemdata *item)
+				 struct window_customize_itemdata *item)
 {
-	struct options_entry			*o;
-	const struct options_table_entry	*oe;
+	struct options_entry		 *o;
+	const struct options_table_entry *oe;
 
 	if (item->type != WINDOW_CUSTOMIZE_ITEM_OPTION ||
 	    !window_customize_check_item(data, item, NULL))
@@ -497,10 +495,10 @@ window_customize_option_editable(struct window_customize_modedata *data,
 
 static int
 window_customize_set_command_value(struct window_customize_itemdata *item,
-    const char *s, char **cause)
+				   const char *s, char **cause)
 {
-	struct key_binding		*bd;
-	struct cmd_parse_result		*pr;
+	struct key_binding	*bd;
+	struct cmd_parse_result *pr;
 
 	if (!window_customize_get_key(item, NULL, &bd))
 		return (-1);
@@ -520,9 +518,9 @@ window_customize_set_command_value(struct window_customize_itemdata *item,
 
 static int
 window_customize_set_note_value(struct window_customize_itemdata *item,
-    const char *s)
+				const char			 *s)
 {
-	struct key_binding	*bd;
+	struct key_binding *bd;
 
 	if (!window_customize_get_key(item, NULL, &bd))
 		return (-1);
@@ -537,10 +535,10 @@ window_customize_set_note_value(struct window_customize_itemdata *item,
 
 static void
 window_customize_set_environment_value(struct window_customize_itemdata *item,
-    const char *s)
+				       const char			*s)
 {
-	struct environ_entry	*envent;
-	int			 flags;
+	struct environ_entry *envent;
+	int		      flags;
 
 	flags = item->environ_flags;
 	envent = environ_find(item->environ, item->name);
@@ -551,14 +549,14 @@ window_customize_set_environment_value(struct window_customize_itemdata *item,
 
 static int
 window_customize_option_is_changed(struct options_entry *o,
-    const char *array_key)
+				   const char		*array_key)
 {
-	const struct options_table_entry	*oe = options_table_entry(o);
-	struct options			*oo;
-	struct options_entry		*defaults;
-	union options_value		*ov, *default_ov;
-	char				*value, *default_value;
-	int				 changed;
+	const struct options_table_entry *oe = options_table_entry(o);
+	struct options			 *oo;
+	struct options_entry		 *defaults;
+	union options_value		 *ov, *default_ov;
+	char				 *value, *default_value;
+	int				  changed;
 
 	if (oe == NULL || options_get_monitor_data(o) != NULL)
 		return (1);
@@ -597,9 +595,9 @@ window_customize_option_is_changed(struct options_entry *o,
 static int
 window_customize_key_is_changed(struct key_table *kt, struct key_binding *bd)
 {
-	struct key_binding	*default_bd;
-	char			*cmd, *default_cmd;
-	int			 changed;
+	struct key_binding *default_bd;
+	char		   *cmd, *default_cmd;
+	int		    changed;
 
 	default_bd = key_bindings_get_default(kt, bd->key);
 	if (default_bd == NULL)
@@ -621,17 +619,18 @@ window_customize_key_is_changed(struct key_table *kt, struct key_binding *bd)
 
 static u_int
 window_customize_build_array(struct window_customize_modedata *data,
-    struct mode_tree_item *top, enum window_customize_scope scope,
-    struct options_entry *o, struct format_tree *ft)
+			     struct mode_tree_item	      *top,
+			     enum window_customize_scope       scope,
+			     struct options_entry *o, struct format_tree *ft)
 {
-	const struct options_table_entry	*oe = options_table_entry(o);
-	struct options				*oo = options_owner(o);
-	struct window_customize_itemdata	*item;
-	struct options_array_item		*ai;
-	char					*name, *value, *text;
-	uint64_t				 tag;
-	const char				*array_key;
-	u_int					 count = 0;
+	const struct options_table_entry *oe = options_table_entry(o);
+	struct options			 *oo = options_owner(o);
+	struct window_customize_itemdata *item;
+	struct options_array_item	 *ai;
+	char				 *name, *value, *text;
+	uint64_t			  tag;
+	const char			 *array_key;
+	u_int				  count = 0;
 
 	ai = options_array_first(o);
 	while (ai != NULL) {
@@ -672,20 +671,21 @@ window_customize_build_array(struct window_customize_modedata *data,
 
 static u_int
 window_customize_build_option(struct window_customize_modedata *data,
-    struct mode_tree_item *top, enum window_customize_scope scope,
-    struct options_entry *o, struct format_tree *ft,
-    const char *filter, struct cmd_find_state *fs,
-    enum window_customize_option_type type)
+			      struct mode_tree_item	       *top,
+			      enum window_customize_scope	scope,
+			      struct options_entry *o, struct format_tree *ft,
+			      const char *filter, struct cmd_find_state *fs,
+			      enum window_customize_option_type type)
 {
-	const struct options_table_entry	*oe = options_table_entry(o);
-	struct options				*oo = options_owner(o);
-	const char				*name = options_name(o);
-	struct window_customize_itemdata	*item;
-	char					*text, *expanded, *value;
-	int					 global = 0, array = 0;
-	int					 is_hook = 0, is_monitor = 0;
-	int					 is_user_hook = 0, is_any_hook;
-	uint64_t				 tag;
+	const struct options_table_entry *oe = options_table_entry(o);
+	struct options			 *oo = options_owner(o);
+	const char			 *name = options_name(o);
+	struct window_customize_itemdata *item;
+	char				 *text, *expanded, *value;
+	int				  global = 0, array = 0;
+	int				  is_hook = 0, is_monitor = 0;
+	int				  is_user_hook = 0, is_any_hook;
+	uint64_t			  tag;
 
 	if (oe != NULL && (oe->flags & OPTIONS_TABLE_IS_HOOK))
 		is_hook = 1;
@@ -777,11 +777,11 @@ window_customize_build_option(struct window_customize_modedata *data,
 
 static void
 window_customize_find_user_options(struct options *oo, const char ***list,
-    u_int *size)
+				   u_int *size)
 {
-	struct options_entry	*o;
-	const char		*name;
-	u_int			 i;
+	struct options_entry *o;
+	const char	     *name;
+	u_int		      i;
 
 	o = options_first(oo);
 	while (o != NULL) {
@@ -806,19 +806,19 @@ window_customize_find_user_options(struct options *oo, const char ***list,
 }
 
 static void
-window_customize_build_options(struct window_customize_modedata *data,
-    const char *title, uint64_t tag,
+window_customize_build_options(
+    struct window_customize_modedata *data, const char *title, uint64_t tag,
     enum window_customize_scope scope0, struct options *oo0,
     enum window_customize_scope scope1, struct options *oo1,
     enum window_customize_scope scope2, struct options *oo2,
     struct format_tree *ft, const char *filter, struct cmd_find_state *fs,
     enum window_customize_option_type type)
 {
-	struct mode_tree_item		 *top;
-	struct options_entry		 *o = NULL, *loop;
-	const char			**list = NULL, *name;
-	u_int				  size = 0, i, count = 0;
-	enum window_customize_scope	  scope;
+	struct mode_tree_item	   *top;
+	struct options_entry	   *o = NULL, *loop;
+	const char		  **list = NULL, *name;
+	u_int			    size = 0, i, count = 0;
+	enum window_customize_scope scope;
 
 	top = mode_tree_add(data->data, NULL, NULL, tag, title, NULL, 0);
 	mode_tree_no_tag(top);
@@ -850,7 +850,7 @@ window_customize_build_options(struct window_customize_modedata *data,
 		else
 			scope = scope0;
 		count += window_customize_build_option(data, top, scope, o, ft,
-		    filter, fs, type);
+						       filter, fs, type);
 	}
 	free(list);
 
@@ -874,7 +874,7 @@ window_customize_build_options(struct window_customize_modedata *data,
 		else
 			scope = scope0;
 		count += window_customize_build_option(data, top, scope, o, ft,
-		    filter, fs, type);
+						       filter, fs, type);
 		loop = options_next(loop);
 	}
 	if (data->hide_default && count == 0)
@@ -884,24 +884,24 @@ window_customize_build_options(struct window_customize_modedata *data,
 static uint64_t
 window_customize_key_tag(const void *ptr, u_int type)
 {
-	return ((uint64_t)(uintptr_t)ptr|type);
+	return ((uint64_t)(uintptr_t)ptr | type);
 }
 
 static void
 window_customize_build_keys(struct window_customize_modedata *data,
-    struct key_table *kt, struct format_tree *ft, const char *filter,
-    struct cmd_find_state *fs)
+			    struct key_table *kt, struct format_tree *ft,
+			    const char *filter, struct cmd_find_state *fs)
 {
-	struct mode_tree_item			*top, *child, *mti;
-	struct window_customize_itemdata	*item;
-	struct key_binding			*bd;
-	char					*title, *text, *tmp, *expanded;
-	const char				*flag;
-	u_int					 count = 0;
+	struct mode_tree_item		 *top, *child, *mti;
+	struct window_customize_itemdata *item;
+	struct key_binding		 *bd;
+	char				 *title, *text, *tmp, *expanded;
+	const char			 *flag;
+	u_int				  count = 0;
 
 	xasprintf(&title, "Key Table - %s", kt->name);
 	top = mode_tree_add(data->data, NULL, NULL,
-	    window_customize_key_tag(kt, 0), title, NULL, 0);
+			    window_customize_key_tag(kt, 0), title, NULL, 0);
 	mode_tree_no_tag(top);
 	free(title);
 
@@ -940,25 +940,28 @@ window_customize_build_keys(struct window_customize_modedata *data,
 
 		expanded = format_expand(ft, data->format);
 		child = mode_tree_add(data->data, top, item,
-		    window_customize_key_tag(bd, 0), expanded, NULL, 0);
+				      window_customize_key_tag(bd, 0), expanded,
+				      NULL, 0);
 		free(expanded);
 
 		tmp = cmd_list_print(bd->cmdlist, 0);
 		xasprintf(&text, "#[fg=themelightgrey]#[ignore]%s", tmp);
 		free(tmp);
 		mti = mode_tree_add(data->data, child, item,
-		    window_customize_key_tag(bd, 1), "Command", text, -1);
+				    window_customize_key_tag(bd, 1), "Command",
+				    text, -1);
 		mode_tree_draw_as_parent(mti);
 		mode_tree_no_tag(mti);
 		free(text);
 
 		if (bd->note != NULL) {
 			xasprintf(&text, "#[fg=themelightgrey]#[ignore]%s",
-			    bd->note);
+				  bd->note);
 		} else
 			text = xstrdup("");
 		mti = mode_tree_add(data->data, child, item,
-		    window_customize_key_tag(bd, 2), "Note", text, -1);
+				    window_customize_key_tag(bd, 2), "Note",
+				    text, -1);
 		mode_tree_draw_as_parent(mti);
 		mode_tree_no_tag(mti);
 		free(text);
@@ -969,7 +972,8 @@ window_customize_build_keys(struct window_customize_modedata *data,
 			flag = "off";
 		xasprintf(&text, "#[fg=themelightgrey]#[ignore]%s", flag);
 		mti = mode_tree_add(data->data, child, item,
-		    window_customize_key_tag(bd, 3), "Repeat", text, -1);
+				    window_customize_key_tag(bd, 3), "Repeat",
+				    text, -1);
 		mode_tree_draw_as_parent(mti);
 		mode_tree_no_tag(mti);
 		free(text);
@@ -985,16 +989,18 @@ window_customize_build_keys(struct window_customize_modedata *data,
 
 static void
 window_customize_build_environment(struct window_customize_modedata *data,
-    const char *title, uint64_t tag, enum window_customize_scope scope,
-    struct environ *env, struct format_tree *ft, const char *filter,
-    struct cmd_find_state *fs)
+				   const char *title, uint64_t tag,
+				   enum window_customize_scope scope,
+				   struct environ *env, struct format_tree *ft,
+				   const char		 *filter,
+				   struct cmd_find_state *fs)
 {
-	struct mode_tree_item		*top;
-	struct window_customize_itemdata	*item;
-	struct environ_entry		*envent;
-	char				*name, *text, *expanded, *value;
-	uint64_t			 item_tag;
-	int				 global;
+	struct mode_tree_item		 *top;
+	struct window_customize_itemdata *item;
+	struct environ_entry		 *envent;
+	char				 *name, *text, *expanded, *value;
+	uint64_t			  item_tag;
+	int				  global;
 
 	if (data->hide_default)
 		return;
@@ -1016,9 +1022,9 @@ window_customize_build_environment(struct window_customize_modedata *data,
 	while (envent != NULL) {
 		format_add(ft, "environment_name", "%s", envent->name);
 		format_add(ft, "environment_hidden", "%d",
-		    !!(envent->flags & ENVIRON_HIDDEN));
+			   !!(envent->flags & ENVIRON_HIDDEN));
 		format_add(ft, "environment_removed", "%d",
-		    envent->value == NULL);
+			   envent->value == NULL);
 		if (envent->value == NULL)
 			value = xstrdup("");
 		else
@@ -1050,7 +1056,7 @@ window_customize_build_environment(struct window_customize_modedata *data,
 			name = xstrdup(envent->name);
 			text = format_expand(ft, data->format);
 		}
-		item_tag = (2ULL << 62)|((uint64_t)(uintptr_t)envent);
+		item_tag = (2ULL << 62) | ((uint64_t)(uintptr_t)envent);
 		mode_tree_add(data->data, top, item, item_tag, name, text, 0);
 		free(name);
 		free(text);
@@ -1061,15 +1067,14 @@ window_customize_build_environment(struct window_customize_modedata *data,
 }
 
 static void
-window_customize_build(void *modedata,
-    __unused struct sort_criteria *sort_crit, __unused uint64_t *tag,
-    const char *filter)
+window_customize_build(void *modedata, __unused struct sort_criteria *sort_crit,
+		       __unused uint64_t *tag, const char *filter)
 {
-	struct window_customize_modedata	*data = modedata;
-	struct cmd_find_state			 fs;
-	struct format_tree			*ft;
-	u_int					 i;
-	struct key_table			*kt;
+	struct window_customize_modedata *data = modedata;
+	struct cmd_find_state		  fs;
+	struct format_tree		 *ft;
+	u_int				  i;
+	struct key_table		 *kt;
 
 	for (i = 0; i < data->item_size; i++)
 		window_customize_free_item(data->item_list[i]);
@@ -1087,44 +1092,44 @@ window_customize_build(void *modedata,
 	format_add(ft, "is_key", "0");
 	format_add(ft, "is_environment", "0");
 
-	window_customize_build_options(data, "Server Options",
-	    (3ULL << 62)|(OPTIONS_TABLE_SERVER << 1)|1,
-	    WINDOW_CUSTOMIZE_SERVER, global_options,
-	    WINDOW_CUSTOMIZE_NONE, NULL,
-	    WINDOW_CUSTOMIZE_NONE, NULL,
-	    ft, filter, &fs, WINDOW_CUSTOMIZE_OPTIONS);
-	window_customize_build_options(data, "Session Options",
-	    (3ULL << 62)|(OPTIONS_TABLE_SESSION << 1)|1,
+	window_customize_build_options(
+	    data, "Server Options",
+	    (3ULL << 62) | (OPTIONS_TABLE_SERVER << 1) | 1,
+	    WINDOW_CUSTOMIZE_SERVER, global_options, WINDOW_CUSTOMIZE_NONE,
+	    NULL, WINDOW_CUSTOMIZE_NONE, NULL, ft, filter, &fs,
+	    WINDOW_CUSTOMIZE_OPTIONS);
+	window_customize_build_options(
+	    data, "Session Options",
+	    (3ULL << 62) | (OPTIONS_TABLE_SESSION << 1) | 1,
 	    WINDOW_CUSTOMIZE_GLOBAL_SESSION, global_s_options,
-	    WINDOW_CUSTOMIZE_SESSION, fs.s->options,
-	    WINDOW_CUSTOMIZE_NONE, NULL,
-	    ft, filter, &fs, WINDOW_CUSTOMIZE_OPTIONS);
-	window_customize_build_options(data, "Window & Pane Options",
-	    (3ULL << 62)|(OPTIONS_TABLE_WINDOW << 1)|1,
+	    WINDOW_CUSTOMIZE_SESSION, fs.s->options, WINDOW_CUSTOMIZE_NONE,
+	    NULL, ft, filter, &fs, WINDOW_CUSTOMIZE_OPTIONS);
+	window_customize_build_options(
+	    data, "Window & Pane Options",
+	    (3ULL << 62) | (OPTIONS_TABLE_WINDOW << 1) | 1,
 	    WINDOW_CUSTOMIZE_GLOBAL_WINDOW, global_w_options,
-	    WINDOW_CUSTOMIZE_WINDOW, fs.w->options,
-	    WINDOW_CUSTOMIZE_PANE, fs.wp->options,
-	    ft, filter, &fs, WINDOW_CUSTOMIZE_OPTIONS);
-	window_customize_build_options(data, "Session Hooks",
-	    (3ULL << 62)|(1ULL << 8)|(OPTIONS_TABLE_SESSION << 1)|1,
+	    WINDOW_CUSTOMIZE_WINDOW, fs.w->options, WINDOW_CUSTOMIZE_PANE,
+	    fs.wp->options, ft, filter, &fs, WINDOW_CUSTOMIZE_OPTIONS);
+	window_customize_build_options(
+	    data, "Session Hooks",
+	    (3ULL << 62) | (1ULL << 8) | (OPTIONS_TABLE_SESSION << 1) | 1,
 	    WINDOW_CUSTOMIZE_GLOBAL_SESSION, global_s_options,
-	    WINDOW_CUSTOMIZE_SESSION, fs.s->options,
-	    WINDOW_CUSTOMIZE_NONE, NULL,
-	    ft, filter, &fs, WINDOW_CUSTOMIZE_HOOKS);
-	window_customize_build_options(data, "Window & Pane Hooks",
-	    (3ULL << 62)|(1ULL << 8)|(OPTIONS_TABLE_WINDOW << 1)|1,
+	    WINDOW_CUSTOMIZE_SESSION, fs.s->options, WINDOW_CUSTOMIZE_NONE,
+	    NULL, ft, filter, &fs, WINDOW_CUSTOMIZE_HOOKS);
+	window_customize_build_options(
+	    data, "Window & Pane Hooks",
+	    (3ULL << 62) | (1ULL << 8) | (OPTIONS_TABLE_WINDOW << 1) | 1,
 	    WINDOW_CUSTOMIZE_GLOBAL_WINDOW, global_w_options,
-	    WINDOW_CUSTOMIZE_WINDOW, fs.w->options,
-	    WINDOW_CUSTOMIZE_PANE, fs.wp->options,
-	    ft, filter, &fs, WINDOW_CUSTOMIZE_HOOKS);
+	    WINDOW_CUSTOMIZE_WINDOW, fs.w->options, WINDOW_CUSTOMIZE_PANE,
+	    fs.wp->options, ft, filter, &fs, WINDOW_CUSTOMIZE_HOOKS);
 	window_customize_build_environment(data, "Global Environment",
-	    (3ULL << 62)|(2ULL << 8)|1,
-	    WINDOW_CUSTOMIZE_GLOBAL_ENVIRONMENT, global_environ, ft, filter,
-	    &fs);
+					   (3ULL << 62) | (2ULL << 8) | 1,
+					   WINDOW_CUSTOMIZE_GLOBAL_ENVIRONMENT,
+					   global_environ, ft, filter, &fs);
 	window_customize_build_environment(data, "Session Environment",
-	    (3ULL << 62)|(2ULL << 8)|3,
-	    WINDOW_CUSTOMIZE_SESSION_ENVIRONMENT, fs.s->environ, ft, filter,
-	    &fs);
+					   (3ULL << 62) | (2ULL << 8) | 3,
+					   WINDOW_CUSTOMIZE_SESSION_ENVIRONMENT,
+					   fs.s->environ, ft, filter, &fs);
 
 	format_free(ft);
 	ft = format_create_from_state(NULL, NULL, &fs);
@@ -1142,15 +1147,15 @@ window_customize_build(void *modedata,
 
 static void
 window_customize_draw_key(__unused struct window_customize_modedata *data,
-    struct window_customize_itemdata *item, struct screen_write_ctx *ctx,
-    u_int sx, u_int sy)
+			  struct window_customize_itemdata	    *item,
+			  struct screen_write_ctx *ctx, u_int sx, u_int sy)
 {
-	struct screen		*s = ctx->s;
-	u_int			 cx = s->cx, cy = s->cy;
-	struct key_table	*kt;
-	struct key_binding	*bd, *default_bd;
-	const char		*note, *period = "";
-	char			*cmd, *default_cmd;
+	struct screen	   *s = ctx->s;
+	u_int		    cx = s->cx, cy = s->cy;
+	struct key_table   *kt;
+	struct key_binding *bd, *default_bd;
+	const char	   *note, *period = "";
+	char		   *cmd, *default_cmd;
 
 	if (item == NULL || !window_customize_get_key(item, &kt, &bd))
 		return;
@@ -1158,20 +1163,22 @@ window_customize_draw_key(__unused struct window_customize_modedata *data,
 	note = bd->note;
 	if (note == NULL)
 		note = "There is no note for this key.";
-	if (*note != '\0' && note[strlen (note) - 1] != '.')
+	if (*note != '\0' && note[strlen(note) - 1] != '.')
 		period = ".";
 	if (!screen_write_text(ctx, cx, sx, sy, 0, &grid_default_cell, "%s%s",
-	    note, period))
+			       note, period))
 		return;
 	screen_write_cursormove(ctx, cx, s->cy + 1, 0); /* skip line */
 	if (s->cy >= cy + sy - 1)
 		return;
 
 	if (!screen_write_text(ctx, cx, sx, sy - (s->cy - cy), 0,
-	    &grid_default_cell, "This key is in the %s table.", kt->name))
+			       &grid_default_cell,
+			       "This key is in the %s table.", kt->name))
 		return;
-	if (!window_customize_write_value(ctx, cx, sx, sy - (s->cy - cy), 0,
-	    "Repeat: ", "%s", (bd->flags & KEY_BINDING_REPEAT) ? "on" : "off"))
+	if (!window_customize_write_value(
+		ctx, cx, sx, sy - (s->cy - cy), 0, "Repeat: ", "%s",
+		(bd->flags & KEY_BINDING_REPEAT) ? "on" : "off"))
 		return;
 	screen_write_cursormove(ctx, cx, s->cy + 1, 0); /* skip line */
 	if (s->cy >= cy + sy - 1)
@@ -1179,7 +1186,7 @@ window_customize_draw_key(__unused struct window_customize_modedata *data,
 
 	cmd = cmd_list_print(bd->cmdlist, 0);
 	if (!window_customize_write_value(ctx, cx, sx, sy - (s->cy - cy), 0,
-	    "Command: ", "%s", cmd)) {
+					  "Command: ", "%s", cmd)) {
 		free(cmd);
 		return;
 	}
@@ -1187,8 +1194,9 @@ window_customize_draw_key(__unused struct window_customize_modedata *data,
 	if (default_bd != NULL) {
 		default_cmd = cmd_list_print(default_bd->cmdlist, 0);
 		if (strcmp(cmd, default_cmd) != 0 &&
-		    !window_customize_write_value(ctx, cx, sx, sy - (s->cy - cy),
-		    0, "The default is: ", "%s", default_cmd)) {
+		    !window_customize_write_value(
+			ctx, cx, sx, sy - (s->cy - cy), 0,
+			"The default is: ", "%s", default_cmd)) {
 			free(default_cmd);
 			free(cmd);
 			return;
@@ -1200,26 +1208,26 @@ window_customize_draw_key(__unused struct window_customize_modedata *data,
 
 static void
 window_customize_draw_option(struct window_customize_modedata *data,
-    struct window_customize_itemdata *item, struct screen_write_ctx *ctx,
-    u_int sx, u_int sy)
+			     struct window_customize_itemdata *item,
+			     struct screen_write_ctx *ctx, u_int sx, u_int sy)
 {
-	struct screen				 *s = ctx->s;
-	u_int					  cx = s->cx, cy = s->cy;
-	struct options_entry			 *o, *parent;
-	struct options				 *go, *wo;
-	const struct options_table_entry	 *oe;
-	struct grid_cell			  gc;
-	const char				**choice, *text, *name;
-	const char				 *array_key;
-	const char				 *space = "", *unit = "";
-	char					 *value = NULL, *expanded;
-	char					 *monitor, label[64];
-	char					 *default_value = NULL;
-	char					  choices[256] = "";
-	struct cmd_find_state			  fs;
-	struct format_tree			 *ft;
-	int					  is_hook, is_monitor, is_user_hook;
-	int					  is_any_hook;
+	struct screen			 *s = ctx->s;
+	u_int				  cx = s->cx, cy = s->cy;
+	struct options_entry		 *o, *parent;
+	struct options			 *go, *wo;
+	const struct options_table_entry *oe;
+	struct grid_cell		  gc;
+	const char			**choice, *text, *name;
+	const char			 *array_key;
+	const char			 *space = "", *unit = "";
+	char				 *value = NULL, *expanded;
+	char				 *monitor, label[64];
+	char				 *default_value = NULL;
+	char				  choices[256] = "";
+	struct cmd_find_state		  fs;
+	struct format_tree		 *ft;
+	int				  is_hook, is_monitor, is_user_hook;
+	int				  is_any_hook;
 
 	if (!window_customize_check_item(data, item, &fs))
 		return;
@@ -1251,7 +1259,7 @@ window_customize_draw_option(struct window_customize_modedata *data,
 	} else
 		text = oe->text;
 	if (!screen_write_text(ctx, cx, sx, sy, 0, &grid_default_cell, "%s",
-	    text))
+			       text))
 		goto out;
 	screen_write_cursormove(ctx, cx, s->cy + 1, 0); /* skip line */
 	if (s->cy >= cy + sy - 1)
@@ -1259,14 +1267,15 @@ window_customize_draw_option(struct window_customize_modedata *data,
 
 	if (is_monitor) {
 		if (!screen_write_text(ctx, cx, sx, sy - (s->cy - cy), 0,
-		    &grid_default_cell, "This is a monitor hook."))
+				       &grid_default_cell,
+				       "This is a monitor hook."))
 			goto out;
 		goto monitor;
 	}
 	if (oe == NULL)
 		text = "user";
-	else if ((oe->scope & (OPTIONS_TABLE_WINDOW|OPTIONS_TABLE_PANE)) ==
-	    (OPTIONS_TABLE_WINDOW|OPTIONS_TABLE_PANE))
+	else if ((oe->scope & (OPTIONS_TABLE_WINDOW | OPTIONS_TABLE_PANE)) ==
+		 (OPTIONS_TABLE_WINDOW | OPTIONS_TABLE_PANE))
 		text = "window and pane";
 	else if (oe->scope & OPTIONS_TABLE_WINDOW)
 		text = "window";
@@ -1276,23 +1285,27 @@ window_customize_draw_option(struct window_customize_modedata *data,
 		text = "server";
 	if (is_user_hook) {
 		if (!screen_write_text(ctx, cx, sx, sy - (s->cy - cy), 0,
-		    &grid_default_cell, "This is a user hook."))
+				       &grid_default_cell,
+				       "This is a user hook."))
 			goto out;
 	} else if (is_hook) {
 		if (!screen_write_text(ctx, cx, sx, sy - (s->cy - cy), 0,
-		    &grid_default_cell, "This is a %s hook.", text))
+				       &grid_default_cell, "This is a %s hook.",
+				       text))
 			goto out;
 	} else {
 		if (!screen_write_text(ctx, cx, sx, sy - (s->cy - cy), 0,
-		    &grid_default_cell, "This is a %s option.", text))
+				       &grid_default_cell,
+				       "This is a %s option.", text))
 			goto out;
 	}
 
 monitor:
 	monitor = hooks_monitor_to_string(o);
 	if (monitor != NULL) {
-		if (!window_customize_write_value(ctx, cx, sx, sy - (s->cy - cy),
-		    0, "Monitor: ", "%s", monitor)) {
+		if (!window_customize_write_value(ctx, cx, sx,
+						  sy - (s->cy - cy), 0,
+						  "Monitor: ", "%s", monitor)) {
 			free(monitor);
 			goto out;
 		}
@@ -1301,23 +1314,26 @@ monitor:
 	if (oe != NULL && (oe->flags & OPTIONS_TABLE_IS_ARRAY)) {
 		if (is_hook) {
 			if (array_key == NULL) {
-				if (!screen_write_text(ctx, cx, sx,
-				    sy - (s->cy - cy), 0, &grid_default_cell,
-				    "This is an array hook."))
+				if (!screen_write_text(
+					ctx, cx, sx, sy - (s->cy - cy), 0,
+					&grid_default_cell,
+					"This is an array hook."))
 					goto out;
-				if (!window_customize_write_hook_fire(ctx, cx,
-				    sx, sy - (s->cy - cy), o))
+				if (!window_customize_write_hook_fire(
+					ctx, cx, sx, sy - (s->cy - cy), o))
 					goto out;
 				goto out;
 			}
 		} else if (array_key != NULL) {
-			if (!screen_write_text(ctx, cx, sx, sy - (s->cy - cy),
-			    0, &grid_default_cell,
-			    "This is an array option, key %s.", array_key))
+			if (!screen_write_text(
+				ctx, cx, sx, sy - (s->cy - cy), 0,
+				&grid_default_cell,
+				"This is an array option, key %s.", array_key))
 				goto out;
 		} else {
 			if (!screen_write_text(ctx, cx, sx, sy - (s->cy - cy),
-			    0, &grid_default_cell, "This is an array option."))
+					       0, &grid_default_cell,
+					       "This is an array option."))
 				goto out;
 		}
 		if (array_key == NULL)
@@ -1336,23 +1352,25 @@ monitor:
 		}
 	}
 	if (is_any_hook) {
-		if (!window_customize_write_value(ctx, cx, sx, sy - (s->cy - cy),
-		    0, "Hook command: ", "%s%s%s", value, space, unit))
+		if (!window_customize_write_value(
+			ctx, cx, sx, sy - (s->cy - cy), 0,
+			"Hook command: ", "%s%s%s", value, space, unit))
 			goto out;
 		if (!window_customize_write_hook_fire(ctx, cx, sx,
-		    sy - (s->cy - cy), o))
+						      sy - (s->cy - cy), o))
 			goto out;
 	} else {
-		if (!window_customize_write_value(ctx, cx, sx, sy - (s->cy - cy),
-		    0, "Option value: ", "%s%s%s", value, space, unit))
+		if (!window_customize_write_value(
+			ctx, cx, sx, sy - (s->cy - cy), 0,
+			"Option value: ", "%s%s%s", value, space, unit))
 			goto out;
 	}
 	if (oe == NULL || oe->type == OPTIONS_TABLE_STRING) {
 		expanded = format_expand(ft, value);
 		if (strcmp(expanded, value) != 0) {
-			if (!window_customize_write_value(ctx, cx, sx,
-			    sy - (s->cy - cy), 0, "This expands to: ", "%s",
-			    expanded)) {
+			if (!window_customize_write_value(
+				ctx, cx, sx, sy - (s->cy - cy), 0,
+				"This expands to: ", "%s", expanded)) {
 				free(expanded);
 				goto out;
 			}
@@ -1365,42 +1383,47 @@ monitor:
 			strlcat(choices, ", ", sizeof choices);
 		}
 		choices[strlen(choices) - 2] = '\0';
-		if (!window_customize_write_value(ctx, cx, sx,
-		    sy - (s->cy - cy), 0, "Available values are: ", "%s",
-		    choices))
+		if (!window_customize_write_value(
+			ctx, cx, sx, sy - (s->cy - cy), 0,
+			"Available values are: ", "%s", choices))
 			goto out;
 	}
 	if (oe != NULL && oe->type == OPTIONS_TABLE_COLOUR) {
 		if (!screen_write_text(ctx, cx, sx, sy - (s->cy - cy), 1,
-		    &grid_default_cell, "This is a colour option: "))
+				       &grid_default_cell,
+				       "This is a colour option: "))
 			goto out;
 		memcpy(&gc, &grid_default_cell, sizeof gc);
 		gc.fg = options_get_number(item->oo, name);
 		if (!screen_write_text(ctx, cx, sx, sy - (s->cy - cy), 0, &gc,
-		    "EXAMPLE"))
+				       "EXAMPLE"))
 			goto out;
 	}
 	if (oe != NULL && (oe->flags & OPTIONS_TABLE_IS_COLOUR)) {
 		if (!screen_write_text(ctx, cx, sx, sy - (s->cy - cy), 1,
-		    &grid_default_cell, "This is a colour option: "))
+				       &grid_default_cell,
+				       "This is a colour option: "))
 			goto out;
 		style_apply(&gc, item->oo, name, ft);
 		if (!screen_write_text(ctx, cx, sx, sy - (s->cy - cy), 0, &gc,
-		    "EXAMPLE"))
+				       "EXAMPLE"))
 			goto out;
 	}
 	if (oe != NULL && (oe->flags & OPTIONS_TABLE_IS_STYLE)) {
 		if (!screen_write_text(ctx, cx, sx, sy - (s->cy - cy), 1,
-		    &grid_default_cell, "This is a style option: "))
+				       &grid_default_cell,
+				       "This is a style option: "))
 			goto out;
 		style_apply(&gc, item->oo, name, ft);
 		if (!screen_write_text(ctx, cx, sx, sy - (s->cy - cy), 0, &gc,
-		    "EXAMPLE"))
+				       "EXAMPLE"))
 			goto out;
 	}
 	if (default_value != NULL) {
-		if (!window_customize_write_value(ctx, cx, sx, sy - (s->cy - cy),
-		    0, "The default is: ", "%s%s%s", default_value, space, unit))
+		if (!window_customize_write_value(ctx, cx, sx,
+						  sy - (s->cy - cy), 0,
+						  "The default is: ", "%s%s%s",
+						  default_value, space, unit))
 			goto out;
 	}
 
@@ -1432,11 +1455,12 @@ monitor:
 		if (parent != NULL) {
 			free(value);
 			value = options_to_string(parent, NULL, 0);
-			xsnprintf(label, sizeof label,
+			xsnprintf(
+			    label, sizeof label,
 			    "Window value (from window %u): ", fs.wl->idx);
-			if (!window_customize_write_value(ctx, s->cx, sx,
-			    sy - (s->cy - cy), 0, label, "%s%s%s", value, space,
-			    unit))
+			if (!window_customize_write_value(
+				ctx, s->cx, sx, sy - (s->cy - cy), 0, label,
+				"%s%s%s", value, space, unit))
 				goto out;
 		}
 	}
@@ -1445,9 +1469,9 @@ monitor:
 		if (parent != NULL) {
 			free(value);
 			value = options_to_string(parent, NULL, 0);
-			if (!window_customize_write_value(ctx, s->cx, sx,
-			    sy - (s->cy - cy), 0, "Global value: ", "%s%s%s",
-			    value, space, unit))
+			if (!window_customize_write_value(
+				ctx, s->cx, sx, sy - (s->cy - cy), 0,
+				"Global value: ", "%s%s%s", value, space, unit))
 				goto out;
 		}
 	}
@@ -1460,14 +1484,15 @@ out:
 
 static void
 window_customize_draw_environment(struct window_customize_modedata *data,
-    struct window_customize_itemdata *item, struct screen_write_ctx *ctx,
-    u_int sx, u_int sy)
+				  struct window_customize_itemdata *item,
+				  struct screen_write_ctx *ctx, u_int sx,
+				  u_int sy)
 {
-	struct screen		 *s = ctx->s;
-	u_int			  cx = s->cx, cy = s->cy;
-	struct environ_entry	 *envent, *parent;
-	struct cmd_find_state	  fs;
-	const char		 *text;
+	struct screen	     *s = ctx->s;
+	u_int		      cx = s->cx, cy = s->cy;
+	struct environ_entry *envent, *parent;
+	struct cmd_find_state fs;
+	const char	     *text;
 
 	if (!window_customize_check_item(data, item, &fs))
 		return;
@@ -1480,11 +1505,12 @@ window_customize_draw_environment(struct window_customize_modedata *data,
 	else
 		text = "session";
 	if (!screen_write_text(ctx, cx, sx, sy, 0, &grid_default_cell,
-	    "This is a %s environment variable.", text))
+			       "This is a %s environment variable.", text))
 		return;
 	if (envent->flags & ENVIRON_HIDDEN) {
 		if (!screen_write_text(ctx, cx, sx, sy - (s->cy - cy), 0,
-		    &grid_default_cell, "This variable is hidden."))
+				       &grid_default_cell,
+				       "This variable is hidden."))
 			return;
 	}
 
@@ -1494,11 +1520,13 @@ window_customize_draw_environment(struct window_customize_modedata *data,
 
 	if (envent->value == NULL) {
 		if (!screen_write_text(ctx, cx, sx, sy - (s->cy - cy), 0,
-		    &grid_default_cell, "Variable is removed."))
+				       &grid_default_cell,
+				       "Variable is removed."))
 			return;
 	} else {
-		if (!window_customize_write_value(ctx, cx, sx, sy - (s->cy - cy),
-		    0, "Variable value: ", "%s", envent->value))
+		if (!window_customize_write_value(
+			ctx, cx, sx, sy - (s->cy - cy), 0,
+			"Variable value: ", "%s", envent->value))
 			return;
 	}
 
@@ -1510,21 +1538,23 @@ window_customize_draw_environment(struct window_customize_modedata *data,
 		return;
 	if (parent->value == NULL) {
 		if (!screen_write_text(ctx, cx, sx, sy - (s->cy - cy), 0,
-		    &grid_default_cell, "Global variable is removed."))
+				       &grid_default_cell,
+				       "Global variable is removed."))
 			return;
 	} else {
-		if (!window_customize_write_value(ctx, cx, sx, sy - (s->cy - cy),
-		    0, "Global value: ", "%s", parent->value))
+		if (!window_customize_write_value(
+			ctx, cx, sx, sy - (s->cy - cy), 0,
+			"Global value: ", "%s", parent->value))
 			return;
 	}
 }
 
 static void
 window_customize_draw(void *modedata, void *itemdata,
-    struct screen_write_ctx *ctx, u_int sx, u_int sy)
+		      struct screen_write_ctx *ctx, u_int sx, u_int sy)
 {
-	struct window_customize_modedata	*data = modedata;
-	struct window_customize_itemdata	*item = itemdata;
+	struct window_customize_modedata *data = modedata;
+	struct window_customize_itemdata *item = itemdata;
 
 	if (item == NULL)
 		return;
@@ -1540,9 +1570,9 @@ window_customize_draw(void *modedata, void *itemdata,
 static void
 window_customize_menu(void *modedata, struct client *c, key_code key)
 {
-	struct window_customize_modedata	*data = modedata;
-	struct window_pane			*wp = data->wp;
-	struct window_mode_entry		*wme;
+	struct window_customize_modedata *data = modedata;
+	struct window_pane		 *wp = data->wp;
+	struct window_mode_entry	 *wme;
 
 	wme = TAILQ_FIRST(&wp->modes);
 	if (wme == NULL || wme->data != modedata)
@@ -1556,35 +1586,34 @@ window_customize_height(__unused void *modedata, __unused u_int height)
 	return (12);
 }
 
-static const char* window_customize_help_lines[] = {
-	"#[fg=themelightgrey]"
-	"   Enter, s #[#{E:tree-mode-border-style},acs]x#[default] Set %1 value",
-	"#[fg=themelightgrey]"
-	"          S #[#{E:tree-mode-border-style},acs]x#[default] Set global %1 value",
-	"#[fg=themelightgrey]"
-	"          w #[#{E:tree-mode-border-style},acs]x#[default] Set window %1 value",
-	"#[fg=themelightgrey]"
-	"          d #[#{E:tree-mode-border-style},acs]x#[default] Set to default value",
-	"#[fg=themelightgrey]"
-	"          D #[#{E:tree-mode-border-style},acs]x#[default] Set tagged %1s to default value",
-	"#[fg=themelightgrey]"
-	"          u #[#{E:tree-mode-border-style},acs]x#[default] Unset an %1",
-	"#[fg=themelightgrey]"
-	"          U #[#{E:tree-mode-border-style},acs]x#[default] Unset tagged %1s",
-	"#[fg=themelightgrey]"
-	"          a #[#{E:tree-mode-border-style},acs]x#[default] Change array key",
-	"#[fg=themelightgrey]"
-	"          e #[#{E:tree-mode-border-style},acs]x#[default] Open %1 value in editor",
-	"#[fg=themelightgrey]"
-	"          f #[#{E:tree-mode-border-style},acs]x#[default] Enter a filter",
-	"#[fg=themelightgrey]"
-	"          C #[#{E:tree-mode-border-style},acs]x#[default] Toggle only changed items",
-	"#[fg=themelightgrey]"
-	"          v #[#{E:tree-mode-border-style},acs]x#[default] Toggle information",
-	NULL
-};
+static const char *window_customize_help_lines[] = {
+    "#[fg=themelightgrey]"
+    "   Enter, s #[#{E:tree-mode-border-style},acs]x#[default] Set %1 value",
+    "#[fg=themelightgrey]"
+    "          S #[#{E:tree-mode-border-style},acs]x#[default] Set global %1 value",
+    "#[fg=themelightgrey]"
+    "          w #[#{E:tree-mode-border-style},acs]x#[default] Set window %1 value",
+    "#[fg=themelightgrey]"
+    "          d #[#{E:tree-mode-border-style},acs]x#[default] Set to default value",
+    "#[fg=themelightgrey]"
+    "          D #[#{E:tree-mode-border-style},acs]x#[default] Set tagged %1s to default value",
+    "#[fg=themelightgrey]"
+    "          u #[#{E:tree-mode-border-style},acs]x#[default] Unset an %1",
+    "#[fg=themelightgrey]"
+    "          U #[#{E:tree-mode-border-style},acs]x#[default] Unset tagged %1s",
+    "#[fg=themelightgrey]"
+    "          a #[#{E:tree-mode-border-style},acs]x#[default] Change array key",
+    "#[fg=themelightgrey]"
+    "          e #[#{E:tree-mode-border-style},acs]x#[default] Open %1 value in editor",
+    "#[fg=themelightgrey]"
+    "          f #[#{E:tree-mode-border-style},acs]x#[default] Enter a filter",
+    "#[fg=themelightgrey]"
+    "          C #[#{E:tree-mode-border-style},acs]x#[default] Toggle only changed items",
+    "#[fg=themelightgrey]"
+    "          v #[#{E:tree-mode-border-style},acs]x#[default] Toggle information",
+    NULL};
 
-static const char**
+static const char **
 window_customize_help(u_int *width, const char **item)
 {
 	*width = 52;
@@ -1593,13 +1622,13 @@ window_customize_help(u_int *width, const char **item)
 }
 
 static struct screen *
-window_customize_init(struct window_mode_entry *wme,
-    __unused struct cmdq_item *item, struct cmd_find_state *fs,
-    struct args *args)
+window_customize_init(struct window_mode_entry	*wme,
+		      __unused struct cmdq_item *item,
+		      struct cmd_find_state *fs, struct args *args)
 {
-	struct window_pane			*wp = wme->wp;
-	struct window_customize_modedata	*data;
-	struct screen				*s;
+	struct window_pane		 *wp = wme->wp;
+	struct window_customize_modedata *data;
+	struct screen			 *s;
 
 	wme->data = data = xcalloc(1, sizeof *data);
 	data->wp = wp;
@@ -1614,10 +1643,10 @@ window_customize_init(struct window_mode_entry *wme,
 	if (args_has(args, 'y'))
 		data->prompt_flags = PROMPT_ACCEPT;
 
-	data->data = mode_tree_start(wp, args, window_customize_build,
-	    window_customize_draw, NULL, window_customize_menu,
-	    window_customize_height, NULL, NULL, NULL, window_customize_help,
-	    data, window_customize_menu_items, &s);
+	data->data = mode_tree_start(
+	    wp, args, window_customize_build, window_customize_draw, NULL,
+	    window_customize_menu, window_customize_height, NULL, NULL, NULL,
+	    window_customize_help, data, window_customize_menu_items, &s);
 	mode_tree_zoom(data->data, args);
 
 	mode_tree_build(data->data);
@@ -1629,7 +1658,7 @@ window_customize_init(struct window_mode_entry *wme,
 static void
 window_customize_destroy(struct window_customize_modedata *data)
 {
-	u_int	i;
+	u_int i;
 
 	if (--data->references != 0)
 		return;
@@ -1663,7 +1692,7 @@ window_customize_free(struct window_mode_entry *wme)
 static void
 window_customize_resize(struct window_mode_entry *wme, u_int sx, u_int sy)
 {
-	struct window_customize_modedata	*data = wme->data;
+	struct window_customize_modedata *data = wme->data;
 
 	mode_tree_resize(data->data, sx, sy);
 }
@@ -1671,7 +1700,7 @@ window_customize_resize(struct window_mode_entry *wme, u_int sx, u_int sy)
 static void
 window_customize_update(struct window_mode_entry *wme)
 {
-	struct window_customize_modedata	*data = wme->data;
+	struct window_customize_modedata *data = wme->data;
 
 	window_customize_draw_waiting(data);
 }
@@ -1685,8 +1714,8 @@ window_customize_free_callback(void *modedata)
 static void
 window_customize_free_item_callback(void *itemdata)
 {
-	struct window_customize_itemdata	*item = itemdata;
-	struct window_customize_modedata	*data = item->data;
+	struct window_customize_itemdata *item = itemdata;
+	struct window_customize_modedata *data = item->data;
 
 	window_customize_free_item(item);
 	window_customize_destroy(data);
@@ -1694,18 +1723,19 @@ window_customize_free_item_callback(void *itemdata)
 
 static enum prompt_result
 window_customize_set_option_callback(struct client *c, void *itemdata,
-    const char *s, __unused enum prompt_key_result key)
+				     const char			    *s,
+				     __unused enum prompt_key_result key)
 {
-	struct window_customize_itemdata	*item = itemdata;
-	struct window_customize_modedata	*data = item->data;
-	struct options_entry			*o;
-	const struct options_table_entry	*oe;
-	struct options				*oo = item->oo;
-	const char				*name = item->name;
-	const char				*array_key = item->array_key;
-	char					*cause;
-	u_int					 idx;
-	char					 keybuf[32];
+	struct window_customize_itemdata *item = itemdata;
+	struct window_customize_modedata *data = item->data;
+	struct options_entry		 *o;
+	const struct options_table_entry *oe;
+	struct options			 *oo = item->oo;
+	const char			 *name = item->name;
+	const char			 *array_key = item->array_key;
+	char				 *cause;
+	u_int				  idx;
+	char				  keybuf[32];
 
 	if (s == NULL || *s == '\0' || data->dead)
 		return (PROMPT_CLOSE);
@@ -1750,12 +1780,13 @@ fail:
 
 static enum prompt_result
 window_customize_set_environment_callback(__unused struct client *c,
-    void *itemdata, const char *s, __unused enum prompt_key_result key)
+					  void *itemdata, const char *s,
+					  __unused enum prompt_key_result key)
 {
-	struct window_customize_itemdata	*item = itemdata;
-	struct window_customize_modedata	*data = item->data;
-	struct environ_entry		*envent;
-	int				 flags;
+	struct window_customize_itemdata *item = itemdata;
+	struct window_customize_modedata *data = item->data;
+	struct environ_entry		 *envent;
+	int				  flags;
 
 	if (s == NULL || data->dead)
 		return (PROMPT_CLOSE);
@@ -1776,17 +1807,18 @@ window_customize_set_environment_callback(__unused struct client *c,
 }
 
 static void
-window_customize_set_environment(struct client *c,
-    struct window_customize_modedata *data,
-    struct window_customize_itemdata *item, int global)
+window_customize_set_environment(struct client			  *c,
+				 struct window_customize_modedata *data,
+				 struct window_customize_itemdata *item,
+				 int				   global)
 {
-	struct window_customize_itemdata	*new_item;
-	struct environ_entry		*envent;
-	struct environ			*env;
-	enum window_customize_scope	 scope;
-	struct cmd_find_state		 fs;
-	const char			*space = "";
-	char				*prompt, *text;
+	struct window_customize_itemdata *new_item;
+	struct environ_entry		 *envent;
+	struct environ			 *env;
+	enum window_customize_scope	  scope;
+	struct cmd_find_state		  fs;
+	const char			 *space = "";
+	char				 *prompt, *text;
 
 	if (item == NULL || !window_customize_check_item(data, item, &fs))
 		return;
@@ -1820,24 +1852,26 @@ window_customize_set_environment(struct client *c,
 
 	data->references++;
 	mode_tree_set_prompt(data->data, c, prompt,
-	    envent->value == NULL ? "" : envent->value, PROMPT_TYPE_COMMAND,
-	    PROMPT_NOFORMAT, window_customize_set_environment_callback,
-	    window_customize_free_item_callback, new_item);
+			     envent->value == NULL ? "" : envent->value,
+			     PROMPT_TYPE_COMMAND, PROMPT_NOFORMAT,
+			     window_customize_set_environment_callback,
+			     window_customize_free_item_callback, new_item);
 
 	free(prompt);
 }
 
 static enum prompt_result
 window_customize_add_option_callback(struct client *c, void *itemdata,
-    const char *s, __unused enum prompt_key_result key)
+				     const char			    *s,
+				     __unused enum prompt_key_result key)
 {
-	struct window_customize_itemdata	*item = itemdata;
-	struct window_customize_modedata	*data = item->data;
-	char				*copy, *name, *array_key;
-	const char			*value;
-	const char			*what;
-	int				 ambiguous;
-	size_t				 namelen;
+	struct window_customize_itemdata *item = itemdata;
+	struct window_customize_modedata *data = item->data;
+	char				 *copy, *name, *array_key;
+	const char			 *value;
+	const char			 *what;
+	int				  ambiguous;
+	size_t				  namelen;
 
 	if (s == NULL || *s == '\0' || data->dead)
 		return (PROMPT_CLOSE);
@@ -1847,7 +1881,7 @@ window_customize_add_option_callback(struct client *c, void *itemdata,
 	namelen = strcspn(s, " \t");
 	if (namelen == 0 || s[namelen] == '\0') {
 		status_message_set(c, -1, 1, 0, 0,
-		    "User option must be @name value");
+				   "User option must be @name value");
 		return (PROMPT_CLOSE);
 	}
 
@@ -1856,7 +1890,7 @@ window_customize_add_option_callback(struct client *c, void *itemdata,
 		value++;
 	if (*value == '\0') {
 		status_message_set(c, -1, 1, 0, 0,
-		    "User option must be @name value");
+				   "User option must be @name value");
 		return (PROMPT_CLOSE);
 	}
 
@@ -1864,10 +1898,10 @@ window_customize_add_option_callback(struct client *c, void *itemdata,
 	name = options_match(copy, &array_key, &ambiguous);
 	free(copy);
 	if (name == NULL || *name != '@' || array_key != NULL) {
-		what = (item->option_type == WINDOW_CUSTOMIZE_HOOKS) ?
-		    "hook" : "option";
+		what = (item->option_type == WINDOW_CUSTOMIZE_HOOKS) ? "hook"
+								     : "option";
 		status_message_set(c, -1, 1, 0, 0,
-		    "User %s name must start with @", what);
+				   "User %s name must start with @", what);
 		free(name);
 		free(array_key);
 		return (PROMPT_CLOSE);
@@ -1888,13 +1922,15 @@ window_customize_add_option_callback(struct client *c, void *itemdata,
 }
 
 static void
-window_customize_add_option(struct client *c,
-    struct window_customize_modedata *data, enum window_customize_scope scope,
-    struct options *oo, enum window_customize_option_type type)
+window_customize_add_option(struct client		     *c,
+			    struct window_customize_modedata *data,
+			    enum window_customize_scope	      scope,
+			    struct options		     *oo,
+			    enum window_customize_option_type type)
 {
-	struct window_customize_itemdata	*new_item;
-	char				*prompt;
-	const char			*what;
+	struct window_customize_itemdata *new_item;
+	char				 *prompt;
+	const char			 *what;
 
 	what = (type == WINDOW_CUSTOMIZE_HOOKS) ? "hook" : "option";
 	xasprintf(&prompt, "New user %s: ", what);
@@ -1908,20 +1944,22 @@ window_customize_add_option(struct client *c,
 
 	data->references++;
 	mode_tree_set_prompt(data->data, c, prompt, "@", PROMPT_TYPE_COMMAND,
-	    PROMPT_NOFORMAT, window_customize_add_option_callback,
-	    window_customize_free_item_callback, new_item);
+			     PROMPT_NOFORMAT,
+			     window_customize_add_option_callback,
+			     window_customize_free_item_callback, new_item);
 
 	free(prompt);
 }
 
 static enum prompt_result
 window_customize_add_environment_callback(struct client *c, void *itemdata,
-    const char *s, __unused enum prompt_key_result key)
+					  const char			 *s,
+					  __unused enum prompt_key_result key)
 {
-	struct window_customize_itemdata	*item = itemdata;
-	struct window_customize_modedata	*data = item->data;
-	char				*name;
-	const char			*value;
+	struct window_customize_itemdata *item = itemdata;
+	struct window_customize_modedata *data = item->data;
+	char				 *name;
+	const char			 *value;
 
 	if (s == NULL || *s == '\0' || data->dead)
 		return (PROMPT_CLOSE);
@@ -1931,14 +1969,15 @@ window_customize_add_environment_callback(struct client *c, void *itemdata,
 	if (*s == '-') {
 		if (s[1] == '\0' || strchr(s + 1, '=') != NULL) {
 			status_message_set(c, -1, 1, 0, 0,
-			    "Bad environment variable: %s", s);
+					   "Bad environment variable: %s", s);
 			return (PROMPT_CLOSE);
 		}
 		environ_clear(item->environ, s + 1);
 	} else {
 		value = strchr(s, '=');
 		if (value == NULL || value == s) {
-			status_message_set(c, -1, 1, 0, 0,
+			status_message_set(
+			    c, -1, 1, 0, 0,
 			    "Environment variable must be NAME=value");
 			return (PROMPT_CLOSE);
 		}
@@ -1957,11 +1996,12 @@ window_customize_add_environment_callback(struct client *c, void *itemdata,
 }
 
 static void
-window_customize_add_environment(struct client *c,
-    struct window_customize_modedata *data, enum window_customize_scope scope,
-    struct environ *env)
+window_customize_add_environment(struct client			  *c,
+				 struct window_customize_modedata *data,
+				 enum window_customize_scope	   scope,
+				 struct environ			  *env)
 {
-	struct window_customize_itemdata	*new_item;
+	struct window_customize_itemdata *new_item;
 
 	new_item = xcalloc(1, sizeof *new_item);
 	new_item->data = data;
@@ -1971,20 +2011,20 @@ window_customize_add_environment(struct client *c,
 
 	data->references++;
 	mode_tree_set_prompt(data->data, c, "New environment: ", "",
-	    PROMPT_TYPE_COMMAND, PROMPT_NOFORMAT,
-	    window_customize_add_environment_callback,
-	    window_customize_free_item_callback, new_item);
+			     PROMPT_TYPE_COMMAND, PROMPT_NOFORMAT,
+			     window_customize_add_environment_callback,
+			     window_customize_free_item_callback, new_item);
 }
 
 static void
 window_customize_edit_close_cb(char *buf, size_t len, void *arg)
 {
-	struct window_customize_editdata		*ed = arg;
-	struct window_customize_itemdata		*item = ed->item;
-	struct window_pane			*wp;
-	struct window_mode_entry		*wme;
-	struct window_customize_modedata	*data = NULL;
-	char					*value, *cause = NULL;
+	struct window_customize_editdata *ed = arg;
+	struct window_customize_itemdata *item = ed->item;
+	struct window_pane		 *wp;
+	struct window_mode_entry	 *wme;
+	struct window_customize_modedata *data = NULL;
+	char				 *value, *cause = NULL;
 
 	wp = window_pane_find_by_id(ed->wp_id);
 	if (wp != NULL) {
@@ -2013,15 +2053,15 @@ window_customize_edit_close_cb(char *buf, size_t len, void *arg)
 	switch (ed->edit_type) {
 	case WINDOW_CUSTOMIZE_EDIT_OPTION:
 		if (window_customize_option_editable(data, item) &&
-		    window_customize_set_option_value(item, value,
-		    &cause) != 0) {
+		    window_customize_set_option_value(item, value, &cause) !=
+			0) {
 			free(cause);
 			goto out;
 		}
 		break;
 	case WINDOW_CUSTOMIZE_EDIT_KEY_COMMAND:
-		if (window_customize_set_command_value(item, value,
-		    &cause) != 0) {
+		if (window_customize_set_command_value(item, value, &cause) !=
+		    0) {
 			free(cause);
 			goto out;
 		}
@@ -2048,17 +2088,18 @@ out:
 
 static void
 window_customize_start_edit(struct window_customize_modedata *data,
-    struct window_customize_itemdata *item, struct client *c)
+			    struct window_customize_itemdata *item,
+			    struct client		     *c)
 {
-	struct window_customize_editdata	*ed;
-	struct options_entry		*o;
-	struct environ_entry		*envent;
-	struct key_binding		*bd;
-	const char			*name;
-	const char			*buf;
-	char				*value;
-	size_t				 len;
-	enum window_customize_edit_type	 edit_type;
+	struct window_customize_editdata *ed;
+	struct options_entry		 *o;
+	struct environ_entry		 *envent;
+	struct key_binding		 *bd;
+	const char			 *name;
+	const char			 *buf;
+	char				 *value;
+	size_t				  len;
+	enum window_customize_edit_type	  edit_type;
 
 	if (data->editor != NULL || item == NULL)
 		return;
@@ -2108,8 +2149,8 @@ window_customize_start_edit(struct window_customize_modedata *data,
 		buf = "\n";
 		len = 1;
 	}
-	ed->editor = spawn_editor(c, buf, len, NULL,
-	    window_customize_edit_close_cb, ed);
+	ed->editor =
+	    spawn_editor(c, buf, len, NULL, window_customize_edit_close_cb, ed);
 	free(value);
 	if (ed->editor == NULL)
 		window_customize_finish_edit(ed);
@@ -2120,21 +2161,22 @@ window_customize_start_edit(struct window_customize_modedata *data,
 }
 
 static void
-window_customize_set_option(struct client *c,
-    struct window_customize_modedata *data,
-    struct window_customize_itemdata *item, int global, int pane)
+window_customize_set_option(struct client		     *c,
+			    struct window_customize_modedata *data,
+			    struct window_customize_itemdata *item, int global,
+			    int pane)
 {
-	struct options_entry			*o;
-	const struct options_table_entry	*oe;
-	struct options				*oo;
-	struct window_customize_itemdata	*new_item;
-	int					 flag;
-	enum window_customize_scope		 scope = WINDOW_CUSTOMIZE_NONE;
-	u_int					 choice;
-	const char				*name = item->name, *space = "";
-	const char				*array_key = item->array_key;
-	char					*prompt, *value, *text;
-	struct cmd_find_state			 fs;
+	struct options_entry		 *o;
+	const struct options_table_entry *oe;
+	struct options			 *oo;
+	struct window_customize_itemdata *new_item;
+	int				  flag;
+	enum window_customize_scope	  scope = WINDOW_CUSTOMIZE_NONE;
+	u_int				  choice;
+	const char			 *name = item->name, *space = "";
+	const char			 *array_key = item->array_key;
+	char				 *prompt, *value, *text;
+	struct cmd_find_state		  fs;
 
 	if (item == NULL || !window_customize_check_item(data, item, &fs))
 		return;
@@ -2225,10 +2267,10 @@ window_customize_set_option(struct client *c,
 		if (oe != NULL && (oe->flags & OPTIONS_TABLE_IS_ARRAY)) {
 			if (array_key == NULL) {
 				xasprintf(&prompt, "(%s[+]%s%s) ", name, space,
-				    text);
+					  text);
 			} else {
 				xasprintf(&prompt, "(%s[%s]%s%s) ", name,
-				    array_key, space, text);
+					  array_key, space, text);
 			}
 		} else
 			xasprintf(&prompt, "(%s%s%s) ", name, space, text);
@@ -2247,9 +2289,9 @@ window_customize_set_option(struct client *c,
 			new_item->array_key = xstrdup(array_key);
 
 		data->references++;
-		mode_tree_set_prompt(data->data, c, prompt, value,
-		    PROMPT_TYPE_COMMAND, PROMPT_NOFORMAT,
-		    window_customize_set_option_callback,
+		mode_tree_set_prompt(
+		    data->data, c, prompt, value, PROMPT_TYPE_COMMAND,
+		    PROMPT_NOFORMAT, window_customize_set_option_callback,
 		    window_customize_free_item_callback, new_item);
 
 		free(prompt);
@@ -2259,13 +2301,14 @@ window_customize_set_option(struct client *c,
 
 static enum prompt_result
 window_customize_set_array_key_callback(struct client *c, void *itemdata,
-    const char *s, __unused enum prompt_key_result key)
+					const char		       *s,
+					__unused enum prompt_key_result key)
 {
-	struct window_customize_itemdata	*item = itemdata;
-	struct window_customize_modedata	*data;
-	struct options_entry			*o;
-	const char				*name, *array_key;
-	char					*value, *cause;
+	struct window_customize_itemdata *item = itemdata;
+	struct window_customize_modedata *data;
+	struct options_entry		 *o;
+	const char			 *name, *array_key;
+	char				 *value, *cause;
 
 	if (item == NULL)
 		return (PROMPT_CLOSE);
@@ -2305,15 +2348,14 @@ fail:
 }
 
 static void
-window_customize_set_array_key(struct client *c,
-    struct window_customize_modedata *data,
-    struct window_customize_itemdata *item)
+window_customize_set_array_key(struct client			*c,
+			       struct window_customize_modedata *data,
+			       struct window_customize_itemdata *item)
 {
-	struct window_customize_itemdata	*new_item;
-	char				*prompt;
+	struct window_customize_itemdata *new_item;
+	char				 *prompt;
 
-	if (item == NULL ||
-	    item->array_key == NULL ||
+	if (item == NULL || item->array_key == NULL ||
 	    !window_customize_check_item(data, item, NULL))
 		return;
 
@@ -2330,16 +2372,16 @@ window_customize_set_array_key(struct client *c,
 
 	data->references++;
 	mode_tree_set_prompt(data->data, c, prompt, item->array_key,
-	    PROMPT_TYPE_COMMAND, PROMPT_NOFORMAT,
-	    window_customize_set_array_key_callback,
-	    window_customize_free_item_callback, new_item);
+			     PROMPT_TYPE_COMMAND, PROMPT_NOFORMAT,
+			     window_customize_set_array_key_callback,
+			     window_customize_free_item_callback, new_item);
 
 	free(prompt);
 }
 
 static void
 window_customize_unset_environment(struct window_customize_modedata *data,
-    struct window_customize_itemdata *item)
+				   struct window_customize_itemdata *item)
 {
 	if (item == NULL || !window_customize_check_item(data, item, NULL))
 		return;
@@ -2352,10 +2394,10 @@ window_customize_unset_environment(struct window_customize_modedata *data,
 
 static void
 window_customize_unset_option(struct window_customize_modedata *data,
-    struct window_customize_itemdata *item)
+			      struct window_customize_itemdata *item)
 {
-	struct options		*oo;
-	struct options_entry	*o;
+	struct options	     *oo;
+	struct options_entry *o;
 
 	if (item == NULL || !window_customize_check_item(data, item, NULL))
 		return;
@@ -2373,10 +2415,10 @@ window_customize_unset_option(struct window_customize_modedata *data,
 
 static void
 window_customize_reset_option(struct window_customize_modedata *data,
-    struct window_customize_itemdata *item)
+			      struct window_customize_itemdata *item)
 {
-	struct options		*oo, *changed = NULL;
-	struct options_entry	*o;
+	struct options	     *oo, *changed = NULL;
+	struct options_entry *o;
 
 	if (item == NULL || !window_customize_check_item(data, item, NULL))
 		return;
@@ -2398,13 +2440,14 @@ window_customize_reset_option(struct window_customize_modedata *data,
 
 static enum prompt_result
 window_customize_set_command_callback(struct client *c, void *itemdata,
-    const char *s, __unused enum prompt_key_result key)
+				      const char		     *s,
+				      __unused enum prompt_key_result key)
 {
-	struct window_customize_itemdata	*item = itemdata;
-	struct window_customize_modedata	*data = item->data;
-	struct key_binding			*bd;
-	struct cmd_parse_result			*pr;
-	char					*error;
+	struct window_customize_itemdata *item = itemdata;
+	struct window_customize_modedata *data = item->data;
+	struct key_binding		 *bd;
+	struct cmd_parse_result		 *pr;
+	char				 *error;
 
 	if (s == NULL || *s == '\0' || data->dead)
 		return (PROMPT_CLOSE);
@@ -2437,11 +2480,12 @@ fail:
 
 static enum prompt_result
 window_customize_set_note_callback(__unused struct client *c, void *itemdata,
-    const char *s, __unused enum prompt_key_result key)
+				   const char			  *s,
+				   __unused enum prompt_key_result key)
 {
-	struct window_customize_itemdata	*item = itemdata;
-	struct window_customize_modedata	*data = item->data;
-	struct key_binding			*bd;
+	struct window_customize_itemdata *item = itemdata;
+	struct window_customize_modedata *data = item->data;
+	struct key_binding		 *bd;
 
 	if (s == NULL || *s == '\0' || data->dead)
 		return (PROMPT_CLOSE);
@@ -2459,15 +2503,15 @@ window_customize_set_note_callback(__unused struct client *c, void *itemdata,
 }
 
 static void
-window_customize_set_key(struct client *c,
-    struct window_customize_modedata *data,
-    struct window_customize_itemdata *item)
+window_customize_set_key(struct client			  *c,
+			 struct window_customize_modedata *data,
+			 struct window_customize_itemdata *item)
 {
-	key_code				 key = item->key;
-	struct key_binding			*bd;
-	const char				*s;
-	char					*prompt, *value;
-	struct window_customize_itemdata	*new_item;
+	key_code			  key = item->key;
+	struct key_binding		 *bd;
+	const char			 *s;
+	char				 *prompt, *value;
+	struct window_customize_itemdata *new_item;
 
 	if (item == NULL || !window_customize_get_key(item, NULL, &bd))
 		return;
@@ -2487,9 +2531,9 @@ window_customize_set_key(struct client *c,
 		new_item->key = key;
 
 		data->references++;
-		mode_tree_set_prompt(data->data, c, prompt, value,
-		    PROMPT_TYPE_COMMAND, PROMPT_NOFORMAT,
-		    window_customize_set_command_callback,
+		mode_tree_set_prompt(
+		    data->data, c, prompt, value, PROMPT_TYPE_COMMAND,
+		    PROMPT_NOFORMAT, window_customize_set_command_callback,
 		    window_customize_free_item_callback, new_item);
 		free(prompt);
 		free(value);
@@ -2504,8 +2548,8 @@ window_customize_set_key(struct client *c,
 		new_item->key = key;
 
 		data->references++;
-		mode_tree_set_prompt(data->data, c, prompt,
-		    (bd->note == NULL ? "" : bd->note),
+		mode_tree_set_prompt(
+		    data->data, c, prompt, (bd->note == NULL ? "" : bd->note),
 		    PROMPT_TYPE_COMMAND, PROMPT_NOFORMAT,
 		    window_customize_set_note_callback,
 		    window_customize_free_item_callback, new_item);
@@ -2515,15 +2559,16 @@ window_customize_set_key(struct client *c,
 
 static enum prompt_result
 window_customize_add_key_callback(struct client *c, void *itemdata,
-    const char *s, __unused enum prompt_key_result key0)
+				  const char			 *s,
+				  __unused enum prompt_key_result key0)
 {
-	struct window_customize_itemdata	*item = itemdata;
-	struct window_customize_modedata	*data = item->data;
-	key_code			 key;
-	struct cmd_parse_result		*pr;
-	const char			*command;
-	char				*error, *keystr;
-	size_t				 keylen;
+	struct window_customize_itemdata *item = itemdata;
+	struct window_customize_modedata *data = item->data;
+	key_code			  key;
+	struct cmd_parse_result		 *pr;
+	const char			 *command;
+	char				 *error, *keystr;
+	size_t				  keylen;
 
 	if (s == NULL || *s == '\0' || data->dead)
 		return (PROMPT_CLOSE);
@@ -2531,7 +2576,7 @@ window_customize_add_key_callback(struct client *c, void *itemdata,
 	keylen = strcspn(s, " \t");
 	if (keylen == 0 || s[keylen] == '\0') {
 		status_message_set(c, -1, 1, 0, 0,
-		    "Key binding must be key command");
+				   "Key binding must be key command");
 		return (PROMPT_CLOSE);
 	}
 
@@ -2540,7 +2585,7 @@ window_customize_add_key_callback(struct client *c, void *itemdata,
 		command++;
 	if (*command == '\0') {
 		status_message_set(c, -1, 1, 0, 0,
-		    "Key binding must be key command");
+				   "Key binding must be key command");
 		return (PROMPT_CLOSE);
 	}
 
@@ -2577,11 +2622,12 @@ fail:
 }
 
 static void
-window_customize_add_key(struct client *c,
-    struct window_customize_modedata *data, const char *table)
+window_customize_add_key(struct client			  *c,
+			 struct window_customize_modedata *data,
+			 const char			  *table)
 {
-	struct window_customize_itemdata	*new_item;
-	char				*prompt;
+	struct window_customize_itemdata *new_item;
+	char				 *prompt;
 
 	xasprintf(&prompt, "New key in %s: ", table);
 
@@ -2593,18 +2639,18 @@ window_customize_add_key(struct client *c,
 
 	data->references++;
 	mode_tree_set_prompt(data->data, c, prompt, "", PROMPT_TYPE_COMMAND,
-	    PROMPT_NOFORMAT, window_customize_add_key_callback,
-	    window_customize_free_item_callback, new_item);
+			     PROMPT_NOFORMAT, window_customize_add_key_callback,
+			     window_customize_free_item_callback, new_item);
 
 	free(prompt);
 }
 
 static void
 window_customize_unset_key(struct window_customize_modedata *data,
-    struct window_customize_itemdata *item)
+			   struct window_customize_itemdata *item)
 {
-	struct key_table	*kt;
-	struct key_binding	*bd;
+	struct key_table   *kt;
+	struct key_binding *bd;
 
 	if (item == NULL || !window_customize_get_key(item, &kt, &bd))
 		return;
@@ -2616,10 +2662,10 @@ window_customize_unset_key(struct window_customize_modedata *data,
 
 static void
 window_customize_reset_key(struct window_customize_modedata *data,
-    struct window_customize_itemdata *item)
+			   struct window_customize_itemdata *item)
 {
-	struct key_table	*kt;
-	struct key_binding	*dd, *bd;
+	struct key_table   *kt;
+	struct key_binding *dd, *bd;
 
 	if (item == NULL || !window_customize_get_key(item, &kt, &bd))
 		return;
@@ -2634,11 +2680,11 @@ window_customize_reset_key(struct window_customize_modedata *data,
 
 static void
 window_customize_change_each(void *modedata, void *itemdata,
-    __unused struct client *c, __unused key_code key)
+			     __unused struct client *c, __unused key_code key)
 {
-	struct window_customize_modedata	*data = modedata;
-	struct window_customize_itemdata	*item = itemdata;
-	enum window_customize_item_type	 type = item->type;
+	struct window_customize_modedata *data = modedata;
+	struct window_customize_itemdata *item = itemdata;
+	enum window_customize_item_type	  type = item->type;
 
 	switch (data->change) {
 	case WINDOW_CUSTOMIZE_UNSET:
@@ -2660,15 +2706,16 @@ window_customize_change_each(void *modedata, void *itemdata,
 
 static enum prompt_result
 window_customize_change_current_callback(__unused struct client *c,
-    void *modedata, const char *s, __unused enum prompt_key_result key)
+					 void *modedata, const char *s,
+					 __unused enum prompt_key_result key)
 {
-	struct window_customize_modedata	*data = modedata;
-	struct window_customize_itemdata	*item;
-	enum window_customize_item_type	 type;
+	struct window_customize_modedata *data = modedata;
+	struct window_customize_itemdata *item;
+	enum window_customize_item_type	  type;
 
 	if (s == NULL || *s == '\0' || data->dead)
 		return (PROMPT_CLOSE);
-	if (tolower((u_char) s[0]) != 'y' || s[1] != '\0')
+	if (tolower((u_char)s[0]) != 'y' || s[1] != '\0')
 		return (PROMPT_CLOSE);
 
 	item = mode_tree_get_current(data->data);
@@ -2700,17 +2747,18 @@ window_customize_change_current_callback(__unused struct client *c,
 
 static enum prompt_result
 window_customize_change_tagged_callback(struct client *c, void *modedata,
-    const char *s, __unused enum prompt_key_result key)
+					const char		       *s,
+					__unused enum prompt_key_result key)
 {
-	struct window_customize_modedata	*data = modedata;
+	struct window_customize_modedata *data = modedata;
 
 	if (s == NULL || *s == '\0' || data->dead)
 		return (PROMPT_CLOSE);
-	if (tolower((u_char) s[0]) != 'y' || s[1] != '\0')
+	if (tolower((u_char)s[0]) != 'y' || s[1] != '\0')
 		return (PROMPT_CLOSE);
 
 	mode_tree_each_tagged(data->data, window_customize_change_each, c,
-	    KEYC_NONE, 0);
+			      KEYC_NONE, 0);
 	mode_tree_build(data->data);
 	mode_tree_draw(data->data);
 	data->wp->flags |= PANE_REDRAW;
@@ -2719,11 +2767,11 @@ window_customize_change_tagged_callback(struct client *c, void *modedata,
 }
 
 static int
-window_customize_add_current(struct client *c,
-    struct window_customize_modedata *data)
+window_customize_add_current(struct client		      *c,
+			     struct window_customize_modedata *data)
 {
-	struct cmd_find_state	 fs;
-	const char		*name, *table;
+	struct cmd_find_state fs;
+	const char	     *name, *table;
 
 	name = mode_tree_get_current_name(data->data);
 	if (cmd_find_valid_state(&data->fs))
@@ -2733,37 +2781,44 @@ window_customize_add_current(struct client *c,
 
 	if (strcmp(name, "Server Options") == 0) {
 		window_customize_add_option(c, data, WINDOW_CUSTOMIZE_SERVER,
-		    global_options, WINDOW_CUSTOMIZE_OPTIONS);
+					    global_options,
+					    WINDOW_CUSTOMIZE_OPTIONS);
 		return (1);
 	}
 	if (strcmp(name, "Session Options") == 0) {
 		window_customize_add_option(c, data, WINDOW_CUSTOMIZE_SESSION,
-		    fs.s->options, WINDOW_CUSTOMIZE_OPTIONS);
+					    fs.s->options,
+					    WINDOW_CUSTOMIZE_OPTIONS);
 		return (1);
 	}
 	if (strcmp(name, "Window & Pane Options") == 0) {
 		window_customize_add_option(c, data, WINDOW_CUSTOMIZE_PANE,
-		    fs.wp->options, WINDOW_CUSTOMIZE_OPTIONS);
+					    fs.wp->options,
+					    WINDOW_CUSTOMIZE_OPTIONS);
 		return (1);
 	}
 	if (strcmp(name, "Session Hooks") == 0) {
 		window_customize_add_option(c, data, WINDOW_CUSTOMIZE_SESSION,
-		    fs.s->options, WINDOW_CUSTOMIZE_HOOKS);
+					    fs.s->options,
+					    WINDOW_CUSTOMIZE_HOOKS);
 		return (1);
 	}
 	if (strcmp(name, "Window & Pane Hooks") == 0) {
 		window_customize_add_option(c, data, WINDOW_CUSTOMIZE_PANE,
-		    fs.wp->options, WINDOW_CUSTOMIZE_HOOKS);
+					    fs.wp->options,
+					    WINDOW_CUSTOMIZE_HOOKS);
 		return (1);
 	}
 	if (strcmp(name, "Global Environment") == 0) {
-		window_customize_add_environment(c, data,
-		    WINDOW_CUSTOMIZE_GLOBAL_ENVIRONMENT, global_environ);
+		window_customize_add_environment(
+		    c, data, WINDOW_CUSTOMIZE_GLOBAL_ENVIRONMENT,
+		    global_environ);
 		return (1);
 	}
 	if (strcmp(name, "Session Environment") == 0) {
-		window_customize_add_environment(c, data,
-		    WINDOW_CUSTOMIZE_SESSION_ENVIRONMENT, fs.s->environ);
+		window_customize_add_environment(
+		    c, data, WINDOW_CUSTOMIZE_SESSION_ENVIRONMENT,
+		    fs.s->environ);
 		return (1);
 	}
 
@@ -2777,15 +2832,15 @@ window_customize_add_current(struct client *c,
 
 static void
 window_customize_key(struct window_mode_entry *wme, struct client *c,
-    __unused struct session *s, __unused struct winlink *wl, key_code key,
-    struct mouse_event *m)
+		     __unused struct session *s, __unused struct winlink *wl,
+		     key_code key, struct mouse_event *m)
 {
-	struct window_pane			*wp = wme->wp;
-	struct window_customize_modedata	*data = wme->data;
-	struct window_customize_itemdata	*item, *new_item;
-	int					 finished;
-	char					*prompt;
-	u_int					 tagged;
+	struct window_pane		 *wp = wme->wp;
+	struct window_customize_modedata *data = wme->data;
+	struct window_customize_itemdata *item, *new_item;
+	int				  finished;
+	char				 *prompt;
+	u_int				  tagged;
 
 	item = mode_tree_get_current(data->data);
 	if (data->editor != NULL) {
@@ -2843,15 +2898,15 @@ window_customize_key(struct window_mode_entry *wme, struct client *c,
 	case 'd':
 		if (item == NULL ||
 		    (item->type == WINDOW_CUSTOMIZE_ITEM_OPTION &&
-		    item->array_key != NULL) ||
+		     item->array_key != NULL) ||
 		    item->type == WINDOW_CUSTOMIZE_ITEM_ENVIRONMENT)
 			break;
 		xasprintf(&prompt, "Reset %s to default? ", item->name);
 		data->references++;
 		data->change = WINDOW_CUSTOMIZE_RESET;
-		mode_tree_set_prompt(data->data, c, prompt, "",
-		    PROMPT_TYPE_COMMAND,
-		    PROMPT_SINGLE|PROMPT_NOFORMAT|data->prompt_flags,
+		mode_tree_set_prompt(
+		    data->data, c, prompt, "", PROMPT_TYPE_COMMAND,
+		    PROMPT_SINGLE | PROMPT_NOFORMAT | data->prompt_flags,
 		    window_customize_change_current_callback,
 		    window_customize_free_callback, data);
 		free(prompt);
@@ -2863,9 +2918,9 @@ window_customize_key(struct window_mode_entry *wme, struct client *c,
 		xasprintf(&prompt, "Reset %u tagged to default? ", tagged);
 		data->references++;
 		data->change = WINDOW_CUSTOMIZE_RESET;
-		mode_tree_set_prompt(data->data, c, prompt, "",
-		    PROMPT_TYPE_COMMAND,
-		    PROMPT_SINGLE|PROMPT_NOFORMAT|data->prompt_flags,
+		mode_tree_set_prompt(
+		    data->data, c, prompt, "", PROMPT_TYPE_COMMAND,
+		    PROMPT_SINGLE | PROMPT_NOFORMAT | data->prompt_flags,
 		    window_customize_change_tagged_callback,
 		    window_customize_free_callback, data);
 		free(prompt);
@@ -2875,14 +2930,14 @@ window_customize_key(struct window_mode_entry *wme, struct client *c,
 			break;
 		if (item->array_key != NULL) {
 			xasprintf(&prompt, "Unset %s[%s]? ", item->name,
-			    item->array_key);
+				  item->array_key);
 		} else
 			xasprintf(&prompt, "Unset %s? ", item->name);
 		data->references++;
 		data->change = WINDOW_CUSTOMIZE_UNSET;
-		mode_tree_set_prompt(data->data, c, prompt, "",
-		    PROMPT_TYPE_COMMAND,
-		    PROMPT_SINGLE|PROMPT_NOFORMAT|data->prompt_flags,
+		mode_tree_set_prompt(
+		    data->data, c, prompt, "", PROMPT_TYPE_COMMAND,
+		    PROMPT_SINGLE | PROMPT_NOFORMAT | data->prompt_flags,
 		    window_customize_change_current_callback,
 		    window_customize_free_callback, data);
 		free(prompt);
@@ -2894,9 +2949,9 @@ window_customize_key(struct window_mode_entry *wme, struct client *c,
 		xasprintf(&prompt, "Unset %u tagged? ", tagged);
 		data->references++;
 		data->change = WINDOW_CUSTOMIZE_UNSET;
-		mode_tree_set_prompt(data->data, c, prompt, "",
-		    PROMPT_TYPE_COMMAND,
-		    PROMPT_SINGLE|PROMPT_NOFORMAT|data->prompt_flags,
+		mode_tree_set_prompt(
+		    data->data, c, prompt, "", PROMPT_TYPE_COMMAND,
+		    PROMPT_SINGLE | PROMPT_NOFORMAT | data->prompt_flags,
 		    window_customize_change_tagged_callback,
 		    window_customize_free_callback, data);
 		free(prompt);

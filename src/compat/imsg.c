@@ -33,13 +33,13 @@
 #define IMSG_ALLOW_FDPASS	0x01
 #define IMSG_FD_MARK		0x80000000U
 
-static struct ibuf	*imsg_parse_hdr(struct ibuf *, void *, int *);
+static struct ibuf *imsg_parse_hdr(struct ibuf *, void *, int *);
 
 int
 imsgbuf_init(struct imsgbuf *imsgbuf, int fd)
 {
-	imsgbuf->w = msgbuf_new_reader(IMSG_HEADER_SIZE, imsg_parse_hdr,
-	    imsgbuf);
+	imsgbuf->w =
+	    msgbuf_new_reader(IMSG_HEADER_SIZE, imsg_parse_hdr, imsgbuf);
 	if (imsgbuf->w == NULL)
 		return (-1);
 	imsgbuf->pid = getpid();
@@ -115,8 +115,8 @@ imsgbuf_queuelen(struct imsgbuf *imsgbuf)
 int
 imsgbuf_get(struct imsgbuf *imsgbuf, struct imsg *imsg)
 {
-	struct imsg	 m;
-	struct ibuf	*buf;
+	struct imsg  m;
+	struct ibuf *buf;
 
 	if ((buf = msgbuf_get(imsgbuf->w)) == NULL)
 		return (0);
@@ -148,8 +148,8 @@ imsg_get(struct imsgbuf *imsgbuf, struct imsg *imsg)
 int
 imsg_ibufq_pop(struct ibufqueue *bufq, struct imsg *imsg)
 {
-	struct imsg	 m;
-	struct ibuf	*buf;
+	struct imsg  m;
+	struct ibuf *buf;
 
 	if ((buf = ibufq_pop(bufq)) == NULL)
 		return (0);
@@ -244,9 +244,9 @@ imsg_get_type(struct imsg *imsg)
 
 int
 imsg_compose(struct imsgbuf *imsgbuf, uint32_t type, uint32_t id, pid_t pid,
-    int fd, const void *data, size_t datalen)
+	     int fd, const void *data, size_t datalen)
 {
-	struct ibuf	*wbuf;
+	struct ibuf *wbuf;
 
 	if ((wbuf = imsg_create(imsgbuf, type, id, pid, datalen)) == NULL)
 		goto fail;
@@ -259,18 +259,18 @@ imsg_compose(struct imsgbuf *imsgbuf, uint32_t type, uint32_t id, pid_t pid,
 
 	return (1);
 
- fail:
+fail:
 	ibuf_free(wbuf);
 	return (-1);
 }
 
 int
 imsg_composev(struct imsgbuf *imsgbuf, uint32_t type, uint32_t id, pid_t pid,
-    int fd, const struct iovec *iov, int iovcnt)
+	      int fd, const struct iovec *iov, int iovcnt)
 {
-	struct ibuf	*wbuf;
-	int		 i;
-	size_t		 datalen = 0;
+	struct ibuf *wbuf;
+	int	     i;
+	size_t	     datalen = 0;
 
 	for (i = 0; i < iovcnt; i++)
 		datalen += iov[i].iov_len;
@@ -287,21 +287,21 @@ imsg_composev(struct imsgbuf *imsgbuf, uint32_t type, uint32_t id, pid_t pid,
 
 	return (1);
 
- fail:
+fail:
 	ibuf_free(wbuf);
 	return (-1);
 }
 
 /*
- * Enqueue imsg with payload from ibuf buf. fd passing is not possible 
+ * Enqueue imsg with payload from ibuf buf. fd passing is not possible
  * with this function.
  */
 int
 imsg_compose_ibuf(struct imsgbuf *imsgbuf, uint32_t type, uint32_t id,
-    pid_t pid, struct ibuf *buf)
+		  pid_t pid, struct ibuf *buf)
 {
-	struct ibuf	*hdrbuf = NULL;
-	struct imsg_hdr	 hdr;
+	struct ibuf    *hdrbuf = NULL;
+	struct imsg_hdr hdr;
 
 	if (ibuf_size(buf) + IMSG_HEADER_SIZE > imsgbuf->maxsize) {
 		errno = ERANGE;
@@ -323,7 +323,7 @@ imsg_compose_ibuf(struct imsgbuf *imsgbuf, uint32_t type, uint32_t id,
 	ibuf_close(imsgbuf->w, buf);
 	return (1);
 
- fail:
+fail:
 	ibuf_free(buf);
 	ibuf_free(hdrbuf);
 	return (-1);
@@ -335,15 +335,15 @@ imsg_compose_ibuf(struct imsgbuf *imsgbuf, uint32_t type, uint32_t id,
 int
 imsg_forward(struct imsgbuf *imsgbuf, struct imsg *msg)
 {
-	struct ibuf	*wbuf;
-	size_t		 len;
+	struct ibuf *wbuf;
+	size_t	     len;
 
 	ibuf_rewind(msg->buf);
 	ibuf_skip(msg->buf, sizeof(msg->hdr));
 	len = ibuf_size(msg->buf);
 
 	if ((wbuf = imsg_create(imsgbuf, msg->hdr.type, msg->hdr.peerid,
-	    msg->hdr.pid, len)) == NULL)
+				msg->hdr.pid, len)) == NULL)
 		return (-1);
 
 	if (len != 0) {
@@ -359,10 +359,10 @@ imsg_forward(struct imsgbuf *imsgbuf, struct imsg *msg)
 
 struct ibuf *
 imsg_create(struct imsgbuf *imsgbuf, uint32_t type, uint32_t id, pid_t pid,
-    size_t datalen)
+	    size_t datalen)
 {
-	struct ibuf	*wbuf;
-	struct imsg_hdr	 hdr;
+	struct ibuf    *wbuf;
+	struct imsg_hdr hdr;
 
 	datalen += IMSG_HEADER_SIZE;
 	if (datalen > imsgbuf->maxsize) {
@@ -382,7 +382,7 @@ imsg_create(struct imsgbuf *imsgbuf, uint32_t type, uint32_t id, pid_t pid,
 
 	return (wbuf);
 
- fail:
+fail:
 	ibuf_free(wbuf);
 	return (NULL);
 }
@@ -431,8 +431,8 @@ imsg_parse_hdr(struct ibuf *buf, void *arg, int *fd)
 {
 	struct imsgbuf *imsgbuf = arg;
 	struct imsg_hdr hdr;
-	struct ibuf *b;
-	uint32_t len;
+	struct ibuf    *b;
+	uint32_t	len;
 
 	if (ibuf_get(buf, &hdr, sizeof(hdr)) == -1)
 		return (NULL);

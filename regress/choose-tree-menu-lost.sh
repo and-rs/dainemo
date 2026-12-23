@@ -16,16 +16,14 @@ export TMUX_TMPDIR
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	stop_server $TMUX || exit 1
 	stop_server $TMUX2 || exit 1
 	rm -rf "$TMP"
 }
 trap cleanup EXIT
 
-fail()
-{
+fail() {
 	echo "$1" >&2
 	exit 1
 }

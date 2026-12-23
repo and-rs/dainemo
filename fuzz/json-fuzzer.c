@@ -14,10 +14,10 @@ struct event_base *libevent;
 static void
 walk_json(struct json_node *node)
 {
-	struct json_node	*child, *object;
-	const char		*string;
-	int64_t		 number;
-	int		 boolean;
+	struct json_node *child, *object;
+	const char	 *string;
+	int64_t		  number;
+	int		  boolean;
 
 	if (node == NULL)
 		return;
@@ -32,15 +32,15 @@ walk_json(struct json_node *node)
 	}
 
 	for (child = json_array_first(node); child != NULL;
-	    child = json_array_next(child))
+	     child = json_array_next(child))
 		walk_json(child);
 }
 
 int
 LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 {
-	struct json_node	*node;
-	char			*input, *serialized, *cause = NULL;
+	struct json_node *node;
+	char		 *input, *serialized, *cause = NULL;
 
 	if (size == 0 || size > 1U << 20)
 		return 0;
@@ -67,7 +67,7 @@ LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 int
 LLVMFuzzerInitialize(__unused int *argc, __unused char ***argv)
 {
-	const struct options_table_entry	*oe;
+	const struct options_table_entry *oe;
 
 	global_environ = environ_create();
 	global_options = options_create(NULL);

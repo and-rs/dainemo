@@ -23,45 +23,44 @@
 
 #include "tmux.h"
 
-static struct screen_write_citem *screen_write_collect_trim(
-		    struct screen_write_ctx *, struct screen_write_citem *,
-		    u_int);
-static void	screen_write_collect_insert(struct screen_write_ctx *,
-		    struct screen_write_citem *, u_int);
-static void	screen_write_collect_redraw(struct screen_write_ctx *, u_int,
-		    u_int, u_int, u_int);
-static void	screen_write_collect_insert_clear(struct screen_write_ctx *,
-		    u_int, u_int, u_int, u_int);
-static void	screen_write_collect_clear(struct screen_write_ctx *, u_int,
-		    u_int);
-static void	screen_write_collect_scroll_up(struct screen_write_ctx *, u_int);
-static int	screen_write_collect_scroll_lines(struct screen_write_ctx *,
-		    enum screen_scroll_type, u_int, u_int);
-static void	screen_write_collect_flush(struct screen_write_ctx *, int,
-		    const char *);
-static void	screen_write_clear_cell(struct screen_write_ctx *, u_int,
-		    u_int);
-static int	screen_write_combine(struct screen_write_ctx *,
-		    const struct grid_cell *);
-static void	screen_write_flush_pending(struct window_pane *);
-static void	screen_write_start_batch(struct window_pane *);
+static struct screen_write_citem	     *
+screen_write_collect_trim(struct screen_write_ctx *,
+				      struct screen_write_citem *, u_int);
+static void screen_write_collect_insert(struct screen_write_ctx *,
+					struct screen_write_citem *, u_int);
+static void screen_write_collect_redraw(struct screen_write_ctx *, u_int, u_int,
+					u_int, u_int);
+static void screen_write_collect_insert_clear(struct screen_write_ctx *, u_int,
+					      u_int, u_int, u_int);
+static void screen_write_collect_clear(struct screen_write_ctx *, u_int, u_int);
+static void screen_write_collect_scroll_up(struct screen_write_ctx *, u_int);
+static int  screen_write_collect_scroll_lines(struct screen_write_ctx *,
+					      enum screen_scroll_type, u_int,
+					      u_int);
+static void screen_write_collect_flush(struct screen_write_ctx *, int,
+				       const char *);
+static void screen_write_clear_cell(struct screen_write_ctx *, u_int, u_int);
+static int  screen_write_combine(struct screen_write_ctx *,
+				 const struct grid_cell *);
+static void screen_write_flush_pending(struct window_pane *);
+static void screen_write_start_batch(struct window_pane *);
 
 struct screen_write_citem {
-	u_int				x;
-	int				wrapped;
+	u_int x;
+	int   wrapped;
 
-	enum { TEXT, CLEAR, REDRAW }	type;
-	u_int				used;
-	u_int				bg;
+	enum { TEXT, CLEAR, REDRAW } type;
+	u_int used;
+	u_int bg;
 
-	struct grid_cell		gc;
+	struct grid_cell gc;
 
 	TAILQ_ENTRY(screen_write_citem) entry;
 };
 TAILQ_HEAD(screen_write_citems, screen_write_citem);
 struct screen_write_cline {
-	char				*data;
-	struct screen_write_citems	 items;
+	char			  *data;
+	struct screen_write_citems items;
 };
 struct screen_write_citems screen_write_citem_freelist =
     TAILQ_HEAD_INITIALIZER(screen_write_citem_freelist);
@@ -69,15 +68,15 @@ struct screen_write_citems screen_write_citem_freelist =
 static struct screen_write_citem *
 screen_write_get_citem(void)
 {
-    struct screen_write_citem	*ci;
+	struct screen_write_citem *ci;
 
-    ci = TAILQ_FIRST(&screen_write_citem_freelist);
-    if (ci != NULL) {
-	    TAILQ_REMOVE(&screen_write_citem_freelist, ci, entry);
-	    memset(ci, 0, sizeof *ci);
-	    return (ci);
-    }
-    return (xcalloc(1, sizeof *ci));
+	ci = TAILQ_FIRST(&screen_write_citem_freelist);
+	if (ci != NULL) {
+		TAILQ_REMOVE(&screen_write_citem_freelist, ci, entry);
+		memset(ci, 0, sizeof *ci);
+		return (ci);
+	}
+	return (xcalloc(1, sizeof *ci));
 }
 
 static void
@@ -89,7 +88,7 @@ screen_write_free_citem(struct screen_write_citem *ci)
 static void
 screen_write_offset_timer(__unused int fd, __unused short events, void *data)
 {
-	struct window	*w = data;
+	struct window *w = data;
 
 	tty_update_window_offset(w);
 }
@@ -98,10 +97,10 @@ screen_write_offset_timer(__unused int fd, __unused short events, void *data)
 static void
 screen_write_set_cursor(struct screen_write_ctx *ctx, int cx, int cy)
 {
-	struct window_pane	*wp = ctx->wp;
-	struct window		*w;
-	struct screen		*s = ctx->s;
-	struct timeval		 tv = { .tv_usec = 10000 };
+	struct window_pane *wp = ctx->wp;
+	struct window	   *w;
+	struct screen	   *s = ctx->s;
+	struct timeval	    tv = {.tv_usec = 10000};
 
 	if (cx != -1 && (u_int)cx == s->cx && cy != -1 && (u_int)cy == s->cy)
 		return;
@@ -131,8 +130,8 @@ screen_write_set_cursor(struct screen_write_ctx *ctx, int cx, int cy)
 static void
 screen_write_redraw_cb(const struct tty_ctx *ttyctx, u_int py, u_int ny)
 {
-	struct window_pane	*wp = ttyctx->arg;
-	int			 x0, y0, x1, y1;
+	struct window_pane *wp = ttyctx->arg;
+	int		    x0, y0, x1, y1;
 
 	if (wp == NULL)
 		return;
@@ -153,7 +152,7 @@ screen_write_redraw_cb(const struct tty_ctx *ttyctx, u_int py, u_int ny)
 static int
 screen_write_set_client_cb(struct tty_ctx *ttyctx, struct client *c)
 {
-	struct window_pane	*wp = ttyctx->arg;
+	struct window_pane *wp = ttyctx->arg;
 
 	if (ttyctx->flags & TTY_CTX_INVISIBLE_PANES) {
 		if (session_has(c->session, wp->window))
@@ -166,7 +165,7 @@ screen_write_set_client_cb(struct tty_ctx *ttyctx, struct client *c)
 	if (wp->layout_cell == NULL)
 		return (0);
 
-	if (wp->flags & (PANE_REDRAW|PANE_DROP))
+	if (wp->flags & (PANE_REDRAW | PANE_DROP))
 		return (-1);
 	if (c->flags & CLIENT_REDRAWWINDOW) {
 		/*
@@ -174,13 +173,13 @@ screen_write_set_client_cb(struct tty_ctx *ttyctx, struct client *c)
 		 * one also when that happens.
 		 */
 		log_debug("%s: adding %%%u to deferred redraw", __func__,
-		    wp->id);
-		wp->flags |= (PANE_REDRAW|PANE_REDRAWSCROLLBAR);
+			  wp->id);
+		wp->flags |= (PANE_REDRAW | PANE_REDRAWSCROLLBAR);
 		return (-1);
 	}
 
 	if (tty_window_offset(&c->tty, &ttyctx->wox, &ttyctx->woy, &ttyctx->wsx,
-	    &ttyctx->wsy))
+			      &ttyctx->wsy))
 		ttyctx->flags |= TTY_CTX_WINDOW_BIGGER;
 	else
 		ttyctx->flags &= ~TTY_CTX_WINDOW_BIGGER;
@@ -200,8 +199,8 @@ screen_write_set_client_cb(struct tty_ctx *ttyctx, struct client *c)
 static int
 screen_write_pane_is_obscured(struct screen_write_ctx *ctx)
 {
-	struct window_pane	*wp = ctx->wp;
-	struct menu_data	*md;
+	struct window_pane *wp = ctx->wp;
+	struct menu_data   *md;
 
 	if (ctx->wp == NULL)
 		return (0);
@@ -213,8 +212,7 @@ screen_write_pane_is_obscured(struct screen_write_ctx *ctx)
 	ctx->flags |= SCREEN_WRITE_CHECKED_IF_OBSCURED;
 
 	md = wp->window->menu;
-	if (md != NULL &&
-	    (int)menu_x(md) < wp->xoff + (int)wp->sx &&
+	if (md != NULL && (int)menu_x(md) < wp->xoff + (int)wp->sx &&
 	    (int)(menu_x(md) + menu_width(md)) > wp->xoff &&
 	    (int)menu_y(md) < wp->yoff + (int)wp->sy &&
 	    (int)(menu_y(md) + menu_height(md)) > wp->yoff) {
@@ -222,8 +220,7 @@ screen_write_pane_is_obscured(struct screen_write_ctx *ctx)
 		return (1);
 	}
 
-	if (ctx->wp->xoff < 0 ||
-	    ctx->wp->yoff < 0 ||
+	if (ctx->wp->xoff < 0 || ctx->wp->yoff < 0 ||
 	    ctx->wp->xoff + ctx->wp->sx > ctx->wp->window->sx ||
 	    ctx->wp->yoff + ctx->wp->sy > ctx->wp->window->sy) {
 		ctx->flags |= SCREEN_WRITE_OBSCURED;
@@ -244,8 +241,8 @@ static int
 screen_write_can_batch(struct window_pane *wp)
 {
 #ifdef ENABLE_IMAGES
-	struct window	*w = wp->window;
-	struct grid	*gd = wp->base.grid;
+	struct window *w = wp->window;
+	struct grid   *gd = wp->base.grid;
 
 	if (gd->images && (w->damage_count != 0 || image_grid_has_images(gd)))
 		return (0);
@@ -261,8 +258,7 @@ screen_write_keep_pending(struct screen_write_ctx *ctx)
 {
 	if (ctx->s->mode & MODE_SYNC)
 		return (1);
-	if (ctx->wp != NULL &&
-	    (ctx->flags & SCREEN_WRITE_INPUT) &&
+	if (ctx->wp != NULL && (ctx->flags & SCREEN_WRITE_INPUT) &&
 	    screen_write_can_batch(ctx->wp))
 		return (1);
 	return (0);
@@ -270,12 +266,12 @@ screen_write_keep_pending(struct screen_write_ctx *ctx)
 
 /* Should we draw these cells? */
 static int
-screen_write_should_draw_cells(struct screen_write_ctx *ctx, u_int px,
-    u_int py, u_int nx, u_int ny)
+screen_write_should_draw_cells(struct screen_write_ctx *ctx, u_int px, u_int py,
+			       u_int nx, u_int ny)
 {
-	struct window_pane	*wp = ctx->wp;
+	struct window_pane *wp = ctx->wp;
 
-	if (wp != NULL && (wp->flags & (PANE_REDRAW|PANE_DROP)))
+	if (wp != NULL && (wp->flags & (PANE_REDRAW | PANE_DROP)))
 		return (0);
 	if (screen_write_keep_pending(ctx)) {
 		if (wp != NULL)
@@ -289,7 +285,7 @@ screen_write_should_draw_cells(struct screen_write_ctx *ctx, u_int px,
 static int
 screen_write_should_draw_lines(struct screen_write_ctx *ctx, u_int y, u_int ny)
 {
-	u_int	sx = screen_size_x(ctx->s);
+	u_int sx = screen_size_x(ctx->s);
 
 	return (screen_write_should_draw_cells(ctx, 0, y, sx, ny));
 }
@@ -304,10 +300,10 @@ screen_write_should_draw_line(struct screen_write_ctx *ctx, u_int y)
 /* Set up context for TTY command. */
 static void
 screen_write_initctx(struct screen_write_ctx *ctx, struct tty_ctx *ttyctx,
-    int is_sync, int check_obscured)
+		     int is_sync, int check_obscured)
 {
-	struct screen		*s = ctx->s;
-	struct colour_palette	*palette = NULL;
+	struct screen	      *s = ctx->s;
+	struct colour_palette *palette = NULL;
 
 	memset(ttyctx, 0, sizeof *ttyctx);
 
@@ -340,7 +336,7 @@ screen_write_initctx(struct screen_write_ctx *ctx, struct tty_ctx *ttyctx,
 		ttyctx->redraw_cb = screen_write_redraw_cb;
 		if (ctx->wp != NULL) {
 			tty_default_colours(&ttyctx->defaults, ctx->wp,
-			    &ttyctx->style_ctx.dim);
+					    &ttyctx->style_ctx.dim);
 			ttyctx->style_ctx.palette = &ctx->wp->palette;
 			ttyctx->set_client_cb = screen_write_set_client_cb;
 			ttyctx->arg = ctx->wp;
@@ -355,7 +351,7 @@ screen_write_initctx(struct screen_write_ctx *ctx, struct tty_ctx *ttyctx,
 		 * since the cursor will have to move.
 		 */
 		if (ctx->wp != NULL && (ctx->wp != ctx->wp->window->active ||
-		    ctx->wp->screen != &ctx->wp->base))
+					ctx->wp->screen != &ctx->wp->base))
 			ttyctx->flags |= TTY_CTX_SYNC;
 		else if (is_sync)
 			ttyctx->flags |= TTY_CTX_SYNC;
@@ -383,7 +379,7 @@ screen_write_mark_lines(struct screen *s, u_int start, u_int end)
 void
 screen_write_make_list(struct screen *s)
 {
-	u_int	y;
+	u_int y;
 
 	s->write_start = s->write_end = s->scroll_lines = 0;
 	s->write_lines = xcalloc(screen_size_y(s), sizeof *s->write_lines);
@@ -398,13 +394,14 @@ screen_write_make_list(struct screen *s)
 void
 screen_write_free_list(struct screen *s)
 {
-	struct screen_write_cline	*cl;
-	struct screen_write_citem	*ci, *ci1;
-	u_int				 y;
+	struct screen_write_cline *cl;
+	struct screen_write_citem *ci, *ci1;
+	u_int			   y;
 
 	for (y = 0; y < screen_size_y(s); y++) {
 		cl = s->write_list[y];
-		TAILQ_FOREACH_SAFE(ci, &cl->items, entry, ci1) {
+		TAILQ_FOREACH_SAFE(ci, &cl->items, entry, ci1)
+		{
 			TAILQ_REMOVE(&cl->items, ci, entry);
 			screen_write_free_citem(ci);
 		}
@@ -425,13 +422,12 @@ screen_write_init(struct screen_write_ctx *ctx, struct screen *s)
 	if (ctx->s->write_list == NULL)
 		screen_write_make_list(ctx->s);
 	ctx->item = screen_write_get_citem();
-
 }
 
 /* Initialize writing with a pane. */
 void
 screen_write_start_pane(struct screen_write_ctx *ctx, struct window_pane *wp,
-    struct screen *s)
+			struct screen *s)
 {
 	if (s == NULL)
 		s = wp->screen;
@@ -439,14 +435,14 @@ screen_write_start_pane(struct screen_write_ctx *ctx, struct window_pane *wp,
 	ctx->wp = wp;
 
 	log_debug("%s: size %ux%u, pane %%%u (at %u,%u)", __func__,
-	    screen_size_x(ctx->s), screen_size_y(ctx->s), wp->id, wp->xoff,
-	    wp->yoff);
+		  screen_size_x(ctx->s), screen_size_y(ctx->s), wp->id,
+		  wp->xoff, wp->yoff);
 }
 
 /* Initialize writing with a callback. */
 void
 screen_write_start_callback(struct screen_write_ctx *ctx, struct screen *s,
-    screen_write_init_ctx_cb cb, void *arg)
+			    screen_write_init_ctx_cb cb, void *arg)
 {
 	screen_write_init(ctx, s);
 
@@ -454,7 +450,7 @@ screen_write_start_callback(struct screen_write_ctx *ctx, struct screen *s,
 	ctx->arg = arg;
 
 	log_debug("%s: size %ux%u, with callback", __func__,
-	    screen_size_x(ctx->s), screen_size_y(ctx->s));
+		  screen_size_x(ctx->s), screen_size_y(ctx->s));
 }
 
 /* Initialize writing. */
@@ -464,21 +460,20 @@ screen_write_start(struct screen_write_ctx *ctx, struct screen *s)
 	screen_write_init(ctx, s);
 
 	log_debug("%s: size %ux%u, no pane", __func__, screen_size_x(ctx->s),
-	    screen_size_y(ctx->s));
+		  screen_size_y(ctx->s));
 }
 
 /* Finish writing. */
 void
 screen_write_stop(struct screen_write_ctx *ctx)
 {
-	struct window_pane	*wp = ctx->wp;
+	struct window_pane *wp = ctx->wp;
 
 	screen_write_collect_end(ctx);
 	screen_write_collect_flush(ctx, 0, __func__);
 	screen_write_free_citem(ctx->item);
 
-	if (wp == NULL ||
-	    (~ctx->flags & SCREEN_WRITE_INPUT) ||
+	if (wp == NULL || (~ctx->flags & SCREEN_WRITE_INPUT) ||
 	    (ctx->s->mode & MODE_SYNC))
 		return;
 	if (!screen_write_can_batch(wp))
@@ -508,9 +503,9 @@ screen_write_flush_batch(struct window_pane *wp)
 static void
 screen_write_batch_callback(__unused int fd, __unused short events, void *arg)
 {
-	struct window_pane	*wp = arg;
-	struct screen		*s = &wp->base;
-	int			 pending = 0;
+	struct window_pane *wp = arg;
+	struct screen	   *s = &wp->base;
+	int		    pending = 0;
 
 	if (s->write_start != s->write_end || s->scroll_lines != 0)
 		pending = 1;
@@ -523,7 +518,7 @@ screen_write_batch_callback(__unused int fd, __unused short events, void *arg)
 static void
 screen_write_start_batch(struct window_pane *wp)
 {
-	struct timeval	 tv = { .tv_usec = 5000 };
+	struct timeval tv = {.tv_usec = 5000};
 
 	if (!event_initialized(&wp->write_timer))
 		evtimer_set(&wp->write_timer, screen_write_batch_callback, wp);
@@ -545,16 +540,16 @@ screen_write_flush(struct screen_write_ctx *ctx)
 void
 screen_write_reset(struct screen_write_ctx *ctx)
 {
-	struct screen	*s = ctx->s;
+	struct screen *s = ctx->s;
 
 	screen_write_flush(ctx);
 	screen_reset_tabs(s);
 	screen_write_scrollregion(ctx, 0, screen_size_y(s) - 1);
 
-	s->mode = MODE_CURSOR|MODE_WRAP;
+	s->mode = MODE_CURSOR | MODE_WRAP;
 
 	if (options_get_number(global_options, "extended-keys") == 2)
-		s->mode = (s->mode & ~EXTENDED_KEY_MODES)|MODE_KEYS_EXTENDED;
+		s->mode = (s->mode & ~EXTENDED_KEY_MODES) | MODE_KEYS_EXTENDED;
 
 	screen_write_clearscreen(ctx, 8);
 	screen_write_set_cursor(ctx, 0, 0);
@@ -563,9 +558,9 @@ screen_write_reset(struct screen_write_ctx *ctx)
 /* Write character. */
 void
 screen_write_putc(struct screen_write_ctx *ctx, const struct grid_cell *gcp,
-    u_char ch)
+		  u_char ch)
 {
-	struct grid_cell	gc;
+	struct grid_cell gc;
 
 	memcpy(&gc, gcp, sizeof gc);
 
@@ -577,13 +572,13 @@ screen_write_putc(struct screen_write_ctx *ctx, const struct grid_cell *gcp,
 size_t
 screen_write_strlen(const char *fmt, ...)
 {
-	va_list			ap;
-	char		       *msg;
-	struct utf8_data	ud;
-	const char	       *ptr, *end;
-	u_char			ch;
-	size_t			size = 0;
-	enum utf8_state		more;
+	va_list		 ap;
+	char		*msg;
+	struct utf8_data ud;
+	const char	*ptr, *end;
+	u_char		 ch;
+	size_t		 size = 0;
+	enum utf8_state	 more;
 
 	va_start(ap, fmt);
 	xvasprintf(&msg, fmt, ap);
@@ -618,14 +613,15 @@ screen_write_strlen(const char *fmt, ...)
 /* Write string wrapped over lines. */
 int
 screen_write_text(struct screen_write_ctx *ctx, u_int cx, u_int width,
-    u_int lines, int more, const struct grid_cell *gcp, const char *fmt, ...)
+		  u_int lines, int more, const struct grid_cell *gcp,
+		  const char *fmt, ...)
 {
-	struct screen		*s = ctx->s;
-	va_list			 ap;
-	char			*tmp;
-	u_int			 cy = s->cy, i, end, next, idx = 0, at, left;
-	struct utf8_data	*text;
-	struct grid_cell	 gc;
+	struct screen	 *s = ctx->s;
+	va_list		  ap;
+	char		 *tmp;
+	u_int		  cy = s->cy, i, end, next, idx = 0, at, left;
+	struct utf8_data *text;
+	struct grid_cell  gc;
 
 	memcpy(&gc, gcp, sizeof gc);
 
@@ -708,9 +704,9 @@ screen_write_text(struct screen_write_ctx *ctx, u_int cx, u_int width,
 /* Write simple string (no maximum length). */
 void
 screen_write_puts(struct screen_write_ctx *ctx, const struct grid_cell *gcp,
-    const char *fmt, ...)
+		  const char *fmt, ...)
 {
-	va_list	ap;
+	va_list ap;
 
 	va_start(ap, fmt);
 	screen_write_vnputs(ctx, -1, gcp, fmt, ap);
@@ -720,9 +716,9 @@ screen_write_puts(struct screen_write_ctx *ctx, const struct grid_cell *gcp,
 /* Write string with length limit (-1 for unlimited). */
 void
 screen_write_nputs(struct screen_write_ctx *ctx, ssize_t maxlen,
-    const struct grid_cell *gcp, const char *fmt, ...)
+		   const struct grid_cell *gcp, const char *fmt, ...)
 {
-	va_list	ap;
+	va_list ap;
 
 	va_start(ap, fmt);
 	screen_write_vnputs(ctx, maxlen, gcp, fmt, ap);
@@ -731,15 +727,15 @@ screen_write_nputs(struct screen_write_ctx *ctx, ssize_t maxlen,
 
 void
 screen_write_vnputs(struct screen_write_ctx *ctx, ssize_t maxlen,
-    const struct grid_cell *gcp, const char *fmt, va_list ap)
+		    const struct grid_cell *gcp, const char *fmt, va_list ap)
 {
-	struct grid_cell	gc;
-	struct utf8_data       *ud = &gc.data;
-	char		       *msg;
-	const char	       *ptr, *end;
-	u_char			ch;
-	size_t			size = 0;
-	enum utf8_state		more;
+	struct grid_cell  gc;
+	struct utf8_data *ud = &gc.data;
+	char		 *msg;
+	const char	 *ptr, *end;
+	u_char		  ch;
+	size_t		  size = 0;
+	enum utf8_state	  more;
 
 	memcpy(&gc, gcp, sizeof gc);
 	xvasprintf(&msg, fmt, ap);
@@ -790,9 +786,9 @@ screen_write_vnputs(struct screen_write_ctx *ctx, ssize_t maxlen,
 /* Draw a copied cell, clipping wide characters and tabs to visible columns. */
 static void
 screen_write_fast_copy_cell(struct tty_ctx *ttyctx, struct visible_ranges *r,
-    u_int px, struct grid_cell *gc)
+			    u_int px, struct grid_cell *gc)
 {
-	u_int	i, width = gc->data.width, visible = 0, ocx = ttyctx->ocx;
+	u_int i, width = gc->data.width, visible = 0, ocx = ttyctx->ocx;
 
 	if (gc->flags & GRID_FLAG_PADDING)
 		return;
@@ -827,17 +823,17 @@ screen_write_fast_copy_cell(struct tty_ctx *ttyctx, struct visible_ranges *r,
  */
 void
 screen_write_fast_copy(struct screen_write_ctx *ctx, struct screen *src,
-    u_int px, u_int py, u_int nx, u_int ny)
+		       u_int px, u_int py, u_int nx, u_int ny)
 {
-	struct screen		*s = ctx->s;
-	struct window_pane	*wp = ctx->wp;
-	struct tty_ctx		 ttyctx;
-	struct grid		*gd = src->grid;
-	struct grid_line	*gl, *sgl;
-	struct grid_cell	 gc;
-	u_int			 xx, yy, cx = s->cx, cy = s->cy;
-	int			 xoff = 0, yoff = 0;
-	struct visible_ranges	*r;
+	struct screen	      *s = ctx->s;
+	struct window_pane    *wp = ctx->wp;
+	struct tty_ctx	       ttyctx;
+	struct grid	      *gd = src->grid;
+	struct grid_line      *gl, *sgl;
+	struct grid_cell       gc;
+	u_int		       xx, yy, cx = s->cx, cy = s->cy;
+	int		       xoff = 0, yoff = 0;
+	struct visible_ranges *r;
 
 	if (nx == 0 || ny == 0)
 		return;
@@ -852,7 +848,7 @@ screen_write_fast_copy(struct screen_write_ctx *ctx, struct screen *src,
 		s->cx = cx;
 		screen_write_initctx(ctx, &ttyctx, 0, 0);
 		r = window_visible_ranges(wp, xoff + s->cx, s->cy + yoff, nx,
-		    NULL);
+					  NULL);
 		for (xx = px; xx < px + nx; xx++) {
 			gl = grid_get_line(gd, yy);
 			sgl = grid_get_line(s->grid, s->cy);
@@ -869,7 +865,7 @@ screen_write_fast_copy(struct screen_write_ctx *ctx, struct screen *src,
 			grid_view_set_cell(s->grid, s->cx, s->cy, &gc);
 
 			screen_write_fast_copy_cell(&ttyctx, r, xoff + s->cx,
-			    &gc);
+						    &gc);
 			ttyctx.ocx++;
 
 			s->cx++;
@@ -884,7 +880,7 @@ screen_write_fast_copy(struct screen_write_ctx *ctx, struct screen *src,
 /* Select character set for drawing border lines. */
 static void
 screen_write_box_border_set(enum box_lines lines, int cell_type,
-    struct grid_cell *gc)
+			    struct grid_cell *gc)
 {
 	if (utf8_ambiguous_is_wide()) {
 		switch (lines) {
@@ -932,11 +928,11 @@ screen_write_box_border_set(enum box_lines lines, int cell_type,
 /* Draw a horizontal line on screen. */
 void
 screen_write_hline(struct screen_write_ctx *ctx, u_int nx, int left, int right,
-   enum box_lines lines, const struct grid_cell *border_gc)
+		   enum box_lines lines, const struct grid_cell *border_gc)
 {
-	struct screen		*s = ctx->s;
-	struct grid_cell	 gc;
-	u_int			 cx, cy, i;
+	struct screen	*s = ctx->s;
+	struct grid_cell gc;
+	u_int		 cx, cy, i;
 
 	cx = s->cx;
 	cy = s->cy;
@@ -969,11 +965,11 @@ screen_write_hline(struct screen_write_ctx *ctx, u_int nx, int left, int right,
 /* Draw a vertical line on screen. */
 void
 screen_write_vline(struct screen_write_ctx *ctx, u_int ny, int top, int bottom,
-    const struct grid_cell *gcp)
+		   const struct grid_cell *gcp)
 {
-	struct screen		*s = ctx->s;
-	struct grid_cell	 gc;
-	u_int			 cx, cy, i;
+	struct screen	*s = ctx->s;
+	struct grid_cell gc;
+	u_int		 cx, cy, i;
 
 	cx = s->cx;
 	cy = s->cy;
@@ -998,14 +994,15 @@ screen_write_vline(struct screen_write_ctx *ctx, u_int ny, int top, int bottom,
 /* Draw a menu on screen. */
 void
 screen_write_menu(struct screen_write_ctx *ctx, struct menu *menu, int choice,
-    enum box_lines lines, const struct grid_cell *menu_gc,
-    const struct grid_cell *border_gc, const struct grid_cell *choice_gc)
+		  enum box_lines lines, const struct grid_cell *menu_gc,
+		  const struct grid_cell *border_gc,
+		  const struct grid_cell *choice_gc)
 {
-	struct screen		*s = ctx->s;
-	struct grid_cell	 default_gc;
-	const struct grid_cell	*gc = &default_gc;
-	u_int			 border, cx = s->cx, cy = s->cy, i, j, width;
-	const char		*name;
+	struct screen	       *s = ctx->s;
+	struct grid_cell	default_gc;
+	const struct grid_cell *gc = &default_gc;
+	u_int			border, cx = s->cx, cy = s->cy, i, j, width;
+	const char	       *name;
 
 	memcpy(&default_gc, menu_gc, sizeof default_gc);
 
@@ -1016,7 +1013,7 @@ screen_write_menu(struct screen_write_ctx *ctx, struct menu *menu, int choice,
 		border = 1;
 		width = menu->width;
 		screen_write_box(ctx, width + 4, menu->count + 2, lines,
-		    border_gc, menu->title);
+				 border_gc, menu->title);
 	}
 
 	for (i = 0; i < menu->count; i++) {
@@ -1024,7 +1021,7 @@ screen_write_menu(struct screen_write_ctx *ctx, struct menu *menu, int choice,
 		if (name == NULL) {
 			screen_write_cursormove(ctx, cx, cy + border + i, 0);
 			screen_write_hline(ctx, width + 2 + (2 * border), 1, 1,
-			    lines, border_gc);
+					   lines, border_gc);
 			continue;
 		}
 
@@ -1036,7 +1033,7 @@ screen_write_menu(struct screen_write_ctx *ctx, struct menu *menu, int choice,
 			screen_write_putc(ctx, gc, ' ');
 
 		screen_write_cursormove(ctx, cx + border + 1, cy + border + i,
-		    0);
+					0);
 		if (*name == '-') {
 			default_gc.attr |= GRID_ATTR_DIM;
 			format_draw(ctx, gc, width, name + 1, NULL, 0);
@@ -1054,11 +1051,12 @@ screen_write_menu(struct screen_write_ctx *ctx, struct menu *menu, int choice,
 /* Draw a box on screen. */
 void
 screen_write_box(struct screen_write_ctx *ctx, u_int nx, u_int ny,
-    enum box_lines lines, const struct grid_cell *gcp, const char *title)
+		 enum box_lines lines, const struct grid_cell *gcp,
+		 const char *title)
 {
-	struct screen		*s = ctx->s;
-	struct grid_cell	 gc;
-	u_int			 cx, cy, i;
+	struct screen	*s = ctx->s;
+	struct grid_cell gc;
+	u_int		 cx, cy, i;
 
 	cx = s->cx;
 	cy = s->cy;
@@ -1116,11 +1114,11 @@ screen_write_box(struct screen_write_ctx *ctx, u_int nx, u_int ny,
  */
 void
 screen_write_preview(struct screen_write_ctx *ctx, struct screen *src, u_int nx,
-    u_int ny)
+		     u_int ny)
 {
-	struct screen		*s = ctx->s;
-	struct grid_cell	 gc;
-	u_int			 cx, cy, px, py;
+	struct screen	*s = ctx->s;
+	struct grid_cell gc;
+	u_int		 cx, cy, px, py;
 
 	cx = s->cx;
 	cy = s->cy;
@@ -1163,7 +1161,7 @@ screen_write_preview(struct screen_write_ctx *ctx, struct screen *src, u_int nx,
 		grid_view_get_cell(src->grid, src->cx, src->cy, &gc);
 		gc.attr |= GRID_ATTR_REVERSE;
 		screen_write_set_cursor(ctx, cx + (src->cx - px),
-		    cy + (src->cy - py));
+					cy + (src->cy - py));
 		screen_write_cell(ctx, &gc);
 	}
 }
@@ -1172,7 +1170,7 @@ screen_write_preview(struct screen_write_ctx *ctx, struct screen *src, u_int nx,
 void
 screen_write_mode_set(struct screen_write_ctx *ctx, int mode)
 {
-	struct screen	*s = ctx->s;
+	struct screen *s = ctx->s;
 
 	s->mode |= mode;
 
@@ -1183,7 +1181,7 @@ screen_write_mode_set(struct screen_write_ctx *ctx, int mode)
 void
 screen_write_mode_clear(struct screen_write_ctx *ctx, int mode)
 {
-	struct screen	*s = ctx->s;
+	struct screen *s = ctx->s;
 
 	s->mode &= ~mode;
 
@@ -1194,7 +1192,7 @@ screen_write_mode_clear(struct screen_write_ctx *ctx, int mode)
 static void
 screen_write_sync_callback(__unused int fd, __unused short events, void *arg)
 {
-	struct window_pane	*wp = arg;
+	struct window_pane *wp = arg;
 
 	log_debug("%s: %%%u sync timer expired", __func__, wp->id);
 	evtimer_del(&wp->sync_timer);
@@ -1209,7 +1207,7 @@ screen_write_sync_callback(__unused int fd, __unused short events, void *arg)
 void
 screen_write_start_sync(struct window_pane *wp)
 {
-	struct timeval	tv = { .tv_sec = 1, .tv_usec = 0 };
+	struct timeval tv = {.tv_sec = 1, .tv_usec = 0};
 
 	if (wp == NULL)
 		return;
@@ -1247,7 +1245,7 @@ screen_write_stop_sync(struct window_pane *wp)
 void
 screen_write_end_sync(struct screen_write_ctx *ctx)
 {
-	struct window_pane	*wp = ctx->wp;
+	struct window_pane *wp = ctx->wp;
 
 	if (wp == NULL)
 		return;
@@ -1260,8 +1258,8 @@ screen_write_end_sync(struct screen_write_ctx *ctx)
 void
 screen_write_cursorup(struct screen_write_ctx *ctx, u_int ny)
 {
-	struct screen	*s = ctx->s;
-	u_int		 cx = s->cx, cy = s->cy;
+	struct screen *s = ctx->s;
+	u_int	       cx = s->cx, cy = s->cy;
 
 	if (ny == 0)
 		ny = 1;
@@ -1287,8 +1285,8 @@ screen_write_cursorup(struct screen_write_ctx *ctx, u_int ny)
 void
 screen_write_cursordown(struct screen_write_ctx *ctx, u_int ny)
 {
-	struct screen	*s = ctx->s;
-	u_int		 cx = s->cx, cy = s->cy;
+	struct screen *s = ctx->s;
+	u_int	       cx = s->cx, cy = s->cy;
 
 	if (ny == 0)
 		ny = 1;
@@ -1303,7 +1301,7 @@ screen_write_cursordown(struct screen_write_ctx *ctx, u_int ny)
 			ny = s->rlower - cy;
 	}
 	if (cx == screen_size_x(s))
-	    cx--;
+		cx--;
 	else if (ny == 0)
 		return;
 
@@ -1316,8 +1314,8 @@ screen_write_cursordown(struct screen_write_ctx *ctx, u_int ny)
 void
 screen_write_cursorright(struct screen_write_ctx *ctx, u_int nx)
 {
-	struct screen	*s = ctx->s;
-	u_int		 cx = s->cx, cy = s->cy;
+	struct screen *s = ctx->s;
+	u_int	       cx = s->cx, cy = s->cy;
 
 	if (nx == 0)
 		nx = 1;
@@ -1336,8 +1334,8 @@ screen_write_cursorright(struct screen_write_ctx *ctx, u_int nx)
 void
 screen_write_cursorleft(struct screen_write_ctx *ctx, u_int nx)
 {
-	struct screen	*s = ctx->s;
-	u_int		 cx = s->cx, cy = s->cy;
+	struct screen *s = ctx->s;
+	u_int	       cx = s->cx, cy = s->cy;
 
 	if (nx == 0)
 		nx = 1;
@@ -1356,9 +1354,9 @@ screen_write_cursorleft(struct screen_write_ctx *ctx, u_int nx)
 void
 screen_write_backspace(struct screen_write_ctx *ctx)
 {
-	struct screen		*s = ctx->s;
-	struct grid_line	*gl;
-	u_int			 cx = s->cx, cy = s->cy;
+	struct screen	 *s = ctx->s;
+	struct grid_line *gl;
+	u_int		  cx = s->cx, cy = s->cy;
 
 	if (cx == 0) {
 		if (cy == 0)
@@ -1395,16 +1393,16 @@ screen_write_cell_is_single(const struct grid_cell *gc)
 
 /* Redraw visible cells on a line. */
 static void
-screen_write_redraw_cells(struct screen_write_ctx *ctx,
-    struct tty_ctx *ttyctx, u_int px, u_int yy, u_int nx, int allow_single)
+screen_write_redraw_cells(struct screen_write_ctx *ctx, struct tty_ctx *ttyctx,
+			  u_int px, u_int yy, u_int nx, int allow_single)
 {
-	struct window_pane	*wp = ctx->wp;
-	struct screen		*s = ctx->s;
-	struct grid_cell	 gc, ngc;
-	u_int			 sx = screen_size_x(s), cx, i;
-	int			 xoff = wp->xoff, yoff = wp->yoff;
-	struct visible_ranges	*r;
-	struct visible_range	*ri;
+	struct window_pane    *wp = ctx->wp;
+	struct screen	      *s = ctx->s;
+	struct grid_cell       gc, ngc;
+	u_int		       sx = screen_size_x(s), cx, i;
+	int		       xoff = wp->xoff, yoff = wp->yoff;
+	struct visible_ranges *r;
+	struct visible_range  *ri;
 
 	r = window_visible_ranges(wp, xoff + px, yoff + yy, nx, NULL);
 	for (i = 0; i < r->used; i++) {
@@ -1447,9 +1445,9 @@ screen_write_redraw_cells(struct screen_write_ctx *ctx,
 /* Redraw all visible cells on a line. */
 static void
 screen_write_redraw_line(struct screen_write_ctx *ctx, struct tty_ctx *ttyctx,
-    u_int yy)
+			 u_int yy)
 {
-	u_int	sx = screen_size_x(ctx->s);
+	u_int sx = screen_size_x(ctx->s);
 
 	screen_write_redraw_cells(ctx, ttyctx, 0, yy, sx, 1);
 }
@@ -1458,8 +1456,8 @@ screen_write_redraw_line(struct screen_write_ctx *ctx, struct tty_ctx *ttyctx,
 static void
 screen_write_flush_pending(struct window_pane *wp)
 {
-	struct screen_write_ctx	 ctx;
-	struct screen		*s = &wp->base;
+	struct screen_write_ctx ctx;
+	struct screen	       *s = &wp->base;
 
 	if (wp->screen != &wp->base)
 		screen_write_clear_pending(wp);
@@ -1474,8 +1472,8 @@ screen_write_flush_pending(struct window_pane *wp)
 void
 screen_write_clear_pending(struct window_pane *wp)
 {
-	struct screen		*s = &wp->base;
-	struct screen_write_ctx	 ctx = { .s = s };
+	struct screen	       *s = &wp->base;
+	struct screen_write_ctx ctx = {.s = s};
 
 	if (s->write_list != NULL)
 		screen_write_collect_clear(&ctx, 0, screen_size_y(s));
@@ -1486,7 +1484,7 @@ screen_write_clear_pending(struct window_pane *wp)
 static void
 screen_write_collect_redraw_cb(const struct tty_ctx *ttyctx, u_int py, u_int ny)
 {
-	struct screen_write_ctx	ctx = { .s = ttyctx->s };
+	struct screen_write_ctx ctx = {.s = ttyctx->s};
 
 	screen_write_collect_redraw(&ctx, 0, py, screen_size_x(ctx.s), ny);
 }
@@ -1495,8 +1493,8 @@ screen_write_collect_redraw_cb(const struct tty_ctx *ttyctx, u_int py, u_int ny)
 static void
 screen_write_redraw_pane(struct screen_write_ctx *ctx, struct tty_ctx *ttyctx)
 {
-	struct screen	*s = ctx->s;
-	u_int		 yy;
+	struct screen *s = ctx->s;
+	u_int	       yy;
 
 	for (yy = 0; yy < screen_size_y(s); yy++)
 		screen_write_redraw_line(ctx, ttyctx, yy);
@@ -1506,10 +1504,10 @@ screen_write_redraw_pane(struct screen_write_ctx *ctx, struct tty_ctx *ttyctx)
 void
 screen_write_alignmenttest(struct screen_write_ctx *ctx)
 {
-	struct screen		*s = ctx->s;
-	struct tty_ctx		 ttyctx;
-	struct grid_cell	 gc;
-	u_int			 xx, yy;
+	struct screen	*s = ctx->s;
+	struct tty_ctx	 ttyctx;
+	struct grid_cell gc;
+	u_int		 xx, yy;
 
 	memcpy(&gc, &grid_default_cell, sizeof gc);
 	utf8_set(&gc.data, 'E');
@@ -1546,11 +1544,11 @@ screen_write_alignmenttest(struct screen_write_ctx *ctx)
 static int
 screen_write_clear_padding(struct screen_write_ctx *ctx, u_int px)
 {
-	struct screen		*s = ctx->s;
-	struct grid		*gd = s->grid;
-	struct grid_cell	 gc, blank;
-	u_int			 xx, sx = screen_size_x(s);
-	int			 tab;
+	struct screen	*s = ctx->s;
+	struct grid	*gd = s->grid;
+	struct grid_cell gc, blank;
+	u_int		 xx, sx = screen_size_x(s);
+	int		 tab;
 
 	if (px >= sx)
 		return (0);
@@ -1594,8 +1592,8 @@ screen_write_clear_padding(struct screen_write_ctx *ctx, u_int px)
 void
 screen_write_insertcharacter(struct screen_write_ctx *ctx, u_int nx, u_int bg)
 {
-	struct screen	*s = ctx->s;
-	struct tty_ctx	 ttyctx;
+	struct screen *s = ctx->s;
+	struct tty_ctx ttyctx;
 
 	if (nx == 0)
 		nx = 1;
@@ -1636,8 +1634,8 @@ screen_write_insertcharacter(struct screen_write_ctx *ctx, u_int nx, u_int bg)
 void
 screen_write_deletecharacter(struct screen_write_ctx *ctx, u_int nx, u_int bg)
 {
-	struct screen	*s = ctx->s;
-	struct tty_ctx	 ttyctx;
+	struct screen *s = ctx->s;
+	struct tty_ctx ttyctx;
 
 	if (nx == 0)
 		nx = 1;
@@ -1678,8 +1676,8 @@ screen_write_deletecharacter(struct screen_write_ctx *ctx, u_int nx, u_int bg)
 void
 screen_write_clearcharacter(struct screen_write_ctx *ctx, u_int nx, u_int bg)
 {
-	struct screen	*s = ctx->s;
-	struct tty_ctx	 ttyctx;
+	struct screen *s = ctx->s;
+	struct tty_ctx ttyctx;
 
 	if (nx == 0)
 		nx = 1;
@@ -1720,9 +1718,9 @@ screen_write_clearcharacter(struct screen_write_ctx *ctx, u_int nx, u_int bg)
 void
 screen_write_insertline(struct screen_write_ctx *ctx, u_int ny, u_int bg)
 {
-	struct screen	*s = ctx->s;
-	struct grid	*gd = s->grid;
-	struct tty_ctx	 ttyctx;
+	struct screen *s = ctx->s;
+	struct grid   *gd = s->grid;
+	struct tty_ctx ttyctx;
 
 	if (ny == 0)
 		ny = 1;
@@ -1740,7 +1738,7 @@ screen_write_insertline(struct screen_write_ctx *ctx, u_int ny, u_int bg)
 
 #ifdef ENABLE_IMAGES
 	image_redraw_area(ctx, 0, s->cy, screen_size_x(s),
-	    s->rlower + 1 - s->cy);
+			  s->rlower + 1 - s->cy);
 #endif
 
 	grid_view_insert_lines_region(gd, s->rlower, s->cy, ny, bg);
@@ -1764,10 +1762,10 @@ screen_write_insertline(struct screen_write_ctx *ctx, u_int ny, u_int bg)
 void
 screen_write_deleteline(struct screen_write_ctx *ctx, u_int ny, u_int bg)
 {
-	struct screen	*s = ctx->s;
-	struct grid	*gd = s->grid;
-	struct tty_ctx	 ttyctx;
-	u_int		 ry;
+	struct screen *s = ctx->s;
+	struct grid   *gd = s->grid;
+	struct tty_ctx ttyctx;
+	u_int	       ry;
 
 	if (ny == 0)
 		ny = 1;
@@ -1809,12 +1807,12 @@ screen_write_deleteline(struct screen_write_ctx *ctx, u_int ny, u_int bg)
 void
 screen_write_clearline(struct screen_write_ctx *ctx, u_int bg)
 {
-	struct screen			*s = ctx->s;
-	struct grid_line		*gl;
-	u_int				 sx = screen_size_x(s);
-	struct screen_write_citem	*ci = ctx->item;
-	struct osc133_data		 od;
-	u_int				 flags;
+	struct screen		  *s = ctx->s;
+	struct grid_line	  *gl;
+	u_int			   sx = screen_size_x(s);
+	struct screen_write_citem *ci = ctx->item;
+	struct osc133_data	   od;
+	u_int			   flags;
 
 	gl = grid_get_line(s->grid, s->grid->hsize + s->cy);
 	if (gl->cellsize == 0 && COLOUR_DEFAULT(bg)) {
@@ -1854,10 +1852,10 @@ screen_write_clearline(struct screen_write_ctx *ctx, u_int bg)
 void
 screen_write_clearendofline(struct screen_write_ctx *ctx, u_int bg)
 {
-	struct screen			*s = ctx->s;
-	struct grid_line		*gl;
-	u_int				 sx = screen_size_x(s);
-	struct screen_write_citem	*ci = ctx->item;
+	struct screen		  *s = ctx->s;
+	struct grid_line	  *gl;
+	u_int			   sx = screen_size_x(s);
+	struct screen_write_citem *ci = ctx->item;
 
 	if (s->cx == 0) {
 		screen_write_clearline(ctx, bg);
@@ -1868,10 +1866,10 @@ screen_write_clearendofline(struct screen_write_ctx *ctx, u_int bg)
 	if (s->cx > sx - 1)
 		return;
 	if (s->cx >= gl->cellsize && COLOUR_DEFAULT(bg)) {
-                gl->flags &= ~GRID_LINE_WRAPPED;
+		gl->flags &= ~GRID_LINE_WRAPPED;
 #ifdef ENABLE_IMAGES
-		if (!image_grid_area_has_images(s->grid, s->cx,
-		    s->grid->hsize + s->cy, sx - s->cx, 1))
+		if (!image_grid_area_has_images(
+			s->grid, s->cx, s->grid->hsize + s->cy, sx - s->cx, 1))
 			return;
 #else
 		return;
@@ -1896,9 +1894,9 @@ screen_write_clearendofline(struct screen_write_ctx *ctx, u_int bg)
 void
 screen_write_clearstartofline(struct screen_write_ctx *ctx, u_int bg)
 {
-	struct screen			 *s = ctx->s;
-	u_int				 sx = screen_size_x(s);
-	struct screen_write_citem	*ci = ctx->item;
+	struct screen		  *s = ctx->s;
+	u_int			   sx = screen_size_x(s);
+	struct screen_write_citem *ci = ctx->item;
 
 	if (s->cx >= sx - 1) {
 		screen_write_clearline(ctx, bg);
@@ -1926,9 +1924,9 @@ screen_write_clearstartofline(struct screen_write_ctx *ctx, u_int bg)
 /* Move cursor to px,py. */
 void
 screen_write_cursormove(struct screen_write_ctx *ctx, int px, int py,
-    int origin)
+			int origin)
 {
-	struct screen	*s = ctx->s;
+	struct screen *s = ctx->s;
 
 	if (origin && py != -1 && (s->mode & MODE_ORIGIN)) {
 		if ((u_int)py > s->rlower - s->rupper)
@@ -1950,9 +1948,9 @@ screen_write_cursormove(struct screen_write_ctx *ctx, int px, int py,
 void
 screen_write_reverseindex(struct screen_write_ctx *ctx, u_int bg)
 {
-	struct screen	*s = ctx->s;
-	struct tty_ctx	 ttyctx;
-	u_int		 ry;
+	struct screen *s = ctx->s;
+	struct tty_ctx ttyctx;
+	u_int	       ry;
 
 	if (s->cy != s->rupper) {
 		if (s->cy > 0)
@@ -1984,15 +1982,15 @@ screen_write_reverseindex(struct screen_write_ctx *ctx, u_int bg)
 /* Set scroll region. */
 void
 screen_write_scrollregion(struct screen_write_ctx *ctx, u_int rupper,
-    u_int rlower)
+			  u_int rlower)
 {
-	struct screen	*s = ctx->s;
+	struct screen *s = ctx->s;
 
 	if (rupper > screen_size_y(s) - 1)
 		rupper = screen_size_y(s) - 1;
 	if (rlower > screen_size_y(s) - 1)
 		rlower = screen_size_y(s) - 1;
-	if (rupper >= rlower)	/* cannot be one line */
+	if (rupper >= rlower) /* cannot be one line */
 		return;
 
 	screen_write_collect_flush(ctx, 0, __func__);
@@ -2008,10 +2006,10 @@ screen_write_scrollregion(struct screen_write_ctx *ctx, u_int rupper,
 void
 screen_write_linefeed(struct screen_write_ctx *ctx, int wrapped, u_int bg)
 {
-	struct screen		*s = ctx->s;
-	struct grid		*gd = s->grid;
-	struct grid_line	*gl;
-	u_int			 rupper = s->rupper, rlower = s->rlower;
+	struct screen	 *s = ctx->s;
+	struct grid	 *gd = s->grid;
+	struct grid_line *gl;
+	u_int		  rupper = s->rupper, rlower = s->rlower;
 
 	gl = grid_get_line(gd, gd->hsize + s->cy);
 	if (wrapped)
@@ -2029,8 +2027,8 @@ screen_write_linefeed(struct screen_write_ctx *ctx, int wrapped, u_int bg)
 			screen_write_should_draw_lines(ctx, s->cy, 2);
 	}
 
-	log_debug("%s: at %u,%u (region %u-%u)", __func__, s->cx, s->cy,
-	    rupper, rlower);
+	log_debug("%s: at %u,%u (region %u-%u)", __func__, s->cx, s->cy, rupper,
+		  rlower);
 
 	if (s->scroll_lines != 0 && bg != s->write_bg)
 		screen_write_collect_flush(ctx, 1, __func__);
@@ -2053,9 +2051,9 @@ screen_write_linefeed(struct screen_write_ctx *ctx, int wrapped, u_int bg)
 void
 screen_write_scrollup(struct screen_write_ctx *ctx, u_int lines, u_int bg)
 {
-	struct screen	*s = ctx->s;
-	struct grid	*gd = s->grid;
-	u_int		 i;
+	struct screen *s = ctx->s;
+	struct grid   *gd = s->grid;
+	u_int	       i;
 
 	if (lines == 0)
 		lines = 1;
@@ -2079,10 +2077,10 @@ screen_write_scrollup(struct screen_write_ctx *ctx, u_int lines, u_int bg)
 void
 screen_write_scrolldown(struct screen_write_ctx *ctx, u_int lines, u_int bg)
 {
-	struct screen	*s = ctx->s;
-	struct grid	*gd = s->grid;
-	struct tty_ctx	 ttyctx;
-	u_int		 i, ry;
+	struct screen *s = ctx->s;
+	struct grid   *gd = s->grid;
+	struct tty_ctx ttyctx;
+	u_int	       i, ry;
 
 	screen_write_initctx(ctx, &ttyctx, 1, 1);
 	ttyctx.bg = bg;
@@ -2124,11 +2122,11 @@ screen_write_carriagereturn(struct screen_write_ctx *ctx)
 void
 screen_write_clearendofscreen(struct screen_write_ctx *ctx, u_int bg)
 {
-	struct screen		*s = ctx->s;
-	struct grid		*gd = s->grid;
-	struct tty_ctx		 ttyctx;
-	u_int			 sx = screen_size_x(s), sy = screen_size_y(s);
-	u_int			 y;
+	struct screen *s = ctx->s;
+	struct grid   *gd = s->grid;
+	struct tty_ctx ttyctx;
+	u_int	       sx = screen_size_x(s), sy = screen_size_y(s);
+	u_int	       y;
 
 	screen_write_initctx(ctx, &ttyctx, 1, 1);
 	ttyctx.bg = bg;
@@ -2140,9 +2138,7 @@ screen_write_clearendofscreen(struct screen_write_ctx *ctx, u_int bg)
 #endif
 
 	/* Scroll into history if it is enabled and clearing entire screen. */
-	if (s->cx == 0 &&
-	    s->cy == 0 &&
-	    (gd->flags & GRID_HISTORY) &&
+	if (s->cx == 0 && s->cy == 0 && (gd->flags & GRID_HISTORY) &&
 	    ctx->wp != NULL &&
 	    options_get_number(ctx->wp->options, "scroll-on-clear"))
 		grid_view_clear_history(gd, bg);
@@ -2166,7 +2162,8 @@ screen_write_clearendofscreen(struct screen_write_ctx *ctx, u_int bg)
 
 	/* Insert the clears. Clipping happens when flushed. */
 	if (s->cx < sx)
-		screen_write_collect_insert_clear(ctx, s->cx, s->cy, sx - s->cx, bg);
+		screen_write_collect_insert_clear(ctx, s->cx, s->cy, sx - s->cx,
+						  bg);
 	for (y = s->cy + 1; y < sy; y++)
 		screen_write_collect_insert_clear(ctx, 0, y, sx, bg);
 }
@@ -2175,10 +2172,10 @@ screen_write_clearendofscreen(struct screen_write_ctx *ctx, u_int bg)
 void
 screen_write_clearstartofscreen(struct screen_write_ctx *ctx, u_int bg)
 {
-	struct screen		*s = ctx->s;
-	struct tty_ctx		 ttyctx;
-	u_int			 sx = screen_size_x(s);
-	u_int			 y, nx;
+	struct screen *s = ctx->s;
+	struct tty_ctx ttyctx;
+	u_int	       sx = screen_size_x(s);
+	u_int	       y, nx;
 
 	screen_write_initctx(ctx, &ttyctx, 1, 1);
 	ttyctx.bg = bg;
@@ -2220,10 +2217,10 @@ screen_write_clearstartofscreen(struct screen_write_ctx *ctx, u_int bg)
 void
 screen_write_clearscreen(struct screen_write_ctx *ctx, u_int bg)
 {
-	struct screen		*s = ctx->s;
-	struct tty_ctx		 ttyctx;
-	u_int			 sx = screen_size_x(s), sy = screen_size_y(s);
-	u_int			 y;
+	struct screen *s = ctx->s;
+	struct tty_ctx ttyctx;
+	u_int	       sx = screen_size_x(s), sy = screen_size_y(s);
+	u_int	       y;
 
 	screen_write_initctx(ctx, &ttyctx, 1, 1);
 	ttyctx.bg = bg;
@@ -2233,15 +2230,14 @@ screen_write_clearscreen(struct screen_write_ctx *ctx, u_int bg)
 #endif
 
 	/* Scroll into history if it is enabled. */
-	if ((s->grid->flags & GRID_HISTORY) &&
-	    ctx->wp != NULL &&
+	if ((s->grid->flags & GRID_HISTORY) && ctx->wp != NULL &&
 	    options_get_number(ctx->wp->options, "scroll-on-clear"))
 		grid_view_clear_history(s->grid, bg);
 	else {
 #ifdef ENABLE_IMAGES
 		for (y = 0; y < sy; y++) {
-			image_grid_free_line(s->grid,
-			    &s->grid->linedata[s->grid->hsize + y]);
+			image_grid_free_line(
+			    s->grid, &s->grid->linedata[s->grid->hsize + y]);
 		}
 #endif
 		grid_view_clear(s->grid, 0, 0, sx, sy, bg);
@@ -2272,7 +2268,7 @@ screen_write_clearhistory(struct screen_write_ctx *ctx)
 void
 screen_write_fullredraw(struct screen_write_ctx *ctx)
 {
-	struct tty_ctx	 ttyctx;
+	struct tty_ctx ttyctx;
 
 	screen_write_collect_flush(ctx, 0, __func__);
 
@@ -2283,18 +2279,19 @@ screen_write_fullredraw(struct screen_write_ctx *ctx)
 
 /* Trim collected items. */
 static struct screen_write_citem *
-screen_write_collect_trim(struct screen_write_ctx *ctx,
-    struct screen_write_citem *new, u_int y)
+screen_write_collect_trim(struct screen_write_ctx   *ctx,
+			  struct screen_write_citem *new, u_int y)
 {
-	struct screen_write_cline	*cl = ctx->s->write_list[y];
-	struct screen_write_citem	*ci, *ci2, *tmp, *before = NULL;
-	u_int				 sx = new->x, ex = sx + new->used - 1;
-	u_int				 csx, cex;
-	int				 merge;
+	struct screen_write_cline *cl = ctx->s->write_list[y];
+	struct screen_write_citem *ci, *ci2, *tmp, *before = NULL;
+	u_int			   sx = new->x, ex = sx + new->used - 1;
+	u_int			   csx, cex;
+	int			   merge;
 
 	if (TAILQ_EMPTY(&cl->items))
 		return (NULL);
-	TAILQ_FOREACH_SAFE(ci, &cl->items, entry, tmp) {
+	TAILQ_FOREACH_SAFE(ci, &cl->items, entry, tmp)
+	{
 		csx = ci->x;
 		cex = ci->x + ci->used - 1;
 
@@ -2333,14 +2330,14 @@ screen_write_collect_trim(struct screen_write_ctx *ctx,
 		/* Item is entirely before. */
 		if (cex < sx) {
 			log_debug("%s: %p %u-%u before %u-%u", __func__, ci,
-			    csx, cex, sx, ex);
+				  csx, cex, sx, ex);
 			continue;
 		}
 
 		/* Item is entirely after. */
 		if (csx > ex) {
-			log_debug("%s: %p %u-%u after %u-%u", __func__, ci,
-			    csx, cex, sx, ex);
+			log_debug("%s: %p %u-%u after %u-%u", __func__, ci, csx,
+				  cex, sx, ex);
 			before = ci;
 			break;
 		}
@@ -2348,7 +2345,7 @@ screen_write_collect_trim(struct screen_write_ctx *ctx,
 		/* Item is entirely inside. */
 		if (csx >= sx && cex <= ex) {
 			log_debug("%s: %p %u-%u inside %u-%u", __func__, ci,
-			    csx, cex, sx, ex);
+				  csx, cex, sx, ex);
 			TAILQ_REMOVE(&cl->items, ci, entry);
 			screen_write_free_citem(ci);
 			if (csx == 0 && ci->wrapped)
@@ -2358,29 +2355,29 @@ screen_write_collect_trim(struct screen_write_ctx *ctx,
 
 		/* Item under the start. */
 		if (csx < sx && cex >= sx && cex <= ex) {
-			log_debug("%s: %p %u-%u start %u-%u", __func__, ci,
-			    csx, cex, sx, ex);
+			log_debug("%s: %p %u-%u start %u-%u", __func__, ci, csx,
+				  cex, sx, ex);
 			ci->used = sx - csx;
 			log_debug("%s: %p now %u-%u", __func__, ci, ci->x,
-			    ci->x + ci->used + 1);
+				  ci->x + ci->used + 1);
 			continue;
 		}
 
 		/* Item covers the end. */
 		if (cex > ex && csx >= sx && csx <= ex) {
-			log_debug("%s: %p %u-%u end %u-%u", __func__, ci,
-			    csx, cex, sx, ex);
+			log_debug("%s: %p %u-%u end %u-%u", __func__, ci, csx,
+				  cex, sx, ex);
 			ci->x = ex + 1;
 			ci->used = cex - ex;
 			log_debug("%s: %p now %u-%u", __func__, ci, ci->x,
-			    ci->x + ci->used + 1);
+				  ci->x + ci->used + 1);
 			before = ci;
 			break;
 		}
 
 		/* Item must cover both sides. */
 		log_debug("%s: %p %u-%u under %u-%u", __func__, ci, csx, cex,
-		    sx, ex);
+			  sx, ex);
 		ci2 = screen_write_get_citem();
 		ci2->type = ci->type;
 		ci2->bg = ci->bg;
@@ -2392,8 +2389,8 @@ screen_write_collect_trim(struct screen_write_ctx *ctx,
 		ci2->used = cex - ex;
 
 		log_debug("%s: %p now %u-%u (%p) and %u-%u (%p)", __func__, ci,
-		    ci->x, ci->x + ci->used - 1, ci, ci2->x,
-		    ci2->x + ci2->used - 1, ci2);
+			  ci->x, ci->x + ci->used - 1, ci, ci2->x,
+			  ci2->x + ci2->used - 1, ci2);
 		before = ci2;
 		break;
 	}
@@ -2404,8 +2401,8 @@ screen_write_collect_trim(struct screen_write_ctx *ctx,
 static void
 screen_write_collect_clear(struct screen_write_ctx *ctx, u_int y, u_int n)
 {
-	struct screen_write_cline	*cl;
-	u_int				 i;
+	struct screen_write_cline *cl;
+	u_int			   i;
 
 	for (i = y; i < y + n; i++) {
 		cl = ctx->s->write_list[i];
@@ -2417,12 +2414,10 @@ screen_write_collect_clear(struct screen_write_ctx *ctx, u_int y, u_int n)
 static int
 screen_write_can_scroll_lines(struct screen_write_ctx *ctx)
 {
-	struct window_pane	*wp = ctx->wp;
-	struct screen		*s = ctx->s;
+	struct window_pane *wp = ctx->wp;
+	struct screen	   *s = ctx->s;
 
-	if (wp == NULL ||
-	    wp->screen != s ||
-	    wp->prompt != NULL ||
+	if (wp == NULL || wp->screen != s || wp->prompt != NULL ||
 	    s->sel != NULL)
 		return (0);
 #ifdef ENABLE_IMAGES
@@ -2435,10 +2430,11 @@ screen_write_can_scroll_lines(struct screen_write_ctx *ctx)
 /* Defer DL or IL if the affected lines have no collected items. */
 static int
 screen_write_collect_scroll_lines(struct screen_write_ctx *ctx,
-    enum screen_scroll_type scroll, u_int ny, u_int bg)
+				  enum screen_scroll_type scroll, u_int ny,
+				  u_int bg)
 {
-	struct screen	*s = ctx->s;
-	u_int		 y, sx = screen_size_x(s);
+	struct screen *s = ctx->s;
+	u_int	       y, sx = screen_size_x(s);
 
 	if (~s->mode & MODE_SYNC || !screen_write_can_scroll_lines(ctx))
 		return (0);
@@ -2447,7 +2443,8 @@ screen_write_collect_scroll_lines(struct screen_write_ctx *ctx,
 	if (s->scroll_lines != 0) {
 		if (s->scroll_type != SCREEN_SCROLL_UP) {
 			screen_write_collect_redraw(ctx, 0, s->scroll_y, sx,
-			    s->write_rlower + 1 - s->scroll_y);
+						    s->write_rlower + 1 -
+							s->scroll_y);
 			s->scroll_lines = 0;
 		}
 		return (0);
@@ -2458,8 +2455,7 @@ screen_write_collect_scroll_lines(struct screen_write_ctx *ctx,
 		return (0);
 
 	/* Redraw if collected items overlap the affected lines. */
-	if (s->write_start != s->write_end &&
-	    s->write_start <= s->rlower &&
+	if (s->write_start != s->write_end && s->write_start <= s->rlower &&
 	    s->write_end > s->cy)
 		return (0);
 
@@ -2488,20 +2484,19 @@ screen_write_collect_scroll_lines(struct screen_write_ctx *ctx,
 static void
 screen_write_collect_scroll_up(struct screen_write_ctx *ctx, u_int bg)
 {
-	struct screen			*s = ctx->s;
-	struct screen_write_cline	*cl;
-	u_int				 sx = screen_size_x(s);
-	u_int				 sy = screen_size_y(s);
-	struct screen_write_citem	*ci;
+	struct screen		  *s = ctx->s;
+	struct screen_write_cline *cl;
+	u_int			   sx = screen_size_x(s);
+	u_int			   sy = screen_size_y(s);
+	struct screen_write_citem *ci;
 
 	log_debug("%s: at %u,%u (region %u-%u)", __func__, s->cx, s->cy,
-	    s->rupper, s->rlower);
+		  s->rupper, s->rlower);
 
 	if (s->scroll_lines != 0 &&
 	    (s->scroll_type != SCREEN_SCROLL_UP ||
-	    s->write_rupper != s->rupper ||
-	    s->write_rlower != s->rlower ||
-	    s->write_bg != bg)) {
+	     s->write_rupper != s->rupper || s->write_rlower != s->rlower ||
+	     s->write_bg != bg)) {
 		screen_write_collect_redraw(ctx, 0, 0, sx, sy);
 		s->scroll_lines = 0;
 	}
@@ -2517,7 +2512,7 @@ screen_write_collect_scroll_up(struct screen_write_ctx *ctx, u_int bg)
 	screen_write_collect_clear(ctx, s->rupper, 1);
 	cl = s->write_list[s->rupper];
 	memmove(&s->write_list[s->rupper], &s->write_list[s->rupper + 1],
-	    (s->rlower - s->rupper) * sizeof *s->write_list);
+		(s->rlower - s->rupper) * sizeof *s->write_list);
 	s->write_list[s->rlower] = cl;
 
 	ci = screen_write_get_citem();
@@ -2536,18 +2531,19 @@ screen_write_collect_scroll_up(struct screen_write_ctx *ctx, u_int bg)
 static int
 screen_write_collect_flush_scrolled(struct screen_write_ctx *ctx)
 {
-	struct window_pane	*wp = ctx->wp;
-	struct screen		*s = ctx->s;
-	struct tty_ctx		 ttyctx;
+	struct window_pane *wp = ctx->wp;
+	struct screen	   *s = ctx->s;
+	struct tty_ctx	    ttyctx;
 
 	screen_write_initctx(ctx, &ttyctx, 1, 1);
 	ttyctx.orupper = s->write_rupper;
 	ttyctx.orlower = s->write_rlower;
 	if (s->scroll_type != SCREEN_SCROLL_UP &&
 	    ((ttyctx.flags & TTY_CTX_PANE_OBSCURED) ||
-	    !screen_write_can_scroll_lines(ctx))) {
+	     !screen_write_can_scroll_lines(ctx))) {
 		screen_write_collect_redraw(ctx, 0, s->scroll_y,
-		    screen_size_x(s), s->write_rlower + 1 - s->scroll_y);
+					    screen_size_x(s),
+					    s->write_rlower + 1 - s->scroll_y);
 		return (1);
 	}
 	if (ttyctx.flags & TTY_CTX_PANE_OBSCURED && wp != NULL) {
@@ -2560,7 +2556,7 @@ screen_write_collect_flush_scrolled(struct screen_write_ctx *ctx)
 	}
 
 	log_debug("%s: scrolled %u (region %u-%u)", __func__, s->scroll_lines,
-	    s->write_rupper, s->write_rlower);
+		  s->write_rupper, s->write_rlower);
 
 	if (wp != NULL && wp->yoff + wp->sy > wp->window->sy)
 		ttyctx.orlower -= (wp->yoff + wp->sy - wp->window->sy);
@@ -2588,17 +2584,17 @@ screen_write_collect_flush_scrolled(struct screen_write_ctx *ctx)
 static u_int
 screen_write_collect_flush_line(struct screen_write_ctx *ctx, u_int y)
 {
-	struct window_pane		*wp = ctx->wp;
-	struct screen			*s = ctx->s;
-	struct screen_write_citem	*ci, *tmp;
-	struct screen_write_cline	*cl = s->write_list[y];
-	u_int				 last = UINT_MAX, items = 0, wsx, wsy;
-	u_int				 w_length, i;
-	int				 w_start, w_end, xoff, yoff, written;
-	int				 r_start, r_end, c_start, c_end;
-	struct tty_ctx			 ttyctx;
-	struct visible_ranges		*r;
-	struct visible_range		*ri;
+	struct window_pane	  *wp = ctx->wp;
+	struct screen		  *s = ctx->s;
+	struct screen_write_citem *ci, *tmp;
+	struct screen_write_cline *cl = s->write_list[y];
+	u_int			   last = UINT_MAX, items = 0, wsx, wsy;
+	u_int			   w_length, i;
+	int			   w_start, w_end, xoff, yoff, written;
+	int			   r_start, r_end, c_start, c_end;
+	struct tty_ctx		   ttyctx;
+	struct visible_ranges	  *r;
+	struct visible_range	  *ri;
 
 	if (TAILQ_EMPTY(&cl->items))
 		return (0);
@@ -2620,9 +2616,10 @@ screen_write_collect_flush_line(struct screen_write_ctx *ctx, u_int y)
 	}
 
 	r = window_visible_ranges(wp, 0, y + yoff, wsx, NULL);
-	TAILQ_FOREACH_SAFE(ci, &cl->items, entry, tmp) {
+	TAILQ_FOREACH_SAFE(ci, &cl->items, entry, tmp)
+	{
 		log_debug("collect list: x=%u (last %u), y=%u, used=%u", ci->x,
-		    last, y, ci->used);
+			  last, y, ci->used);
 		if (last != UINT_MAX && ci->x <= last)
 			fatalx("collect list bad order: %u <= %u", ci->x, last);
 
@@ -2695,13 +2692,13 @@ screen_write_collect_flush_line(struct screen_write_ctx *ctx, u_int y)
 /* Flush collected lines. */
 static void
 screen_write_collect_flush(struct screen_write_ctx *ctx, int scroll_only,
-    const char *from)
+			   const char *from)
 {
-	struct screen			*s = ctx->s;
-	struct window_pane		*wp = ctx->wp;
-	u_int				 y, cx, cy, end, items = 0;
+	struct screen	   *s = ctx->s;
+	struct window_pane *wp = ctx->wp;
+	u_int		    y, cx, cy, end, items = 0;
 
-	if (wp != NULL && (wp->flags & (PANE_REDRAW|PANE_DROP)))
+	if (wp != NULL && (wp->flags & (PANE_REDRAW | PANE_DROP)))
 		goto discard;
 	end = s->write_end;
 	if (end > screen_size_y(s))
@@ -2717,11 +2714,13 @@ screen_write_collect_flush(struct screen_write_ctx *ctx, int scroll_only,
 	if (scroll_only)
 		return;
 
-	cx = s->cx; cy = s->cy;
+	cx = s->cx;
+	cy = s->cy;
 	for (y = s->write_start; y < end; y++)
 		items += screen_write_collect_flush_line(ctx, y);
 	s->write_start = s->write_end = 0;
-	s->cx = cx; s->cy = cy;
+	s->cx = cx;
+	s->cy = cy;
 
 	log_debug("%s: flushed %u items (%s)", __func__, items, from);
 	return;
@@ -2735,23 +2734,21 @@ discard:
 static int
 screen_write_collect_is_full_redraw(struct screen *s, u_int y)
 {
-	struct screen_write_citem	*ci;
+	struct screen_write_citem *ci;
 
 	ci = TAILQ_FIRST(&s->write_list[y]->items);
-	return (ci != NULL &&
-	    ci->type == REDRAW &&
-	    ci->x == 0 &&
-	    ci->used == screen_size_x(s));
+	return (ci != NULL && ci->type == REDRAW && ci->x == 0 &&
+		ci->used == screen_size_x(s));
 }
 
 /* Insert an item. */
 static void
-screen_write_collect_insert(struct screen_write_ctx *ctx,
-    struct screen_write_citem *ci, u_int y)
+screen_write_collect_insert(struct screen_write_ctx   *ctx,
+			    struct screen_write_citem *ci, u_int y)
 {
-	struct screen			*s = ctx->s;
-	struct screen_write_cline	*cl = s->write_list[y];
-	struct screen_write_citem	*before;
+	struct screen		  *s = ctx->s;
+	struct screen_write_cline *cl = s->write_list[y];
+	struct screen_write_citem *before;
 
 	if (screen_write_keep_pending(ctx))
 		ci->type = REDRAW;
@@ -2768,9 +2765,9 @@ screen_write_collect_insert(struct screen_write_ctx *ctx,
 /* Insert a clear for part of a line. */
 static void
 screen_write_collect_insert_clear(struct screen_write_ctx *ctx, u_int px,
-    u_int py, u_int nx, u_int bg)
+				  u_int py, u_int nx, u_int bg)
 {
-	struct screen_write_citem	*ci = ctx->item;
+	struct screen_write_citem *ci = ctx->item;
 
 	if (screen_write_collect_is_full_redraw(ctx->s, py))
 		return;
@@ -2786,12 +2783,12 @@ screen_write_collect_insert_clear(struct screen_write_ctx *ctx, u_int px,
 /* Add redraw items. */
 static void
 screen_write_collect_redraw(struct screen_write_ctx *ctx, u_int px, u_int py,
-    u_int nx, u_int ny)
+			    u_int nx, u_int ny)
 {
-	struct screen			*s = ctx->s;
-	struct screen_write_citem	*ci;
-	u_int				 y, sx = screen_size_x(s);
-	u_int				 sy = screen_size_y(s);
+	struct screen		  *s = ctx->s;
+	struct screen_write_citem *ci;
+	u_int			   y, sx = screen_size_x(s);
+	u_int			   sy = screen_size_y(s);
 
 	if (px >= sx || py >= sy || nx == 0 || ny == 0)
 		return;
@@ -2817,9 +2814,9 @@ screen_write_collect_redraw(struct screen_write_ctx *ctx, u_int px, u_int py,
 static void
 screen_write_clear_cell(struct screen_write_ctx *ctx, u_int px, u_int py)
 {
-	struct grid		*gd = ctx->s->grid;
-	struct grid_cell	 gc;
-	int			 bg;
+	struct grid	*gd = ctx->s->grid;
+	struct grid_cell gc;
+	int		 bg;
 
 	grid_view_get_cell(gd, px, py, &gc);
 	bg = gc.bg;
@@ -2841,10 +2838,10 @@ screen_write_clear_cell(struct screen_write_ctx *ctx, u_int px, u_int py)
 static void
 screen_write_insert_clears(struct screen_write_ctx *ctx, u_int px, u_int nx)
 {
-	struct screen		*s = ctx->s;
-	struct grid_cell	 gc;
-	u_int			 xx, start = px, n;
-	int			 bg = 8;
+	struct screen	*s = ctx->s;
+	struct grid_cell gc;
+	u_int		 xx, start = px, n;
+	int		 bg = 8;
 
 	for (xx = px; xx < px + nx; xx++) {
 		grid_view_get_cell(s->grid, xx, s->cy, &gc);
@@ -2853,7 +2850,8 @@ screen_write_insert_clears(struct screen_write_ctx *ctx, u_int px, u_int nx)
 		else if (gc.bg != bg) {
 			n = xx - start;
 			log_debug("%s: from %u, size %u", __func__, start, n);
-			screen_write_collect_insert_clear(ctx, start, s->cy, n, bg);
+			screen_write_collect_insert_clear(ctx, start, s->cy, n,
+							  bg);
 			start = xx;
 			bg = gc.bg;
 		}
@@ -2866,14 +2864,14 @@ screen_write_insert_clears(struct screen_write_ctx *ctx, u_int px, u_int nx)
 void
 screen_write_collect_end(struct screen_write_ctx *ctx)
 {
-	struct screen			*s = ctx->s;
-	struct screen_write_citem	*ci = ctx->item;
-	struct screen_write_cline	*cl = s->write_list[s->cy];
-	struct grid			*gd = s->grid;
-	struct grid_cell		 gc;
-	u_int				 px, bx, ex, i;
-	u_int				 start = s->cx, end = start + ci->used;
-	int				 check, redraw, changed;
+	struct screen		  *s = ctx->s;
+	struct screen_write_citem *ci = ctx->item;
+	struct screen_write_cline *cl = s->write_list[s->cy];
+	struct grid		  *gd = s->grid;
+	struct grid_cell	   gc;
+	u_int			   px, bx, ex, i;
+	u_int			   start = s->cx, end = start + ci->used;
+	int			   check, redraw, changed;
 
 	if (ci->used == 0)
 		return;
@@ -2883,12 +2881,11 @@ screen_write_collect_end(struct screen_write_ctx *ctx)
 	if (!redraw)
 		ctx->item = screen_write_get_citem();
 
-	log_debug("%s: %u %.*s (at %u,%u)", __func__, ci->used,
-	    (int)ci->used, cl->data + ci->x, s->cx, s->cy);
+	log_debug("%s: %u %.*s (at %u,%u)", __func__, ci->used, (int)ci->used,
+		  cl->data + ci->x, s->cx, s->cy);
 
 	check = 0;
-	if (ctx->wp != NULL &&
-	    (ctx->flags & SCREEN_WRITE_INPUT) &&
+	if (ctx->wp != NULL && (ctx->flags & SCREEN_WRITE_INPUT) &&
 	    !ci->wrapped)
 		check = 1;
 	for (i = 0; i < 2; i++) {
@@ -2922,8 +2919,8 @@ screen_write_collect_end(struct screen_write_ctx *ctx)
 	image_damage_screen(ctx, s->cx, s->cy, ci->used, 1);
 #endif
 
-	changed = grid_view_set_cells(gd, &ci->x, s->cy, &ci->gc, cl->data + start,
-	    &ci->used, check);
+	changed = grid_view_set_cells(gd, &ci->x, s->cy, &ci->gc,
+				      cl->data + start, &ci->used, check);
 	if (redraw)
 		memset(ci, 0, sizeof *ci);
 	else if (changed)
@@ -2936,19 +2933,17 @@ screen_write_collect_end(struct screen_write_ctx *ctx)
 /* Collect printable ASCII that fits before the next wrap or slow cell. */
 size_t
 screen_write_collect_multiple(struct screen_write_ctx *ctx,
-    const struct grid_cell *gc, const u_char *data, size_t len)
+			      const struct grid_cell *gc, const u_char *data,
+			      size_t len)
 {
-	struct screen			*s = ctx->s;
-	struct screen_write_citem	*ci = ctx->item;
-	struct screen_write_cline	*cl = s->write_list[s->cy];
-	u_int				 sx = screen_size_x(s), available;
-	size_t				 n;
+	struct screen		  *s = ctx->s;
+	struct screen_write_citem *ci = ctx->item;
+	struct screen_write_cline *cl = s->write_list[s->cy];
+	u_int			   sx = screen_size_x(s), available;
+	size_t			   n;
 
-	if ((gc->flags & GRID_FLAG_TAB) ||
-	    (gc->attr & GRID_ATTR_CHARSET) ||
-	    (s->mode & MODE_INSERT) ||
-	    s->sel != NULL ||
-	    s->cx >= sx ||
+	if ((gc->flags & GRID_FLAG_TAB) || (gc->attr & GRID_ATTR_CHARSET) ||
+	    (s->mode & MODE_INSERT) || s->sel != NULL || s->cx >= sx ||
 	    ci->used >= sx - s->cx)
 		return (0);
 	available = sx - s->cx - ci->used;
@@ -2977,12 +2972,12 @@ screen_write_collect_multiple(struct screen_write_ctx *ctx,
 /* Write cell data, collecting if necessary. */
 void
 screen_write_collect_add(struct screen_write_ctx *ctx,
-    const struct grid_cell *gc)
+			 const struct grid_cell	 *gc)
 {
-	struct screen			*s = ctx->s;
-	struct screen_write_citem	*ci;
-	u_int				 sx = screen_size_x(s);
-	int				 collect;
+	struct screen		  *s = ctx->s;
+	struct screen_write_citem *ci;
+	u_int			   sx = screen_size_x(s);
+	int			   collect;
 
 	/*
 	 * Don't need to check that the attributes and whatnot are still the
@@ -3001,8 +2996,7 @@ screen_write_collect_add(struct screen_write_ctx *ctx,
 		collect = 0;
 	else if (gc->attr & GRID_ATTR_CHARSET)
 		collect = 0;
-	else if ((~s->mode & MODE_WRAP) &&
-	    s->cx + ctx->item->used >= sx - 1)
+	else if ((~s->mode & MODE_WRAP) && s->cx + ctx->item->used >= sx - 1)
 		collect = 0;
 	else if (s->mode & MODE_INSERT)
 		collect = 0;
@@ -3029,40 +3023,35 @@ screen_write_collect_add(struct screen_write_ctx *ctx,
 	if (ci->used == 0)
 		memcpy(&ci->gc, gc, sizeof ci->gc);
 	if (ctx->s->write_list[s->cy]->data == NULL)
-		ctx->s->write_list[s->cy]->data = xmalloc(screen_size_x(ctx->s));
+		ctx->s->write_list[s->cy]->data =
+		    xmalloc(screen_size_x(ctx->s));
 	ctx->s->write_list[s->cy]->data[s->cx + ci->used++] = gc->data.data[0];
 }
 
 /* Check for an unchanged single-column UTF-8 cell. */
 static int
 screen_write_should_skip_utf8(struct screen_write_ctx *ctx,
-    struct grid_line *gl, struct grid_cell_entry *gce,
-    const struct grid_cell *gc)
+			      struct grid_line *gl, struct grid_cell_entry *gce,
+			      const struct grid_cell *gc)
 {
-	const struct utf8_data	*ud = &gc->data;
-	struct grid_extd_entry	*gee;
-	utf8_char		 uc;
-	int			 flags = gc->flags;
+	const struct utf8_data *ud = &gc->data;
+	struct grid_extd_entry *gee;
+	utf8_char		uc;
+	int			flags = gc->flags;
 
-	if (ctx->wp == NULL ||
-	    (~ctx->flags & SCREEN_WRITE_INPUT) ||
+	if (ctx->wp == NULL || (~ctx->flags & SCREEN_WRITE_INPUT) ||
 	    ctx->s->cx >= gl->cellused ||
-	    (flags & (GRID_FLAG_TAB|GRID_FLAG_PADDING|GRID_FLAG_SELECTED)) ||
-	    ud->width != 1 ||
-	    ud->size < 2 ||
-	    ud->size > 3 ||
+	    (flags &
+	     (GRID_FLAG_TAB | GRID_FLAG_PADDING | GRID_FLAG_SELECTED)) ||
+	    ud->width != 1 || ud->size < 2 || ud->size > 3 ||
 	    gce->offset >= gl->extdsize)
 		return (0);
 	utf8_from_data(ud, &uc);
 
 	gee = &gl->extddata[gce->offset];
-	if (gee->data != uc ||
-	    gee->attr != gc->attr ||
-	    gee->flags != gc->flags ||
-	    gee->fg != gc->fg ||
-	    gee->bg != gc->bg ||
-	    gee->us != gc->us ||
-	    gee->link != gc->link)
+	if (gee->data != uc || gee->attr != gc->attr ||
+	    gee->flags != gc->flags || gee->fg != gc->fg || gee->bg != gc->bg ||
+	    gee->us != gc->us || gee->link != gc->link)
 		return (0);
 	return (1);
 }
@@ -3070,10 +3059,10 @@ screen_write_should_skip_utf8(struct screen_write_ctx *ctx,
 /* Check whether the cell already has the same contents and attributes. */
 static int
 screen_write_should_skip(struct screen_write_ctx *ctx, struct grid_line *gl,
-    const struct grid_cell *gc, int check_utf8)
+			 const struct grid_cell *gc, int check_utf8)
 {
-	struct grid_cell_entry	*gce;
-	u_int			 cx = ctx->s->cx;
+	struct grid_cell_entry *gce;
+	u_int			cx = ctx->s->cx;
 
 	if (cx >= gl->cellsize)
 		return (grid_cells_equal(gc, &grid_default_cell));
@@ -3085,12 +3074,9 @@ screen_write_should_skip(struct screen_write_ctx *ctx, struct grid_line *gl,
 		return (screen_write_should_skip_utf8(ctx, gl, gce, gc));
 	}
 
-	if (gc->flags != gce->flags ||
-	    gc->attr != gce->data.attr ||
-	    gc->fg != gce->data.fg ||
-	    gc->bg != gce->data.bg ||
-	    gc->data.width != 1 ||
-	    gc->data.size != 1 ||
+	if (gc->flags != gce->flags || gc->attr != gce->data.attr ||
+	    gc->fg != gce->data.fg || gc->bg != gce->data.bg ||
+	    gc->data.width != 1 || gc->data.size != 1 ||
 	    gce->data.data != gc->data.data[0])
 		return (0);
 	return (1);
@@ -3099,22 +3085,22 @@ screen_write_should_skip(struct screen_write_ctx *ctx, struct grid_line *gl,
 /* Write a cell, replacing any columns already written for its base. */
 static void
 screen_write_cell1(struct screen_write_ctx *ctx, const struct grid_cell *gc,
-    u_int old_width)
+		   u_int old_width)
 {
-	struct screen		*s = ctx->s;
-	struct window_pane	*wp = ctx->wp;
-	struct grid		*gd = s->grid;
-	const struct utf8_data	*ud = &gc->data;
-	struct grid_line	*gl;
-	struct grid_cell	 tmp_gc;
-	struct tty_ctx		 ttyctx;
-	u_int			 sx = screen_size_x(s), sy = screen_size_y(s);
-	u_int			 width = ud->width, cx, xx, not_wrap, i, n, vis;
-	u_int			 ins_width = width;
-	int			 selected, skip = 1, redraw = 0, wrapped = 0;
-	int			 yoff = 0, xoff = 0;
-	struct visible_ranges	*r;
-	struct visible_range	*ri;
+	struct screen	       *s = ctx->s;
+	struct window_pane     *wp = ctx->wp;
+	struct grid	       *gd = s->grid;
+	const struct utf8_data *ud = &gc->data;
+	struct grid_line       *gl;
+	struct grid_cell	tmp_gc;
+	struct tty_ctx		ttyctx;
+	u_int			sx = screen_size_x(s), sy = screen_size_y(s);
+	u_int			width = ud->width, cx, xx, not_wrap, i, n, vis;
+	u_int			ins_width = width;
+	int			selected, skip = 1, redraw = 0, wrapped = 0;
+	int			yoff = 0, xoff = 0;
+	struct visible_ranges  *r;
+	struct visible_range   *ri;
 
 	/* If this character is wider than the screen, ignore it. */
 	if (width > sx)
@@ -3124,9 +3110,7 @@ screen_write_cell1(struct screen_write_ctx *ctx, const struct grid_cell *gc,
 	screen_write_collect_flush(ctx, 1, __func__);
 
 	/* If this character doesn't fit, ignore it. */
-	if ((~s->mode & MODE_WRAP) &&
-	    width > 1 &&
-	    s->cx != sx &&
+	if ((~s->mode & MODE_WRAP) && width > 1 && s->cx != sx &&
 	    s->cx > sx - width)
 		return;
 
@@ -3154,7 +3138,7 @@ screen_write_cell1(struct screen_write_ctx *ctx, const struct grid_cell *gc,
 		if (screen_write_clear_padding(ctx, sx - ins_width))
 			redraw = 1;
 		grid_view_insert_cells(s->grid, s->cx + width - ins_width,
-		    s->cy, ins_width, 8);
+				       s->cy, ins_width, 8);
 		skip = 0;
 	}
 	cx = s->cx;
@@ -3311,18 +3295,18 @@ screen_write_cell(struct screen_write_ctx *ctx, const struct grid_cell *gc)
 static int
 screen_write_combine(struct screen_write_ctx *ctx, const struct grid_cell *gc)
 {
-	struct screen		*s = ctx->s;
-	struct window_pane	*wp = ctx->wp;
-	struct grid		*gd = s->grid;
-	const struct utf8_data	*ud = &gc->data;
-	struct options		*oo = global_options;
-	u_int			 i, n, cx = s->cx, cy = s->cy, vis, width;
-	u_int			 sx = screen_size_x(s);
-	struct grid_cell	 last, tmp_gc;
-	struct tty_ctx		 ttyctx;
-	int			 force_wide = 0, zero_width = 0;
-	int			 xoff = 0, yoff = 0;
-	struct visible_ranges	*r;
+	struct screen	       *s = ctx->s;
+	struct window_pane     *wp = ctx->wp;
+	struct grid	       *gd = s->grid;
+	const struct utf8_data *ud = &gc->data;
+	struct options	       *oo = global_options;
+	u_int			i, n, cx = s->cx, cy = s->cy, vis, width;
+	u_int			sx = screen_size_x(s);
+	struct grid_cell	last, tmp_gc;
+	struct tty_ctx		ttyctx;
+	int			force_wide = 0, zero_width = 0;
+	int			xoff = 0, yoff = 0;
+	struct visible_ranges  *r;
 
 	/* Ignore U+3164 HANGUL_FILLER entirely. */
 	if (utf8_is_hangul_filler(ud))
@@ -3346,7 +3330,7 @@ screen_write_combine(struct screen_write_ctx *ctx, const struct grid_cell *gc)
 	if (ud->size < 2 || cx == 0)
 		return (zero_width);
 	log_debug("%s: character %.*s at %u,%u (width %u)", __func__,
-	    (int)ud->size, ud->data, cx, cy, ud->width);
+		  (int)ud->size, ud->data, cx, cy, ud->width);
 
 	/* Find the cell to combine with. */
 	n = 1;
@@ -3392,8 +3376,8 @@ screen_write_combine(struct screen_write_ctx *ctx, const struct grid_cell *gc)
 	screen_write_collect_flush(ctx, 0, __func__);
 
 	log_debug("%s: %.*s -> %.*s at %u,%u (offset %u, width %u)", __func__,
-	    (int)ud->size, ud->data, (int)last.data.size, last.data.data,
-	    cx - n, cy, n, last.data.width);
+		  (int)ud->size, ud->data, (int)last.data.size, last.data.data,
+		  cx - n, cy, n, last.data.width);
 
 	/* Append the data. */
 	memcpy(last.data.data + last.data.size, ud->data, ud->size);
@@ -3461,9 +3445,9 @@ screen_write_combine(struct screen_write_ctx *ctx, const struct grid_cell *gc)
 /* Set external clipboard. */
 void
 screen_write_setselection(struct screen_write_ctx *ctx, const char *clip,
-    u_char *str, u_int len)
+			  u_char *str, u_int len)
 {
-	struct tty_ctx	ttyctx;
+	struct tty_ctx ttyctx;
 
 	screen_write_initctx(ctx, &ttyctx, 0, 0);
 	ttyctx.sel.clip = clip;
@@ -3476,9 +3460,9 @@ screen_write_setselection(struct screen_write_ctx *ctx, const char *clip,
 /* Write unmodified string. */
 void
 screen_write_rawstring(struct screen_write_ctx *ctx, u_char *str, u_int len,
-    int allow_invisible_panes)
+		       int allow_invisible_panes)
 {
-	struct tty_ctx	ttyctx;
+	struct tty_ctx ttyctx;
 
 	screen_write_flush(ctx);
 	screen_write_initctx(ctx, &ttyctx, 0, 0);
@@ -3493,11 +3477,11 @@ screen_write_rawstring(struct screen_write_ctx *ctx, u_char *str, u_int len,
 /* Turn alternate screen on. */
 void
 screen_write_alternateon(struct screen_write_ctx *ctx, struct grid_cell *gc,
-    int cursor)
+			 int cursor)
 {
-	struct tty_ctx			 ttyctx;
-	struct window_pane		*wp = ctx->wp;
-	int				 pending;
+	struct tty_ctx	    ttyctx;
+	struct window_pane *wp = ctx->wp;
+	int		    pending;
 
 	if (wp != NULL && !options_get_number(wp->options, "alternate-screen"))
 		return;
@@ -3531,10 +3515,10 @@ screen_write_alternateon(struct screen_write_ctx *ctx, struct grid_cell *gc,
 /* Turn alternate screen off. */
 void
 screen_write_alternateoff(struct screen_write_ctx *ctx, struct grid_cell *gc,
-    int cursor)
+			  int cursor)
 {
-	struct tty_ctx		 ttyctx;
-	struct window_pane	*wp = ctx->wp;
+	struct tty_ctx	    ttyctx;
+	struct window_pane *wp = ctx->wp;
 
 	if (wp != NULL && !options_get_number(wp->options, "alternate-screen"))
 		return;

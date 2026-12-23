@@ -63,7 +63,7 @@ compare() {
 		echo "generated $1"
 	else
 		wait_until scene_matches "$1" ||
-		    fail "scene $1 differs from $RESULTS/$1.result"
+			fail "scene $1 differs from $RESULTS/$1.result"
 	fi
 }
 
@@ -93,10 +93,10 @@ setup() {
 
 menu() {
 	$TMUX2 display-menu -T "Menu" -C 1 "$@" \
-	    "Alpha item" a "" \
-	    "Beta item" b "" \
-	    "" "" "" \
-	    "Gamma item" g "" || exit 1
+		"Alpha item" a "" \
+		"Beta item" b "" \
+		"" "" "" \
+		"Gamma item" g "" || exit 1
 }
 
 # Basic menu over a single pane.
@@ -113,11 +113,11 @@ compare menu-over-split
 # Menu with no border lines.
 setup 40 14
 $TMUX2 display-menu -T "This title must not reserve width" -C 1 \
-    -b none -x6 -y8 \
-    "Alpha item" a "" \
-    "Beta item" b "" \
-    "" "" "" \
-    "Gamma item" g "" || exit 1
+	-b none -x6 -y8 \
+	"Alpha item" a "" \
+	"Beta item" b "" \
+	"" "" "" \
+	"Gamma item" g "" || exit 1
 compare menu-noborder
 
 # Menu border style follows the explicitly targeted window, not the current
@@ -126,10 +126,10 @@ setup 40 14
 $TMUX2 set menu-border-lines none || exit 1
 $TMUX2 neww || exit 1
 $TMUX2 display-menu -t%0 -T "Menu" -C 1 \
-    "Alpha item" a "" \
-    "Beta item" b "" \
-    "" "" "" \
-    "Gamma item" g "" || exit 1
+	"Alpha item" a "" \
+	"Beta item" b "" \
+	"" "" "" \
+	"Gamma item" g "" || exit 1
 $TMUX2 selectw -t%0 || exit 1
 compare menu-target-window-noborder
 
@@ -150,8 +150,8 @@ compare menu-restyled
 # Menu wider than the window: it should be accepted and clipped by the scene.
 setup 12 6
 $TMUX2 display-menu -T "Menu" -C 0 -x0 -y5 \
-    "This item is much wider than the window" t "" \
-    "Second item is also too wide" s "" || exit 1
+	"This item is much wider than the window" t "" \
+	"Second item is also too wide" s "" || exit 1
 compare menu-clipped
 
 exit 0

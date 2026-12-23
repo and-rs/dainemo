@@ -59,41 +59,24 @@
 struct event_base *libevent;
 
 /* Commands (first word of a statement, incl. aliases) screened out. */
-static const char	*session_cmds_fuzzer_exec_commands[] = {
-	"run",
-	"run-shell",
-	"if",
-	"if-shell",
-	"pipe-pane",
-	"source",
-	"source-file",
-	"load-buffer",
-	"loadb",
-	"save-buffer",
-	"saveb",
-	"lock",
-	"lock-server",
-	"lock-client",
-	"lock-command",
-	NULL
-};
+static const char *session_cmds_fuzzer_exec_commands[] = {
+    "run",	   "run-shell",	  "if",		  "if-shell",
+    "pipe-pane",   "source",	  "source-file",  "load-buffer",
+    "loadb",	   "save-buffer", "saveb",	  "lock",
+    "lock-server", "lock-client", "lock-command", NULL};
 
 /* Format escapes that run commands; screened anywhere in the input. */
-static const char	*session_cmds_fuzzer_exec_formats[] = {
-	"#{sh:",
-	"#(",
-	NULL
-};
+static const char *session_cmds_fuzzer_exec_formats[] = {"#{sh:", "#(", NULL};
 
 static int
 session_cmds_fuzzer_word_excluded(const char *word, size_t len)
 {
-	u_int	i;
+	u_int i;
 
 	for (i = 0; session_cmds_fuzzer_exec_commands[i] != NULL; i++) {
 		if (strlen(session_cmds_fuzzer_exec_commands[i]) == len &&
-		    strncmp(word, session_cmds_fuzzer_exec_commands[i],
-		    len) == 0)
+		    strncmp(word, session_cmds_fuzzer_exec_commands[i], len) ==
+			0)
 			return (1);
 	}
 	return (0);
@@ -102,9 +85,9 @@ session_cmds_fuzzer_word_excluded(const char *word, size_t len)
 static int
 session_cmds_fuzzer_excluded_input(const char *cmd)
 {
-	char	copy[FUZZER_MAXLEN + 1];
-	char	*p, *end;
-	u_int	i;
+	char  copy[FUZZER_MAXLEN + 1];
+	char *p, *end;
+	u_int i;
 
 	for (i = 0; session_cmds_fuzzer_exec_formats[i] != NULL; i++) {
 		if (strstr(cmd, session_cmds_fuzzer_exec_formats[i]) != NULL)
@@ -120,7 +103,7 @@ session_cmds_fuzzer_excluded_input(const char *cmd)
 			break;
 		end = p;
 		while (*end != '\0' && *end != ' ' && *end != '\t' &&
-		    *end != ';')
+		       *end != ';')
 			end++;
 		if (session_cmds_fuzzer_word_excluded(p, end - p))
 			return (1);
@@ -132,7 +115,7 @@ session_cmds_fuzzer_excluded_input(const char *cmd)
 static struct window_pane *
 session_cmds_fuzzer_pane(struct window *w)
 {
-	struct window_pane	*wp;
+	struct window_pane *wp;
 
 	wp = window_add_pane(w, NULL, 0, 0);
 	wp->ictx = input_init(wp, NULL);
@@ -149,16 +132,16 @@ session_cmds_fuzzer_pane(struct window *w)
 int
 LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 {
-	struct session		*s1, *s2, *s, *snext;
-	struct window		*w[3];
-	struct window_pane	*host, *wp1, *wp2;
-	u_int			 host_id, wp1_id, wp2_id;
-	struct winlink		*wl;
-	struct paste_buffer	*pb;
-	struct cmd_find_state	 fs;
-	struct cmdq_state	*state;
-	struct cmd_parse_input	 pi;
-	char			*cmd, *cause = NULL;
+	struct session	      *s1, *s2, *s, *snext;
+	struct window	      *w[3];
+	struct window_pane    *host, *wp1, *wp2;
+	u_int		       host_id, wp1_id, wp2_id;
+	struct winlink	      *wl;
+	struct paste_buffer   *pb;
+	struct cmd_find_state  fs;
+	struct cmdq_state     *state;
+	struct cmd_parse_input pi;
+	char		      *cmd, *cause = NULL;
 
 	if (size == 0 || size > FUZZER_MAXLEN)
 		return (0);
@@ -173,9 +156,9 @@ LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 
 	/* Two sessions with three single-pane windows of real state. */
 	s1 = session_create("base0", "base0", "/tmp", environ_create(),
-	    options_create(global_s_options), NULL);
+			    options_create(global_s_options), NULL);
 	s2 = session_create("base1", "base1", "/tmp", environ_create(),
-	    options_create(global_s_options), NULL);
+			    options_create(global_s_options), NULL);
 	if (s1 == NULL || s2 == NULL)
 		errx(1, "session_create failed");
 
@@ -279,7 +262,7 @@ LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 int
 LLVMFuzzerInitialize(__unused int *argc, __unused char ***argv)
 {
-	const struct options_table_entry	*oe;
+	const struct options_table_entry *oe;
 
 	global_environ = environ_create();
 	global_options = options_create(NULL);
@@ -298,7 +281,7 @@ LLVMFuzzerInitialize(__unused int *argc, __unused char ***argv)
 
 	/* Spawned panes must exit immediately (see the header comment). */
 	options_set_string(global_s_options, "default-shell", 0, "%s",
-	    "/bin/false");
+			   "/bin/false");
 	/* Production invariant: a server always has a proc (server.c does
 	 * server_proc = proc_start("server")). Jobs and timers deref it. */
 	server_proc = proc_start("session-cmds-fuzzer");

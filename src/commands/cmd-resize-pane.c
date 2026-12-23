@@ -28,46 +28,45 @@
  * Increase or decrease pane size.
  */
 
-static enum cmd_retval	cmd_resize_pane_exec(struct cmd *, struct cmdq_item *);
+static enum cmd_retval cmd_resize_pane_exec(struct cmd *, struct cmdq_item *);
 
-static enum cmd_retval	cmd_resize_pane_mouse_update(struct cmd *,
-			    struct cmdq_item *);
-static void		cmd_resize_pane_mouse_resize_move_floating(
-			    struct client *, struct mouse_event *);
-static void		cmd_resize_pane_mouse_resize_tiled(struct client *,
-			    struct mouse_event *);
+static enum cmd_retval cmd_resize_pane_mouse_update(struct cmd *,
+						    struct cmdq_item *);
+static void cmd_resize_pane_mouse_resize_move_floating(struct client *,
+						       struct mouse_event *);
+static void cmd_resize_pane_mouse_resize_tiled(struct client *,
+					       struct mouse_event *);
 
 const struct cmd_entry cmd_resize_pane_entry = {
-	.name = "resize-pane",
-	.description = "Resize or zoom a pane.",
-	.alias = "resizep",
+    .name = "resize-pane",
+    .description = "Resize or zoom a pane.",
+    .alias = "resizep",
 
-	.args = { "D::L::MR::Tt:U::x:y:Z", 0, 1, NULL },
-	.usage = "[-MTZ] [-D lines] [-L columns] [-R columns] [-U lines] "
-		 "[-x width] [-y height] " CMD_TARGET_PANE_USAGE,
+    .args = {"D::L::MR::Tt:U::x:y:Z", 0, 1, NULL},
+    .usage = "[-MTZ] [-D lines] [-L columns] [-R columns] [-U lines] "
+	     "[-x width] [-y height] " CMD_TARGET_PANE_USAGE,
 
-	.target = { 't', CMD_FIND_PANE, 0 },
+    .target = {'t', CMD_FIND_PANE, 0},
 
-	.flags = CMD_AFTERHOOK,
-	.exec = cmd_resize_pane_exec
-};
+    .flags = CMD_AFTERHOOK,
+    .exec = cmd_resize_pane_exec};
 
 static enum cmd_retval
 cmd_resize_pane_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		*args = cmd_get_args(self);
-	struct cmd_find_state	*target = cmdq_get_target(item);
-	struct window_pane	*wp = target->wp;
-	struct winlink		*wl = target->wl;
-	struct window		*w = wl->window;
-	struct layout_cell	*lc = wp->layout_cell;
-	enum layout_type	 type;
-	const char		*errstr, *argval;
-	const char		 flags[4] = { 'U', 'D', 'L', 'R' };
-	char			*cause = NULL, flag;
-	int			 adjust, x, y, status = PANE_STATUS_OFF, opposite = 0;
-	long unsigned		 i;
-	struct grid		*gd = wp->base.grid;
+	struct args	      *args = cmd_get_args(self);
+	struct cmd_find_state *target = cmdq_get_target(item);
+	struct window_pane    *wp = target->wp;
+	struct winlink	      *wl = target->wl;
+	struct window	      *w = wl->window;
+	struct layout_cell    *lc = wp->layout_cell;
+	enum layout_type       type;
+	const char	      *errstr, *argval;
+	const char	       flags[4] = {'U', 'D', 'L', 'R'};
+	char		      *cause = NULL, flag;
+	int	      adjust, x, y, status = PANE_STATUS_OFF, opposite = 0;
+	long unsigned i;
+	struct grid  *gd = wp->base.grid;
 
 	if (args_has(args, 'T')) {
 		if (!TAILQ_EMPTY(&wp->modes))
@@ -105,7 +104,7 @@ cmd_resize_pane_exec(struct cmd *self, struct cmdq_item *item)
 		}
 		if (window_pane_is_floating(wp)) {
 			if (layout_resize_floating_pane_to(wp, LAYOUT_LEFTRIGHT,
-			    x, &cause) != 0) {
+							   x, &cause) != 0) {
 				cmdq_error(item, "size %s", cause);
 				free(cause);
 				return (CMD_RETURN_ERROR);
@@ -135,7 +134,7 @@ cmd_resize_pane_exec(struct cmd *self, struct cmdq_item *item)
 		}
 		if (window_pane_is_floating(wp)) {
 			if (layout_resize_floating_pane_to(wp, LAYOUT_TOPBOTTOM,
-			    y, &cause) != 0) {
+							   y, &cause) != 0) {
 				cmdq_error(item, "size %s", cause);
 				free(cause);
 				return (CMD_RETURN_ERROR);
@@ -170,8 +169,8 @@ cmd_resize_pane_exec(struct cmd *self, struct cmdq_item *item)
 		if (window_pane_is_floating(wp)) {
 			opposite = (flag == 'L' || flag == 'U');
 
-			if (layout_resize_floating_pane(wp, type, adjust,
-			    opposite, &cause) != 0) {
+			if (layout_resize_floating_pane(
+				wp, type, adjust, opposite, &cause) != 0) {
 				cmdq_error(item, "adjustment %s", cause);
 				free(cause);
 				return (CMD_RETURN_ERROR);
@@ -195,13 +194,13 @@ cmd_resize_pane_exec(struct cmd *self, struct cmdq_item *item)
 static enum cmd_retval
 cmd_resize_pane_mouse_update(__unused struct cmd *self, struct cmdq_item *item)
 {
-	struct cmd_find_state	*target = cmdq_get_target(item);
-	struct key_event	*event = cmdq_get_event(item);
-	struct window_pane	*wp = target->wp;
-	struct winlink		*wl = target->wl;
-	struct window		*w = wl->window;
-	struct client		*c = cmdq_get_client(item);
-	struct session		*s = target->s;
+	struct cmd_find_state *target = cmdq_get_target(item);
+	struct key_event      *event = cmdq_get_event(item);
+	struct window_pane    *wp = target->wp;
+	struct winlink	      *wl = target->wl;
+	struct window	      *w = wl->window;
+	struct client	      *c = cmdq_get_client(item);
+	struct session	      *s = target->s;
 
 	if (!event->m.valid)
 		return (CMD_RETURN_NORMAL);
@@ -229,17 +228,17 @@ cmd_resize_pane_mouse_update(__unused struct cmd *self, struct cmdq_item *item)
  * first two and last two cells act as corners.
  */
 static void
-cmd_resize_pane_mouse_resize_move_floating(struct client *c,
-    struct mouse_event *m)
+cmd_resize_pane_mouse_resize_move_floating(struct client      *c,
+					   struct mouse_event *m)
 {
-	struct winlink		*wl;
-	struct window		*w;
-	struct window_pane	*wp;
-	struct layout_cell	*lc;
-	int			 y, ly, x, lx, sx, sy, new_sx, new_sy;
-	u_int			 ox, oy, width, height;
-	int			 left, right, top, bottom, resizes = 0;
-	int			 new_xoff, new_yoff, old_xoff, old_yoff;
+	struct winlink	   *wl;
+	struct window	   *w;
+	struct window_pane *wp;
+	struct layout_cell *lc;
+	int		    y, ly, x, lx, sx, sy, new_sx, new_sy;
+	u_int		    ox, oy, width, height;
+	int		    left, right, top, bottom, resizes = 0;
+	int		    new_xoff, new_yoff, old_xoff, old_yoff;
 
 	wp = cmd_mouse_pane(m, NULL, &wl);
 	if (wp == NULL) {
@@ -260,7 +259,7 @@ cmd_resize_pane_mouse_resize_move_floating(struct client *c,
 	    w->sb_pos == PANE_SCROLLBARS_LEFT) {
 		left -= wp->scrollbar_style.width + wp->scrollbar_style.pad;
 	} else if (window_pane_scrollbar_reserve(wp) &&
-	    w->sb_pos == PANE_SCROLLBARS_RIGHT) {
+		   w->sb_pos == PANE_SCROLLBARS_RIGHT) {
 		right += wp->scrollbar_style.width + wp->scrollbar_style.pad;
 	}
 
@@ -381,15 +380,15 @@ cmd_resize_pane_mouse_resize_move_floating(struct client *c,
 static void
 cmd_resize_pane_mouse_resize_tiled(struct client *c, struct mouse_event *m)
 {
-	struct winlink		*wl;
-	struct window		*w;
-	u_int			 y, ly, x, lx;
-	static const int	 offsets[][2] = {
-	    { 0, 0 }, { 0, 1 }, { 1, 0 }, { 0, -1 }, { -1, 0 },
+	struct winlink	*wl;
+	struct window	*w;
+	u_int		 y, ly, x, lx;
+	static const int offsets[][2] = {
+	    {0, 0}, {0, 1}, {1, 0}, {0, -1}, {-1, 0},
 	};
-	struct layout_cell	*cells[nitems(offsets)], *lc;
-	u_int			 ncells = 0, i, j, resizes = 0;
-	enum layout_type	 type;
+	struct layout_cell *cells[nitems(offsets)], *lc;
+	u_int		    ncells = 0, i, j, resizes = 0;
+	enum layout_type    type;
 
 	wl = cmd_mouse_window(m, NULL);
 	if (wl == NULL) {
@@ -398,7 +397,8 @@ cmd_resize_pane_mouse_resize_tiled(struct client *c, struct mouse_event *m)
 	}
 	w = wl->window;
 
-	y = m->y + m->oy; x = m->x + m->ox;
+	y = m->y + m->oy;
+	x = m->x + m->ox;
 	if (m->statusat == 0 && y >= m->statuslines)
 		y -= m->statuslines;
 	else if (m->statusat > 0 && y >= (u_int)m->statusat)
@@ -407,7 +407,8 @@ cmd_resize_pane_mouse_resize_tiled(struct client *c, struct mouse_event *m)
 		x -= m->sidewidth;
 	else if (m->sideat > 0 && x >= (u_int)m->sideat)
 		x = m->sideat - 1;
-	ly = m->ly + m->oy; lx = m->lx + m->ox;
+	ly = m->ly + m->oy;
+	lx = m->lx + m->ox;
 	if (m->statusat == 0 && ly >= m->statuslines)
 		ly -= m->statuslines;
 	else if (m->statusat > 0 && ly >= (u_int)m->statusat)
@@ -419,7 +420,7 @@ cmd_resize_pane_mouse_resize_tiled(struct client *c, struct mouse_event *m)
 
 	for (i = 0; i < nitems(cells); i++) {
 		lc = layout_search_by_border(w->layout_root, lx + offsets[i][0],
-		    ly + offsets[i][1]);
+					     ly + offsets[i][1]);
 		if (lc == NULL)
 			continue;
 

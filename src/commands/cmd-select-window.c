@@ -26,75 +26,70 @@
  * Select window by index.
  */
 
-static enum cmd_retval	cmd_select_window_exec(struct cmd *,
-			    struct cmdq_item *);
+static enum cmd_retval cmd_select_window_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_select_window_entry = {
-	.name = "select-window",
-	.description = "Select a window.",
-	.alias = "selectw",
+    .name = "select-window",
+    .description = "Select a window.",
+    .alias = "selectw",
 
-	.args = { "lnpTt:", 0, 0, NULL },
-	.usage = "[-lnpT] " CMD_TARGET_WINDOW_USAGE,
+    .args = {"lnpTt:", 0, 0, NULL},
+    .usage = "[-lnpT] " CMD_TARGET_WINDOW_USAGE,
 
-	.target = { 't', CMD_FIND_WINDOW, 0 },
+    .target = {'t', CMD_FIND_WINDOW, 0},
 
-	.flags = 0,
-	.exec = cmd_select_window_exec
-};
+    .flags = 0,
+    .exec = cmd_select_window_exec};
 
 const struct cmd_entry cmd_next_window_entry = {
-	.name = "next-window",
-	.description = "Select the next window.",
-	.alias = "next",
+    .name = "next-window",
+    .description = "Select the next window.",
+    .alias = "next",
 
-	.args = { "at:", 0, 0, NULL },
-	.usage = "[-a] " CMD_TARGET_SESSION_USAGE,
+    .args = {"at:", 0, 0, NULL},
+    .usage = "[-a] " CMD_TARGET_SESSION_USAGE,
 
-	.target = { 't', CMD_FIND_SESSION, 0 },
+    .target = {'t', CMD_FIND_SESSION, 0},
 
-	.flags = 0,
-	.exec = cmd_select_window_exec
-};
+    .flags = 0,
+    .exec = cmd_select_window_exec};
 
 const struct cmd_entry cmd_previous_window_entry = {
-	.name = "previous-window",
-	.description = "Select the previous window.",
-	.alias = "prev",
+    .name = "previous-window",
+    .description = "Select the previous window.",
+    .alias = "prev",
 
-	.args = { "at:", 0, 0, NULL },
-	.usage = "[-a] " CMD_TARGET_SESSION_USAGE,
+    .args = {"at:", 0, 0, NULL},
+    .usage = "[-a] " CMD_TARGET_SESSION_USAGE,
 
-	.target = { 't', CMD_FIND_SESSION, 0 },
+    .target = {'t', CMD_FIND_SESSION, 0},
 
-	.flags = 0,
-	.exec = cmd_select_window_exec
-};
+    .flags = 0,
+    .exec = cmd_select_window_exec};
 
 const struct cmd_entry cmd_last_window_entry = {
-	.name = "last-window",
-	.description = "Select the previously active window.",
-	.alias = "last",
+    .name = "last-window",
+    .description = "Select the previously active window.",
+    .alias = "last",
 
-	.args = { "t:", 0, 0, NULL },
-	.usage = CMD_TARGET_SESSION_USAGE,
+    .args = {"t:", 0, 0, NULL},
+    .usage = CMD_TARGET_SESSION_USAGE,
 
-	.target = { 't', CMD_FIND_SESSION, 0 },
+    .target = {'t', CMD_FIND_SESSION, 0},
 
-	.flags = 0,
-	.exec = cmd_select_window_exec
-};
+    .flags = 0,
+    .exec = cmd_select_window_exec};
 
 static enum cmd_retval
 cmd_select_window_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		*args = cmd_get_args(self);
-	struct client		*c = cmdq_get_client(item);
-	struct cmd_find_state	*current = cmdq_get_current(item);
-	struct cmd_find_state	*target = cmdq_get_target(item);
-	struct winlink		*wl = target->wl;
-	struct session		*s = target->s;
-	int			 next, previous, last, activity;
+	struct args	      *args = cmd_get_args(self);
+	struct client	      *c = cmdq_get_client(item);
+	struct cmd_find_state *current = cmdq_get_current(item);
+	struct cmd_find_state *target = cmdq_get_target(item);
+	struct winlink	      *wl = target->wl;
+	struct session	      *s = target->s;
+	int		       next, previous, last, activity;
 
 	next = (cmd_get_entry(self) == &cmd_next_window_entry);
 	if (args_has(args, 'n'))

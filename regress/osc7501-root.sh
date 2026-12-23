@@ -7,8 +7,7 @@ FORMAT='#{pane_program_state}|#{pane_program_name}|#{pane_program_message}'
 REPLY=$(mktemp)
 trap 'rm -f "$TMP" "$EXP" "$REPLY"; stop_server $TMUX || exit 1' 0 1 15
 
-check_status()
-{
+check_status() {
 	actual=$($TMUX display-message -p -t "$1" "$FORMAT") || exit 1
 	if [ "$actual" != "$2" ]; then
 		echo "FAIL: $1: expected <$2>, got <$actual>"
@@ -16,20 +15,17 @@ check_status()
 	fi
 }
 
-report()
-{
+report() {
 	start_pane report 80 5 "\033]7501;$1\007"
 	check_status report: "$2"
 }
 
-reject()
-{
+reject() {
 	start_pane reject 80 5 "\033]7501;state=idle:app=before:msg=b2s=\007\033]7501;$1\007"
 	check_status reject: 'idle|before|ok'
 }
 
-query()
-{
+query() {
 	start_cmd query 80 5 "stty raw -echo min 0 time 10; printf '\033]7501;?\007\033]7501;?\033\\\\'; printf '\033[5n'; dd bs=1 count=24 2>/dev/null >'$REPLY'; printf '\033]2;query-done\007'; $INPUT_HOLD"
 	wait_for_output query-done $TMUX display-message -p -t query: '#{pane_title}' || exit 1
 	printf '\033]7501;?\033\\\033]7501;?\033\\\033[0n' >"$EXP"
@@ -44,8 +40,7 @@ query()
 	check_status query-abort: 'done||'
 }
 
-framing()
-{
+framing() {
 	for end in '\007' '\033\\'; do
 		start_pane terminated 80 5 "\033]7501;state=working$end"
 		check_status terminated: 'working||'
@@ -55,9 +50,9 @@ framing()
 	# OSC handlers run on leaving OSC, including ESC and cancellation.
 	# The shared parser also accepts leading zeroes and discards C0 bytes.
 	for sequence in '\033]7501;state=done\030' '\033]7501;state=done\032' \
-	    '\033]7501;state=done\033x' '\033]7501;state=done\033\000\\' \
-	    '\033]07501;state=done\007' '\033]75\00001;state=done\007' \
-	    '\033\000]7501;state=done\007'; do
+		'\033]7501;state=done\033x' '\033]7501;state=done\033\000\\' \
+		'\033]07501;state=done\007' '\033]75\00001;state=done\007' \
+		'\033\000]7501;state=done\007'; do
 		start_pane parsed 80 5 "\033]7501;state=idle\007$sequence"
 		check_status parsed: 'done||'
 	done
@@ -73,16 +68,14 @@ framing()
 	wait_for_output 'done||' $TMUX display-message -p -t fragmented: "$FORMAT" || exit 1
 }
 
-selection()
-{
+selection() {
 	for id in 'id=child' 'id=' 'id=/invalid' ' id = child ' 'id' 'id=bad\000id'; do
 		reject "state=done:$id"
 		reject "state=clear:$id"
 	done
 }
 
-replacement()
-{
+replacement() {
 	for state in idle working done blocked error; do
 		report "state=$state:app=clnkr:msg=aGVsbG8=" "$state|clnkr|hello"
 	done
@@ -94,8 +87,7 @@ replacement()
 	check_status clear: '||'
 }
 
-validation()
-{
+validation() {
 	report ' state = working : app = clnkr : bad : =empty : x=y : state=blocked : kind=question ' 'blocked|clnkr|'
 	report 'state=done:app=some/name:msg=aGVsbG8' 'done|some/name|hello'
 	report 'state=done:app=cln\000kr:state=wo\011rking:msg=aGVsbG8=' 'working|clnkr|hello'
@@ -104,9 +96,9 @@ validation()
 	report 'state=done:msg=Cgk=' 'done||\n\t'
 	report 'state=done:app=#(name):msg=Iyhtc2cp' 'done|_(name)|_(msg)'
 	for body in 'state=working:msg=_' 'state=working:msg=A' 'state=working:msg=TQ=' \
-	    'state=working:msg=AA==' 'state=working:msg=YQBi' 'state=working:msg=fw==' \
-	    'state=working:msg=wK8=' 'state=working:msg=7aCA' 'state=working:msg=4pg=' \
-	    'state=working:msg=AA==:msg=b2s='; do reject "$body"; done
+		'state=working:msg=AA==' 'state=working:msg=YQBi' 'state=working:msg=fw==' \
+		'state=working:msg=wK8=' 'state=working:msg=7aCA' 'state=working:msg=4pg=' \
+		'state=working:msg=AA==:msg=b2s='; do reject "$body"; done
 	report 'state=working:abcdefghijklmnopq=x' 'working||'
 	app=$(printf '%032d' 0)
 	report "state=done:app=$app" "done|$app|"
@@ -120,18 +112,16 @@ validation()
 	reject "state=working:msg=$(printf '%02733d' 0):msg=b2s="
 }
 
-formats()
-{
+formats() {
 	start_pane empty 80 5 ''
 	check_status empty: '||'
 	report 'state=done:msg=4piDICJcIiAje3BhbmVfaWR9' 'done||☃ "\\" #{pane_id}'
 }
 
-lifecycle()
-{
+lifecycle() {
 	for state in idle working done blocked error; do
 		case $state in
-		done|error) expected="$state|clnkr|hello" ;;
+		done | error) expected="$state|clnkr|hello" ;;
 		*) expected='||' ;;
 		esac
 		start_pane prompt 80 5 "\033]7501;state=$state:app=clnkr:msg=aGVsbG8=\007\033]133;A\007\033]133;A\007"
@@ -145,8 +135,7 @@ lifecycle()
 	done
 }
 
-preservation()
-{
+preservation() {
 	for sequence in '\033[?1049h\033[?1049l' '\033[!p' '\033]133;N\007'; do
 		start_pane preserve 80 5 "\033]7501;state=working:app=clnkr:msg=aGVsbG8=\007$sequence"
 		check_status preserve: 'working|clnkr|hello'
@@ -164,7 +153,7 @@ preservation()
 		$TMUX respawn-pane -k -t dead: "printf '\033]7501;state=$state:app=clnkr:msg=aGVsbG8=\007'" || exit 1
 		wait_for_output 1 $TMUX display-message -p -t dead: '#{pane_dead}' || exit 1
 		case $state in
-		done|error) expected="$state|clnkr|hello" ;;
+		done | error) expected="$state|clnkr|hello" ;;
 		*) expected='||' ;;
 		esac
 		check_status dead: "$expected"
@@ -173,8 +162,7 @@ preservation()
 	$TMUX set-hook -gu pane-died || exit 1
 }
 
-independence()
-{
+independence() {
 	start_pane separate 80 5 '\033]7501;state=blocked:app=clnkr\007\033]9;4;1;42\007'
 	check_status separate: 'blocked|clnkr|'
 	wait_for_output 'normal|42' $TMUX display-message -p -t separate: '#{pane_pb_state}|#{pane_pb_progress}' || exit 1
@@ -186,16 +174,15 @@ independence()
 	check_status separate:.0 'done||'
 }
 
-kind()
-{
+kind() {
 	KIND='#{pane_program_state}|#{pane_program_kind}'
 	for kind in permission question auth approval; do
 		start_pane kind 80 5 "\033]7501;state=blocked:kind=$kind:app=clnkr\007"
 		wait_for_output "blocked|$kind" $TMUX display-message -p -t kind: "$KIND" || exit 1
 	done
 	for body in 'state=blocked:kind=123456789012345678901234567890123' 'state=blocked:kind=' \
-	    'state=blocked:kind=question:kind=' 'state=working:kind=question' \
-	    'state=done:kind=permission'; do
+		'state=blocked:kind=question:kind=' 'state=working:kind=question' \
+		'state=done:kind=permission'; do
 		start_pane kind 80 5 "\033]7501;$body\007"
 		state=${body#state=}
 		state=${state%%:*}
@@ -203,8 +190,8 @@ kind()
 	done
 	start_pane kind 80 5 '\033]7501;state=blocked:kind=#(ask)#[reverse]:app=app#1:msg=I1tyZWRd\007'
 	wait_for_output '_(ask)#[reverse]|_(ask)##[reverse]|app##1|##[red]' \
-	    $TMUX display-message -p -t kind: \
-	    '#{pane_program_kind}|#{q/e:pane_program_kind}|#{q/e:pane_program_name}|#{q/e:pane_program_message}' || exit 1
+		$TMUX display-message -p -t kind: \
+		'#{pane_program_kind}|#{q/e:pane_program_kind}|#{q/e:pane_program_name}|#{q/e:pane_program_message}' || exit 1
 	start_pane kind 80 5 '\033]7501;state=blocked:kind=question:kind=auth\007'
 	wait_for_output 'blocked|auth' $TMUX display-message -p -t kind: "$KIND" || exit 1
 	start_pane kind 80 5 '\033]7501;state=blocked:kind=permission\007\033]7501;state=working\007'
@@ -221,8 +208,10 @@ kind()
 
 case ${1-all} in
 all) groups='query framing selection replacement validation formats lifecycle preservation independence kind' ;;
-query|framing|selection|replacement|validation|formats|lifecycle|preservation|independence|kind) groups=$1 ;;
-*) echo "unknown group: $1" >&2; exit 1 ;;
+query | framing | selection | replacement | validation | formats | lifecycle | preservation | independence | kind) groups=$1 ;;
+*)
+	echo "unknown group: $1" >&2; exit 1
+	;;
 esac
 for group in $groups; do
 	$group || exit 1

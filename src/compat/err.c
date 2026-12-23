@@ -27,8 +27,8 @@
 void
 err(int eval, const char *fmt, ...)
 {
-	va_list	 ap;
-	int	 saved_errno = errno;
+	va_list ap;
+	int	saved_errno = errno;
 
 	fprintf(stderr, "%s: ", getprogname());
 
@@ -46,7 +46,7 @@ err(int eval, const char *fmt, ...)
 void
 errx(int eval, const char *fmt, ...)
 {
-	va_list	 ap;
+	va_list ap;
 
 	fprintf(stderr, "%s: ", getprogname());
 
@@ -62,8 +62,8 @@ errx(int eval, const char *fmt, ...)
 void
 warn(const char *fmt, ...)
 {
-	va_list	 ap;
-	int	 saved_errno = errno;
+	va_list ap;
+	int	saved_errno = errno;
 
 	fprintf(stderr, "%s: ", getprogname());
 
@@ -80,7 +80,7 @@ warn(const char *fmt, ...)
 void
 warnx(const char *fmt, ...)
 {
-	va_list	 ap;
+	va_list ap;
 
 	fprintf(stderr, "%s: ", getprogname());
 

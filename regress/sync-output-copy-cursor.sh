@@ -22,22 +22,19 @@ CLIENT_BYTES=$DIR/client-bytes
 CONTROL=$DIR/control
 EMITTER=$DIR/emitter.pl
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	stop_server $OUTER || exit 1
 	stop_server $INNER || exit 1
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
 
-wait_for_cursor_position()
-{
+wait_for_cursor_position() {
 	position=$(printf '\033[%d;%dH' "$2" "$1")
 	wait_until grep -Fq "$position" "$CLIENT_BYTES" ||
 		fail "copy-mode cursor position did not reach client"
@@ -69,13 +66,13 @@ for (1 .. 200) {
 PERL
 
 $INNER new-session -d -s inner -x 80 -y 24 \
-    "CONTROL='$CONTROL' perl '$EMITTER'" || exit 1
+	"CONTROL='$CONTROL' perl '$EMITTER'" || exit 1
 $INNER set-option -g status off || exit 1
 $INNER set-option -g window-size manual || exit 1
 $INNER set-option -as terminal-features '*:sync' || exit 1
 
 $OUTER new-session -d -s outer -x 80 -y 24 \
-    "$TEST_TMUX -Li$$ -f/dev/null attach-session -t inner" || exit 1
+	"$TEST_TMUX -Li$$ -f/dev/null attach-session -t inner" || exit 1
 $OUTER set-option -g status off || exit 1
 $OUTER set-option -g window-size manual || exit 1
 wait_for_text sync $INNER list-clients -F '#{client_termfeatures}' ||
@@ -86,7 +83,7 @@ wait_until test -e "$DIR/ready" ||
 
 $INNER copy-mode -t inner:0.0 || exit 1
 before=$($INNER display-message -p -t inner:0.0 '#{copy_cursor_x}') ||
-    exit 1
+	exit 1
 [ "$before" -gt 0 ] || fail "copy-mode cursor started at left edge"
 
 : >"$CONTROL"
@@ -98,13 +95,13 @@ $OUTER pipe-pane -O -t outer:0.0 "cat >'$CLIENT_BYTES'" || exit 1
 sleep 0.1
 $INNER send-keys -t inner:0.0 -X cursor-left || exit 1
 after=$($INNER display-message -p -t inner:0.0 '#{copy_cursor_x}') ||
-    exit 1
+	exit 1
 after_y=$($INNER display-message -p -t inner:0.0 '#{copy_cursor_y}') ||
-    exit 1
+	exit 1
 [ "$after" -eq $((before - 1)) ] ||
-    fail "copy-mode cursor did not move logically: $before to $after"
+	fail "copy-mode cursor did not move logically: $before to $after"
 [ "$($INNER display-message -p '#{synchronized_output_flag}')" = 1 ] ||
-    fail "application synchronized output ended unexpectedly"
+	fail "application synchronized output ended unexpectedly"
 
 wait_for_cursor_position $((after + 1)) $((after_y + 1))
 $OUTER pipe-pane -t outer:0.0 || exit 1

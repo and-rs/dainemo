@@ -40,7 +40,7 @@ grid_view_get_cell(struct grid *gd, u_int px, u_int py, struct grid_cell *gc)
 /* Set cell. */
 void
 grid_view_set_cell(struct grid *gd, u_int px, u_int py,
-    const struct grid_cell *gc)
+		   const struct grid_cell *gc)
 {
 	grid_set_cell(gd, grid_view_x(gd, px), grid_view_y(gd, py), gc);
 }
@@ -55,7 +55,8 @@ grid_view_set_padding(struct grid *gd, u_int px, u_int py, int bg)
 /* Set cells. */
 int
 grid_view_set_cells(struct grid *gd, u_int *px, u_int py,
-    const struct grid_cell *gc, const char *s, u_int *nx, int check)
+		    const struct grid_cell *gc, const char *s, u_int *nx,
+		    int check)
 {
 	return (grid_set_cells(gd, px, grid_view_y(gd, py), gc, s, nx, check));
 }
@@ -64,8 +65,8 @@ grid_view_set_cells(struct grid *gd, u_int *px, u_int py,
 void
 grid_view_clear_history(struct grid *gd, u_int bg)
 {
-	struct grid_line	*gl;
-	u_int			 yy, last;
+	struct grid_line *gl;
+	u_int		  yy, last;
 
 	/* Find the last used line. */
 	last = 0;
@@ -96,7 +97,7 @@ grid_view_clear_history(struct grid *gd, u_int bg)
 /* Clear area. */
 void
 grid_view_clear(struct grid *gd, u_int px, u_int py, u_int nx, u_int ny,
-    u_int bg)
+		u_int bg)
 {
 	px = grid_view_x(gd, px);
 	py = grid_view_y(gd, py);
@@ -117,12 +118,12 @@ grid_view_discard_line(struct grid *gd, u_int py, u_int bg)
 /* Scroll region up. */
 void
 grid_view_scroll_region_up(struct grid *gd, u_int rupper, u_int rlower,
-    u_int bg)
+			   u_int bg)
 {
 #ifdef ENABLE_IMAGES
-	struct image_saved	*saved;
+	struct image_saved *saved;
 #endif
-	u_int			 n = rlower - rupper;
+	u_int n = rlower - rupper;
 
 	if (gd->flags & GRID_HISTORY) {
 		grid_collect_history(gd, 0);
@@ -132,7 +133,8 @@ grid_view_scroll_region_up(struct grid *gd, u_int rupper, u_int rlower,
 			rupper = grid_view_y(gd, rupper);
 			rlower = grid_view_y(gd, rlower);
 #ifdef ENABLE_IMAGES
-			saved = image_grid_save_lines(gd, rupper, rupper + 1, n, 1);
+			saved =
+			    image_grid_save_lines(gd, rupper, rupper + 1, n, 1);
 #endif
 			grid_scroll_history_region(gd, rupper, rlower, bg);
 #ifdef ENABLE_IMAGES
@@ -158,12 +160,12 @@ grid_view_scroll_region_up(struct grid *gd, u_int rupper, u_int rlower,
 /* Scroll region down. */
 void
 grid_view_scroll_region_down(struct grid *gd, u_int rupper, u_int rlower,
-    u_int bg)
+			     u_int bg)
 {
 #ifdef ENABLE_IMAGES
-	struct image_saved	*saved;
+	struct image_saved *saved;
 #endif
-	u_int			 n = rlower - rupper;
+	u_int n = rlower - rupper;
 
 	rupper = grid_view_y(gd, rupper);
 	if (n == 0) {
@@ -184,9 +186,9 @@ void
 grid_view_insert_lines(struct grid *gd, u_int py, u_int ny, u_int bg)
 {
 #ifdef ENABLE_IMAGES
-	struct image_saved	*saved;
+	struct image_saved *saved;
 #endif
-	u_int			 sy;
+	u_int sy;
 
 	py = grid_view_y(gd, py);
 
@@ -203,13 +205,13 @@ grid_view_insert_lines(struct grid *gd, u_int py, u_int ny, u_int bg)
 
 /* Insert lines in region. */
 void
-grid_view_insert_lines_region(struct grid *gd, u_int rlower, u_int py,
-    u_int ny, u_int bg)
+grid_view_insert_lines_region(struct grid *gd, u_int rlower, u_int py, u_int ny,
+			      u_int bg)
 {
 #ifdef ENABLE_IMAGES
-	struct image_saved	*saved;
+	struct image_saved *saved;
 #endif
-	u_int			 ny2;
+	u_int ny2;
 
 	rlower = grid_view_y(gd, rlower);
 
@@ -231,9 +233,9 @@ void
 grid_view_delete_lines(struct grid *gd, u_int py, u_int ny, u_int bg)
 {
 #ifdef ENABLE_IMAGES
-	struct image_saved	*saved;
+	struct image_saved *saved;
 #endif
-	u_int			 sy;
+	u_int sy;
 
 	py = grid_view_y(gd, py);
 
@@ -251,13 +253,13 @@ grid_view_delete_lines(struct grid *gd, u_int py, u_int ny, u_int bg)
 
 /* Delete lines inside scroll region. */
 void
-grid_view_delete_lines_region(struct grid *gd, u_int rlower, u_int py,
-    u_int ny, u_int bg)
+grid_view_delete_lines_region(struct grid *gd, u_int rlower, u_int py, u_int ny,
+			      u_int bg)
 {
 #ifdef ENABLE_IMAGES
-	struct image_saved	*saved;
+	struct image_saved *saved;
 #endif
-	u_int			 ny2;
+	u_int ny2;
 
 	rlower = grid_view_y(gd, rlower);
 
@@ -278,7 +280,7 @@ grid_view_delete_lines_region(struct grid *gd, u_int rlower, u_int py,
 void
 grid_view_insert_cells(struct grid *gd, u_int px, u_int py, u_int nx, u_int bg)
 {
-	u_int	sx;
+	u_int sx;
 
 	px = grid_view_x(gd, px);
 	py = grid_view_y(gd, py);
@@ -293,7 +295,7 @@ grid_view_insert_cells(struct grid *gd, u_int px, u_int py, u_int nx, u_int bg)
 void
 grid_view_delete_cells(struct grid *gd, u_int px, u_int py, u_int nx, u_int bg)
 {
-	u_int	sx;
+	u_int sx;
 
 	px = grid_view_x(gd, px);
 	py = grid_view_y(gd, py);

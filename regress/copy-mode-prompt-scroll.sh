@@ -11,21 +11,19 @@ export TERM LC_ALL
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 $TMUX kill-server 2>/dev/null
 
-cleanup()
-{
+cleanup() {
 	$TMUX kill-server 2>/dev/null
 }
 trap cleanup 0
 trap 'exit 1' 1 2 3 15
 
-check()
-{
+check() {
 	format=$1
 	expected=$2
 	actual=$($TMUX display-message -p "$format") || exit 1
 	if [ "$actual" != "$expected" ]; then
 		printf 'format: %s\nexpected: %s\nactual: %s\n' \
-		    "$format" "$expected" "$actual"
+			"$format" "$expected" "$actual"
 		exit 1
 	fi
 }

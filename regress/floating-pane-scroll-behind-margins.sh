@@ -25,15 +25,13 @@ FILLER=$DIR/filler.pl
 TRIGGER=$DIR/trigger
 CAPTURE=$DIR/capture
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	[ -s "$CAPTURE" ] && cat "$CAPTURE" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$OUTER kill-server 2>/dev/null
 	$INNER kill-server 2>/dev/null
 	rm -rf "$DIR"
@@ -84,25 +82,25 @@ for margins in off on; do
 	$INNER set -g pane-scrollbars on || exit 1
 	if [ "$margins" = on ]; then
 		$INNER set -as terminal-features ',screen-256color:margins' ||
-		    exit 1
+			exit 1
 	fi
 
 	# The small pane is created first so the large one is above it.
 	SMALL=$($INNER new-pane -d -PF '#{pane_id}' -x 30 -y 10 -X 40 -Y 6 \
-	    "TRIGGER='$TRIGGER' perl '$EMITTER'") || fail "new-pane failed"
+		"TRIGGER='$TRIGGER' perl '$EMITTER'") || fail "new-pane failed"
 	$INNER new-pane -d -x 50 -y 20 -X 2 -Y 2 "perl '$FILLER'" ||
-	    fail "new-pane failed"
+		fail "new-pane failed"
 
 	$OUTER new-session -d -s outer -x 80 -y 24 'sleep 100' || exit 1
 	$OUTER set -g status off || exit 1
 	$OUTER set -g window-size manual || exit 1
 	$OUTER set -g default-terminal screen-256color || exit 1
 	$OUTER respawn-pane -k -t outer:0.0 \
-	    "$TEST_TMUX -L$INNER_NAME -f/dev/null attach -t inner" ||
-	    exit 1
+		"$TEST_TMUX -L$INNER_NAME -f/dev/null attach -t inner" ||
+		exit 1
 
 	wait_until capture_has_text row18 "$CAPTURE" \
-	    $OUTER capture-pane -p -t outer:0.0 ||
+		$OUTER capture-pane -p -t outer:0.0 ||
 		fail "outer client did not show row18"
 	sleep 0.5
 	$OUTER capture-pane -p -t outer:0.0 >"$DIR/before"

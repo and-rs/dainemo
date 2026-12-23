@@ -21,7 +21,7 @@ EOF
 
 $TMUX -f$TMP start
 echo $($TMUX lsw -F'#{window_index}') >$TMP
-(echo "100 200"|cmp -s - $TMP) || exit 1
+(echo "100 200" | cmp -s - $TMP) || exit 1
 $TMUX kill-server 2>/dev/null
 
 exit 0

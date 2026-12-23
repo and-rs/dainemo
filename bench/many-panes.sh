@@ -10,11 +10,11 @@ bench_recordings 20 vim-60x60 >"$DIR/input-vim"
 bench_recordings 20 emacs-60x60 >"$DIR/input-emacs"
 bench_recordings 20 top-60x60 >"$DIR/input-top"
 dainemo new-session -d -P -F '#{pane_id} 0' -s bench -x 243 -y 243 \
-    /bin/sh "$BENCH_DIR/pane.inc" "$TEST_TMUX" "$SOCKET" 0 "$DIR" 1 >"$DIR/panes"
+	/bin/sh "$BENCH_DIR/pane.inc" "$TEST_TMUX" "$SOCKET" 0 "$DIR" 1 >"$DIR/panes"
 pane=1
 while [ "$pane" -lt 16 ]; do
 	dainemo split-window -d -P -F "#{pane_id} $pane" -t bench:0 \
-	    /bin/sh "$BENCH_DIR/pane.inc" "$TEST_TMUX" "$SOCKET" "$pane" "$DIR" 1 >>"$DIR/panes"
+		/bin/sh "$BENCH_DIR/pane.inc" "$TEST_TMUX" "$SOCKET" "$pane" "$DIR" 1 >>"$DIR/panes"
 	dainemo select-layout -t bench:0 tiled
 	pane=$((pane + 1))
 done

@@ -28,16 +28,16 @@
 
 #include "tmux.h"
 
-static void	server_destroy_session_group(struct session *);
-static void	server_fire_pane_exit(const char *, struct window_pane *);
+static void server_destroy_session_group(struct session *);
+static void server_fire_pane_exit(const char *, struct window_pane *);
 
 static void
 server_fire_pane_exit(const char *name, struct window_pane *wp)
 {
-	struct event_payload	*ep;
-	struct cmd_find_state	 fs;
-	int			 status = wp->status;
-	const char		*signame;
+	struct event_payload *ep;
+	struct cmd_find_state fs;
+	int		      status = wp->status;
+	const char	     *signame;
 
 	if (WIFSIGNALED(status))
 		signame = sig2name(WTERMSIG(status));
@@ -70,9 +70,10 @@ server_status_client(struct client *c)
 void
 server_redraw_session(struct session *s)
 {
-	struct client	*c;
+	struct client *c;
 
-	TAILQ_FOREACH(c, &clients, entry) {
+	TAILQ_FOREACH(c, &clients, entry)
+	{
 		if (c->session == s)
 			server_redraw_client(c);
 	}
@@ -81,22 +82,23 @@ server_redraw_session(struct session *s)
 void
 server_redraw_session_group(struct session *s)
 {
-	struct session_group	*sg;
+	struct session_group *sg;
 
 	if ((sg = session_group_contains(s)) == NULL)
 		server_redraw_session(s);
 	else {
 		TAILQ_FOREACH(s, &sg->sessions, gentry)
-			server_redraw_session(s);
+		server_redraw_session(s);
 	}
 }
 
 void
 server_status_session(struct session *s)
 {
-	struct client	*c;
+	struct client *c;
 
-	TAILQ_FOREACH(c, &clients, entry) {
+	TAILQ_FOREACH(c, &clients, entry)
+	{
 		if (c->session == s)
 			server_status_client(c);
 	}
@@ -105,24 +107,24 @@ server_status_session(struct session *s)
 void
 server_status_session_group(struct session *s)
 {
-	struct session_group	*sg;
+	struct session_group *sg;
 
 	if ((sg = session_group_contains(s)) == NULL)
 		server_status_session(s);
 	else {
 		TAILQ_FOREACH(s, &sg->sessions, gentry)
-			server_status_session(s);
+		server_status_session(s);
 	}
 }
 
 void
 server_redraw_window(struct window *w)
 {
-	struct client	*c;
+	struct client *c;
 
-	TAILQ_FOREACH(c, &clients, entry) {
-		if (c->session != NULL &&
-		    c->session->curw != NULL &&
+	TAILQ_FOREACH(c, &clients, entry)
+	{
+		if (c->session != NULL && c->session->curw != NULL &&
 		    c->session->curw->window == w)
 			server_redraw_client(c);
 	}
@@ -131,11 +133,11 @@ server_redraw_window(struct window *w)
 void
 server_redraw_window_menu(struct window *w)
 {
-	struct client	*c;
+	struct client *c;
 
-	TAILQ_FOREACH(c, &clients, entry) {
-		if (c->session != NULL &&
-		    c->session->curw != NULL &&
+	TAILQ_FOREACH(c, &clients, entry)
+	{
+		if (c->session != NULL && c->session->curw != NULL &&
 		    c->session->curw->window == w)
 			c->flags |= CLIENT_REDRAWMENU;
 	}
@@ -144,11 +146,11 @@ server_redraw_window_menu(struct window *w)
 void
 server_redraw_window_borders(struct window *w)
 {
-	struct client	*c;
+	struct client *c;
 
-	TAILQ_FOREACH(c, &clients, entry) {
-		if (c->session != NULL &&
-		    c->session->curw != NULL &&
+	TAILQ_FOREACH(c, &clients, entry)
+	{
+		if (c->session != NULL && c->session->curw != NULL &&
 		    c->session->curw->window == w)
 			c->flags |= CLIENT_REDRAWBORDERS;
 	}
@@ -157,7 +159,7 @@ server_redraw_window_borders(struct window *w)
 void
 server_status_window(struct window *w)
 {
-	struct session	*s;
+	struct session *s;
 
 	/*
 	 * This is slightly different. We want to redraw the status line of any
@@ -165,7 +167,8 @@ server_status_window(struct window *w)
 	 * current window.
 	 */
 
-	RB_FOREACH(s, sessions, &sessions) {
+	RB_FOREACH(s, sessions, &sessions)
+	{
 		if (session_has(s, w))
 			server_status_session(s);
 	}
@@ -174,9 +177,10 @@ server_status_window(struct window *w)
 void
 server_lock(void)
 {
-	struct client	*c;
+	struct client *c;
 
-	TAILQ_FOREACH(c, &clients, entry) {
+	TAILQ_FOREACH(c, &clients, entry)
+	{
 		if (c->session != NULL)
 			server_lock_client(c);
 	}
@@ -185,9 +189,10 @@ server_lock(void)
 void
 server_lock_session(struct session *s)
 {
-	struct client	*c;
+	struct client *c;
 
-	TAILQ_FOREACH(c, &clients, entry) {
+	TAILQ_FOREACH(c, &clients, entry)
+	{
 		if (c->session == s)
 			server_lock_client(c);
 	}
@@ -196,7 +201,7 @@ server_lock_session(struct session *s)
 void
 server_lock_client(struct client *c)
 {
-	const char	*cmd;
+	const char *cmd;
 
 	if (c->flags & CLIENT_CONTROL)
 		return;
@@ -220,7 +225,7 @@ server_lock_client(struct client *c)
 void
 server_kill_pane(struct window_pane *wp)
 {
-	struct window	*w = wp->window;
+	struct window *w = wp->window;
 
 	if (window_count_panes(w, 1) == 1) {
 		server_kill_window(w, 1);
@@ -238,13 +243,14 @@ server_kill_pane(struct window_pane *wp)
 void
 server_kill_window(struct window *w, int renumber)
 {
-	struct session	*s;
-	struct winlink	*wl;
+	struct session *s;
+	struct winlink *wl;
 
 	window_add_ref(w, __func__);
 
 restart:
-	RB_FOREACH(s, sessions, &sessions) {
+	RB_FOREACH(s, sessions, &sessions)
+	{
 		if (!session_has(s, w))
 			continue;
 
@@ -267,12 +273,12 @@ restart:
 void
 server_renumber_session(struct session *s)
 {
-	struct session_group	*sg;
+	struct session_group *sg;
 
 	if (options_get_number(s->options, "renumber-windows")) {
 		if ((sg = session_group_contains(s)) != NULL) {
 			TAILQ_FOREACH(s, &sg->sessions, gentry)
-			    session_renumber_windows(s);
+			session_renumber_windows(s);
 		} else
 			session_renumber_windows(s);
 	}
@@ -281,19 +287,19 @@ server_renumber_session(struct session *s)
 void
 server_renumber_all(void)
 {
-	struct session	*s;
+	struct session *s;
 
 	RB_FOREACH(s, sessions, &sessions)
-		server_renumber_session(s);
+	server_renumber_session(s);
 }
 
 int
 server_link_window(struct session *src, struct winlink *srcwl,
-    struct session *dst, int dstidx, int killflag, int selectflag,
-    char **cause)
+		   struct session *dst, int dstidx, int killflag,
+		   int selectflag, char **cause)
 {
-	struct winlink		*dstwl;
-	struct session_group	*srcsg, *dstsg;
+	struct winlink	     *dstwl;
+	struct session_group *srcsg, *dstsg;
 
 	srcsg = session_group_contains(src);
 	dstsg = session_group_contains(dst);
@@ -355,14 +361,14 @@ server_unlink_window(struct session *s, struct winlink *wl)
 void
 server_destroy_pane(struct window_pane *wp, int notify)
 {
-	struct window		*w = wp->window;
-	struct screen_write_ctx	 ctx;
-	struct grid_cell	 gc;
-	int			 remain_on_exit;
-	const char		*s;
-	char			*expanded;
-	u_int			 sx = screen_size_x(&wp->base);
-	u_int			 sy = screen_size_y(&wp->base);
+	struct window	       *w = wp->window;
+	struct screen_write_ctx ctx;
+	struct grid_cell	gc;
+	int			remain_on_exit;
+	const char	       *s;
+	char		       *expanded;
+	u_int			sx = screen_size_x(&wp->base);
+	u_int			sy = screen_size_y(&wp->base);
 
 	screen_write_flush_batch(wp);
 
@@ -447,14 +453,15 @@ server_destroy_pane(struct window_pane *wp, int notify)
 static void
 server_destroy_session_group(struct session *s)
 {
-	struct session_group	*sg;
-	struct session		*s1;
+	struct session_group *sg;
+	struct session	     *s1;
 
 	if ((sg = session_group_contains(s)) == NULL) {
 		server_destroy_session(s);
 		session_destroy(s, 1, __func__);
 	} else {
-		TAILQ_FOREACH_SAFE(s, &sg->sessions, gentry, s1) {
+		TAILQ_FOREACH_SAFE(s, &sg->sessions, gentry, s1)
+		{
 			server_destroy_session(s);
 			session_destroy(s, 1, __func__);
 		}
@@ -463,11 +470,12 @@ server_destroy_session_group(struct session *s)
 
 static struct session *
 server_find_session(struct session *s,
-    int (*f)(struct session *, struct session *))
+		    int (*f)(struct session *, struct session *))
 {
 	struct session *s_loop, *s_out = NULL;
 
-	RB_FOREACH(s_loop, sessions, &sessions) {
+	RB_FOREACH(s_loop, sessions, &sessions)
+	{
 		if (s_loop != s && f(s_loop, s_out))
 			s_out = s_loop;
 	}
@@ -493,10 +501,10 @@ server_newer_detached_session(struct session *s_loop, struct session *s_out)
 void
 server_destroy_session(struct session *s)
 {
-	struct client	*c;
-	struct session	*s_new = NULL, *cs_new = NULL, *use_s;
-	struct sort_criteria	 sort_crit = { .order = SORT_NAME };
-	int		 detach_on_destroy;
+	struct client	    *c;
+	struct session	    *s_new = NULL, *cs_new = NULL, *use_s;
+	struct sort_criteria sort_crit = {.order = SORT_NAME};
+	int		     detach_on_destroy;
 
 	detach_on_destroy = options_get_number(s->options, "detach-on-destroy");
 	if (detach_on_destroy == 0)
@@ -514,11 +522,11 @@ server_destroy_session(struct session *s)
 	 * If no suitable new session was found above, then look for any
 	 * session as an alternative in case a client needs it.
 	 */
-	if (s_new == NULL &&
-	    (detach_on_destroy == 1 || detach_on_destroy == 2))
+	if (s_new == NULL && (detach_on_destroy == 1 || detach_on_destroy == 2))
 		cs_new = server_find_session(s, server_newer_session);
 
-	TAILQ_FOREACH(c, &clients, entry) {
+	TAILQ_FOREACH(c, &clients, entry)
+	{
 		if (c->session != s)
 			continue;
 		use_s = s_new;
@@ -537,14 +545,15 @@ server_destroy_session(struct session *s)
 void
 server_check_unattached(void)
 {
-	struct session		*s, *s1;
-	struct session_group	*sg;
+	struct session	     *s, *s1;
+	struct session_group *sg;
 
 	/*
 	 * If any sessions are no longer attached and have destroy-unattached
 	 * set, collect them.
 	 */
-	RB_FOREACH_SAFE(s, sessions, &sessions, s1) {
+	RB_FOREACH_SAFE(s, sessions, &sessions, s1)
+	{
 		if (s->attached != 0)
 			continue;
 		switch (options_get_number(s->options, "destroy-unattached")) {

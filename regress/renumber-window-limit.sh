@@ -22,10 +22,10 @@ $TMUX -f$CONF new -d -s a
 $TMUX neww -d -t a
 $TMUX neww -d -t a
 echo $($TMUX lsw -t a -F'#{window_index}') >$TMP
-(echo "10 11 12"|cmp -s - $TMP) || exit 1
+(echo "10 11 12" | cmp -s - $TMP) || exit 1
 $TMUX killw -t a:11
 echo $($TMUX lsw -t a -F'#{window_index}') >$TMP
-(echo "10 11"|cmp -s - $TMP) || exit 1
+(echo "10 11" | cmp -s - $TMP) || exit 1
 $TMUX kill-server 2>/dev/null
 
 # Use a different socket because the previous server may still be exiting.
@@ -41,12 +41,12 @@ $TMUX neww -d -t a
 $TMUX neww -d -t a
 $TMUX neww -d -t a
 echo $($TMUX lsw -t a -F'#{window_index}') >$TMP
-(echo "0 1 2147483646 2147483647"|cmp -s - $TMP) || exit 1
+(echo "0 1 2147483646 2147483647" | cmp -s - $TMP) || exit 1
 
 # Three windows do not fit from 2147483646, so the indexes stay as they are.
 $TMUX killw -t a:2147483647
 echo $($TMUX lsw -t a -F'#{window_index}') >$TMP
-(echo "0 1 2147483646"|cmp -s - $TMP) || exit 1
+(echo "0 1 2147483646" | cmp -s - $TMP) || exit 1
 $TMUX kill-server 2>/dev/null
 
 exit 0

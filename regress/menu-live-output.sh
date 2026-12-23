@@ -35,7 +35,7 @@ check_update() {
 	printf '%b' "$2" >&3
 	printf '\033[1;1H\033[2K%s' "$1" >&3
 	wait_until capture_has_text "$1" "$TMP/actual" $TMUX capturep -p ||
-	    fail "$1: pane stopped updating"
+		fail "$1: pane stopped updating"
 	grep -q "^$1" "$TMP/actual" || fail "$1: pane stopped updating"
 	$TMUX capturep -pe >"$TMP/actual" || exit 1
 	$TMUX2 refresh-client || exit 1
@@ -49,7 +49,7 @@ check_update() {
 
 menu() {
 	$TMUX2 display-menu -b simple -T live -C 0 "$@" \
-	    alpha a "" beta b "" || exit 1
+		alpha a "" beta b "" || exit 1
 	wait_for_text alpha $TMUX capturep -p || fail "menu did not appear"
 }
 
@@ -110,7 +110,7 @@ $TMUX2 resizew -y14 || exit 1
 # Both the menu and floating panes obscure the base pane. The menu also
 # obscures incremental output from the floating pane itself.
 FLOAT=$($TMUX2 new-pane -dPF '#{pane_id}' -x24 -y8 -X4 -Y2 \
-    "exec cat '$TMP/float'") || exit 1
+	"exec cat '$TMP/float'") || exit 1
 exec 4>"$TMP/float"
 sleep 1
 check_update behind-float '\033[6;1Habcdefghijklmnopqrstuvwxyz0123456789'
@@ -126,9 +126,9 @@ $TMUX2 kill-pane -t "$FLOAT" || exit 1
 # respect floating panes. This also exercises split visible ranges.
 $TMUX send Escape || exit 1
 wait_until capture_has_count beta 0 "$TMP/actual" $TMUX capturep -p ||
-    fail "menu did not close"
+	fail "menu did not close"
 FLOAT=$($TMUX2 new-pane -dPF '#{pane_id}' -x12 -y6 -X6 -Y3 \
-    'exec sleep 100') || exit 1
+	'exec sleep 100') || exit 1
 $TMUX2 resizew -x60 -y14 || exit 1
 sleep 1
 check_update float-viewport '\033[6;1Habcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwx'
@@ -142,16 +142,16 @@ menu -b none -x0 -y8
 check_update borderless '\033[7;1Habcdefghijklmnopqrstuvwxyz0123456789'
 $TMUX send Escape || exit 1
 wait_until capture_has_count beta 0 "$TMP/actual" $TMUX capturep -p ||
-    fail "menu did not close"
+	fail "menu did not close"
 $TMUX2 display-menu -b simple -T live -C 0 -x0 -y8 \
-    'This menu is wider than the whole window' a '' beta b '' || exit 1
+	'This menu is wider than the whole window' a '' beta b '' || exit 1
 wait_for_text 'whole window' $TMUX capturep -p || fail "wide menu did not open"
 check_update full-width '\033[6;1Habcdefghijklmnopqrstuvwxyz0123456789'
 
 # Nonvisual output is still delivered while a menu is open.
 printf '\033]52;c;bWVudS1jbGlwYm9hcmQ=\007' >&3
 wait_for_output menu-clipboard $TMUX show-buffer ||
-    fail "menu blocked the clipboard update"
+	fail "menu blocked the clipboard update"
 
 # The pane grid must keep updating under the menu, both for capture-pane and
 # for the redraw when the menu closes.

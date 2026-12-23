@@ -31,16 +31,15 @@
 #include "tmux.h"
 
 struct server_acl_entry {
-	id_t				 id;
+	id_t id;
 
-	int				 flags;
+	int flags;
 
-	RB_ENTRY(server_acl_entry)	 entry;
+	RB_ENTRY(server_acl_entry) entry;
 };
 
 static int
-server_acl_cmp(struct server_acl_entry *entry1,
-    struct server_acl_entry *entry2)
+server_acl_cmp(struct server_acl_entry *entry1, struct server_acl_entry *entry2)
 {
 	if ((entry1->flags ^ entry2->flags) & SERVER_ACL_IS_GROUP) {
 		if (entry1->flags & SERVER_ACL_IS_GROUP)
@@ -59,10 +58,8 @@ RB_GENERATE_STATIC(server_acl_entries, server_acl_entry, entry, server_acl_cmp);
 static struct server_acl_entry *
 server_acl_entry_find(id_t id, int flags)
 {
-	struct server_acl_entry	find = {
-		.id = id,
-		.flags = flags & SERVER_ACL_IS_GROUP
-	};
+	struct server_acl_entry find = {.id = id,
+					.flags = flags & SERVER_ACL_IS_GROUP};
 
 	return (RB_FIND(server_acl_entries, &server_acl_entries, &find));
 }
@@ -70,7 +67,7 @@ server_acl_entry_find(id_t id, int flags)
 static struct server_acl_entry *
 server_acl_check(struct client *c)
 {
-	struct server_acl_entry	*entry;
+	struct server_acl_entry *entry;
 	uid_t			 uid;
 	gid_t			 gid;
 
@@ -92,10 +89,11 @@ server_acl_check(struct client *c)
 static void
 server_acl_update(void)
 {
-	struct server_acl_entry	*entry;
+	struct server_acl_entry *entry;
 	struct client		*c;
 
-	TAILQ_FOREACH(c, &clients, entry) {
+	TAILQ_FOREACH(c, &clients, entry)
+	{
 		entry = server_acl_check(c);
 		if (entry == NULL) {
 			if (~c->flags & CLIENT_EXIT) {
@@ -132,13 +130,14 @@ server_acl_find(id_t id, int flags)
 void
 server_acl_display(struct cmdq_item *item)
 {
-	struct server_acl_entry	*loop;
+	struct server_acl_entry *loop;
 	struct passwd		*pw;
 	struct group		*gr;
 	const char		*name;
 	char			 type;
 
-	RB_FOREACH(loop, server_acl_entries, &server_acl_entries) {
+	RB_FOREACH(loop, server_acl_entries, &server_acl_entries)
+	{
 		if (~loop->flags & SERVER_ACL_IS_GROUP) {
 			if (loop->id == 0)
 				continue;
@@ -165,7 +164,7 @@ server_acl_display(struct cmdq_item *item)
 void
 server_acl_allow(id_t id, int flags)
 {
-	struct server_acl_entry	*entry;
+	struct server_acl_entry *entry;
 
 	entry = server_acl_entry_find(id, flags);
 	if (entry == NULL) {
@@ -180,7 +179,7 @@ server_acl_allow(id_t id, int flags)
 void
 server_acl_deny(id_t id, int flags)
 {
-	struct server_acl_entry	*entry;
+	struct server_acl_entry *entry;
 
 	entry = server_acl_entry_find(id, flags);
 	if (entry != NULL) {
@@ -194,7 +193,7 @@ server_acl_deny(id_t id, int flags)
 void
 server_acl_allow_write(id_t id, int flags)
 {
-	struct server_acl_entry	*entry;
+	struct server_acl_entry *entry;
 
 	entry = server_acl_entry_find(id, flags);
 	if (entry == NULL)
@@ -207,7 +206,7 @@ server_acl_allow_write(id_t id, int flags)
 void
 server_acl_deny_write(id_t id, int flags)
 {
-	struct server_acl_entry	*entry;
+	struct server_acl_entry *entry;
 
 	entry = server_acl_entry_find(id, flags);
 	if (entry == NULL)
@@ -224,7 +223,7 @@ server_acl_deny_write(id_t id, int flags)
 int
 server_acl_join(struct client *c)
 {
-	struct server_acl_entry	*entry;
+	struct server_acl_entry *entry;
 
 	entry = server_acl_check(c);
 	if (entry == NULL)

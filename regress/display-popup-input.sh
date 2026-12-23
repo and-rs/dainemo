@@ -12,37 +12,31 @@ TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 . ./regress-common.inc
 FAILED=0
 
-cleanup()
-{
+cleanup() {
 	stop_servers
 }
 
 trap cleanup 0 1 15
 
-bad()
-{
+bad() {
 	echo "FAIL: $*" >&2
 	FAILED=1
 }
 
-fmt()
-{
+fmt() {
 	$TMUX display-message -p -t "$1" "$2"
 }
 
-screen()
-{
+screen() {
 	$TMUX2 capture-pane -p -t "$OUTER"
 }
 
-click()
-{
+click() {
 	seq=$(printf '\033[<0;%s;%sM\033[<0;%s;%sm' "$1" "$2" "$1" "$2")
 	$TMUX2 send-keys -t "$OUTER" -l "$seq" 2>/dev/null
 }
 
-click_status()
-{
+click_status() {
 	line=$(screen | grep -n -- "$1" | tail -1)
 	row=${line%%:*}
 	text=${line#*:}
@@ -50,16 +44,14 @@ click_status()
 	click $((${#before} + 3)) "$row"
 }
 
-popup_shown()
-{
+popup_shown() {
 	case "$(screen)" in
 	*POPUP-HERE*) return 0 ;;
 	esac
 	return 1
 }
 
-setup()
-{
+setup() {
 	cleanup
 	$TMUX new-session -d -s s -x 80 -y 24 -n zero 'cat' || exit 1
 	$TMUX set -g mouse on
@@ -68,7 +60,7 @@ setup()
 	$TMUX select-pane -t s:zero.0
 	$TMUX new-window -d -t s:1 -n one 'cat'
 	$TMUX bind P display-popup -w 30 -h 6 -E \
-	    "sh -c 'printf POPUP-%s HERE; exec cat'"
+		"sh -c 'printf POPUP-%s HERE; exec cat'"
 	$TMUX2 new-session -d -x 80 -y 25 "$TMUX attach -t s" || exit 1
 	$TMUX2 set -g status off
 	wait_for_clients 1 $TMUX || exit 1
@@ -121,7 +113,7 @@ wait_for_output '' fmt s:zero '#{window_modal_pane}' ||
 # Status click while a popup opened by another client is open.
 setup
 $TMUX display-popup -c "$CLIENT" -w 30 -h 6 -E \
-    "sh -c 'printf POPUP-%s HERE; exec cat'" &
+	"sh -c 'printf POPUP-%s HERE; exec cat'" &
 wait_until popup_shown || bad "2: popup did not open"
 click_status "1:one"
 sleep 1
@@ -133,7 +125,7 @@ popup_shown || bad "2: popup was left behind in window 0"
 PROG=$(mktemp)
 trap 'cleanup; rm -f "$PROG"' 0 1 15
 printf '%s\n' "printf '\033[?1000h\033[?1006hPOPUP-%s' HERE" \
-    'exec cat' >"$PROG"
+	'exec cat' >"$PROG"
 setup
 $TMUX bind M display-popup -w 30 -h 6 -E "sh $PROG"
 $TMUX2 send-keys -t "$OUTER" C-b M

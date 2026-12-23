@@ -19,46 +19,39 @@ TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 OUT="$TEST_TMUX -LtestB$$ -f/dev/null"
 FORMAT='CM #{?is_option,O,#{?is_environment,E,K}} #{option_name}#{environment_name}#{key}=#{option_value}#{environment_value}'
 
-cleanup_servers()
-{
+cleanup_servers() {
 	stop_server $TMUX || exit 1
 	stop_server $OUT || exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	cleanup_servers
 	rm -rf "$TMP"
 }
 trap cleanup EXIT
 
-fail()
-{
+fail() {
 	echo "$1" >&2
 	cleanup
 	exit 1
 }
 
-capture()
-{
+capture() {
 	$OUT capture-pane -p -t out:0 2>/dev/null
 }
 
-wait_mode()
-{
+wait_mode() {
 	wait_for_output "$1" $TMUX display-message -p -t cm:0 \
-	    '#{pane_in_mode}' ||
+		'#{pane_in_mode}' ||
 		fail "expected pane mode state to be $1"
 }
 
-assert_alive()
-{
+assert_alive() {
 	$TMUX display-message -p 'alive' >/dev/null 2>&1 ||
 		fail "$1: server exited"
 }
 
-start_client()
-{
+start_client() {
 	cleanup_servers
 	$TMUX new-session -d -s cm -n main -x 80 -y 24 'cat' ||
 		fail "new-session failed"
@@ -67,8 +60,7 @@ start_client()
 	wait_for_clients 1 $TMUX || fail "client did not attach"
 }
 
-open_customize()
-{
+open_customize() {
 	if [ "$#" -eq 0 ]; then
 		$TMUX customize-mode -t cm:0 -F "$FORMAT" ||
 			fail "customize-mode failed"
@@ -79,18 +71,15 @@ open_customize()
 	wait_mode 1
 }
 
-send()
-{
+send() {
 	$TMUX send-keys -t cm:0 "$@" || fail "send-keys failed: $*"
 }
 
-send_literal()
-{
+send_literal() {
 	$TMUX send-keys -t cm:0 -l "$1" || fail "send literal failed: $1"
 }
 
-repeat_key()
-{
+repeat_key() {
 	key=$1
 	count=$2
 
@@ -101,15 +90,13 @@ repeat_key()
 	done
 }
 
-replace_prompt()
-{
+replace_prompt() {
 	send C-u
 	send_literal "$1"
 	send Enter
 }
 
-assert_equals()
-{
+assert_equals() {
 	got=$1
 	want=$2
 	what=$3
@@ -118,16 +105,14 @@ assert_equals()
 		fail "$what: got '$got', expected '$want'"
 }
 
-assert_empty()
-{
+assert_empty() {
 	got=$1
 	what=$2
 
 	[ -z "$got" ] || fail "$what: got '$got', expected empty"
 }
 
-assert_contains()
-{
+assert_contains() {
 	text=$1
 	needle=$2
 	what=$3
@@ -136,8 +121,7 @@ assert_contains()
 		fail "$what: missing '$needle' in '$text'"
 }
 
-assert_not_contains()
-{
+assert_not_contains() {
 	text=$1
 	needle=$2
 	what=$3
@@ -147,8 +131,7 @@ assert_not_contains()
 	return 0
 }
 
-test_user_option()
-{
+test_user_option() {
 	start_client
 
 	open_customize
@@ -172,8 +155,7 @@ test_user_option()
 	wait_mode 0
 }
 
-test_reset_window_pane_option()
-{
+test_reset_window_pane_option() {
 	start_client
 
 	$TMUX set-option -g window-style fg=red ||
@@ -197,14 +179,12 @@ test_reset_window_pane_option()
 	wait_mode 0
 }
 
-silence_after_edit_prompt()
-{
+silence_after_edit_prompt() {
 	send s Escape
 	output_is 1 $TMUX display-message -pt cm:quiet '#{window_silence_flag}'
 }
 
-test_silence_edit_prompt()
-{
+test_silence_edit_prompt() {
 	start_client
 
 	$TMUX new-window -d -t cm: -n quiet 'exec cat' || fail "new-window failed"
@@ -221,8 +201,7 @@ test_silence_edit_prompt()
 	wait_mode 0
 }
 
-test_environment()
-{
+test_environment() {
 	start_client
 
 	open_customize
@@ -254,8 +233,7 @@ test_environment()
 	wait_mode 0
 }
 
-test_user_hook()
-{
+test_user_hook() {
 	start_client
 
 	open_customize
@@ -284,8 +262,7 @@ test_user_hook()
 	wait_mode 0
 }
 
-test_hook_array()
-{
+test_hook_array() {
 	start_client
 
 	$TMUX set-hook -g 'after-new-session[0]' 'display-message old' ||
@@ -324,8 +301,7 @@ test_hook_array()
 	wait_mode 0
 }
 
-test_changed_only()
-{
+test_changed_only() {
 	start_client
 
 	$TMUX set-option -s @cm_changed yes ||
@@ -346,8 +322,7 @@ test_changed_only()
 	wait_mode 0
 }
 
-test_reset_key()
-{
+test_reset_key() {
 	start_client
 
 	orig=$($TMUX list-keys -T prefix -F '#{key_command}' c) ||
@@ -365,8 +340,7 @@ test_reset_key()
 	wait_mode 0
 }
 
-test_tagged_unset()
-{
+test_tagged_unset() {
 	start_client
 
 	$TMUX set-option -s @cm_tag_a one || fail "set tag option a failed"
@@ -382,8 +356,7 @@ test_tagged_unset()
 	wait_mode 0
 }
 
-test_key_binding()
-{
+test_key_binding() {
 	start_client
 
 	open_customize
@@ -424,8 +397,7 @@ test_key_binding()
 	wait_mode 0
 }
 
-test_editor()
-{
+test_editor() {
 	start_client
 
 	editor="$TMP/editor.sh"
@@ -433,58 +405,57 @@ test_editor()
 	{
 		echo '#!/bin/sh'
 		printf 'cat "%s" > "$1"\n' "$editor_value"
-	} > "$editor" || fail "write editor helper failed"
+	} >"$editor" || fail "write editor helper failed"
 	chmod +x "$editor" || fail "chmod editor helper failed"
 
 	$TMUX set-option -g editor "$editor" || fail "set editor failed"
 	$TMUX set-option -g @cm_edit old || fail "set edit option failed"
 
-	printf 'edited' > "$editor_value" || fail "write editor value failed"
+	printf 'edited' >"$editor_value" || fail "write editor value failed"
 	open_customize '#{==:#{option_name},@cm_edit}'
 	send j Right j e
 
 	wait_for_output "edited" \
-	    $TMUX show-option -gqv @cm_edit ||
+		$TMUX show-option -gqv @cm_edit ||
 		fail "edit option in editor"
 	send q
 	wait_mode 0
 
 	$TMUX bind-key -T prefix User2 display-message old ||
 		fail "set editor key failed"
-	printf 'display-message edited' > "$editor_value" ||
+	printf 'display-message edited' >"$editor_value" ||
 		fail "write editor key command failed"
 	open_customize '#{==:#{key},User2}'
 	repeat_key j 10
 	send Right j Right j e
 	wait_for_output "display-message edited" \
-	    $TMUX list-keys -T prefix -F '#{key_command}' User2 ||
+		$TMUX list-keys -T prefix -F '#{key_command}' User2 ||
 		fail "edit key command in editor"
 
-	printf 'edited note' > "$editor_value" ||
+	printf 'edited note' >"$editor_value" ||
 		fail "write editor key note failed"
 	send j e
 	wait_for_output "edited note" \
-	    $TMUX list-keys -T prefix -F '#{key_note}' User2 ||
+		$TMUX list-keys -T prefix -F '#{key_note}' User2 ||
 		fail "edit key note in editor"
 	send q
 	wait_mode 0
 
 	$TMUX set-environment -t cm CM_EDIT_ENV old ||
 		fail "set editor environment failed"
-	printf 'env-edited' > "$editor_value" ||
+	printf 'env-edited' >"$editor_value" ||
 		fail "write editor environment failed"
 	open_customize '#{==:#{environment_name},CM_EDIT_ENV}'
 	repeat_key j 6
 	send Right j e
 	wait_for_output "CM_EDIT_ENV=env-edited" \
-	    $TMUX show-environment -t cm CM_EDIT_ENV ||
+		$TMUX show-environment -t cm CM_EDIT_ENV ||
 		fail "edit environment in editor"
 	send q
 	wait_mode 0
 }
 
-test_stale_current_items()
-{
+test_stale_current_items() {
 	start_client
 
 	$TMUX set-option -s @cm_stale_option old ||
@@ -529,8 +500,7 @@ test_stale_current_items()
 	wait_mode 0
 }
 
-test_prompt_invalidation()
-{
+test_prompt_invalidation() {
 	start_client
 
 	$TMUX set-option -s @cm_prompt_stale old ||
@@ -579,21 +549,18 @@ test_prompt_invalidation()
 }
 
 # Hold the editor open until the option, binding or environment has changed.
-wait_for_editor()
-{
+wait_for_editor() {
 	wait_for_text % $TMUX display -pt cm:0 '#{window_modal_pane}' ||
 		fail "editor did not open"
 }
 
-finish_editor()
-{
+finish_editor() {
 	$TMUX send-keys -t cm:0 Enter || fail "could not release editor"
 	wait_for_output '' $TMUX display -pt cm:0 '#{window_modal_pane}' ||
 		fail "editor did not close"
 }
 
-test_editor_invalidation()
-{
+test_editor_invalidation() {
 	start_client
 
 	editor="$TMP/slow-editor.sh"
@@ -601,7 +568,7 @@ test_editor_invalidation()
 		echo '#!/bin/sh'
 		echo 'read line || exit 1'
 		echo 'printf edited > "$1"'
-	} > "$editor" || fail "write slow editor helper failed"
+	} >"$editor" || fail "write slow editor helper failed"
 	chmod +x "$editor" || fail "chmod slow editor helper failed"
 	$TMUX set-option -g editor "$editor" || fail "set slow editor failed"
 
@@ -650,8 +617,7 @@ test_editor_invalidation()
 	wait_mode 0
 }
 
-test_invalid_prompts()
-{
+test_invalid_prompts() {
 	start_client
 
 	open_customize

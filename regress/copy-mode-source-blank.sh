@@ -11,14 +11,12 @@ export PATH TERM
 [ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dainemo)
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$TMUX kill-server 2>/dev/null
 }
 trap cleanup 0
@@ -43,7 +41,7 @@ for pair in '0 1' '1 0' '1 2'; do
 	$TMUX copy-mode -s "$source" -t "$target" || exit 1
 	$TMUX has-session -t test || fail "server died copying blank source"
 	[ "$($TMUX display-message -p -t "$target" \
-	    '#{pane_in_mode} #{copy_cursor_x} #{copy_cursor_y}')" = '1 0 0' ] ||
+		'#{pane_in_mode} #{copy_cursor_x} #{copy_cursor_y}')" = '1 0 0' ] ||
 		fail "blank source did not enter copy mode at the first cell"
 	$TMUX send-keys -t "$target" -X cancel || exit 1
 done
@@ -55,7 +53,7 @@ wait_for_output 4 $TMUX display-message -p -t test:0.0 '#{cursor_y}' ||
 	fail "source output did not arrive"
 $TMUX copy-mode -s test:0.0 -t test:1.0 || exit 1
 [ "$($TMUX display-message -p -t test:1.0 \
-    '#{pane_in_mode} #{copy_cursor_y} #{copy_cursor_line}')" = '1 1 beta' ] ||
+	'#{pane_in_mode} #{copy_cursor_y} #{copy_cursor_line}')" = '1 1 beta' ] ||
 	fail "nonblank source content or trailing-line trimming changed"
 
 exit 0

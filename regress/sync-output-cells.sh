@@ -20,22 +20,19 @@ INNER="$TEST_TMUX -Li$$ -f/dev/null"
 OUTER="$TEST_TMUX -Lo$$ -f/dev/null"
 EMITTER=$DIR/emitter.pl
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	stop_server $OUTER || exit 1
 	stop_server $INNER || exit 1
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
 
-check_screen()
-{
+check_screen() {
 	$INNER capture-pane -p -e -t inner:0.0 >"$DIR/inner" || exit 1
 	$OUTER capture-pane -p -e -t outer:0.0 >"$DIR/outer" || exit 1
 	cmp -s "$DIR/inner" "$DIR/outer" || {
@@ -55,14 +52,12 @@ check_screen()
 	}
 }
 
-wait_for_file()
-{
+wait_for_file() {
 	wait_until test -e "$1" || fail "$2"
 }
 
 # Fail if the four frames of a stage send the client $2 bytes or more.
-frames()
-{
+frames() {
 	$OUTER pipe-pane -O -t outer:0.0 "cat >'$DIR/$1-stream'" || exit 1
 	sleep 0.5
 	: >"$DIR/$1"
@@ -75,13 +70,12 @@ frames()
 }
 
 # Internal hyperlink IDs differ between servers; compare their URIs and text.
-links_match()
-{
+links_match() {
 	$INNER capture-pane -pe -S 16 -E 16 -t inner:0.0 >"$DIR/capture" ||
-	    return 1
+		return 1
 	perl -pe 's/\e\]8;[^;]*;/\e]8;;/g' "$DIR/capture" >"$DIR/inner"
 	$OUTER capture-pane -pe -S 16 -E 16 -t outer:0.0 >"$DIR/capture" ||
-	    return 1
+		return 1
 	perl -pe 's/\e\]8;[^;]*;/\e]8;;/g' "$DIR/capture" >"$DIR/outer"
 	cmp -s "$DIR/inner" "$DIR/outer"
 }
@@ -185,7 +179,7 @@ sleep 100;
 PERL
 
 $INNER new-session -d -s inner -x 80 -y 24 "DIR='$DIR' perl '$EMITTER'" ||
-    exit 1
+	exit 1
 $INNER set-option -g status off || exit 1
 $INNER set-option -g window-size manual || exit 1
 $INNER set-option -as terminal-features '*:sync:RGB:hyperlinks' || exit 1
@@ -194,8 +188,8 @@ $OUTER new-session -d -s outer -x 80 -y 24 'sleep 100' || exit 1
 $OUTER set-option -g status off || exit 1
 $OUTER set-option -g window-size manual || exit 1
 $OUTER respawn-pane -k -t outer:0.0 \
-    "$TEST_TMUX -Li$$ -f/dev/null attach-session -t inner" ||
-    exit 1
+	"$TEST_TMUX -Li$$ -f/dev/null attach-session -t inner" ||
+	exit 1
 
 wait_for_file "$DIR/painted" "application did not paint"
 sleep 1
@@ -204,17 +198,17 @@ unchanged_utf8=$(printf '\303\251|\342\224\200')
 for stage in ordinary-repeat sync-repeat; do
 	frames "$stage" 1000
 	if grep -Eq 'REPEATED COMPACT TEXT|prefix-|-suffix|a{16}' \
-	    "$DIR/$stage-stream"; then
+		"$DIR/$stage-stream"; then
 		fail "$stage redrew unchanged text"
 	fi
 	grep -Eq "$unchanged_utf8" "$DIR/$stage-stream" &&
-	    fail "$stage redrew unchanged UTF-8"
+		fail "$stage redrew unchanged UTF-8"
 	$INNER capture-pane -p -S 3 -E 3 -t inner:0.0 >"$DIR/actual" || exit 1
 	grep -Fxq '  prefix-e-suffix!' "$DIR/actual" ||
-	    fail "$stage cursor did not advance past the original run"
+		fail "$stage cursor did not advance past the original run"
 	$INNER capture-pane -p -S 5 -E 5 -t inner:0.0 >"$DIR/actual" || exit 1
 	grep -Fxq "$(printf '  \303\251\342\224\200e')" "$DIR/actual" ||
-	    fail "$stage cursor did not advance past the UTF-8 cells"
+		fail "$stage cursor did not advance past the UTF-8 cells"
 	check_screen "after $stage"
 done
 
@@ -237,7 +231,7 @@ check_screen "after more updates"
 
 $INNER new-pane -d -x 10 -y 3 -X 5 -Y 10 -t inner:0 'sleep 100' || exit 1
 [ "$($INNER list-panes -t inner:0 -F '#{pane_left},#{pane_right},#{pane_top}' |
-    tail -1)" = "6,13,11" ] || fail "floating pane not where expected"
+	tail -1)" = "6,13,11" ] || fail "floating pane not where expected"
 : >"$DIR/float"
 wait_for_file "$DIR/combined" "application did not combine"
 sleep 1
@@ -245,7 +239,7 @@ sleep 1
 # Column 14 is under the floating pane's border, so column 15 shows the
 # visible half of the wide character as a space.
 c=$($OUTER capture-pane -p -t outer:0.0 | sed -n 12p | perl -CS -ne \
-    'print substr($_, 15, 1)')
+	'print substr($_, 15, 1)')
 [ "$c" = " " ] || fail "visible half of wide character shows '$c'"
 
 : >"$DIR/styles"

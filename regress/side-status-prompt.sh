@@ -19,25 +19,22 @@ DIR=$(mktemp -d) || exit 1
 TRIGGER=$DIR/trigger
 CAPTURE=$DIR/capture
 
-cleanup()
-{
+cleanup() {
 	$TMUX2 kill-server >/dev/null 2>&1
 	$TMUX kill-server >/dev/null 2>&1
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	[ -s "$CAPTURE" ] && cat "$CAPTURE" >&2
 	exit 1
 }
 
-wait_outer_has()
-{
+wait_outer_has() {
 	wait_until capture_has_text "$1" "$CAPTURE" \
-	    $TMUX2 capture-pane -p -t outer:0.0 ||
+		$TMUX2 capture-pane -p -t outer:0.0 ||
 		fail "outer client did not show $1"
 }
 
@@ -64,7 +61,7 @@ done
 [ -n "$CLIENT" ] || fail "inner client did not attach"
 
 $TMUX command-prompt -b -P -t "$CLIENT" -p PROMPTX 'display -p %%' ||
-    exit 1
+	exit 1
 wait_outer_has PROMPTX
 
 : >"$TRIGGER"

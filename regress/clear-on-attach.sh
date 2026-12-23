@@ -18,14 +18,12 @@ INNER_OFF="$TEST_TMUX -LtestIoff$$ -f/dev/null"
 OUTER_OFF="$TEST_TMUX -LtestOoff$$ -f/dev/null"
 DIR=$(mktemp -d) || exit 1
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$OUTER_ON kill-server 2>/dev/null
 	$INNER_ON kill-server 2>/dev/null
 	$OUTER_OFF kill-server 2>/dev/null
@@ -34,8 +32,7 @@ cleanup()
 }
 trap cleanup 0 1 15
 
-capture_attach()
-{
+capture_attach() {
 	setting=$1
 	output=$2
 	go=$DIR/go-$setting
@@ -48,11 +45,11 @@ capture_attach()
 	fi
 
 	$current_inner new-session -d -s inner -x40 -y10 \
-	    'exec sleep 100' || exit 1
+		'exec sleep 100' || exit 1
 	$current_inner set-option -g status off || exit 1
 	$current_inner set-option -g clear-on-attach "$setting" || exit 1
 	$current_outer new-session -d -s outer -x40 -y10 \
-	    "while [ ! -e '$go' ]; do sleep 0.01; done; exec $current_inner attach-session -t inner" || exit 1
+		"while [ ! -e '$go' ]; do sleep 0.01; done; exec $current_inner attach-session -t inner" || exit 1
 	$current_outer set-option -g status off || exit 1
 	$current_outer pipe-pane -O "cat >'$output'" || exit 1
 	touch "$go"

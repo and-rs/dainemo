@@ -34,10 +34,10 @@
 u_char *
 image_base64_decode(const char *data, size_t size, size_t limit, size_t *osize)
 {
-	char	*copy;
-	u_char	*o;
-	size_t	 needed, padded, padding;
-	int	 n;
+	char   *copy;
+	u_char *o;
+	size_t	needed, padded, padding;
+	int	n;
 
 	if (size > SIZE_MAX - 3)
 		return (NULL);
@@ -71,16 +71,13 @@ image_base64_decode(const char *data, size_t size, size_t limit, size_t *osize)
 /* Decompress a payload. */
 static u_char *
 image_zlib_decode(const u_char *data, size_t size, size_t expected,
-    size_t limit)
+		  size_t limit)
 {
-	u_char	*r;
-	uLongf	 rsize;
+	u_char *r;
+	uLongf	rsize;
 
-	if (expected == 0 ||
-	    expected > limit ||
-	    size > limit ||
-	    expected > ULONG_MAX ||
-	    size > ULONG_MAX)
+	if (expected == 0 || expected > limit || size > limit ||
+	    expected > ULONG_MAX || size > ULONG_MAX)
 		return (NULL);
 	rsize = expected;
 
@@ -96,10 +93,10 @@ image_zlib_decode(const u_char *data, size_t size, size_t expected,
 #ifdef HAVE_LIBPNG
 u_char *
 image_png_decode(const u_char *data, size_t size, size_t limit, int z,
-    size_t expected, u_int *width, u_int *height)
+		 size_t expected, u_int *width, u_int *height)
 {
-	png_image	 pi;
-	u_char		*r = NULL, *p = NULL;
+	png_image pi;
+	u_char	 *r = NULL, *p = NULL;
 
 	if (size == 0 || size > limit)
 		return (NULL);
@@ -117,8 +114,7 @@ image_png_decode(const u_char *data, size_t size, size_t limit, int z,
 		goto out;
 	pi.format = PNG_FORMAT_RGBA;
 
-	if (pi.width == 0 ||
-	    pi.height == 0 ||
+	if (pi.width == 0 || pi.height == 0 ||
 	    (uint64_t)pi.width * pi.height > limit / 4)
 		goto out;
 	p = xmalloc(PNG_IMAGE_SIZE(pi));
@@ -140,8 +136,9 @@ out:
 #else
 u_char *
 image_png_decode(__unused const u_char *data, __unused size_t size,
-    __unused size_t limit, __unused int z, __unused size_t expected,
-    __unused u_int *width, __unused u_int *height)
+		 __unused size_t limit, __unused int z,
+		 __unused size_t expected, __unused u_int *width,
+		 __unused u_int *height)
 {
 	return (NULL);
 }
@@ -150,18 +147,16 @@ image_png_decode(__unused const u_char *data, __unused size_t size,
 /* Decode raw RGB or RGBA data. */
 u_char *
 image_raw_decode(const u_char *data, size_t size, size_t limit, u_int format,
-    u_int width, u_int height, int z)
+		 u_int width, u_int height, int z)
 {
-	u_char	*r = NULL, *o;
-	size_t	 expected, i, j;
-	u_int	 bytes;
+	u_char *r = NULL, *o;
+	size_t	expected, i, j;
+	u_int	bytes;
 
 	if (format != 24 && format != 32)
 		return (NULL);
 
-	if (width == 0 ||
-	    height == 0 ||
-	    size > limit ||
+	if (width == 0 || height == 0 || size > limit ||
 	    (uint64_t)width * height > limit / 4)
 		return (NULL);
 	bytes = (format == 24 ? 3 : 4);

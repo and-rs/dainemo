@@ -51,35 +51,35 @@
 
 /* State attached to an input parser. */
 struct kitty_state {
-	char				 action;
-	u_int				 format;
-	char				 medium;
-	char				 compression;
-	char				 delete;
-	u_int				 width;
-	u_int				 height;
-	u_int				 source_x;
-	u_int				 source_y;
-	u_int				 source_width;
-	u_int				 source_height;
-	u_int				 x_offset;
-	u_int				 y_offset;
-	u_int				 columns;
-	u_int				 rows;
-	u_int				 image_id;
-	u_int				 image_number;
-	u_int				 placement_id;
-	u_int				 quiet;
-	u_int				 data_size;
-	int				 no_cursor;
-	int				 more;
+	char  action;
+	u_int format;
+	char  medium;
+	char  compression;
+	char  delete;
+	u_int width;
+	u_int height;
+	u_int source_x;
+	u_int source_y;
+	u_int source_width;
+	u_int source_height;
+	u_int x_offset;
+	u_int y_offset;
+	u_int columns;
+	u_int rows;
+	u_int image_id;
+	u_int image_number;
+	u_int placement_id;
+	u_int quiet;
+	u_int data_size;
+	int   no_cursor;
+	int   more;
 
-	u_char				*data;
-	size_t				 size;
-	size_t				 allocated;
+	u_char *data;
+	size_t	size;
+	size_t	allocated;
 
-	TAILQ_HEAD(, kitty_image_map)	 images;
-	TAILQ_ENTRY(kitty_state)	 entry;
+	TAILQ_HEAD(, kitty_image_map) images;
+	TAILQ_ENTRY(kitty_state) entry;
 };
 TAILQ_HEAD(kitty_states, kitty_state);
 
@@ -88,99 +88,99 @@ static struct kitty_states kitty_states = TAILQ_HEAD_INITIALIZER(kitty_states);
 
 /* Map a Kitty placement ID to an image ID. */
 struct kitty_placement_map {
-	u_int					kitty_id;
-	u_int					image_id;
+	u_int kitty_id;
+	u_int image_id;
 
-	TAILQ_ENTRY(kitty_placement_map)	entry;
+	TAILQ_ENTRY(kitty_placement_map) entry;
 };
 
 /* Map a Kitty image ID to an image ID and its placements. */
 struct kitty_image_map {
-	u_int					kitty_id;
-	u_int					image_id;
-	TAILQ_HEAD(, kitty_placement_map)	placements;
+	u_int kitty_id;
+	u_int image_id;
+	TAILQ_HEAD(, kitty_placement_map) placements;
 
-	TAILQ_ENTRY(kitty_image_map)		entry;
+	TAILQ_ENTRY(kitty_image_map) entry;
 };
 
 /* Source pixels and the scale used to prepare one upload. */
 struct kitty_upload_geom {
-	u_int	image_id;	/* image used to sample pixels */
-	u_int	width;		/* full output width */
-	u_int	height;		/* full output height */
+	u_int image_id; /* image used to sample pixels */
+	u_int width;	/* full output width */
+	u_int height;	/* full output height */
 
 	/* Upload rectangle within the output, in pixels. */
-	u_int	x;
-	u_int	y;
-	u_int	w;
-	u_int	h;
+	u_int x;
+	u_int y;
+	u_int w;
+	u_int h;
 
 	/* Source and output sizes; zero source width uses image geometry. */
-	u_int	src_w;
-	u_int	src_h;
-	u_int	dst_w;
-	u_int	dst_h;
+	u_int src_w;
+	u_int src_h;
+	u_int dst_w;
+	u_int dst_h;
 };
 
 /* Scaled pixels uploaded to one terminal; pixel buffers are temporary. */
 struct kitty_upload_cache {
-	struct kitty_upload_geom	geom;
-	size_t				size;       /* terminal pixel bytes */
-	u_int				kitty_id;   /* zero until uploaded */
-	u_int				references; /* cache entries */
-	u_int				next_placement;
+	struct kitty_upload_geom geom;
+	size_t			 size;	     /* terminal pixel bytes */
+	u_int			 kitty_id;   /* zero until uploaded */
+	u_int			 references; /* cache entries */
+	u_int			 next_placement;
 
-	TAILQ_ENTRY(kitty_upload_cache)	entry;
+	TAILQ_ENTRY(kitty_upload_cache) entry;
 };
 
 /* An image and its visible terminal rectangles. */
 struct kitty_image_cache {
-	u_int					 image_id;
-	u_int					 source_id;
-	struct image_geom			 geom;
-	u_int					 order_id;
-	uint64_t				 index;
-	int					 replace; /* reorder upload */
-	u_int					 xpixel;
-	u_int					 ypixel;
+	u_int		  image_id;
+	u_int		  source_id;
+	struct image_geom geom;
+	u_int		  order_id;
+	uint64_t	  index;
+	int		  replace; /* reorder upload */
+	u_int		  xpixel;
+	u_int		  ypixel;
 
 	/* Upload rectangle bounds within this image, in cells. */
-	u_int					 x;
-	u_int					 y;
-	u_int					 sx;
-	u_int					 sy;
+	u_int x;
+	u_int y;
+	u_int sx;
+	u_int sy;
 
 	/* Origin of this image within the upload, in output pixels. */
-	u_int					 src_x;
-	u_int					 src_y;
-	struct kitty_upload_cache		*upload;
-	TAILQ_HEAD(, kitty_placement_cache)	 placements;
+	u_int			   src_x;
+	u_int			   src_y;
+	struct kitty_upload_cache *upload;
+	TAILQ_HEAD(, kitty_placement_cache) placements;
 
-	TAILQ_ENTRY(kitty_image_cache)		 entry;
+	TAILQ_ENTRY(kitty_image_cache) entry;
 };
 
 /* One terminal rectangle; source coordinates are pixels, others are cells. */
 struct kitty_placement_cache {
-	u_int					id;
-	u_int					x;
-	u_int					y;
-	u_int					w;
-	u_int					h;
-	u_int					src_x;
-	u_int					src_y;
-	int					pending_delete;
+	u_int id;
+	u_int x;
+	u_int y;
+	u_int w;
+	u_int h;
+	u_int src_x;
+	u_int src_y;
+	int   pending_delete;
 
-	TAILQ_ENTRY(kitty_placement_cache)	entry;
+	TAILQ_ENTRY(kitty_placement_cache) entry;
 };
 
 /* Image uploads and placements for one terminal. */
 struct kitty_output {
-	TAILQ_HEAD(, kitty_image_cache)		images;
-	TAILQ_HEAD(, kitty_upload_cache)	uploads;
-	u_int					count; /* cache entries */
-	uint64_t				size;  /* uploaded bytes */
-	u_int					next_id;
-	int					changed;
+	TAILQ_HEAD(, kitty_image_cache) images;
+	TAILQ_HEAD(, kitty_upload_cache) uploads;
+	u_int	 count; /* cache entries */
+	uint64_t size;	/* uploaded bytes */
+	u_int	 next_id;
+	int	 changed;
 };
 
 /* Select Kitty graphics output. */
@@ -196,7 +196,7 @@ kitty_select(struct tty *tty)
 int
 kitty_get_flags(struct tty *tty)
 {
-	int	flags = IMAGE_BACKEND_GRAPHICAL;
+	int flags = IMAGE_BACKEND_GRAPHICAL;
 
 	if (tty_term_flag(tty->term, TTYC_ISCRL))
 		flags |= IMAGE_BACKEND_SCROLLS;
@@ -207,7 +207,7 @@ kitty_get_flags(struct tty *tty)
 static struct kitty_output *
 kitty_get_output(struct tty *tty)
 {
-	struct kitty_output	*ko = tty->image_data;
+	struct kitty_output *ko = tty->image_data;
 
 	if (ko == NULL) {
 		ko = xcalloc(1, sizeof *ko);
@@ -222,7 +222,7 @@ kitty_get_output(struct tty *tty)
 static void
 kitty_delete(struct tty *tty, u_int id)
 {
-	char	s[256];
+	char s[256];
 
 	xsnprintf(s, sizeof s, "\033_Ga=d,d=I,i=%u,q=2\033\\", id);
 	if (tty->flags & TTY_STARTED)
@@ -234,28 +234,27 @@ kitty_delete(struct tty *tty, u_int id)
 /* Find or create an upload with matching image geometry. */
 static struct kitty_upload_cache *
 kitty_get_upload(struct tty *tty, struct kitty_image_cache *entry,
-    struct image *im)
+		 struct image *im)
 {
-	struct kitty_output		*ko = tty->image_data;
-	struct image			*src = image_get_source(im);
-	struct image_geom		*ig = image_get_geometry(im);
-	struct image_geom		*sg = image_get_geometry(src);
-	struct kitty_upload_cache	*upload;
-	struct kitty_upload_geom	*ug;
-	struct kitty_image_cache	*before;
-	struct image_geom		*bg;
-	u_int				 id = image_get_id(im);
-	u_int				 src_w = 0, src_h = 0, dst_w, dst_h;
-	u_int				 ox, oy, w, h;
-	uint64_t			 width, height, x, y, bw, bh, bx, by;
-	size_t				 limit;
-	int				 reuse = 0;
+	struct kitty_output	  *ko = tty->image_data;
+	struct image		  *src = image_get_source(im);
+	struct image_geom	  *ig = image_get_geometry(im);
+	struct image_geom	  *sg = image_get_geometry(src);
+	struct kitty_upload_cache *upload;
+	struct kitty_upload_geom  *ug;
+	struct kitty_image_cache  *before;
+	struct image_geom	  *bg;
+	u_int			   id = image_get_id(im);
+	u_int			   src_w = 0, src_h = 0, dst_w, dst_h;
+	u_int			   ox, oy, w, h;
+	uint64_t		   width, height, x, y, bw, bh, bx, by;
+	size_t			   limit;
+	int			   reuse = 0;
 
 	width = (uint64_t)ig->sx * entry->xpixel;
 	height = (uint64_t)ig->sy * entry->ypixel;
 	limit = options_get_number(global_options, "image-size-limit");
-	if (width > UINT_MAX ||
-	    height > UINT_MAX ||
+	if (width > UINT_MAX || height > UINT_MAX ||
 	    width * height > limit / 4) {
 		return (NULL);
 	}
@@ -267,26 +266,24 @@ kitty_get_upload(struct tty *tty, struct kitty_image_cache *entry,
 	h = entry->sy * entry->ypixel;
 
 	/* Share sources only when crops align with output pixels. */
-	if (src != im &&
-	    ig->canvas_xoff == 0 &&
-	    ig->canvas_yoff == 0 &&
+	if (src != im && ig->canvas_xoff == 0 && ig->canvas_yoff == 0 &&
 	    ig->scaled_width == ig->canvas_width &&
 	    ig->scaled_height == ig->canvas_height) {
 		x = (uint64_t)ig->src_x * dst_w;
 		y = (uint64_t)ig->src_y * dst_h;
-		width = ((uint64_t)sg->src_w * dst_w + ig->src_w - 1) /
-		    ig->src_w;
-		height = ((uint64_t)sg->src_h * dst_h + ig->src_h - 1) /
-		    ig->src_h;
-		if (x % ig->src_w == 0 &&
-		    y % ig->src_h == 0 &&
+		width =
+		    ((uint64_t)sg->src_w * dst_w + ig->src_w - 1) / ig->src_w;
+		height =
+		    ((uint64_t)sg->src_h * dst_h + ig->src_h - 1) / ig->src_h;
+		if (x % ig->src_w == 0 && y % ig->src_h == 0 &&
 		    width <= KITTY_MAX_DIMENSION &&
 		    height <= KITTY_MAX_DIMENSION &&
 		    width * height <= limit / 4) {
 			/* Share the source at the same scale. */
 			if (ig->src_w == sg->src_w && ig->src_h == sg->src_h)
 				reuse = 1;
-			TAILQ_FOREACH(before, &ko->images, entry) {
+			TAILQ_FOREACH(before, &ko->images, entry)
+			{
 				if (reuse)
 					break;
 				bg = &before->geom;
@@ -306,9 +303,9 @@ kitty_get_upload(struct tty *tty, struct kitty_image_cache *entry,
 					continue;
 				}
 				if ((uint64_t)bg->src_w * dst_w ==
-				    (uint64_t)ig->src_w * bw &&
+					(uint64_t)ig->src_w * bw &&
 				    (uint64_t)bg->src_h * dst_h ==
-				    (uint64_t)ig->src_h * bh) {
+					(uint64_t)ig->src_h * bh) {
 					reuse = 1;
 					break;
 				}
@@ -329,20 +326,17 @@ kitty_get_upload(struct tty *tty, struct kitty_image_cache *entry,
 		}
 	}
 
-	TAILQ_FOREACH(upload, &ko->uploads, entry) {
+	TAILQ_FOREACH(upload, &ko->uploads, entry)
+	{
 		ug = &upload->geom;
-		if (ug->image_id != id ||
-		    ug->x != ox ||
-		    ug->y != oy ||
-		    ug->w != w ||
-		    ug->h != h) {
+		if (ug->image_id != id || ug->x != ox || ug->y != oy ||
+		    ug->w != w || ug->h != h) {
 			continue;
 		}
-		if (src_w != 0 &&
-		    ((uint64_t)ug->src_w * dst_w !=
-		    (uint64_t)src_w * ug->dst_w ||
-		    (uint64_t)ug->src_h * dst_h !=
-		    (uint64_t)src_h * ug->dst_h)) {
+		if (src_w != 0 && ((uint64_t)ug->src_w * dst_w !=
+				       (uint64_t)src_w * ug->dst_w ||
+				   (uint64_t)ug->src_h * dst_h !=
+				       (uint64_t)src_h * ug->dst_h)) {
 			continue;
 		}
 		upload->references++;
@@ -369,17 +363,14 @@ kitty_get_upload(struct tty *tty, struct kitty_image_cache *entry,
 static int
 kitty_same_geometry(struct image_geom *a, struct image_geom *b)
 {
-	if (a->src_x != b->src_x ||
-	    a->src_y != b->src_y ||
-	    a->src_w != b->src_w ||
-	    a->src_h != b->src_h ||
+	if (a->src_x != b->src_x || a->src_y != b->src_y ||
+	    a->src_w != b->src_w || a->src_h != b->src_h ||
 	    a->canvas_width != b->canvas_width ||
 	    a->canvas_height != b->canvas_height ||
 	    a->canvas_xoff != b->canvas_xoff ||
 	    a->canvas_yoff != b->canvas_yoff ||
 	    a->scaled_width != b->scaled_width ||
-	    a->scaled_height != b->scaled_height ||
-	    a->sx != b->sx ||
+	    a->scaled_height != b->scaled_height || a->sx != b->sx ||
 	    a->sy != b->sy)
 		return (0);
 	return (1);
@@ -389,14 +380,14 @@ kitty_same_geometry(struct image_geom *a, struct image_geom *b)
 static struct kitty_image_cache *
 kitty_get_image(struct tty *tty, struct image_rect *rect)
 {
-	struct image			*im = rect->image;
-	struct image_geom		*ig = image_get_geometry(im);
-	struct kitty_output		*ko;
-	struct kitty_image_cache	*entry, *before;
-	struct kitty_placement_cache	*kpl;
-	u_int				 source_id, x, y, sx, sy;
-	u_int				 xpixel = tty->xpixel;
-	u_int				 ypixel = tty->ypixel;
+	struct image		     *im = rect->image;
+	struct image_geom	     *ig = image_get_geometry(im);
+	struct kitty_output	     *ko;
+	struct kitty_image_cache     *entry, *before;
+	struct kitty_placement_cache *kpl;
+	u_int			      source_id, x, y, sx, sy;
+	u_int			      xpixel = tty->xpixel;
+	u_int			      ypixel = tty->ypixel;
 
 	/* Bound each upload rectangle by the terminal dimension limit. */
 	if (xpixel == 0)
@@ -412,10 +403,10 @@ kitty_get_image(struct tty *tty, struct image_rect *rect)
 	ko = kitty_get_output(tty);
 
 	/* Look for this image and placement in the output cache. */
-	TAILQ_FOREACH(entry, &ko->images, entry) {
+	TAILQ_FOREACH(entry, &ko->images, entry)
+	{
 		if (entry->image_id == image_get_id(im) &&
-		    entry->index == rect->index &&
-		    entry->x == x &&
+		    entry->index == rect->index && entry->x == x &&
 		    entry->y == y) {
 			return (entry);
 		}
@@ -423,16 +414,15 @@ kitty_get_image(struct tty *tty, struct image_rect *rect)
 
 	/* Reuse the uploaded pixels when only the image position changes. */
 	source_id = image_get_id(image_get_source(im));
-	TAILQ_FOREACH(entry, &ko->images, entry) {
-		if (entry->source_id != source_id ||
-		    entry->x != x ||
-		    entry->y != y ||
-		    !kitty_same_geometry(&entry->geom, ig) ||
+	TAILQ_FOREACH(entry, &ko->images, entry)
+	{
+		if (entry->source_id != source_id || entry->x != x ||
+		    entry->y != y || !kitty_same_geometry(&entry->geom, ig) ||
 		    image_find(entry->image_id) != NULL) {
 			continue;
 		}
 		TAILQ_FOREACH(kpl, &entry->placements, entry)
-			kpl->pending_delete = 1;
+		kpl->pending_delete = 1;
 		TAILQ_REMOVE(&ko->images, entry, entry);
 		entry->image_id = image_get_id(im);
 		if (entry->upload->geom.src_w == 0)
@@ -470,10 +460,11 @@ kitty_get_image(struct tty *tty, struct image_rect *rect)
 	}
 
 	/* Insert the entry in image and placement drawing order. */
-	TAILQ_FOREACH(before, &ko->images, entry) {
+	TAILQ_FOREACH(before, &ko->images, entry)
+	{
 		if (entry->order_id < before->order_id ||
 		    (entry->order_id == before->order_id &&
-		    entry->index < before->index))
+		     entry->index < before->index))
 			break;
 	}
 	if (before != NULL)
@@ -486,16 +477,17 @@ kitty_get_image(struct tty *tty, struct image_rect *rect)
 /* Send a rectangle of the cached output pixels. */
 static void
 kitty_send_placement(struct tty *tty, struct kitty_image_cache *entry,
-    struct kitty_placement_cache *kpl)
+		     struct kitty_placement_cache *kpl)
 {
-	char	s[256];
-	u_int	px = kpl->src_x, py = kpl->src_y;
-	u_int	w = kpl->w * entry->xpixel, h = kpl->h * entry->ypixel;
+	char  s[256];
+	u_int px = kpl->src_x, py = kpl->src_y;
+	u_int w = kpl->w * entry->xpixel, h = kpl->h * entry->ypixel;
 
 	do
 		kpl->id = ++entry->upload->next_placement;
 	while (kpl->id == 0);
-	xsnprintf(s, sizeof s,
+	xsnprintf(
+	    s, sizeof s,
 	    "\033_Ga=p,i=%u,p=%u,x=%u,y=%u,w=%u,h=%u,c=%u,r=%u,C=1,q=2\033\\",
 	    entry->upload->kitty_id, kpl->id, px, py, w, h, kpl->w, kpl->h);
 
@@ -505,10 +497,10 @@ kitty_send_placement(struct tty *tty, struct kitty_image_cache *entry,
 
 /* Record a placement to send after the redraw. */
 static void
-kitty_place(struct kitty_image_cache *entry, u_int src_x, u_int src_y,
-    u_int w, u_int h, u_int dst_x, u_int dst_y)
+kitty_place(struct kitty_image_cache *entry, u_int src_x, u_int src_y, u_int w,
+	    u_int h, u_int dst_x, u_int dst_y)
 {
-	struct kitty_placement_cache	*kpl;
+	struct kitty_placement_cache *kpl;
 
 	kpl = xcalloc(1, sizeof *kpl);
 	kpl->x = dst_x;
@@ -522,23 +514,25 @@ kitty_place(struct kitty_image_cache *entry, u_int src_x, u_int src_y,
 
 /* Place the part of an image outside the redraw area. */
 static void
-kitty_redraw_keep_piece(struct kitty_image_cache *entry,
-    struct kitty_placement_cache *kpl, u_int x, u_int y, u_int w, u_int h)
+kitty_redraw_keep_piece(struct kitty_image_cache     *entry,
+			struct kitty_placement_cache *kpl, u_int x, u_int y,
+			u_int w, u_int h)
 {
 	if (w == 0 || h == 0)
 		return;
 	kitty_place(entry, kpl->src_x + (x - kpl->x) * entry->xpixel,
-	    kpl->src_y + (y - kpl->y) * entry->ypixel, w, h, x, y);
+		    kpl->src_y + (y - kpl->y) * entry->ypixel, w, h, x, y);
 }
 
 /* Preserve placement pieces outside the redraw area. */
 static void
-kitty_redraw_keep(struct kitty_image_cache *entry,
-    struct kitty_placement_cache *kpl, u_int x, u_int y, u_int w, u_int h)
+kitty_redraw_keep(struct kitty_image_cache     *entry,
+		  struct kitty_placement_cache *kpl, u_int x, u_int y, u_int w,
+		  u_int h)
 {
-	u_int	px0 = kpl->x, px1 = kpl->x + kpl->w;
-	u_int	py0 = kpl->y, py1 = kpl->y + kpl->h;
-	u_int	ix0, ix1, iy0, iy1;
+	u_int px0 = kpl->x, px1 = kpl->x + kpl->w;
+	u_int py0 = kpl->y, py1 = kpl->y + kpl->h;
+	u_int ix0, ix1, iy0, iy1;
 
 	ix0 = (x > px0 ? x : px0);
 	ix1 = (x + w < px1 ? x + w : px1);
@@ -557,21 +551,21 @@ kitty_redraw_keep(struct kitty_image_cache *entry,
 void
 kitty_redraw_start(struct tty *tty, u_int x, u_int y, u_int w, u_int h)
 {
-	struct kitty_output		*ko = tty->image_data;
-	struct kitty_image_cache	*entry;
-	struct kitty_placement_cache	*kpl;
+	struct kitty_output	     *ko = tty->image_data;
+	struct kitty_image_cache     *entry;
+	struct kitty_placement_cache *kpl;
 
 	if (ko == NULL)
 		return;
 
-	TAILQ_FOREACH(entry, &ko->images, entry) {
-		TAILQ_FOREACH(kpl, &entry->placements, entry) {
+	TAILQ_FOREACH(entry, &ko->images, entry)
+	{
+		TAILQ_FOREACH(kpl, &entry->placements, entry)
+		{
 			if (kpl->pending_delete)
 				continue;
-			if (kpl->x >= x + w ||
-			    kpl->x + kpl->w <= x ||
-			    kpl->y >= y + h ||
-			    kpl->y + kpl->h <= y) {
+			if (kpl->x >= x + w || kpl->x + kpl->w <= x ||
+			    kpl->y >= y + h || kpl->y + kpl->h <= y) {
 				continue;
 			}
 			kpl->pending_delete = 1;
@@ -586,12 +580,12 @@ kitty_redraw_start(struct tty *tty, u_int x, u_int y, u_int w, u_int h)
 /* Delete one terminal placement, retaining its uploaded pixels. */
 static void
 kitty_delete_placement(struct tty *tty, struct kitty_image_cache *entry,
-    struct kitty_placement_cache *kpl)
+		       struct kitty_placement_cache *kpl)
 {
-	char	s[256];
+	char s[256];
 
 	xsnprintf(s, sizeof s, "\033_Ga=d,d=i,i=%u,p=%u,q=2\033\\",
-	    entry->upload->kitty_id, kpl->id);
+		  entry->upload->kitty_id, kpl->id);
 	if (entry->upload->kitty_id != 0 && kpl->id != 0)
 		tty_puts(tty, s);
 	kpl->id = 0;
@@ -600,7 +594,7 @@ kitty_delete_placement(struct tty *tty, struct kitty_image_cache *entry,
 /* Delete a terminal placement and free its rectangle metadata. */
 static void
 kitty_free_placement(struct tty *tty, struct kitty_image_cache *entry,
-    struct kitty_placement_cache *kpl)
+		     struct kitty_placement_cache *kpl)
 {
 	kitty_delete_placement(tty, entry, kpl);
 	TAILQ_REMOVE(&entry->placements, kpl, entry);
@@ -611,19 +605,19 @@ kitty_free_placement(struct tty *tty, struct kitty_image_cache *entry,
 void
 kitty_scroll(struct tty *tty, u_int x, u_int y, u_int w, u_int h, int n)
 {
-	struct kitty_output		*ko = tty->image_data;
-	struct kitty_image_cache	*entry;
-	struct kitty_placement_cache	*kpl, *next;
-	int				 py;
+	struct kitty_output	     *ko = tty->image_data;
+	struct kitty_image_cache     *entry;
+	struct kitty_placement_cache *kpl, *next;
+	int			      py;
 
 	if (ko == NULL || !tty_term_flag(tty->term, TTYC_ISCRL))
 		return;
-	TAILQ_FOREACH(entry, &ko->images, entry) {
-		TAILQ_FOREACH_SAFE(kpl, &entry->placements, entry, next) {
-			if (kpl->x < x ||
-			    kpl->x + kpl->w > x + w ||
-			    kpl->y < y ||
-			    kpl->y >= y + h)
+	TAILQ_FOREACH(entry, &ko->images, entry)
+	{
+		TAILQ_FOREACH_SAFE(kpl, &entry->placements, entry, next)
+		{
+			if (kpl->x < x || kpl->x + kpl->w > x + w ||
+			    kpl->y < y || kpl->y >= y + h)
 				continue;
 			py = (int)kpl->y - n;
 			if (py < (int)y || py >= (int)(y + h)) {
@@ -638,9 +632,9 @@ kitty_scroll(struct tty *tty, u_int x, u_int y, u_int w, u_int h, int n)
 /* Delete an upload and stop accounting for its terminal pixel storage. */
 static void
 kitty_delete_upload(struct tty *tty, struct kitty_upload_cache *upload,
-    int send)
+		    int send)
 {
-	struct kitty_output	*ko = tty->image_data;
+	struct kitty_output *ko = tty->image_data;
 
 	if (send && upload->kitty_id != 0)
 		kitty_delete(tty, upload->kitty_id);
@@ -653,11 +647,12 @@ kitty_delete_upload(struct tty *tty, struct kitty_upload_cache *upload,
 static void
 kitty_free_entry(struct tty *tty, struct kitty_image_cache *entry, int send)
 {
-	struct kitty_placement_cache	*kpl, *next;
-	struct kitty_output		*ko = tty->image_data;
-	struct kitty_upload_cache	*upload = entry->upload;
+	struct kitty_placement_cache *kpl, *next;
+	struct kitty_output	     *ko = tty->image_data;
+	struct kitty_upload_cache    *upload = entry->upload;
 
-	TAILQ_FOREACH_SAFE(kpl, &entry->placements, entry, next) {
+	TAILQ_FOREACH_SAFE(kpl, &entry->placements, entry, next)
+	{
 		if (send && upload->references > 1)
 			kitty_delete_placement(tty, entry, kpl);
 		TAILQ_REMOVE(&entry->placements, kpl, entry);
@@ -676,16 +671,18 @@ kitty_free_entry(struct tty *tty, struct kitty_image_cache *entry, int send)
 void
 kitty_free_output_state(struct tty *tty, int send)
 {
-	struct kitty_output		*ko = tty->image_data;
-	struct kitty_image_cache	*entry, *next;
-	struct kitty_upload_cache	*upload;
+	struct kitty_output	  *ko = tty->image_data;
+	struct kitty_image_cache  *entry, *next;
+	struct kitty_upload_cache *upload;
 
 	if (ko != NULL) {
-		TAILQ_FOREACH(upload, &ko->uploads, entry) {
+		TAILQ_FOREACH(upload, &ko->uploads, entry)
+		{
 			if (send && upload->kitty_id != 0)
 				kitty_delete(tty, upload->kitty_id);
 		}
-		TAILQ_FOREACH_SAFE(entry, &ko->images, entry, next) {
+		TAILQ_FOREACH_SAFE(entry, &ko->images, entry, next)
+		{
 			TAILQ_REMOVE(&ko->images, entry, entry);
 			kitty_free_entry(tty, entry, 0);
 		}
@@ -698,18 +695,19 @@ kitty_free_output_state(struct tty *tty, int send)
 static void
 kitty_free_stale_images(struct tty *tty)
 {
-	struct kitty_output		*ko = tty->image_data;
-	struct kitty_image_cache	*entry, *next;
-	struct kitty_placement_cache	*kpl;
+	struct kitty_output	     *ko = tty->image_data;
+	struct kitty_image_cache     *entry, *next;
+	struct kitty_placement_cache *kpl;
 
 	if (ko != NULL) {
-		TAILQ_FOREACH_SAFE(entry, &ko->images, entry, next) {
+		TAILQ_FOREACH_SAFE(entry, &ko->images, entry, next)
+		{
 			if (image_find(entry->source_id) == NULL) {
 				TAILQ_REMOVE(&ko->images, entry, entry);
 				kitty_free_entry(tty, entry, 1);
 				ko->changed = 1;
 			} else if (image_find(entry->image_id) == NULL &&
-			    !TAILQ_EMPTY(&entry->placements)) {
+				   !TAILQ_EMPTY(&entry->placements)) {
 				while (!TAILQ_EMPTY(&entry->placements)) {
 					kpl = TAILQ_FIRST(&entry->placements);
 					kitty_free_placement(tty, entry, kpl);
@@ -724,14 +722,15 @@ kitty_free_stale_images(struct tty *tty)
 static void
 kitty_trim_cache(struct tty *tty)
 {
-	struct kitty_output		*ko = tty->image_data;
-	struct kitty_image_cache	*entry, *next;
-	u_int				 count;
-	uint64_t			 size;
+	struct kitty_output	 *ko = tty->image_data;
+	struct kitty_image_cache *entry, *next;
+	u_int			  count;
+	uint64_t		  size;
 
 	count = options_get_number(global_options, "image-total-count-limit");
 	size = options_get_number(global_options, "image-total-size-limit");
-	TAILQ_FOREACH_SAFE(entry, &ko->images, entry, next) {
+	TAILQ_FOREACH_SAFE(entry, &ko->images, entry, next)
+	{
 		if (ko->count <= count && ko->size <= size)
 			break;
 		if (!TAILQ_EMPTY(&entry->placements))
@@ -745,10 +744,12 @@ kitty_trim_cache(struct tty *tty)
 static int
 kitty_images_overlap(struct kitty_image_cache *a, struct kitty_image_cache *b)
 {
-	struct kitty_placement_cache	*akpl, *bkpl;
+	struct kitty_placement_cache *akpl, *bkpl;
 
-	TAILQ_FOREACH(akpl, &a->placements, entry) {
-		TAILQ_FOREACH(bkpl, &b->placements, entry) {
+	TAILQ_FOREACH(akpl, &a->placements, entry)
+	{
+		TAILQ_FOREACH(bkpl, &b->placements, entry)
+		{
 			if (akpl->x < bkpl->x + bkpl->w &&
 			    bkpl->x < akpl->x + akpl->w &&
 			    akpl->y < bkpl->y + bkpl->h &&
@@ -763,18 +764,18 @@ kitty_images_overlap(struct kitty_image_cache *a, struct kitty_image_cache *b)
 static int
 kitty_upload(struct tty *tty, struct kitty_upload_cache *upload)
 {
-	struct kitty_output		*ko = tty->image_data;
-	struct kitty_upload_geom	*ug = &upload->geom;
-	struct image			*im = image_find(ug->image_id);
-	char				 s[128], e[4097];
-	const char			*compression = "";
-	u_char				*p, *row, *p0, *pixels, *c;
-	size_t				 offset, size, total;
-	size_t				 stride, source_stride;
-	u_int				 x, y, sx, sy;
-	u_int				 w = ug->w, h = ug->h;
-	uLongf				 csize;
-	int				 elen, status;
+	struct kitty_output	 *ko = tty->image_data;
+	struct kitty_upload_geom *ug = &upload->geom;
+	struct image		 *im = image_find(ug->image_id);
+	char			  s[128], e[4097];
+	const char		 *compression = "";
+	u_char			 *p, *row, *p0, *pixels, *c;
+	size_t			  offset, size, total;
+	size_t			  stride, source_stride;
+	u_int			  x, y, sx, sy;
+	u_int			  w = ug->w, h = ug->h;
+	uLongf			  csize;
+	int			  elen, status;
 
 	/* Bound each upload rectangle by the terminal dimension limit. */
 	if (w > KITTY_MAX_DIMENSION || h > KITTY_MAX_DIMENSION)
@@ -796,11 +797,11 @@ kitty_upload(struct tty *tty, struct kitty_upload_cache *upload)
 		for (x = 0; x < w; x++) {
 			if (ug->src_w != 0) {
 				sx = ((uint64_t)x + ug->x) * ug->src_w /
-				    ug->dst_w;
+				     ug->dst_w;
 				p0 = pixels + sy * source_stride + sx * 4;
 			} else {
 				p0 = image_get_pixel(im, ug->x + x, ug->y + y,
-				    ug->width, ug->height);
+						     ug->width, ug->height);
 			}
 			memcpy(row + x * 4, p0, 4);
 		}
@@ -839,9 +840,9 @@ kitty_upload(struct tty *tty, struct kitty_upload_cache *upload)
 			fatalx("base64 encode failed");
 		if (offset == 0) {
 			xsnprintf(s, sizeof s,
-			    "\033_Ga=t,f=32,%ss=%u,v=%u,i=%u,q=2,m=%d;",
-			    compression, w, h, upload->kitty_id,
-			    offset + size < total);
+				  "\033_Ga=t,f=32,%ss=%u,v=%u,i=%u,q=2,m=%d;",
+				  compression, w, h, upload->kitty_id,
+				  offset + size < total);
 		} else if (offset + size < total)
 			xsnprintf(s, sizeof s, "\033_Gm=1;");
 		else
@@ -858,12 +859,12 @@ kitty_upload(struct tty *tty, struct kitty_upload_cache *upload)
 void
 kitty_redraw_finish(struct tty *tty)
 {
-	struct kitty_output		*ko = tty->image_data;
-	struct kitty_image_cache	*entry, *other;
-	struct kitty_placement_cache	*kpl, *next;
-	struct kitty_upload_cache	*upload;
-	u_int				 id;
-	int				 changed;
+	struct kitty_output	     *ko = tty->image_data;
+	struct kitty_image_cache     *entry, *other;
+	struct kitty_placement_cache *kpl, *next;
+	struct kitty_upload_cache    *upload;
+	u_int			      id;
+	int			      changed;
 
 	if (ko == NULL)
 		return;
@@ -876,8 +877,10 @@ kitty_redraw_finish(struct tty *tty)
 	ko->changed = 0;
 
 	/* Delete placements marked during the redraw. */
-	TAILQ_FOREACH(entry, &ko->images, entry) {
-		TAILQ_FOREACH_SAFE(kpl, &entry->placements, entry, next) {
+	TAILQ_FOREACH(entry, &ko->images, entry)
+	{
+		TAILQ_FOREACH_SAFE(kpl, &entry->placements, entry, next)
+		{
 			if (kpl->pending_delete)
 				kitty_free_placement(tty, entry, kpl);
 		}
@@ -887,7 +890,8 @@ kitty_redraw_finish(struct tty *tty)
 	/* Include the overlap group if an upload needs to be replaced. */
 	do {
 		changed = 0;
-		TAILQ_FOREACH(entry, &ko->images, entry) {
+		TAILQ_FOREACH(entry, &ko->images, entry)
+		{
 			if (TAILQ_EMPTY(&entry->placements))
 				continue;
 			id = entry->upload->kitty_id;
@@ -899,10 +903,8 @@ kitty_redraw_finish(struct tty *tty)
 					continue;
 				if (!kitty_images_overlap(entry, other))
 					continue;
-				if (!entry->replace &&
-				    !other->replace &&
-				    id != 0 &&
-				    id < other->upload->kitty_id) {
+				if (!entry->replace && !other->replace &&
+				    id != 0 && id < other->upload->kitty_id) {
 					continue;
 				}
 				entry->replace = 1;
@@ -913,33 +915,36 @@ kitty_redraw_finish(struct tty *tty)
 	} while (changed);
 
 	/* Give overlapping images separate uploads to preserve their order. */
-	TAILQ_FOREACH(entry, &ko->images, entry) {
+	TAILQ_FOREACH(entry, &ko->images, entry)
+	{
 		if (!entry->replace)
 			continue;
 		upload = entry->upload;
 		TAILQ_FOREACH(kpl, &entry->placements, entry)
-			kitty_delete_placement(tty, entry, kpl);
+		kitty_delete_placement(tty, entry, kpl);
 		if (upload->references == 1) {
 			kitty_delete_upload(tty, upload, 1);
 			continue;
 		}
 		entry->upload = xcalloc(1, sizeof *upload);
 		memcpy(&entry->upload->geom, &upload->geom,
-		    sizeof entry->upload->geom);
+		       sizeof entry->upload->geom);
 		entry->upload->references = 1;
 		upload->references--;
 		TAILQ_INSERT_TAIL(&ko->uploads, entry->upload, entry);
 	}
 
 	/* Upload images in drawing order and send new placements. */
-	TAILQ_FOREACH(entry, &ko->images, entry) {
+	TAILQ_FOREACH(entry, &ko->images, entry)
+	{
 		if (TAILQ_EMPTY(&entry->placements))
 			continue;
 		if (entry->upload->kitty_id == 0 &&
 		    !kitty_upload(tty, entry->upload)) {
 			continue;
 		}
-		TAILQ_FOREACH(kpl, &entry->placements, entry) {
+		TAILQ_FOREACH(kpl, &entry->placements, entry)
+		{
 			if (kpl->id == 0)
 				kitty_send_placement(tty, entry, kpl);
 		}
@@ -951,10 +956,10 @@ kitty_redraw_finish(struct tty *tty)
 void
 kitty_draw_rect(struct tty *tty, struct image_rect *rect)
 {
-	struct kitty_output		*ko = kitty_get_output(tty);
-	struct kitty_image_cache	*entry;
-	struct image_rect		 subrect = { 0 };
-	u_int				 x, y, src_x, src_y;
+	struct kitty_output	 *ko = kitty_get_output(tty);
+	struct kitty_image_cache *entry;
+	struct image_rect	  subrect = {0};
+	u_int			  x, y, src_x, src_y;
 
 	subrect.image = rect->image;
 	subrect.index = rect->index;
@@ -974,12 +979,12 @@ kitty_draw_rect(struct tty *tty, struct image_rect *rect)
 			if (subrect.sy > rect->sy - y)
 				subrect.sy = rect->sy - y;
 			src_x = entry->src_x +
-			    (subrect.src_x - entry->x) * entry->xpixel;
+				(subrect.src_x - entry->x) * entry->xpixel;
 			src_y = entry->src_y +
-			    (subrect.src_y - entry->y) * entry->ypixel;
+				(subrect.src_y - entry->y) * entry->ypixel;
 			ko->changed = 1;
-			kitty_place(entry, src_x, src_y, subrect.sx,
-			    subrect.sy, rect->dst_x + x, rect->dst_y + y);
+			kitty_place(entry, src_x, src_y, subrect.sx, subrect.sy,
+				    rect->dst_x + x, rect->dst_y + y);
 		}
 	}
 }
@@ -987,13 +992,13 @@ kitty_draw_rect(struct tty *tty, struct image_rect *rect)
 /* Parse Kitty graphics control data. */
 static int
 kitty_parse_control_data(struct kitty_state *ks, const u_char *data,
-    size_t size, const char **m)
+			 size_t size, const char **m)
 {
-	char		*copy, *ptr, *next, *value;
-	const char	*errstr;
-	u_int		 number;
-	char		 key;
-	int		 z;
+	char	   *copy, *ptr, *next, *value;
+	const char *errstr;
+	u_int	    number;
+	char	    key;
+	int	    z;
 
 	*m = NULL;
 
@@ -1145,9 +1150,9 @@ kitty_parse_control_data(struct kitty_state *ks, const u_char *data,
 void
 kitty_free_state(void *state)
 {
-	struct kitty_state		*ks = state;
-	struct kitty_image_map		*map;
-	struct kitty_placement_map	*kpl;
+	struct kitty_state	   *ks = state;
+	struct kitty_image_map	   *map;
+	struct kitty_placement_map *kpl;
 
 	if (ks == NULL)
 		return;
@@ -1169,14 +1174,17 @@ kitty_free_state(void *state)
 void
 kitty_remove_image(struct image *im)
 {
-	struct kitty_state		*ks;
-	struct kitty_image_map		*map, *next;
-	struct kitty_placement_map	*kpl, *kpl1;
-	u_int				 id = image_get_id(im);
+	struct kitty_state	   *ks;
+	struct kitty_image_map	   *map, *next;
+	struct kitty_placement_map *kpl, *kpl1;
+	u_int			    id = image_get_id(im);
 
-	TAILQ_FOREACH(ks, &kitty_states, entry) {
-		TAILQ_FOREACH_SAFE(map, &ks->images, entry, next) {
-			TAILQ_FOREACH_SAFE(kpl, &map->placements, entry, kpl1) {
+	TAILQ_FOREACH(ks, &kitty_states, entry)
+	{
+		TAILQ_FOREACH_SAFE(map, &ks->images, entry, next)
+		{
+			TAILQ_FOREACH_SAFE(kpl, &map->placements, entry, kpl1)
+			{
 				if (map->image_id != id && kpl->image_id != id)
 					continue;
 				TAILQ_REMOVE(&map->placements, kpl, entry);
@@ -1195,9 +1203,10 @@ kitty_remove_image(struct image *im)
 static struct kitty_image_map *
 kitty_image_map_find(struct kitty_state *ks, u_int id)
 {
-	struct kitty_image_map	*map;
+	struct kitty_image_map *map;
 
-	TAILQ_FOREACH(map, &ks->images, entry) {
+	TAILQ_FOREACH(map, &ks->images, entry)
+	{
 		if (map->kitty_id == id)
 			return (map);
 	}
@@ -1207,11 +1216,11 @@ kitty_image_map_find(struct kitty_state *ks, u_int id)
 /* Replace the image associated with a Kitty image ID. */
 static struct kitty_image_map *
 kitty_image_map_set(struct kitty_state *ks, struct screen_write_ctx *ctx,
-    u_int id, struct image *im)
+		    u_int id, struct image *im)
 {
-	struct kitty_image_map		*map;
-	struct kitty_placement_map	*kpl;
-	struct image			*old;
+	struct kitty_image_map	   *map;
+	struct kitty_placement_map *kpl;
+	struct image		   *old;
 
 	if (id == 0)
 		return (NULL);
@@ -1239,13 +1248,14 @@ kitty_image_map_set(struct kitty_state *ks, struct screen_write_ctx *ctx,
 /* Replace a named placement, or add a new anonymous placement. */
 static void
 kitty_placement_map_set(struct screen_write_ctx *ctx,
-    struct kitty_image_map *map, u_int id, struct image *im)
+			struct kitty_image_map *map, u_int id, struct image *im)
 {
-	struct kitty_placement_map	*kpl, *kpl1;
+	struct kitty_placement_map *kpl, *kpl1;
 
 	if (map == NULL)
 		return;
-	TAILQ_FOREACH_SAFE(kpl, &map->placements, entry, kpl1) {
+	TAILQ_FOREACH_SAFE(kpl, &map->placements, entry, kpl1)
+	{
 		if (image_find(kpl->image_id) == NULL) {
 			TAILQ_REMOVE(&map->placements, kpl, entry);
 			free(kpl);
@@ -1267,11 +1277,12 @@ kitty_placement_map_set(struct screen_write_ctx *ctx,
 static u_int
 kitty_prune_placements(struct kitty_image_map *map, struct screen *s)
 {
-	struct kitty_placement_map	*kpl, *kpl1;
-	struct grid			*sgd = s->saved_grid;
-	u_int				 removed = 0;
+	struct kitty_placement_map *kpl, *kpl1;
+	struct grid		   *sgd = s->saved_grid;
+	u_int			    removed = 0;
 
-	TAILQ_FOREACH_SAFE(kpl, &map->placements, entry, kpl1) {
+	TAILQ_FOREACH_SAFE(kpl, &map->placements, entry, kpl1)
+	{
 		if (image_grid_has_image(s->grid, kpl->image_id))
 			continue;
 		if (sgd != NULL && image_grid_has_image(sgd, kpl->image_id))
@@ -1287,28 +1298,30 @@ kitty_prune_placements(struct kitty_image_map *map, struct screen *s)
 static void
 kitty_delete_images(struct kitty_state *ks, struct screen_write_ctx *ctx)
 {
-	struct screen			*s = ctx->s;
-	struct grid			*gd = s->grid;
-	struct kitty_image_map		*map, *map1;
-	struct kitty_placement_map	*kpl;
-	u_int				 removed;
-	char				 how = ks->delete;
-	int				 release;
+	struct screen		   *s = ctx->s;
+	struct grid		   *gd = s->grid;
+	struct kitty_image_map	   *map, *map1;
+	struct kitty_placement_map *kpl;
+	u_int			    removed;
+	char			    how = ks->delete;
+	int			    release;
 
 	release = (how >= 'A' && how <= 'Z');
 	if (release)
 		how += 'a' - 'A';
 	TAILQ_FOREACH(map, &ks->images, entry)
-		kitty_prune_placements(map, s);
+	kitty_prune_placements(map, s);
 	if (how == 'a')
 		image_grid_clear_visible(gd, IMAGE_TYPE_KITTY);
 
-	TAILQ_FOREACH_SAFE(map, &ks->images, entry, map1) {
+	TAILQ_FOREACH_SAFE(map, &ks->images, entry, map1)
+	{
 		removed = 0;
 		if (how == 'i') {
 			if (map->kitty_id != ks->image_id)
 				continue;
-			TAILQ_FOREACH(kpl, &map->placements, entry) {
+			TAILQ_FOREACH(kpl, &map->placements, entry)
+			{
 				if (ks->placement_id != 0 &&
 				    kpl->kitty_id != ks->placement_id)
 					continue;
@@ -1332,8 +1345,8 @@ kitty_delete_images(struct kitty_state *ks, struct screen_write_ctx *ctx)
 static int
 kitty_append_data(struct kitty_state *ks, const u_char *data, size_t size)
 {
-	u_char	*d;
-	size_t	 dsize, allocated, limit;
+	u_char *d;
+	size_t	dsize, allocated, limit;
 
 	limit = options_get_number(global_options, "image-size-limit");
 	if (size > limit || ks->size > limit)
@@ -1375,7 +1388,7 @@ kitty_append_data(struct kitty_state *ks, const u_char *data, size_t size)
 static void
 kitty_send_reply(struct input_ctx *ictx, struct kitty_state *ks, const char *m)
 {
-	char	i[96] = "", I[96] = "", p[96] = "";
+	char i[96] = "", I[96] = "", p[96] = "";
 
 	if (ks->quiet >= 2)
 		return;
@@ -1401,15 +1414,15 @@ kitty_send_reply(struct input_ctx *ictx, struct kitty_state *ks, const char *m)
 /* Create a Kitty placement with shared source pixels and stored geometry. */
 static struct image *
 kitty_place_image(struct image *src, struct kitty_state *ks, u_int xpixel,
-    u_int ypixel)
+		  u_int ypixel)
 {
-	struct image_geom	*sg = image_get_geometry(src);
-	struct image_geom	 ig = { 0 };
-	enum image_type		 type = image_get_type(src);
-	u_char			*pixels;
-	size_t			 stride, limit;
-	uint64_t		 cw, ch;
-	double			 size;
+	struct image_geom *sg = image_get_geometry(src);
+	struct image_geom  ig = {0};
+	enum image_type	   type = image_get_type(src);
+	u_char		  *pixels;
+	size_t		   stride, limit;
+	uint64_t	   cw, ch;
+	double		   size;
 
 	ig.src_x = ks->source_x;
 	ig.src_y = ks->source_y;
@@ -1446,7 +1459,8 @@ kitty_place_image(struct image *src, struct kitty_state *ks, u_int xpixel,
 		    ig.canvas_yoff > UINT_MAX - ig.src_h)
 			return (NULL);
 		image_size_in_cells(ig.src_w + ig.canvas_xoff,
-		    ig.src_h + ig.canvas_yoff, xpixel, ypixel, &ig.sx, &ig.sy);
+				    ig.src_h + ig.canvas_yoff, xpixel, ypixel,
+				    &ig.sx, &ig.sy);
 	} else if (ig.sy == 0) {
 		ig.scaled_width = (double)ig.sx * xpixel - ig.canvas_xoff;
 		ig.scaled_height = ig.src_h * ig.scaled_width / ig.src_w;
@@ -1468,9 +1482,7 @@ kitty_place_image(struct image *src, struct kitty_state *ks, u_int xpixel,
 		ig.scaled_height = (double)ig.sy * ypixel - ig.canvas_yoff;
 	}
 	limit = options_get_number(global_options, "image-size-limit");
-	if (ig.sx > USHRT_MAX ||
-	    ig.sy > USHRT_MAX ||
-	    ig.sx * ig.sy > limit)
+	if (ig.sx > USHRT_MAX || ig.sy > USHRT_MAX || ig.sx * ig.sy > limit)
 		return (NULL);
 
 	/* Record geometry in the input terminal's pixel coordinates. */
@@ -1487,22 +1499,22 @@ kitty_place_image(struct image *src, struct kitty_state *ks, u_int xpixel,
 /* Parse and reply to a Kitty graphics sequence. */
 void
 kitty_parse_input(struct input_ctx *ictx, struct window_pane *wp,
-    struct screen_write_ctx *ctx, u_int bg, void **state, const u_char *buf,
-    size_t len)
+		  struct screen_write_ctx *ctx, u_int bg, void **state,
+		  const u_char *buf, size_t len)
 {
-	struct window		*w = wp->window;
-	struct kitty_state	*ks = *state;
-	struct kitty_state	 cks = { .action = 't' };
-	struct image_geom	 ig = { 0 };
-	struct kitty_image_map	*map = NULL;
-	struct image		*src = NULL, *im = NULL;
-	const u_char		*found;
-	const char		*m;
-	u_char			*p = NULL;
-	size_t			 csize, psize, limit;
-	u_int			 sx, sy;
-	uint64_t		 cw, ch;
-	int			 error;
+	struct window	       *w = wp->window;
+	struct kitty_state     *ks = *state;
+	struct kitty_state	cks = {.action = 't'};
+	struct image_geom	ig = {0};
+	struct kitty_image_map *map = NULL;
+	struct image	       *src = NULL, *im = NULL;
+	const u_char	       *found;
+	const char	       *m;
+	u_char		       *p = NULL;
+	size_t			csize, psize, limit;
+	u_int			sx, sy;
+	uint64_t		cw, ch;
+	int			error;
 
 	buf++;
 	len--;
@@ -1576,11 +1588,8 @@ kitty_parse_input(struct input_ctx *ictx, struct window_pane *wp,
 		m = "ENOTSUP";
 		goto out;
 	}
-	if (ks->action != 't' &&
-	    ks->action != 'T' &&
-	    ks->action != 'q' &&
-	    ks->action != 'p' &&
-	    ks->action != 'd') {
+	if (ks->action != 't' && ks->action != 'T' && ks->action != 'q' &&
+	    ks->action != 'p' && ks->action != 'd') {
 		m = "ENOTSUP";
 		goto out;
 	}
@@ -1629,13 +1638,14 @@ kitty_parse_input(struct input_ctx *ictx, struct window_pane *wp,
 	switch (ks->format) {
 	case 24:
 	case 32:
-		p = image_raw_decode(ks->data, ks->size, limit,
-		    ks->format, ks->width, ks->height, ks->compression == 'z');
+		p = image_raw_decode(ks->data, ks->size, limit, ks->format,
+				     ks->width, ks->height,
+				     ks->compression == 'z');
 		break;
 	case 100:
 		p = image_png_decode(ks->data, ks->size, limit,
-		    ks->compression == 'z', ks->data_size, &ks->width,
-		    &ks->height);
+				     ks->compression == 'z', ks->data_size,
+				     &ks->width, &ks->height);
 		break;
 	}
 	if (p == NULL)

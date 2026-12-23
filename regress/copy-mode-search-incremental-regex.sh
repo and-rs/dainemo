@@ -9,8 +9,7 @@ TERM=screen
 TMUX="$TEST_TMUX -LtestB$$ -f/dev/null"
 stop_server $TMUX || exit 1
 
-cleanup()
-{
+cleanup() {
 	stop_server $TMUX || exit 1
 }
 trap cleanup 0
@@ -22,10 +21,9 @@ $TMUX new -d -x40 -y10 \
 wait_for_output ready $TMUX display-message -p '#{pane_title}' || exit 1
 $TMUX set -g window-size manual || exit 1
 
-check_count()
-{
+check_count() {
 	got=$($TMUX display-message -p \
-	    '#{search_present} #{search_count_current}/#{search_count}') || exit 1
+		'#{search_present} #{search_count_current}/#{search_count}') || exit 1
 	if [ "$got" != "$1" ]; then
 		echo "$keys: expected search count '$1', got '$got'" >&2
 		exit 1
@@ -92,13 +90,13 @@ for keys in vi emacs; do
 	$TMUX send-keys -X search-backward-incremental-regex -- '=foo[0-9]' ||
 		exit 1
 	[ "$($TMUX display-message -p \
-	    '#{search_count_current}/#{search_count} #{search_match}')" \
-	    = "2/2 foo2" ] || exit 1
+		'#{search_count_current}/#{search_count} #{search_match}')" \
+		= "2/2 foo2" ] || exit 1
 	$TMUX send-keys -X search-backward-incremental-regex -- '-foo[0-9]' ||
 		exit 1
 	[ "$($TMUX display-message -p \
-	    '#{search_count_current}/#{search_count} #{search_match}')" \
-	    = "1/2 foo1" ] || exit 1
+		'#{search_count_current}/#{search_count} #{search_match}')" \
+		= "1/2 foo1" ] || exit 1
 
 	# An empty term clears the marks.
 	$TMUX send-keys -X search-backward-incremental-regex -- '=' || exit 1

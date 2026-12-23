@@ -24,7 +24,7 @@ fmt:
     nix fmt
 
 fmt-check:
-    treefmt --fail-on-change
+    treefmt --ci
 
 dist: build
     {{make}} -C "{{build_dir}}" dist

@@ -32,16 +32,16 @@
  */
 
 struct options_array_item {
-	char				*key;
-	union options_value		 value;
-	RB_ENTRY(options_array_item)	 entry;
+	char		   *key;
+	union options_value value;
+	RB_ENTRY(options_array_item) entry;
 };
 
 static int
 options_array_key_to_number(const char *key, u_int *idx)
 {
-	const char	*errstr;
-	long long	 n;
+	const char *errstr;
+	long long   n;
 
 	if (*key == '\0')
 		return (-1);
@@ -61,9 +61,9 @@ options_array_key_to_number(const char *key, u_int *idx)
 static char *
 options_array_correct_key(const char *key)
 {
-	u_int	 idx;
-	int	 numeric;
-	char	*out;
+	u_int idx;
+	int   numeric;
+	char *out;
 
 	numeric = options_array_key_to_number(key, &idx);
 	if (numeric == -1)
@@ -78,8 +78,8 @@ options_array_correct_key(const char *key)
 static int
 options_array_cmp(struct options_array_item *a1, struct options_array_item *a2)
 {
-	u_int	i1, i2;
-	int	n1, n2;
+	u_int i1, i2;
+	int   n1, n2;
 
 	n1 = options_array_key_to_number(a1->key, &i1);
 	n2 = options_array_key_to_number(a2->key, &i2);
@@ -99,29 +99,29 @@ options_array_cmp(struct options_array_item *a1, struct options_array_item *a2)
 RB_GENERATE_STATIC(options_array, options_array_item, entry, options_array_cmp);
 
 struct options_entry {
-	struct options				*owner;
+	struct options *owner;
 
-	const char				*name;
-	const struct options_table_entry	*tableentry;
-	union options_value			 value;
+	const char			 *name;
+	const struct options_table_entry *tableentry;
+	union options_value		  value;
 
-	int					 cached;
-	struct style				 style;
+	int	     cached;
+	struct style style;
 
-	void					*monitor_data;
-	u_int					 fire_count;
-	time_t					 fire_time;
+	void  *monitor_data;
+	u_int  fire_count;
+	time_t fire_time;
 
-	RB_ENTRY(options_entry)			 entry;
+	RB_ENTRY(options_entry) entry;
 };
 
 struct options {
-	RB_HEAD(options_tree, options_entry)	 tree;
-	struct options				*parent;
+	RB_HEAD(options_tree, options_entry) tree;
+	struct options *parent;
 };
 
-static struct options_entry	*options_add(struct options *, const char *);
-static void			 options_remove(struct options_entry *);
+static struct options_entry *options_add(struct options *, const char *);
+static void		     options_remove(struct options_entry *);
 
 #define OPTIONS_IS_STRING(o)						\
 	((o)->tableentry == NULL ||					\
@@ -141,7 +141,7 @@ static void			 options_remove(struct options_entry *);
 	((o)->tableentry != NULL &&					\
 	    ((o)->tableentry->flags & OPTIONS_TABLE_IS_ARRAY))
 
-static int	options_cmp(struct options_entry *, struct options_entry *);
+static int options_cmp(struct options_entry *, struct options_entry *);
 RB_GENERATE_STATIC(options_tree, options_entry, entry, options_cmp);
 
 static int
@@ -153,7 +153,7 @@ options_cmp(struct options_entry *lhs, struct options_entry *rhs)
 static const char *
 options_map_name(const char *name)
 {
-	const struct options_name_map	*map;
+	const struct options_name_map *map;
 
 	for (map = options_other_names; map->from != NULL; map++) {
 		if (strcmp(map->from, name) == 0)
@@ -165,7 +165,7 @@ options_map_name(const char *name)
 static const struct options_table_entry *
 options_parent_table_entry(struct options *oo, const char *s)
 {
-	struct options_entry	*o;
+	struct options_entry *o;
 
 	if (oo->parent == NULL)
 		fatalx("no parent options for %s", s);
@@ -186,9 +186,9 @@ options_value_free(struct options_entry *o, union options_value *ov)
 
 static char *
 options_value_to_string(struct options_entry *o, union options_value *ov,
-    int numeric)
+			int numeric)
 {
-	char	*s;
+	char *s;
 
 	if (OPTIONS_IS_COMMAND(o))
 		return (cmd_list_print(ov->cmdlist, 0));
@@ -225,7 +225,7 @@ options_value_to_string(struct options_entry *o, union options_value *ov,
 struct options *
 options_create(struct options *parent)
 {
-	struct options	*oo;
+	struct options *oo;
 
 	oo = xcalloc(1, sizeof *oo);
 	RB_INIT(&oo->tree);
@@ -236,10 +236,10 @@ options_create(struct options *parent)
 void
 options_free(struct options *oo)
 {
-	struct options_entry	*o, *tmp;
+	struct options_entry *o, *tmp;
 
 	RB_FOREACH_SAFE(o, options_tree, &oo->tree, tmp)
-		options_remove(o);
+	options_remove(o);
 	free(oo);
 }
 
@@ -270,7 +270,7 @@ options_next(struct options_entry *o)
 struct options_entry *
 options_get_only(struct options *oo, const char *name)
 {
-	struct options_entry	o = { .name = name }, *found;
+	struct options_entry o = {.name = name}, *found;
 
 	found = RB_FIND(options_tree, &oo->tree, &o);
 	if (found == NULL) {
@@ -283,7 +283,7 @@ options_get_only(struct options *oo, const char *name)
 struct options_entry *
 options_get(struct options *oo, const char *name)
 {
-	struct options_entry	*o;
+	struct options_entry *o;
 
 	o = options_get_only(oo, name);
 	while (o == NULL) {
@@ -298,7 +298,7 @@ options_get(struct options *oo, const char *name)
 struct options_entry *
 options_empty(struct options *oo, const struct options_table_entry *oe)
 {
-	struct options_entry	*o;
+	struct options_entry *o;
 
 	o = options_add(oo, oe->name);
 	o->tableentry = oe;
@@ -316,7 +316,7 @@ options_default(struct options *oo, const struct options_table_entry *oe)
 	union options_value	*ov;
 	char			 key[32];
 	u_int			 i;
-	struct cmd_parse_result	*pr;
+	struct cmd_parse_result *pr;
 
 	o = options_empty(oo, oe);
 	ov = &o->value;
@@ -358,7 +358,7 @@ options_default(struct options *oo, const struct options_table_entry *oe)
 char *
 options_default_to_string(const struct options_table_entry *oe)
 {
-	char	*s;
+	char *s;
 
 	switch (oe->type) {
 	case OPTIONS_TABLE_STRING:
@@ -389,7 +389,7 @@ options_default_to_string(const struct options_table_entry *oe)
 static struct options_entry *
 options_add(struct options *oo, const char *name)
 {
-	struct options_entry	*o;
+	struct options_entry *o;
 
 	o = options_get_only(oo, name);
 	if (o != NULL)
@@ -406,7 +406,7 @@ options_add(struct options *oo, const char *name)
 static void
 options_remove(struct options_entry *o)
 {
-	struct options	*oo = o->owner;
+	struct options *oo = o->owner;
 
 	if (OPTIONS_IS_ARRAY(o))
 		options_array_clear(o);
@@ -446,9 +446,10 @@ options_set_monitor_data(struct options_entry *o, void *data)
 void
 options_free_monitors(struct options *oo)
 {
-	struct options_entry	*o;
+	struct options_entry *o;
 
-	RB_FOREACH(o, options_tree, &oo->tree) {
+	RB_FOREACH(o, options_tree, &oo->tree)
+	{
 		if (o->monitor_data != NULL) {
 			hooks_monitor_free(o->monitor_data);
 			o->monitor_data = NULL;
@@ -484,7 +485,7 @@ options_table_entry(struct options_entry *o)
 static struct options_array_item *
 options_array_item(struct options_entry *o, const char *key)
 {
-	struct options_array_item	a;
+	struct options_array_item a;
 
 	a.key = (char *)key;
 	return (RB_FIND(options_array, &o->value.array, &a));
@@ -493,7 +494,7 @@ options_array_item(struct options_entry *o, const char *key)
 static struct options_array_item *
 options_array_new(struct options_entry *o, const char *key)
 {
-	struct options_array_item	*a;
+	struct options_array_item *a;
 
 	a = xcalloc(1, sizeof *a);
 	a->key = xstrdup(key);
@@ -513,20 +514,20 @@ options_array_free(struct options_entry *o, struct options_array_item *a)
 void
 options_array_clear(struct options_entry *o)
 {
-	struct options_array_item	*a, *a1;
+	struct options_array_item *a, *a1;
 
 	if (!OPTIONS_IS_ARRAY(o))
 		return;
 
 	RB_FOREACH_SAFE(a, options_array, &o->value.array, a1)
-		options_array_free(o, a);
+	options_array_free(o, a);
 }
 
 union options_value *
 options_array_get(struct options_entry *o, const char *key)
 {
-	struct options_array_item	*a;
-	char				*new_key;
+	struct options_array_item *a;
+	char			  *new_key;
 
 	if (!OPTIONS_IS_ARRAY(o))
 		return (NULL);
@@ -543,9 +544,9 @@ options_array_get(struct options_entry *o, const char *key)
 union options_value *
 options_array_getv(struct options_entry *o, const char *fmt, ...)
 {
-	union options_value	*ov;
-	va_list			 ap;
-	char			*key;
+	union options_value *ov;
+	va_list		     ap;
+	char		    *key;
 
 	va_start(ap, fmt);
 	xvasprintf(&key, fmt, ap);
@@ -558,12 +559,12 @@ options_array_getv(struct options_entry *o, const char *fmt, ...)
 
 int
 options_array_set(struct options_entry *o, const char *key, const char *value,
-    int append, char **cause)
+		  int append, char **cause)
 {
-	struct options_array_item	*a;
-	char				*new, *new_key;
-	struct cmd_parse_result		*pr;
-	long long		 	 number;
+	struct options_array_item *a;
+	char			  *new, *new_key;
+	struct cmd_parse_result	  *pr;
+	long long		   number;
 
 	if (!OPTIONS_IS_ARRAY(o)) {
 		if (cause != NULL)
@@ -650,10 +651,10 @@ options_array_set(struct options_entry *o, const char *key, const char *value,
 int
 options_array_assign(struct options_entry *o, const char *s, char **cause)
 {
-	const char	*separator;
-	char		*copy, *next, *string;
-	char		 key[32];
-	u_int		 i;
+	const char *separator;
+	char	   *copy, *next, *string;
+	char	    key[32];
+	u_int	    i;
 
 	separator = o->tableentry->separator;
 	if (separator == NULL)
@@ -732,17 +733,18 @@ options_is_string(struct options_entry *o)
 char *
 options_to_string(struct options_entry *o, const char *key, int numeric)
 {
-	struct options_array_item	*a;
-	char				*result = NULL;
-	char				*last = NULL;
-	char				*next;
-	char				*new_key;
+	struct options_array_item *a;
+	char			  *result = NULL;
+	char			  *last = NULL;
+	char			  *next;
+	char			  *new_key;
 
 	if (OPTIONS_IS_ARRAY(o)) {
 		if (key == NULL) {
-			RB_FOREACH(a, options_array, &o->value.array) {
+			RB_FOREACH(a, options_array, &o->value.array)
+			{
 				next = options_value_to_string(o, &a->value,
-				    numeric);
+							       numeric);
 				if (last == NULL)
 					result = next;
 				else {
@@ -771,7 +773,7 @@ options_to_string(struct options_entry *o, const char *key, int numeric)
 char *
 options_parse(const char *name, char **key)
 {
-	char	*copy, *cp, *end, *raw, *new_key;
+	char *copy, *cp, *end, *raw, *new_key;
 
 	if (*name == '\0')
 		return (NULL);
@@ -800,8 +802,8 @@ options_parse(const char *name, char **key)
 struct options_entry *
 options_parse_get(struct options *oo, const char *s, char **key, int only)
 {
-	struct options_entry	*o;
-	char			*name;
+	struct options_entry *o;
+	char		     *name;
 
 	name = options_parse(s, key);
 	if (name == NULL)
@@ -821,7 +823,7 @@ options_parse_get(struct options *oo, const char *s, char **key, int only)
 const struct options_table_entry *
 options_search(const char *name)
 {
-	const struct options_table_entry	*oe;
+	const struct options_table_entry *oe;
 
 	for (oe = options_table; oe->name != NULL; oe++) {
 		if (strcmp(oe->name, name) == 0)
@@ -833,10 +835,10 @@ options_search(const char *name)
 char *
 options_match(const char *s, char **key, int *ambiguous)
 {
-	const struct options_table_entry	*oe, *found;
-	char					*parsed;
-	const char				*name;
-	size_t					 namelen;
+	const struct options_table_entry *oe, *found;
+	char				 *parsed;
+	const char			 *name;
+	size_t				  namelen;
 
 	*ambiguous = 0;
 
@@ -877,10 +879,10 @@ options_match(const char *s, char **key, int *ambiguous)
 
 struct options_entry *
 options_match_get(struct options *oo, const char *s, char **key, int only,
-    int *ambiguous)
+		  int *ambiguous)
 {
-	char			*name;
-	struct options_entry	*o;
+	char		     *name;
+	struct options_entry *o;
 
 	name = options_match(s, key, ambiguous);
 	if (name == NULL)
@@ -909,7 +911,7 @@ options_entry_string(struct options_entry *o)
 const char *
 options_get_string(struct options *oo, const char *name)
 {
-	struct options_entry	*o;
+	struct options_entry *o;
 
 	o = options_get(oo, name);
 	if (o == NULL)
@@ -920,7 +922,7 @@ options_get_string(struct options *oo, const char *name)
 long long
 options_get_number(struct options *oo, const char *name)
 {
-	struct options_entry	*o;
+	struct options_entry *o;
 
 	o = options_get(oo, name);
 	if (o == NULL)
@@ -933,7 +935,7 @@ options_get_number(struct options *oo, const char *name)
 struct cmd_list *
 options_get_command(struct options *oo, const char *name)
 {
-	struct options_entry	*o;
+	struct options_entry *o;
 
 	o = options_get(oo, name);
 	if (o == NULL)
@@ -945,12 +947,12 @@ options_get_command(struct options *oo, const char *name)
 
 struct options_entry *
 options_set_string(struct options *oo, const char *name, int append,
-    const char *fmt, ...)
+		   const char *fmt, ...)
 {
-	struct options_entry	*o;
-	va_list			 ap;
-	const char		*separator = "";
-	char			*s, *value;
+	struct options_entry *o;
+	va_list		      ap;
+	const char	     *separator = "";
+	char		     *s, *value;
 
 	va_start(ap, fmt);
 	xvasprintf(&s, fmt, ap);
@@ -986,7 +988,7 @@ options_set_string(struct options *oo, const char *name, int append,
 struct options_entry *
 options_set_number(struct options *oo, const char *name, long long value)
 {
-	struct options_entry	*o;
+	struct options_entry *o;
 
 	if (*name == '@')
 		fatalx("user option %s must be a string", name);
@@ -1006,9 +1008,9 @@ options_set_number(struct options *oo, const char *name, long long value)
 
 struct options_entry *
 options_set_command(struct options *oo, const char *name,
-    struct cmd_list *value)
+		    struct cmd_list *value)
 {
-	struct options_entry	*o;
+	struct options_entry *o;
 
 	if (*name == '@')
 		fatalx("user option %s must be a string", name);
@@ -1029,16 +1031,16 @@ options_set_command(struct options *oo, const char *name,
 }
 
 int
-options_scope_from_name(struct args *args, int window,
-    const char *name, struct cmd_find_state *fs, struct options **oo,
-    char **cause)
+options_scope_from_name(struct args *args, int window, const char *name,
+			struct cmd_find_state *fs, struct options **oo,
+			char **cause)
 {
-	struct session				*s = fs->s;
-	struct winlink				*wl = fs->wl;
-	struct window_pane			*wp = fs->wp;
-	const char				*target = args_get(args, 't');
-	const struct options_table_entry	*oe;
-	int					 scope = OPTIONS_TABLE_NONE;
+	struct session			 *s = fs->s;
+	struct winlink			 *wl = fs->wl;
+	struct window_pane		 *wp = fs->wp;
+	const char			 *target = args_get(args, 't');
+	const struct options_table_entry *oe;
+	int				  scope = OPTIONS_TABLE_NONE;
 
 	if (*name == '@')
 		return (options_scope_from_flags(args, window, fs, oo, cause));
@@ -1069,7 +1071,7 @@ options_scope_from_name(struct args *args, int window,
 			scope = OPTIONS_TABLE_SESSION;
 		}
 		break;
-	case OPTIONS_TABLE_WINDOW|OPTIONS_TABLE_PANE:
+	case OPTIONS_TABLE_WINDOW | OPTIONS_TABLE_PANE:
 		if (args_has(args, 'p')) {
 			if (wp == NULL && target != NULL)
 				xasprintf(cause, "no such pane: %s", target);
@@ -1101,12 +1103,13 @@ options_scope_from_name(struct args *args, int window,
 
 int
 options_scope_from_flags(struct args *args, int window,
-    struct cmd_find_state *fs, struct options **oo, char **cause)
+			 struct cmd_find_state *fs, struct options **oo,
+			 char **cause)
 {
-	struct session		*s = fs->s;
-	struct winlink		*wl = fs->wl;
-	struct window_pane	*wp = fs->wp;
-	const char		*target = args_get(args, 't');
+	struct session	   *s = fs->s;
+	struct winlink	   *wl = fs->wl;
+	struct window_pane *wp = fs->wp;
+	const char	   *target = args_get(args, 't');
 
 	if (args_has(args, 's')) {
 		*oo = global_options;
@@ -1156,14 +1159,14 @@ options_scope_from_flags(struct args *args, int window,
 
 struct style *
 options_string_to_style(struct options *oo, const char *name,
-    struct format_tree *ft)
+			struct format_tree *ft)
 {
-	struct options_entry			*o;
-	const struct options_table_entry	*oe;
-	const struct grid_cell			*dgc = &grid_default_cell;
-	const char				*s;
-	char					*expanded;
-	int					 failed;
+	struct options_entry		 *o;
+	const struct options_table_entry *oe;
+	const struct grid_cell		 *dgc = &grid_default_cell;
+	const char			 *s;
+	char				 *expanded;
+	int				  failed;
 
 	o = options_get(oo, name);
 	if (o == NULL || !OPTIONS_IS_STRING(o))
@@ -1200,9 +1203,9 @@ options_string_to_style(struct options *oo, const char *name,
 
 static int
 options_from_string_check(const struct options_table_entry *oe,
-    const char *value, char **cause)
+			  const char *value, char **cause)
 {
-	struct style	sy;
+	struct style sy;
 
 	if (oe == NULL)
 		return (0);
@@ -1231,19 +1234,17 @@ options_from_string_check(const struct options_table_entry *oe,
 
 static int
 options_from_string_flag(struct options *oo, const char *name,
-    const char *value, char **cause)
+			 const char *value, char **cause)
 {
-	int	flag;
+	int flag;
 
 	if (value == NULL || *value == '\0')
 		flag = !options_get_number(oo, name);
-	else if (strcmp(value, "1") == 0 ||
-	    strcasecmp(value, "on") == 0 ||
-	    strcasecmp(value, "yes") == 0)
+	else if (strcmp(value, "1") == 0 || strcasecmp(value, "on") == 0 ||
+		 strcasecmp(value, "yes") == 0)
 		flag = 1;
-	else if (strcmp(value, "0") == 0 ||
-	    strcasecmp(value, "off") == 0 ||
-	    strcasecmp(value, "no") == 0)
+	else if (strcmp(value, "0") == 0 || strcasecmp(value, "off") == 0 ||
+		 strcasecmp(value, "no") == 0)
 		flag = 0;
 	else {
 		xasprintf(cause, "bad value: %s", value);
@@ -1255,10 +1256,10 @@ options_from_string_flag(struct options *oo, const char *name,
 
 int
 options_find_choice(const struct options_table_entry *oe, const char *value,
-    char **cause)
+		    char **cause)
 {
-	const char	**cp;
-	int		  n = 0, choice = -1;
+	const char **cp;
+	int	     n = 0, choice = -1;
 
 	for (cp = oe->choices; *cp != NULL; cp++) {
 		if (strcmp(*cp, value) == 0)
@@ -1274,9 +1275,10 @@ options_find_choice(const struct options_table_entry *oe, const char *value,
 
 static int
 options_from_string_choice(const struct options_table_entry *oe,
-    struct options *oo, const char *name, const char *value, char **cause)
+			   struct options *oo, const char *name,
+			   const char *value, char **cause)
 {
-	int	choice = -1;
+	int choice = -1;
 
 	if (value == NULL) {
 		choice = options_get_number(oo, name);
@@ -1293,18 +1295,18 @@ options_from_string_choice(const struct options_table_entry *oe,
 
 int
 options_from_string(struct options *oo, const struct options_table_entry *oe,
-    const char *name, const char *value, int append, char **cause)
+		    const char *name, const char *value, int append,
+		    char **cause)
 {
 	enum options_table_type	 type;
 	long long		 number;
 	const char		*errstr, *new;
 	char			*old;
 	key_code		 key;
-	struct cmd_parse_result	*pr;
+	struct cmd_parse_result *pr;
 
 	if (oe != NULL) {
-		if (value == NULL &&
-		    oe->type != OPTIONS_TABLE_FLAG &&
+		if (value == NULL && oe->type != OPTIONS_TABLE_FLAG &&
 		    oe->type != OPTIONS_TABLE_CHOICE) {
 			xasprintf(cause, "empty value");
 			return (-1);
@@ -1376,8 +1378,8 @@ options_from_string(struct options *oo, const struct options_table_entry *oe,
 static void
 options_fit_window(struct window *w)
 {
-	struct layout_cell	*lc;
-	int			 changed;
+	struct layout_cell *lc;
+	int		    changed;
 
 	lc = layout_fit(w, &changed);
 	if (lc == NULL)
@@ -1392,17 +1394,18 @@ options_fit_window(struct window *w)
 void
 options_push_changes(struct options *oo, const char *name)
 {
-	struct client		*loop;
-	struct session		*s;
-	struct window		*w;
-	struct window_pane	*wp;
+	struct client	   *loop;
+	struct session	   *s;
+	struct window	   *w;
+	struct window_pane *wp;
 
 	log_debug("%s: %s", __func__, name);
 
 	if (strcmp(name, "theme") == 0 ||
 	    strncmp(name, "dark-theme-", 11) == 0 ||
 	    strncmp(name, "light-theme-", 12) == 0) {
-		TAILQ_FOREACH(loop, &clients, entry) {
+		TAILQ_FOREACH(loop, &clients, entry)
+		{
 			server_client_update_theme_colours(loop);
 			if (loop->tty.flags & TTY_OPENED)
 				tty_invalidate(&loop->tty);
@@ -1411,7 +1414,8 @@ options_push_changes(struct options *oo, const char *name)
 	}
 
 	if (strcmp(name, "automatic-rename") == 0) {
-		RB_FOREACH(w, windows, &windows) {
+		RB_FOREACH(w, windows, &windows)
+		{
 			if (w->active == NULL)
 				continue;
 			if (options_get_number(w->options, name))
@@ -1421,29 +1425,31 @@ options_push_changes(struct options *oo, const char *name)
 	if (strcmp(name, "cursor-colour") == 0 ||
 	    strcmp(name, "copy-mode-cursor-colour") == 0) {
 		RB_FOREACH(wp, window_pane_tree, &all_window_panes)
-			window_pane_default_cursor(wp);
+		window_pane_default_cursor(wp);
 	}
 	if (strcmp(name, "cursor-style") == 0 ||
 	    strcmp(name, "copy-mode-cursor-style") == 0) {
 		RB_FOREACH(wp, window_pane_tree, &all_window_panes)
-			window_pane_default_cursor(wp);
+		window_pane_default_cursor(wp);
 	}
 	if (strcmp(name, "fill-character") == 0) {
 		RB_FOREACH(w, windows, &windows)
-			window_set_fill_cells(w);
+		window_set_fill_cells(w);
 	}
 	if (strcmp(name, "key-table") == 0) {
 		TAILQ_FOREACH(loop, &clients, entry)
-			server_client_set_key_table(loop, NULL);
+		server_client_set_key_table(loop, NULL);
 	}
 	if (strcmp(name, "user-keys") == 0) {
-		TAILQ_FOREACH(loop, &clients, entry) {
+		TAILQ_FOREACH(loop, &clients, entry)
+		{
 			if (loop->tty.flags & TTY_OPENED)
 				tty_keys_build(&loop->tty);
 		}
 	}
 	if (strcmp(name, "utmp") == 0) {
-		RB_FOREACH(wp, window_pane_tree, &all_window_panes) {
+		RB_FOREACH(wp, window_pane_tree, &all_window_panes)
+		{
 			if (options_get_number(global_options, name))
 				window_pane_utmp_add(wp);
 			else
@@ -1469,12 +1475,14 @@ options_push_changes(struct options *oo, const char *name)
 		redraw_invalidate_all_scenes();
 	if (strcmp(name, "monitor-silence") == 0) {
 		if (oo == global_w_options) {
-			RB_FOREACH(w, windows, &windows) {
+			RB_FOREACH(w, windows, &windows)
+			{
 				if (options_get_only(w->options, name) == NULL)
 					alerts_reset(w);
 			}
 		} else {
-			RB_FOREACH(w, windows, &windows) {
+			RB_FOREACH(w, windows, &windows)
+			{
 				if (w->options == oo) {
 					alerts_reset(w);
 					break;
@@ -1485,25 +1493,26 @@ options_push_changes(struct options *oo, const char *name)
 	if (strcmp(name, "window-style") == 0 ||
 	    strcmp(name, "window-active-style") == 0) {
 		RB_FOREACH(wp, window_pane_tree, &all_window_panes)
-			wp->flags |= (PANE_STYLECHANGED|PANE_THEMECHANGED);
+		wp->flags |= (PANE_STYLECHANGED | PANE_THEMECHANGED);
 	}
 	if (*name == '@') {
 		RB_FOREACH(wp, window_pane_tree, &all_window_panes)
-			wp->flags |= PANE_STYLECHANGED;
+		wp->flags |= PANE_STYLECHANGED;
 	}
 	if (strcmp(name, "pane-colours") == 0) {
 		RB_FOREACH(wp, window_pane_tree, &all_window_panes)
-			colour_palette_from_option(&wp->palette, wp->options);
+		colour_palette_from_option(&wp->palette, wp->options);
 	}
 	if (strcmp(name, "pane-border-status") == 0 ||
 	    strcmp(name, "pane-scrollbars") == 0 ||
 	    strcmp(name, "pane-scrollbars-position") == 0 ||
 	    strcmp(name, "pane-border-type") == 0) {
-		RB_FOREACH(w, windows, &windows) {
-			w->sb = options_get_number(w->options,
-			    "pane-scrollbars");
-			w->sb_pos = options_get_number(w->options,
-			    "pane-scrollbars-position");
+		RB_FOREACH(w, windows, &windows)
+		{
+			w->sb =
+			    options_get_number(w->options, "pane-scrollbars");
+			w->sb_pos = options_get_number(
+			    w->options, "pane-scrollbars-position");
 			if (strcmp(name, "pane-scrollbars") == 0 ||
 			    strcmp(name, "pane-border-type") == 0)
 				options_fit_window(w);
@@ -1513,34 +1522,36 @@ options_push_changes(struct options *oo, const char *name)
 	}
 	if (strcmp(name, "pane-scrollbars") == 0) {
 		RB_FOREACH(wp, window_pane_tree, &all_window_panes)
-			window_pane_scrollbar_hide(wp);
+		window_pane_scrollbar_hide(wp);
 	}
 	if (strcmp(name, "pane-scrollbars-style") == 0) {
-		RB_FOREACH(wp, window_pane_tree, &all_window_panes) {
+		RB_FOREACH(wp, window_pane_tree, &all_window_panes)
+		{
 			style_set_scrollbar_style_from_option(
 			    &wp->scrollbar_style, wp->options);
 		}
 		RB_FOREACH(w, windows, &windows)
-			options_fit_window(w);
+		options_fit_window(w);
 	}
 	if (strcmp(name, "codepoint-widths") == 0 ||
 	    strcmp(name, "ambiguous-width") == 0 ||
 	    strcmp(name, "unicode-cluster-width") == 0) {
 		utf8_update_width_cache();
 		RB_FOREACH(w, windows, &windows)
-			window_set_fill_cells(w);
+		window_set_fill_cells(w);
 	}
 	if (strcmp(name, "input-buffer-size") == 0)
 		input_set_buffer_size(options_get_number(global_options, name));
 	if (strcmp(name, "history-limit") == 0) {
 		RB_FOREACH(s, sessions, &sessions)
-			session_update_history(s);
+		session_update_history(s);
 	}
 	RB_FOREACH(s, sessions, &sessions)
-		status_update_cache(s);
+	status_update_cache(s);
 
 	recalculate_sizes();
-	TAILQ_FOREACH(loop, &clients, entry) {
+	TAILQ_FOREACH(loop, &clients, entry)
+	{
 		if (loop->session != NULL)
 			server_redraw_client(loop);
 	}
@@ -1548,15 +1559,14 @@ options_push_changes(struct options *oo, const char *name)
 
 int
 options_remove_or_default(struct options_entry *o, const char *key,
-    char **cause)
+			  char **cause)
 {
-	struct options	*oo = o->owner;
+	struct options *oo = o->owner;
 
 	if (key == NULL) {
 		if (o->tableentry != NULL &&
-		    (oo == global_options ||
-		    oo == global_s_options ||
-		    oo == global_w_options))
+		    (oo == global_options || oo == global_s_options ||
+		     oo == global_w_options))
 			options_default(oo, o->tableentry);
 		else
 			options_remove(o);

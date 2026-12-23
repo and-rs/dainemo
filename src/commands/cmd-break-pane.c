@@ -29,33 +29,32 @@
 
 #define BREAK_PANE_TEMPLATE "#{session_name}:#{window_index}.#{pane_index}"
 
-static enum cmd_retval	cmd_break_pane_exec(struct cmd *, struct cmdq_item *);
+static enum cmd_retval cmd_break_pane_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_break_pane_entry = {
-	.name = "break-pane",
-	.description = "Move a pane into its own window or make it floating.",
-	.alias = "breakp",
+    .name = "break-pane",
+    .description = "Move a pane into its own window or make it floating.",
+    .alias = "breakp",
 
-	.args = { "abdPF:n:s:t:Wx:X:y:Y:", 0, 0, NULL },
-	.usage = "[-abdPW] [-F format] [-n window-name] [-s src-pane] "
-		 "[-t dst-window] [-x width] [-y height] [-X x-position] "
-		 "[-Y y-position]",
+    .args = {"abdPF:n:s:t:Wx:X:y:Y:", 0, 0, NULL},
+    .usage = "[-abdPW] [-F format] [-n window-name] [-s src-pane] "
+	     "[-t dst-window] [-x width] [-y height] [-X x-position] "
+	     "[-Y y-position]",
 
-	.source = { 's', CMD_FIND_PANE, 0 },
-	.target = { 't', CMD_FIND_WINDOW, CMD_FIND_WINDOW_INDEX },
+    .source = {'s', CMD_FIND_PANE, 0},
+    .target = {'t', CMD_FIND_WINDOW, CMD_FIND_WINDOW_INDEX},
 
-	.flags = 0,
-	.exec = cmd_break_pane_exec
-};
+    .flags = 0,
+    .exec = cmd_break_pane_exec};
 
 static enum cmd_retval
 cmd_break_pane_float(struct cmdq_item *item, struct args *args,
-    struct window *w, struct window_pane *wp)
+		     struct window *w, struct window_pane *wp)
 {
-	struct layout_cell	*lc = wp->layout_cell;
-	char			*cause = NULL;
-	enum pane_lines		 lines = window_get_pane_lines(w);
-	struct layout_geometry	*fg = &lc->fg;
+	struct layout_cell     *lc = wp->layout_cell;
+	char		       *cause = NULL;
+	enum pane_lines		lines = window_get_pane_lines(w);
+	struct layout_geometry *fg = &lc->fg;
 
 	if (window_pane_is_floating(wp)) {
 		cmdq_error(item, "pane is already floating");
@@ -90,21 +89,21 @@ cmd_break_pane_float(struct cmdq_item *item, struct args *args,
 static enum cmd_retval
 cmd_break_pane_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		*args = cmd_get_args(self);
-	struct cmd_find_state	*current = cmdq_get_current(item);
-	struct cmd_find_state	*target = cmdq_get_target(item);
-	struct cmd_find_state	*source = cmdq_get_source(item);
-	struct client		*tc = cmdq_get_target_client(item);
-	struct winlink		*wl = source->wl;
-	struct session		*src_s = source->s;
-	struct session		*dst_s = target->s;
-	struct window_pane	*wp = source->wp;
-	struct window		*w = wl->window, *old_w = w;
-	char			*cause, *cp;
-	int			 idx = target->idx, before, old_idx = wl->idx;
-	struct layout_geometry	 floating;
-	int			 is_floating;
-	const char		*template, *name = args_get(args, 'n');
+	struct args	      *args = cmd_get_args(self);
+	struct cmd_find_state *current = cmdq_get_current(item);
+	struct cmd_find_state *target = cmdq_get_target(item);
+	struct cmd_find_state *source = cmdq_get_source(item);
+	struct client	      *tc = cmdq_get_target_client(item);
+	struct winlink	      *wl = source->wl;
+	struct session	      *src_s = source->s;
+	struct session	      *dst_s = target->s;
+	struct window_pane    *wp = source->wp;
+	struct window	      *w = wl->window, *old_w = w;
+	char		      *cause, *cp;
+	int		       idx = target->idx, before, old_idx = wl->idx;
+	struct layout_geometry floating;
+	int		       is_floating;
+	const char	      *template, *name = args_get(args, 'n');
 
 	if (wp == w->modal) {
 		cmdq_error(item, "pane is modal");
@@ -132,7 +131,7 @@ cmd_break_pane_exec(struct cmd *self, struct cmdq_item *item)
 
 	if (window_count_panes(w, 1) == 1) {
 		if (server_link_window(src_s, wl, dst_s, idx, 0,
-		    !args_has(args, 'd'), &cause) != 0) {
+				       !args_has(args, 'd'), &cause) != 0) {
 			cmdq_error(item, "%s", cause);
 			free(cause);
 			return (CMD_RETURN_ERROR);
@@ -166,7 +165,7 @@ cmd_break_pane_exec(struct cmd *self, struct cmdq_item *item)
 	w = wp->window = window_create(w->sx, w->sy, w->xpixel, w->ypixel);
 	window_add_ref(w, __func__);
 	options_set_parent(wp->options, w->options);
-	wp->flags |= (PANE_STYLECHANGED|PANE_THEMECHANGED);
+	wp->flags |= (PANE_STYLECHANGED | PANE_THEMECHANGED);
 	TAILQ_INSERT_HEAD(&w->panes, wp, entry);
 	TAILQ_INSERT_HEAD(&w->z_index, wp, zentry);
 	w->active = wp;

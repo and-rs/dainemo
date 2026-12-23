@@ -26,8 +26,8 @@
 
 #include "tmux.h"
 
-static FILE	*log_file;
-static int	 log_level;
+static FILE *log_file;
+static int   log_level;
 
 /* Log callback for libevent. */
 static void
@@ -54,7 +54,7 @@ log_get_level(void)
 void
 log_open(const char *name)
 {
-	char	*path;
+	char *path;
 
 	if (log_level == 0)
 		return;
@@ -98,17 +98,17 @@ log_close(void)
 
 /* Write a log message. */
 static void printflike(1, 0)
-log_vwrite(const char *msg, va_list ap, const char *prefix)
+    log_vwrite(const char *msg, va_list ap, const char *prefix)
 {
-	char		*s, *out;
-	struct timeval	 tv;
+	char	      *s, *out;
+	struct timeval tv;
 
 	if (log_file == NULL)
 		return;
 
 	if (vasprintf(&s, msg, ap) == -1)
 		return;
-	if (stravis(&out, s, VIS_OCTAL|VIS_CSTYLE|VIS_TAB|VIS_NL) == -1) {
+	if (stravis(&out, s, VIS_OCTAL | VIS_CSTYLE | VIS_TAB | VIS_NL) == -1) {
 		free(s);
 		return;
 	}
@@ -116,7 +116,7 @@ log_vwrite(const char *msg, va_list ap, const char *prefix)
 
 	gettimeofday(&tv, NULL);
 	if (fprintf(log_file, "%lld.%06d %s%s\n", (long long)tv.tv_sec,
-	    (int)tv.tv_usec, prefix, out) != -1)
+		    (int)tv.tv_usec, prefix, out) != -1)
 		fflush(log_file);
 	free(out);
 }
@@ -125,7 +125,7 @@ log_vwrite(const char *msg, va_list ap, const char *prefix)
 void
 log_dodebug(const char *msg, ...)
 {
-	va_list	ap;
+	va_list ap;
 
 	if (log_file == NULL)
 		return;
@@ -139,8 +139,8 @@ log_dodebug(const char *msg, ...)
 __dead void
 fatal(const char *msg, ...)
 {
-	char	 tmp[256];
-	va_list	 ap;
+	char	tmp[256];
+	va_list ap;
 
 	if (snprintf(tmp, sizeof tmp, "fatal: %s: ", strerror(errno)) < 0)
 		exit(1);
@@ -156,7 +156,7 @@ fatal(const char *msg, ...)
 __dead void
 fatalx(const char *msg, ...)
 {
-	va_list	 ap;
+	va_list ap;
 
 	va_start(ap, msg);
 	log_vwrite(msg, ap, "fatal: ");

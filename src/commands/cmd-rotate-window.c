@@ -26,39 +26,37 @@
  * Rotate the panes in a window.
  */
 
-static enum cmd_retval	cmd_rotate_window_exec(struct cmd *,
-			    struct cmdq_item *);
+static enum cmd_retval cmd_rotate_window_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_rotate_window_entry = {
-	.name = "rotate-window",
-	.description = "Rotate panes in a window.",
-	.alias = "rotatew",
+    .name = "rotate-window",
+    .description = "Rotate panes in a window.",
+    .alias = "rotatew",
 
-	.args = { "Dt:UZ", 0, 0, NULL },
-	.usage = "[-DUZ] " CMD_TARGET_WINDOW_USAGE,
+    .args = {"Dt:UZ", 0, 0, NULL},
+    .usage = "[-DUZ] " CMD_TARGET_WINDOW_USAGE,
 
-	.target = { 't', CMD_FIND_WINDOW, 0 },
+    .target = {'t', CMD_FIND_WINDOW, 0},
 
-	.flags = 0,
-	.exec = cmd_rotate_window_exec
-};
+    .flags = 0,
+    .exec = cmd_rotate_window_exec};
 
 struct cmd_rotate_window_slot {
-	struct layout_cell	*cell;
-	struct layout_cell	*stack;
+	struct layout_cell *cell;
+	struct layout_cell *stack;
 };
 
 static enum cmd_retval
 cmd_rotate_window_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args			*args = cmd_get_args(self);
-	struct cmd_find_state		*current = cmdq_get_current(item);
-	struct winlink			*wl = cmdq_get_target(item)->wl;
-	struct window			*w = wl->window;
-	struct window_pane		*wp, *first = NULL, *previous;
-	struct layout_cell		*lc, *active;
-	struct cmd_rotate_window_slot	*slots;
-	u_int				 i, n;
+	struct args		      *args = cmd_get_args(self);
+	struct cmd_find_state	      *current = cmdq_get_current(item);
+	struct winlink		      *wl = cmdq_get_target(item)->wl;
+	struct window		      *w = wl->window;
+	struct window_pane	      *wp, *first = NULL, *previous;
+	struct layout_cell	      *lc, *active;
+	struct cmd_rotate_window_slot *slots;
+	u_int			       i, n;
 
 	window_push_zoom(w, 0, args_has(args, 'Z'));
 	active = w->active->layout_cell;
@@ -67,9 +65,10 @@ cmd_rotate_window_exec(struct cmd *self, struct cmdq_item *item)
 
 	i = 0;
 	TAILQ_FOREACH(wp, &w->z_index, zentry)
-		slots[i++].stack = wp->layout_cell;
+	slots[i++].stack = wp->layout_cell;
 	previous = NULL;
-	TAILQ_FOREACH(wp, &w->panes, entry) {
+	TAILQ_FOREACH(wp, &w->panes, entry)
+	{
 		lc = wp->layout_cell;
 		if (!layout_cell_is_tiled(lc))
 			continue;
@@ -90,7 +89,7 @@ cmd_rotate_window_exec(struct cmd *self, struct cmdq_item *item)
 
 	i = 0;
 	TAILQ_FOREACH(wp, &w->panes, entry)
-		slots[i++].cell = wp->layout_cell;
+	slots[i++].cell = wp->layout_cell;
 	TAILQ_INIT(&w->panes);
 	TAILQ_INIT(&w->z_index);
 	for (i = 0; i < n; i++) {

@@ -7,8 +7,7 @@ TERM=screen
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 $TMUX kill-server 2>/dev/null
 
-cleanup()
-{
+cleanup() {
 	$TMUX kill-server 2>/dev/null
 }
 trap cleanup 0

@@ -15,8 +15,7 @@ TMUX_TMPDIR=$DIR
 export TMUX_TMPDIR
 TMUX="$TEST_TMUX -Ltest$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	stop_server $TMUX || exit 1
 	rm -rf "$DIR"
 }
@@ -31,8 +30,8 @@ printf '%s\n' "$all" | grep -q '^attach-session (attach)' || exit 1
 printf '%s\n' "$all" | grep -q '^list-commands (lscm)' || exit 1
 
 one=$($TMUX list-commands -F \
-    '#{command_list_name}|#{command_list_alias}|#{command_list_usage}' \
-    list-commands) || exit 1
+	'#{command_list_name}|#{command_list_alias}|#{command_list_usage}' \
+	list-commands) || exit 1
 case "$one" in
 'list-commands|lscm|'*) ;;
 *) exit 1 ;;
@@ -51,7 +50,7 @@ printf '%s\n' "$all" | grep -F '][' && exit 1
 
 # Usage strings show the flags each command accepts.
 for i in list-buffers:r list-clients:r load-buffer:w choose-buffer:y \
-    choose-client:y choose-tree:y customize-mode:y; do
+	choose-client:y choose-tree:y customize-mode:y; do
 	usage=$($TMUX list-commands -F '#{command_list_usage}' "${i%:*}") ||
 		exit 1
 	printf '%s\n' "$usage" | grep -o '\[-[[:alnum:]]*\]' |

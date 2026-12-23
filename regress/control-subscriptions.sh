@@ -16,24 +16,21 @@ IN="$TMPDIR/in"
 OUT="$TMPDIR/out"
 PID=
 
-cleanup()
-{
+cleanup() {
 	[ -n "$PID" ] && kill "$PID" 2>/dev/null
 	$TMUX kill-server 2>/dev/null
 	rm -rf "$TMPDIR"
 }
 trap cleanup EXIT
 
-wait_for()
-{
+wait_for() {
 	wait_until grep -Fq -- "$1" "$OUT" || {
 		cat "$OUT"
 		return 1
 	}
 }
 
-reject_for()
-{
+reject_for() {
 	pattern=$1
 	timeout=${2:-3}
 	i=0
@@ -50,23 +47,19 @@ reject_for()
 	return 0
 }
 
-wait_tmux()
-{
+wait_tmux() {
 	wait_until $TMUX display-message -p -t "$1" '#{window_id}' >/dev/null
 }
 
-window_fields()
-{
+window_fields() {
 	$TMUX display-message -p -t "$1" '#{window_id} #{window_index}'
 }
 
-pane_fields()
-{
+pane_fields() {
 	$TMUX display-message -p -t "$1" '#{window_id} #{window_index} #{pane_id}'
 }
 
-send()
-{
+send() {
 	printf '%s\n' "$*" >&3
 }
 
@@ -113,18 +106,18 @@ done
 [ "$i" -lt 6 ] || exit 1
 newpane=$($TMUX list-panes -t subs:pane-test -F '#{pane_id}' | tail -n 1)
 wait_for "%subscription-changed ap $sid $wid $widx $newpane : $newpane" ||
-    exit 1
+	exit 1
 
 $TMUX new-session -d -s other || exit 1
 $TMUX link-window -s subs:pane-test -t other:1 || exit 1
 
 send "refresh-client -B 'sp:$newpane:#{pane_id}:#{window_id}'"
 wait_for "%subscription-changed sp $sid $wid $widx $newpane : $newpane:$wid" ||
-    exit 1
+	exit 1
 
 send "refresh-client -B 'cw:$wid:#{window_id}:#{window_index}'"
 wait_for "%subscription-changed cw $sid $wid $widx - : $wid:$widx" ||
-    exit 1
+	exit 1
 
 send "refresh-client -B 'aw:@*:#{window_id}'"
 send 'new-window -n window-test'

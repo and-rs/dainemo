@@ -26,38 +26,38 @@
 
 /* Selected area in screen. */
 struct screen_sel {
-	int		 hidden;
-	int		 rectangle;
-	int		 modekeys;
+	int hidden;
+	int rectangle;
+	int modekeys;
 
-	u_int		 sx;
-	u_int		 sy;
+	u_int sx;
+	u_int sy;
 
-	u_int		 ex;
-	u_int		 ey;
+	u_int ex;
+	u_int ey;
 
-	u_int		 clipx;
-	u_int		 offx;
+	u_int clipx;
+	u_int offx;
 
 	struct grid_cell cell;
 };
 
 /* Entry on title stack. */
 struct screen_title_entry {
-	char				*text;
+	char *text;
 
-	TAILQ_ENTRY(screen_title_entry)	 entry;
+	TAILQ_ENTRY(screen_title_entry) entry;
 };
 TAILQ_HEAD(screen_titles, screen_title_entry);
 
-static void	screen_resize_y(struct screen *, u_int, int, u_int *);
-static void	screen_reflow(struct screen *, u_int, u_int *, u_int *, int);
+static void screen_resize_y(struct screen *, u_int, int, u_int *);
+static void screen_reflow(struct screen *, u_int, u_int *, u_int *, int);
 
 /* Free titles stack. */
 static void
 screen_free_titles(struct screen *s)
 {
-	struct screen_title_entry	*title_entry;
+	struct screen_title_entry *title_entry;
 
 	if (s->titles == NULL)
 		return;
@@ -112,10 +112,10 @@ screen_reinit(struct screen *s)
 	s->rupper = 0;
 	s->rlower = screen_size_y(s) - 1;
 
-	s->mode = MODE_CURSOR|MODE_WRAP|(s->mode & MODE_CRLF);
+	s->mode = MODE_CURSOR | MODE_WRAP | (s->mode & MODE_CRLF);
 
 	if (options_get_number(global_options, "extended-keys") == 2)
-		s->mode = (s->mode & ~EXTENDED_KEY_MODES)|MODE_KEYS_EXTENDED;
+		s->mode = (s->mode & ~EXTENDED_KEY_MODES) | MODE_KEYS_EXTENDED;
 
 	if (SCREEN_IS_ALTERNATE(s))
 		screen_alternate_off(s, NULL, 0);
@@ -161,14 +161,13 @@ screen_free(struct screen *s)
 	if (s->hyperlinks != NULL)
 		hyperlinks_free(s->hyperlinks);
 	screen_free_titles(s);
-
 }
 
 /* Reset tabs to default, eight spaces apart. */
 void
 screen_reset_tabs(struct screen *s)
 {
-	u_int	i;
+	u_int i;
 
 	free(s->tabs);
 
@@ -182,8 +181,8 @@ screen_reset_tabs(struct screen *s)
 void
 screen_set_default_cursor(struct screen *s, struct options *oo)
 {
-	struct grid_cell	gc;
-	int			c;
+	struct grid_cell gc;
+	int		 c;
 
 	style_apply(&gc, oo, "cursor-colour", NULL);
 	s->default_ccolour = gc.fg;
@@ -197,7 +196,7 @@ screen_set_default_cursor(struct screen *s, struct options *oo)
 void
 screen_set_copy_cursor(struct screen *s, struct options *oo)
 {
-	struct grid_cell	gc;
+	struct grid_cell gc;
 	const char	*colour;
 	int		 c;
 
@@ -220,7 +219,7 @@ screen_set_copy_cursor(struct screen *s, struct options *oo)
 /* Set screen cursor style and mode. */
 void
 screen_set_cursor_style(u_int style, enum screen_cursor_style *cstyle,
-    int *mode)
+			int *mode)
 {
 	switch (style) {
 	case 0:
@@ -264,9 +263,9 @@ screen_set_cursor_colour(struct screen *s, int colour)
 int
 screen_set_title(struct screen *s, const char *title, int flags)
 {
-	char	*new_title;
+	char *new_title;
 
-	new_title = clean_name(title, flags|CLEAN_NOSLASH);
+	new_title = clean_name(title, flags | CLEAN_NOSLASH);
 	if (new_title == NULL)
 		return (0);
 	free(s->title);
@@ -278,9 +277,9 @@ screen_set_title(struct screen *s, const char *title, int flags)
 int
 screen_set_path(struct screen *s, const char *path, int flags)
 {
-	char	*new_path;
+	char *new_path;
 
-	new_path = clean_name(path, flags|CLEAN_NOSLASH);
+	new_path = clean_name(path, flags | CLEAN_NOSLASH);
 	if (new_path == NULL)
 		return (0);
 	free(s->path);
@@ -349,20 +348,19 @@ screen_set_progress_bar(struct screen *s, enum progress_bar_state pbs, int p)
 		s->progress_bar.progress = p;
 }
 
-
 /* Resize screen with options. */
 void
 screen_resize_cursor(struct screen *s, u_int sx, u_int sy, int reflow,
-    int eat_empty, int cursor)
+		     int eat_empty, int cursor)
 {
-	u_int	cx = s->cx, cy = s->grid->hsize + s->cy;
+	u_int cx = s->cx, cy = s->grid->hsize + s->cy;
 
 	if (s->write_list != NULL)
 		screen_write_free_list(s);
 
 	log_debug("%s: new size %ux%u, now %ux%u (cursor %u,%u = %u,%u)",
-	    __func__, sx, sy, screen_size_x(s), screen_size_y(s), s->cx, s->cy,
-	    cx, cy);
+		  __func__, sx, sy, screen_size_x(s), screen_size_y(s), s->cx,
+		  s->cy, cx, cy);
 
 	if (sx < 1)
 		sx = 1;
@@ -392,7 +390,7 @@ screen_resize_cursor(struct screen *s, u_int sx, u_int sy, int reflow,
 	}
 
 	log_debug("%s: cursor finished at %u,%u = %u,%u", __func__, s->cx,
-	    s->cy, cx, cy);
+		  s->cy, cx, cy);
 
 	if (s->write_list != NULL)
 		screen_write_make_list(s);
@@ -408,10 +406,10 @@ screen_resize(struct screen *s, u_int sx, u_int sy, int reflow)
 static void
 screen_resize_y(struct screen *s, u_int sy, int eat_empty, u_int *cy)
 {
-	struct grid	*gd = s->grid;
-	u_int		 needed, available, oldy, i;
+	struct grid *gd = s->grid;
+	u_int	     needed, available, oldy, i;
 #ifdef ENABLE_IMAGES
-	u_int		 oldsize = gd->hsize + gd->sy;
+	u_int oldsize = gd->hsize + gd->sy;
 #endif
 
 	if (sy == 0)
@@ -441,12 +439,12 @@ screen_resize_y(struct screen *s, u_int sy, int eat_empty, u_int *cy)
 					available = needed;
 #ifdef ENABLE_IMAGES
 				for (i = oldy - available; i < oldy; i++) {
-					image_grid_free_line(gd,
-					    &gd->linedata[gd->hsize + i]);
+					image_grid_free_line(
+					    gd, &gd->linedata[gd->hsize + i]);
 				}
 #endif
 				grid_view_delete_lines(gd, oldy - available,
-				    available, 8);
+						       available, 8);
 			}
 			needed -= available;
 		}
@@ -510,7 +508,7 @@ screen_resize_y(struct screen *s, u_int sy, int eat_empty, u_int *cy)
 /* Set selection. */
 void
 screen_set_selection(struct screen *s, u_int sx, u_int sy, u_int ex, u_int ey,
-    u_int rectangle, int modekeys, struct grid_cell *gc)
+		     u_int rectangle, int modekeys, struct grid_cell *gc)
 {
 	if (s->sel == NULL)
 		s->sel = xcalloc(1, sizeof *s->sel);
@@ -556,8 +554,8 @@ screen_hide_selection(struct screen *s)
 int
 screen_check_selection(struct screen *s, u_int px, u_int py)
 {
-	struct screen_sel	*sel = s->sel;
-	u_int			 xx;
+	struct screen_sel *sel = s->sel;
+	u_int		   xx;
 
 	if (sel == NULL || sel->hidden)
 		return (0);
@@ -664,7 +662,7 @@ screen_check_selection(struct screen *s, u_int px, u_int py)
 /* Get selected grid cell. */
 int
 screen_select_cell(struct screen *s, struct grid_cell *dst,
-    const struct grid_cell *src)
+		   const struct grid_cell *src)
 {
 	if (s->sel == NULL || s->sel->hidden)
 		return (0);
@@ -688,12 +686,12 @@ screen_select_cell(struct screen *s, struct grid_cell *dst,
 static void
 screen_reflow(struct screen *s, u_int new_x, u_int *cx, u_int *cy, int cursor)
 {
-	u_int	wx, wy;
+	u_int wx, wy;
 
 	if (cursor) {
 		grid_wrap_position(s->grid, *cx, *cy, &wx, &wy);
 		log_debug("%s: cursor %u,%u is %u,%u", __func__, *cx, *cy, wx,
-		    wy);
+			  wy);
 	}
 
 	grid_reflow(s->grid, new_x);
@@ -701,8 +699,7 @@ screen_reflow(struct screen *s, u_int new_x, u_int *cx, u_int *cy, int cursor)
 	if (cursor) {
 		grid_unwrap_position(s->grid, cx, cy, wx, wy);
 		log_debug("%s: new cursor is %u,%u", __func__, *cx, *cy);
-	}
-	else {
+	} else {
 		*cx = 0;
 		*cy = s->grid->hsize;
 	}
@@ -715,7 +712,7 @@ screen_reflow(struct screen *s, u_int new_x, u_int *cx, u_int *cy, int cursor)
 int
 screen_alternate_on(struct screen *s, struct grid_cell *gc, int cursor)
 {
-	u_int		 sx, sy;
+	u_int sx, sy;
 	if (SCREEN_IS_ALTERNATE(s))
 		return 0;
 	sx = screen_size_x(s);
@@ -742,7 +739,7 @@ screen_alternate_on(struct screen *s, struct grid_cell *gc, int cursor)
 int
 screen_alternate_off(struct screen *s, struct grid_cell *gc, int cursor)
 {
-	u_int		 sx = screen_size_x(s), sy = screen_size_y(s);
+	u_int sx = screen_size_x(s), sy = screen_size_y(s);
 	/*
 	 * If the current size is different, temporarily resize to the old size
 	 * before copying back.
@@ -776,7 +773,7 @@ screen_alternate_off(struct screen *s, struct grid_cell *gc, int cursor)
 
 	/* Restore the saved grid. */
 	grid_duplicate_lines(s->grid, screen_hsize(s), s->saved_grid, 0,
-	    s->saved_grid->sy);
+			     s->saved_grid->sy);
 
 	/*
 	 * Turn history back on (so resize can use it) and then resize back to
@@ -801,7 +798,7 @@ screen_alternate_off(struct screen *s, struct grid_cell *gc, int cursor)
 const char *
 screen_mode_to_string(int mode)
 {
-	static char	tmp[1024];
+	static char tmp[1024];
 
 	if (mode == 0)
 		return ("NONE");
@@ -860,15 +857,15 @@ screen_mode_to_string(int mode)
 const char *
 screen_print(struct screen *s, int line)
 {
-	static char		*buf;
-	static size_t		 len = 16384;
-	const char		*acs;
-	u_int			 x, y;
-	int			 n;
-	size_t			 last = 0;
-	struct utf8_data	 ud;
-	struct grid_line	*gl;
-	struct grid_cell_entry	*gce;
+	static char	       *buf;
+	static size_t		len = 16384;
+	const char	       *acs;
+	u_int			x, y;
+	int			n;
+	size_t			last = 0;
+	struct utf8_data	ud;
+	struct grid_line       *gl;
+	struct grid_cell_entry *gce;
 
 	if (buf == NULL)
 		buf = xmalloc(len);
@@ -909,7 +906,7 @@ screen_print(struct screen *s, int line)
 				last += n;
 			} else {
 				utf8_to_data(gl->extddata[gce->offset].data,
-				    &ud);
+					     &ud);
 				if (ud.size > 0) {
 					if (last + ud.size + 1 >= len)
 						goto out;

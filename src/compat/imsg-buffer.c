@@ -1,4 +1,5 @@
-/*	$OpenBSD: imsg-buffer.c,v 1.36 2025/08/25 08:29:49 claudio Exp $	*/
+/*	$OpenBSD: imsg-buffer.c,v 1.36 2025/08/25 08:29:49 claudio Exp $
+ */
 
 /*
  * Copyright (c) 2023 Claudio Jeker <claudio@openbsd.org>
@@ -46,30 +47,30 @@
 #define be64toh ntohll
 
 struct ibufqueue {
-	TAILQ_HEAD(, ibuf)	bufs;
-	uint32_t		queued;
+	TAILQ_HEAD(, ibuf) bufs;
+	uint32_t queued;
 };
 
 struct msgbuf {
-	struct ibufqueue	 bufs;
-	struct ibufqueue	 rbufs;
-	char			*rbuf;
-	struct ibuf		*rpmsg;
-	struct ibuf		*(*readhdr)(struct ibuf *, void *, int *);
-	void			*rarg;
-	size_t			 roff;
-	size_t			 hdrsize;
+	struct ibufqueue bufs;
+	struct ibufqueue rbufs;
+	char		*rbuf;
+	struct ibuf	*rpmsg;
+	struct ibuf *(*readhdr)(struct ibuf *, void *, int *);
+	void  *rarg;
+	size_t roff;
+	size_t hdrsize;
 };
 
-static void	msgbuf_drain(struct msgbuf *, size_t);
-static void	ibufq_init(struct ibufqueue *);
+static void msgbuf_drain(struct msgbuf *, size_t);
+static void ibufq_init(struct ibufqueue *);
 
-#define	IBUF_FD_MARK_ON_STACK	-2
+#define IBUF_FD_MARK_ON_STACK	-2
 
 struct ibuf *
 ibuf_open(size_t len)
 {
-	struct ibuf	*buf;
+	struct ibuf *buf;
 
 	if ((buf = calloc(1, sizeof(struct ibuf))) == NULL)
 		return (NULL);
@@ -88,7 +89,7 @@ ibuf_open(size_t len)
 struct ibuf *
 ibuf_dynamic(size_t len, size_t max)
 {
-	struct ibuf	*buf;
+	struct ibuf *buf;
 
 	if (max == 0 || max < len) {
 		errno = EINVAL;
@@ -113,7 +114,7 @@ ibuf_dynamic(size_t len, size_t max)
 void *
 ibuf_reserve(struct ibuf *buf, size_t len)
 {
-	void	*b;
+	void *b;
 
 	if (len > SIZE_MAX - buf->wpos) {
 		errno = ERANGE;
@@ -126,7 +127,7 @@ ibuf_reserve(struct ibuf *buf, size_t len)
 	}
 
 	if (buf->wpos + len > buf->size) {
-		unsigned char	*nb;
+		unsigned char *nb;
 
 		/* check if buffer is allowed to grow */
 		if (buf->wpos + len > buf->max) {
@@ -262,7 +263,7 @@ ibuf_add_zero(struct ibuf *buf, size_t len)
 int
 ibuf_add_strbuf(struct ibuf *buf, const char *str, size_t len)
 {
-	char *b;
+	char  *b;
 	size_t n;
 
 	if ((b = ibuf_reserve(buf, len)) == NULL)
@@ -653,10 +654,11 @@ msgbuf_new(void)
 
 struct msgbuf *
 msgbuf_new_reader(size_t hdrsz,
-    struct ibuf *(*readhdr)(struct ibuf *, void *, int *), void *arg)
+		  struct ibuf *(*readhdr)(struct ibuf *, void *, int *),
+		  void *arg)
 {
 	struct msgbuf *msgbuf;
-	char *buf;
+	char	      *buf;
 
 	if (hdrsz == 0 || hdrsz > IBUF_READ_SIZE / 2) {
 		errno = EINVAL;
@@ -724,13 +726,14 @@ msgbuf_concat(struct msgbuf *msgbuf, struct ibufqueue *from)
 int
 ibuf_write(int fd, struct msgbuf *msgbuf)
 {
-	struct iovec	 iov[IOV_MAX];
-	struct ibuf	*buf;
-	unsigned int	 i = 0;
-	ssize_t	n;
+	struct iovec iov[IOV_MAX];
+	struct ibuf *buf;
+	unsigned int i = 0;
+	ssize_t	     n;
 
 	memset(&iov, 0, sizeof(iov));
-	TAILQ_FOREACH(buf, &msgbuf->bufs.bufs, entry) {
+	TAILQ_FOREACH(buf, &msgbuf->bufs.bufs, entry)
+	{
 		if (i >= IOV_MAX)
 			break;
 		iov[i].iov_base = ibuf_data(buf);
@@ -738,9 +741,9 @@ ibuf_write(int fd, struct msgbuf *msgbuf)
 		i++;
 	}
 	if (i == 0)
-		return (0);	/* nothing queued */
+		return (0); /* nothing queued */
 
- again:
+again:
 	if ((n = writev(fd, iov, i)) == -1) {
 		if (errno == EINTR)
 			goto again;
@@ -757,21 +760,22 @@ ibuf_write(int fd, struct msgbuf *msgbuf)
 int
 msgbuf_write(int fd, struct msgbuf *msgbuf)
 {
-	struct iovec	 iov[IOV_MAX];
-	struct ibuf	*buf, *buf0 = NULL;
-	unsigned int	 i = 0;
-	ssize_t		 n;
-	struct msghdr	 msg;
-	struct cmsghdr	*cmsg;
+	struct iovec	iov[IOV_MAX];
+	struct ibuf    *buf, *buf0 = NULL;
+	unsigned int	i = 0;
+	ssize_t		n;
+	struct msghdr	msg;
+	struct cmsghdr *cmsg;
 	union {
-		struct cmsghdr	hdr;
-		char		buf[CMSG_SPACE(sizeof(int))];
+		struct cmsghdr hdr;
+		char	       buf[CMSG_SPACE(sizeof(int))];
 	} cmsgbuf;
 
 	memset(&iov, 0, sizeof(iov));
 	memset(&msg, 0, sizeof(msg));
 	memset(&cmsgbuf, 0, sizeof(cmsgbuf));
-	TAILQ_FOREACH(buf, &msgbuf->bufs.bufs, entry) {
+	TAILQ_FOREACH(buf, &msgbuf->bufs.bufs, entry)
+	{
 		if (i >= IOV_MAX)
 			break;
 		if (i > 0 && buf->fd != -1)
@@ -784,7 +788,7 @@ msgbuf_write(int fd, struct msgbuf *msgbuf)
 	}
 
 	if (i == 0)
-		return (0);	/* nothing queued */
+		return (0); /* nothing queued */
 
 	msg.msg_iov = iov;
 	msg.msg_iovlen = i;
@@ -799,7 +803,7 @@ msgbuf_write(int fd, struct msgbuf *msgbuf)
 		*(int *)CMSG_DATA(cmsg) = buf0->fd;
 	}
 
- again:
+again:
 	if ((n = sendmsg(fd, &msg, 0)) == -1) {
 		if (errno == EINTR)
 			goto again;
@@ -827,7 +831,7 @@ static int
 ibuf_read_process(struct msgbuf *msgbuf, int fd)
 {
 	struct ibuf rbuf, msg;
-	ssize_t sz;
+	ssize_t	    sz;
 
 	ibuf_from_buffer(&rbuf, msgbuf->rbuf, msgbuf->roff);
 
@@ -837,9 +841,9 @@ ibuf_read_process(struct msgbuf *msgbuf, int fd)
 				break;
 			/* get size from header */
 			ibuf_from_buffer(&msg, ibuf_data(&rbuf),
-			    msgbuf->hdrsize);
-			if ((msgbuf->rpmsg = msgbuf->readhdr(&msg,
-			    msgbuf->rarg, &fd)) == NULL)
+					 msgbuf->hdrsize);
+			if ((msgbuf->rpmsg = msgbuf->readhdr(&msg, msgbuf->rarg,
+							     &fd)) == NULL)
 				goto fail;
 		}
 
@@ -867,7 +871,7 @@ ibuf_read_process(struct msgbuf *msgbuf, int fd)
 		close(fd);
 	return (1);
 
- fail:
+fail:
 	/* XXX how to properly clean up is unclear */
 	if (fd != -1)
 		close(fd);
@@ -877,8 +881,8 @@ ibuf_read_process(struct msgbuf *msgbuf, int fd)
 int
 ibuf_read(int fd, struct msgbuf *msgbuf)
 {
-	struct iovec	iov;
-	ssize_t		n;
+	struct iovec iov;
+	ssize_t	     n;
 
 	if (msgbuf->rbuf == NULL) {
 		errno = EINVAL;
@@ -888,7 +892,7 @@ ibuf_read(int fd, struct msgbuf *msgbuf)
 	iov.iov_base = msgbuf->rbuf + msgbuf->roff;
 	iov.iov_len = IBUF_READ_SIZE - msgbuf->roff;
 
- again:
+again:
 	if ((n = readv(fd, &iov, 1)) == -1) {
 		if (errno == EINTR)
 			goto again;
@@ -897,7 +901,7 @@ ibuf_read(int fd, struct msgbuf *msgbuf)
 			return (1);
 		return (-1);
 	}
-	if (n == 0)	/* connection closed */
+	if (n == 0) /* connection closed */
 		return (0);
 
 	msgbuf->roff += n;
@@ -908,15 +912,15 @@ ibuf_read(int fd, struct msgbuf *msgbuf)
 int
 msgbuf_read(int fd, struct msgbuf *msgbuf)
 {
-	struct msghdr		 msg;
-	struct cmsghdr		*cmsg;
+	struct msghdr	msg;
+	struct cmsghdr *cmsg;
 	union {
 		struct cmsghdr hdr;
-		char	buf[CMSG_SPACE(sizeof(int) * 1)];
+		char	       buf[CMSG_SPACE(sizeof(int) * 1)];
 	} cmsgbuf;
-	struct iovec		 iov;
-	ssize_t			 n;
-	int			 fdpass = -1;
+	struct iovec iov;
+	ssize_t	     n;
+	int	     fdpass = -1;
 
 	if (msgbuf->rbuf == NULL) {
 		errno = EINVAL;
@@ -949,13 +953,13 @@ again:
 			return (1);
 		return (-1);
 	}
-	if (n == 0)	/* connection closed */
+	if (n == 0) /* connection closed */
 		return (0);
 
 	msgbuf->roff += n;
 
 	for (cmsg = CMSG_FIRSTHDR(&msg); cmsg != NULL;
-	    cmsg = CMSG_NXTHDR(&msg, cmsg)) {
+	     cmsg = CMSG_NXTHDR(&msg, cmsg)) {
 		if (cmsg->cmsg_level == SOL_SOCKET &&
 		    cmsg->cmsg_type == SCM_RIGHTS) {
 			int i, j, f;
@@ -966,7 +970,8 @@ again:
 			 * more than one fd, and we must close them.
 			 */
 			j = ((char *)cmsg + cmsg->cmsg_len -
-			    (char *)CMSG_DATA(cmsg)) / sizeof(int);
+			     (char *)CMSG_DATA(cmsg)) /
+			    sizeof(int);
 			for (i = 0; i < j; i++) {
 				f = ((int *)CMSG_DATA(cmsg))[i];
 				if (i == 0)
@@ -985,7 +990,7 @@ again:
 static void
 msgbuf_drain(struct msgbuf *msgbuf, size_t n)
 {
-	struct ibuf	*buf;
+	struct ibuf *buf;
 
 	while ((buf = TAILQ_FIRST(&msgbuf->bufs.bufs)) != NULL) {
 		if (n >= ibuf_size(buf)) {

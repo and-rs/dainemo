@@ -16,8 +16,7 @@ stop_server $TMUX || exit 1
 trap 'stop_server $TMUX' 0
 trap 'exit 1' 1 2 15
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
@@ -48,7 +47,7 @@ for mode in kill exit; do
 		fi
 
 		left=$($TMUX list-windows -t $3 -F '#{window_name}' 2>&1 |
-		    tr '\n' ' ')
+			tr '\n' ' ')
 		[ "$left" = "own " ] || fail "$mode $names: $3 has $left"
 		stop_server $TMUX || exit 1
 	done

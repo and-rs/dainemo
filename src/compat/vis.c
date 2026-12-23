@@ -37,8 +37,8 @@
 
 #include "compat.h"
 
-#define	isoctal(c)	(((u_char)(c)) >= '0' && ((u_char)(c)) <= '7')
-#define	isvisible(c,flag)						\
+#define isoctal(c)	(((u_char)(c)) >= '0' && ((u_char)(c)) <= '7')
+#define isvisible(c, flag)						\
 	(((c) == '\\' || (flag & VIS_ALL) == 0) &&			\
 	(((u_int)(c) <= UCHAR_MAX && isascii((u_char)(c)) &&		\
 	(((c) != '*' && (c) != '?' && (c) != '[' && (c) != '#') ||	\
@@ -66,7 +66,7 @@ vis(char *dst, int c, int flag, int nextc)
 	}
 
 	if (flag & VIS_CSTYLE) {
-		switch(c) {
+		switch (c) {
 		case '\n':
 			*dst++ = '\\';
 			*dst++ = 'n';
@@ -110,7 +110,8 @@ vis(char *dst, int c, int flag, int nextc)
 		}
 	}
 	if (((c & 0177) == ' ') || (flag & VIS_OCTAL) ||
-	    ((flag & VIS_GLOB) && (c == '*' || c == '?' || c == '[' || c == '#'))) {
+	    ((flag & VIS_GLOB) &&
+	     (c == '*' || c == '?' || c == '[' || c == '#'))) {
 		*dst++ = '\\';
 		*dst++ = ((u_char)c >> 6 & 07) + '0';
 		*dst++ = ((u_char)c >> 3 & 07) + '0';
@@ -140,10 +141,10 @@ done:
 
 /*
  * strvis, strnvis, strvisx - visually encode characters from src into dst
- *	
+ *
  *	Dst must be 4 times the size of src to account for possible
  *	expansion.  The length of dst, not including the trailing NULL,
- *	is returned. 
+ *	is returned.
  *
  *	Strnvis will write no more than siz-1 bytes (and will NULL terminate).
  *	The number of bytes needed to fully encode the string is returned.
@@ -154,7 +155,7 @@ done:
 int
 strvis(char *dst, const char *src, int flag)
 {
-	char c;
+	char  c;
 	char *start;
 
 	for (start = dst; (c = *src);)
@@ -167,11 +168,11 @@ int
 strnvis(char *dst, const char *src, size_t siz, int flag)
 {
 	char *start, *end;
-	char tbuf[5];
-	int c, i;
+	char  tbuf[5];
+	int   c, i;
 
 	i = 0;
-	for (start = dst, end = start + siz - 1; (c = *src) && dst < end; ) {
+	for (start = dst, end = start + siz - 1; (c = *src) && dst < end;) {
 		if (isvisible(c, flag)) {
 			if ((c == '"' && (flag & VIS_DQ) != 0) ||
 			    (c == '\\' && (flag & VIS_NOSLASH) == 0)) {
@@ -210,7 +211,7 @@ int
 stravis(char **outp, const char *src, int flag)
 {
 	char *buf;
-	int len, serrno;
+	int   len, serrno;
 
 	buf = calloc(4, strlen(src) + 1);
 	if (buf == NULL)
@@ -228,7 +229,7 @@ stravis(char **outp, const char *src, int flag)
 int
 strvisx(char *dst, const char *src, size_t len, int flag)
 {
-	char c;
+	char  c;
 	char *start;
 
 	for (start = dst; len > 1; len--) {

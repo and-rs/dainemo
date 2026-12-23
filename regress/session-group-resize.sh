@@ -26,7 +26,11 @@ $TMUX selectw -t test:0 || exit 1
 # Attach a small 20x6 client in control-mode and have it select window 1. This makes
 # the small client the "latest" for window 1. The sleep keeps stdin open so the
 # control client stays attached.
-(echo "refresh-client -C 20,6"; echo "selectw -t :1"; sleep 5) |
+(
+	echo "refresh-client -C 20,6"
+	echo "selectw -t :1"
+	sleep 5
+) |
 	$TMUX -f/dev/null -C attach -t test >$TMP1 2>&1 &
 
 # Wait for small client to be on window 1.
@@ -40,7 +44,11 @@ done
 # Create a grouped session with a larger 30x10 client, also in control mode. It
 # starts on window 0 (inherited), then switches to window 1 with
 # `switch-client`.
-(echo "refresh-client -C 30,10"; echo "switch-client -t :=1"; sleep 5) |
+(
+	echo "refresh-client -C 30,10"
+	echo "switch-client -t :=1"
+	sleep 5
+) |
 	$TMUX -f/dev/null -C new -t test -x 30 -y 10 >$TMP2 2>&1 &
 
 # Wait briefly for the switch-client command to execute, then check.
@@ -51,7 +59,11 @@ OUT1=$($TMUX display -t test:1 -p '#{window_width}x#{window_height}' 2>/dev/null
 # Also test selectw (select-window) which uses a different code path.
 # Create a third grouped session with a 25x8 client, switch to window 1
 # using selectw instead of switch-client.
-(echo "refresh-client -C 25,8"; echo "selectw -t :1"; sleep 5) |
+(
+	echo "refresh-client -C 25,8"
+	echo "selectw -t :1"
+	sleep 5
+) |
 	$TMUX -f/dev/null -C new -t test -x 25 -y 8 >$TMP3 2>&1 &
 
 sleep 0.2
@@ -62,9 +74,13 @@ OUT2=$($TMUX display -t test:1 -p '#{window_width}x#{window_height}' 2>/dev/null
 $TMUX kill-server 2>/dev/null
 
 # Window 1 should have resized to 30x10 (the second client's size).
-[ "$OUT1" = "30x10" ] || { echo "switch-client resize failed: $OUT1"; exit 1; }
+[ "$OUT1" = "30x10" ] || {
+	echo "switch-client resize failed: $OUT1"; exit 1
+}
 
 # Window 1 should have resized to 25x8 (the third client's size).
-[ "$OUT2" = "25x8" ] || { echo "selectw resize failed: $OUT2"; exit 1; }
+[ "$OUT2" = "25x8" ] || {
+	echo "selectw resize failed: $OUT2"; exit 1
+}
 
 exit 0

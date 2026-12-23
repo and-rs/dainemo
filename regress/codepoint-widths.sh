@@ -10,8 +10,7 @@ TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 SERVER=
 WATCHDOG=
 
-cleanup()
-{
+cleanup() {
 	if [ -n "$WATCHDOG" ]; then
 		kill "$WATCHDOG" 2>/dev/null
 		wait "$WATCHDOG" 2>/dev/null
@@ -36,7 +35,7 @@ $TMUX set -g codepoint-widths 'U+1F600=2' || exit 1
 # Cover both signed and unsigned 32-bit wchar_t. Values above WCHAR_MAX
 # are ignored by the parser on platforms where they cannot be represented.
 for value in U+7FFFFFFF=1 U+7FFFFFFE-U+7FFFFFFF=2 \
-    U+FFFFFFFF=1 U+FFFFFFFE-U+FFFFFFFF=2; do
+	U+FFFFFFFF=1 U+FFFFFFFE-U+FFFFFFFF=2; do
 	$TMUX set -g codepoint-widths "$value" || exit 1
 	[ "$($TMUX display-message -p alive)" = alive ] || exit 1
 done

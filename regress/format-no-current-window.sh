@@ -13,8 +13,7 @@ TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 trap '$TMUX kill-server 2>/dev/null' 0
 trap 'exit 1' 1 2 15
 
-fail()
-{
+fail() {
 	echo "$*"
 	exit 1
 }
@@ -27,22 +26,22 @@ $TMUX kill-server 2>/dev/null
 
 # No session: the callbacks have nothing to read and must return empty.
 out=$($TMUX start\; set -s exit-empty off \; display-message -p "$FMT") ||
-    fail "display with no session"
+	fail "display with no session"
 [ "$out" = "    " ] || fail "no session expanded to '$out'"
 
 $TMUX new-session -d -s src -n one -- sleep 30 || fail "new-session src"
 [ "$($TMUX display-message -t src -p '#{active_window_index}')" = 0 ] ||
-    fail "active window index"
+	fail "active window index"
 [ "$($TMUX display-message -t src -p '#{last_window_index}')" = 0 ] ||
-    fail "last window index"
+	fail "last window index"
 [ "$($TMUX display-message -t src -p '#{session_stack}')" = 0 ] ||
-    fail "session stack"
+	fail "session stack"
 
 $TMUX new-window -d -t src -n two -- sleep 30 || fail "new-window"
 [ "$($TMUX display-message -t src -p '#{active_window_index}')" = 0 ] ||
-    fail "active window index after new-window"
+	fail "active window index after new-window"
 [ "$($TMUX display-message -t src -p '#{last_window_index}')" = 1 ] ||
-    fail "last window index after new-window"
+	fail "last window index after new-window"
 
 $TMUX new-session -d -s dst -n only -- sleep 30 || fail "new-session dst"
 
@@ -52,13 +51,13 @@ $TMUX new-window -k -t src:one -n replaced -- sleep 30 || fail "new-window -k"
 $TMUX link-window -k -s src:two -t dst:only || fail "link-window -k"
 
 [ "$($TMUX display-message -t src -p '#{active_window_index}')" = 0 ] ||
-    fail "active window index after replace"
+	fail "active window index after replace"
 [ "$($TMUX display-message -t src -p '#{last_window_index}')" = 1 ] ||
-    fail "last window index after replace"
+	fail "last window index after replace"
 [ "$($TMUX display-message -t dst -p '#{active_window_index}')" = 0 ] ||
-    fail "active window index after link"
+	fail "active window index after link"
 [ "$($TMUX display-message -t dst -p '#{window_active_clients}')" = 0 ] ||
-    fail "window active clients"
+	fail "window active clients"
 
 $TMUX list-sessions -F "$FMT" >/dev/null || fail "list-sessions"
 $TMUX list-windows -a -F "$FMT" >/dev/null || fail "list-windows"

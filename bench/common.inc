@@ -10,20 +10,18 @@ LC_ALL=C.UTF-8
 export TERM LC_ALL
 stty rows 40 cols 120
 
-dainemo()
-{
+dainemo() {
 	"$TEST_TMUX" -u -S "$SOCKET" -f "$DIR/config" "$@"
 }
 
 # Call after generating input and preparing panes. The command queue must wait
 # for all pane completion reports before detaching the attached client.
-bench_run()
-{
+bench_run() {
 	pid=$(dainemo display-message -p '#{pid}') || return 1
 	stats=$DIR/perf
 	if ! perf stat -x, --no-big-num --no-scale --no-inherit \
-	    -e instructions:u,cycles:u,duration_time -p "$pid" -o "$stats" -- \
-	    "$TEST_TMUX" -u -S "$SOCKET" -f "$DIR/config" "$@"; then
+		-e instructions:u,cycles:u,duration_time -p "$pid" -o "$stats" -- \
+		"$TEST_TMUX" -u -S "$SOCKET" -f "$DIR/config" "$@"; then
 		if [ -s "$stats" ]; then
 			cat "$stats" >&2
 		fi
@@ -47,8 +45,7 @@ bench_run()
 	fi
 }
 
-cleanup()
-{
+cleanup() {
 	dainemo kill-server >/dev/null 2>&1 || :
 	rm -rf "$DIR"
 }
@@ -70,8 +67,7 @@ default) ;;
 esac
 
 # Repeat fixed recordings.
-bench_recordings()
-(
+bench_recordings() (
 	count=$1
 	shift
 	for recording; do
@@ -84,8 +80,7 @@ bench_recordings()
 )
 
 # Single-application redraw test: repeat count, width, height, recording args.
-bench_redraw()
-{
+bench_redraw() {
 	count=$1
 	width=$2
 	height=$3
@@ -93,8 +88,8 @@ bench_redraw()
 	stty rows "$height" cols "$width"
 	bench_recordings "$count" "$@" >"$DIR/input-0-0"
 	dainemo new-session -d -s bench -x "$width" -y "$height" \
-	    /bin/sh "$BENCH_DIR/pane.inc" "$TEST_TMUX" "$SOCKET" 0 "$DIR" 1
+		/bin/sh "$BENCH_DIR/pane.inc" "$TEST_TMUX" "$SOCKET" 0 "$DIR" 1
 	dainemo wait-for ready-0-0
 	bench_run attach-session -t bench \; wait-for -S start-0-0 \; \
-	    wait-for done-0-0 \; run-shell "$BENCH_DRAIN" \; detach-client
+		wait-for done-0-0 \; run-shell "$BENCH_DRAIN" \; detach-client
 }

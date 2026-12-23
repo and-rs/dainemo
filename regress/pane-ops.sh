@@ -39,8 +39,7 @@ $TMUX kill-server 2>/dev/null
 # check_ok $cmd...
 #
 # Run a command and require that it succeeds.
-check_ok()
-{
+check_ok() {
 	if ! $TMUX "$@"; then
 		echo "Command failed (expected success): $*"
 		exit 1
@@ -50,8 +49,7 @@ check_ok()
 # check_fail $expected_error $cmd...
 #
 # Run a command and require that it fails with the given error message.
-check_fail()
-{
+check_fail() {
 	exp="$1"
 	shift
 	out=$($TMUX "$@" 2>&1)
@@ -70,8 +68,7 @@ check_fail()
 # check_fmt $target $format $expected
 #
 # Expand a format in a target's context and compare with $expected.
-check_fmt()
-{
+check_fmt() {
 	out=$($TMUX display-message -p -t "$1" "$2" 2>&1)
 	if [ "$out" != "$3" ]; then
 		echo "Format '$2' for '$1' wrong."
@@ -85,8 +82,7 @@ check_fmt()
 #
 # Compare the pane list of a window (as "index:id ...", in index order) with
 # $expected.
-check_panes()
-{
+check_panes() {
 	out=$(echo $($TMUX list-panes -t "$1" -F '#{pane_index}:#{pane_id}'))
 	if [ "$out" != "$2" ]; then
 		echo "Pane list of '$1' wrong."
@@ -96,8 +92,7 @@ check_panes()
 	fi
 }
 
-assert_alive()
-{
+assert_alive() {
 	if [ "$($TMUX display-message -p alive 2>&1)" != "alive" ]; then
 		echo "Server died: $1"
 		exit 1
@@ -106,14 +101,12 @@ assert_alive()
 
 # Compare layout geometry and pane ordering, ignoring the active pane and
 # last-pane history in the JSON layout. Selection is checked separately.
-pane_layout()
-{
+pane_layout() {
 	$TMUX display-message -p -t "$1" '#{window_layout}' |
 		sed 's/,"a":true//g; s/,"l":[0-9][0-9]*//g'
 }
 
-check_layout()
-{
+check_layout() {
 	out=$(pane_layout "$1")
 	if [ "$out" != "$2" ]; then
 		echo "Layout for '$1' wrong."
@@ -423,7 +416,9 @@ check_ok send-keys -t "$ze1" C-d
 i=0
 while [ "$($TMUX display-message -p -t P:13 '#{window_panes}')" != 2 ]; do
 	i=$((i + 1))
-	[ $i -gt 50 ] && { echo "Hidden pane did not exit."; exit 1; }
+	[ $i -gt 50 ] && {
+		echo "Hidden pane did not exit."; exit 1
+	}
 	sleep 0.1
 done
 check_fmt "$ze0" '#{window_zoomed_flag}:#{pane_zoomed_flag}' '0:0'
@@ -432,7 +427,9 @@ check_ok send-keys -t "$ze2" C-d
 i=0
 while [ "$($TMUX display-message -p -t P:13 '#{window_panes}')" != 1 ]; do
 	i=$((i + 1))
-	[ $i -gt 50 ] && { echo "Zoomed pane did not exit."; exit 1; }
+	[ $i -gt 50 ] && {
+		echo "Zoomed pane did not exit."; exit 1
+	}
 	sleep 0.1
 done
 check_fmt "$ze0" '#{window_zoomed_flag}:#{pane_zoomed_flag}' '0:0'
@@ -499,7 +496,9 @@ check_ok new-window -d -t P:8 -n dead 'true'
 i=0
 while [ "$($TMUX display-message -p -t P:8.0 '#{pane_dead}')" != "1" ]; do
 	i=$((i + 1))
-	[ $i -gt 50 ] && { echo "Pane did not die."; exit 1; }
+	[ $i -gt 50 ] && {
+		echo "Pane did not die."; exit 1
+	}
 	sleep 0.1
 done
 check_ok respawn-pane -t P:8.0 'sleep 100'
@@ -562,7 +561,7 @@ check_ok new-window -d -E -t P:9 -n empty
 check_fmt 'P:9.0' '#{pane_dead}' '0'
 check_fmt 'P:9.0' '#{pane_pid}' ''
 check_fail 'command cannot be given for empty pane' \
-    new-window -d -E -t P:10 -n empty 'true'
+	new-window -d -E -t P:10 -n empty 'true'
 
 # An empty string as the sole argument is equivalent to -E: the pane is
 # created empty, running no command.
@@ -590,8 +589,8 @@ check_ok respawn-pane -t P:10.0
 i=0
 while [ ! -e "$tmp" ]; do
 	i=$((i + 1))
-	[ $i -gt 50 ] && echo "respawn-pane did not start stored command" && \
-	    exit 1
+	[ $i -gt 50 ] && echo "respawn-pane did not start stored command" &&
+		exit 1
 	sleep 0.1
 done
 if [ "$(cat "$tmp")" != "/tmp" ]; then
@@ -615,8 +614,8 @@ check_ok respawn-window -t P:11
 i=0
 while [ ! -e "$tmp" ]; do
 	i=$((i + 1))
-	[ $i -gt 50 ] && echo "respawn-window did not start stored command" && \
-	    exit 1
+	[ $i -gt 50 ] && echo "respawn-window did not start stored command" &&
+		exit 1
 	sleep 0.1
 done
 if [ "$(cat "$tmp")" != "/tmp" ]; then
@@ -642,10 +641,12 @@ check_fmt 'P:2' '#{window_panes}' '2'
 eid=$($TMUX split-window -d -P -F '#{pane_id}' -e GREETING=hello -t P:2.0 \
 	'echo $GREETING; exec cat')
 i=0
-while out=$($TMUX capture-pane -p -t "$eid" | sed -n 1p) && \
-    [ "$out" != "hello" ]; do
+while out=$($TMUX capture-pane -p -t "$eid" | sed -n 1p) &&
+	[ "$out" != "hello" ]; do
 	i=$((i + 1))
-	[ $i -gt 50 ] && { echo "split-window -e wrong: '$out'"; exit 1; }
+	[ $i -gt 50 ] && {
+		echo "split-window -e wrong: '$out'"; exit 1
+	}
 	sleep 0.1
 done
 
@@ -746,10 +747,12 @@ if [ $? -ne 0 ]; then
 	exit 1
 fi
 i=0
-while out=$($TMUX capture-pane -p -t P:3.1 | sed -n 1p) && \
-    [ "$out" != "stdin-stuff" ]; do
+while out=$($TMUX capture-pane -p -t P:3.1 | sed -n 1p) &&
+	[ "$out" != "stdin-stuff" ]; do
 	i=$((i + 1))
-	[ $i -gt 50 ] && { echo "split-window -I wrong: '$out'"; exit 1; }
+	[ $i -gt 50 ] && {
+		echo "split-window -I wrong: '$out'"; exit 1
+	}
 	sleep 0.1
 done
 
@@ -768,10 +771,9 @@ check_ok kill-window -t P:3
 # check_windows $session $expected
 #
 # Compare the window list of a session (as "index:name ...") with $expected.
-check_windows()
-{
+check_windows() {
 	out=$(echo $($TMUX list-windows -t "$1" -F \
-	    '#{window_index}:#{window_name}'))
+		'#{window_index}:#{window_name}'))
 	if [ "$out" != "$2" ]; then
 		echo "Window list of '$1' wrong."
 		echo "Expected: '$2'"
@@ -819,10 +821,11 @@ check_ok kill-session -t Q
 # a 24-line screen) and the escape sequence puts the cursor on line 5.
 check_ok new-window -d -t P:2 'seq 1 100; printf "\033[5;1H"; exec cat'
 i=0
-while [ "$($TMUX display-message -p -t P:2.0 '#{history_size}')" != "77" ]
-do
+while [ "$($TMUX display-message -p -t P:2.0 '#{history_size}')" != "77" ]; do
 	i=$((i + 1))
-	[ $i -gt 50 ] && { echo "History did not fill."; exit 1; }
+	[ $i -gt 50 ] && {
+		echo "History did not fill."; exit 1
+	}
 	sleep 0.1
 done
 check_fmt 'P:2.0' '#{cursor_y}' '4'

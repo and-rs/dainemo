@@ -12,28 +12,24 @@ export PATH TERM LC_ALL
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	$TMUX2 kill-server >/dev/null 2>&1
 	$TMUX kill-server >/dev/null 2>&1
 }
 trap cleanup 0 1 15
 
-fail()
-{
+fail() {
 	echo "$side/$status: $*" >&2
 	exit 1
 }
 
-mouse()
-{
+mouse() {
 	seq=$(printf '\033[<%s;%s;%s%s' "$1" "$2" "$3" "$4")
 	$TMUX2 send-keys -t outer:0.0 -l "$seq" || fail "send mouse failed"
 	sleep 0.1
 }
 
-check()
-{
+check() {
 	i=0
 	while [ "$i" -lt 50 ]; do
 		width=$($TMUX show -Av -t inner side-status-width)
@@ -45,7 +41,7 @@ check()
 		i=$((i + 1))
 	done
 	[ "$width,$window" = "$1,$((80 - $1))" ] ||
-	    fail "side/window widths $width/$window, expected $1/$((80 - $1))"
+		fail "side/window widths $width/$window, expected $1/$((80 - $1))"
 	column=$1
 	[ "$side" = right ] && column=$((81 - $1))
 	padding=$(printf '%*s' "$((column - 1))" '')
@@ -53,7 +49,7 @@ check()
 		i=0
 		while [ "$i" -lt 50 ]; do
 			row=$($TMUX2 capture-pane -p -t "$target:0.0" |
-			    sed -n "$((offset + 2))p")
+				sed -n "$((offset + 2))p")
 			case "$row" in
 			"${padding}│"*) break ;;
 			esac
@@ -68,7 +64,7 @@ $TMUX new-session -d -s inner -n zero -x 80 -y 20 'sleep 180' || exit 1
 $TMUX set -g mouse on || exit 1
 $TMUX set -g status off || exit 1
 $TMUX set -g side-status-format \
-    '#[range=window|0]window#[norange]' || exit 1
+	'#[range=window|0]window#[norange]' || exit 1
 $TMUX bind -n MouseDrag1SideStatus set -g @text-drag yes || exit 1
 $TMUX bind -n MouseDrag1SideStatusDefault set -g @blank-drag yes || exit 1
 $TMUX2 new-session -d -s outer -x 80 -y 20 'sleep 180' || exit 1
@@ -76,7 +72,7 @@ $TMUX2 set -g status off || exit 1
 $TMUX2 new-session -d -s other -x 80 -y 20 'sleep 180' || exit 1
 for target in outer other; do
 	$TMUX2 respawn-pane -k -t "$target:0.0" \
-	    "$TMUX attach -t inner" || exit 1
+		"$TMUX attach -t inner" || exit 1
 done
 sleep 1
 
@@ -158,16 +154,16 @@ for side in left right; do
 			check 20
 		fi
 		[ "$($TMUX show -gv side-status-width)" = 14 ] ||
-		    fail "drag changed the global width"
+			fail "drag changed the global width"
 
 		# Double-click removes the local width and inherits the default.
 		sleep 0.5
 		seq=$(printf '\033[<0;%s;%sM\033[<0;%s;%sm' \
-		    "$grow" "$((offset + 6))" "$grow" "$((offset + 6))")
+			"$grow" "$((offset + 6))" "$grow" "$((offset + 6))")
 		$TMUX2 send-keys -t outer:0.0 -l "$seq$seq" || exit 1
 		check 14
 		[ -z "$($TMUX show -v -q -t inner side-status-width)" ] ||
-		    fail "double-click did not remove the local width"
+			fail "double-click did not remove the local width"
 	done
 done
 
@@ -177,7 +173,7 @@ check 20
 $TMUX set -g @border-drag no || exit 1
 $TMUX set -g @border-end no || exit 1
 $TMUX bind -n MouseDrag1SideStatusBorder \
-    set -gF @border-drag '#{mouse_absolute_x},#{mouse_absolute_y}' || exit 1
+	set -gF @border-drag '#{mouse_absolute_x},#{mouse_absolute_y}' || exit 1
 $TMUX bind -n MouseDragEnd1SideStatusBorder set -g @border-end yes || exit 1
 mouse 0 61 6 M
 mouse 32 40 6 M
@@ -185,9 +181,9 @@ mouse 32 42 6 M
 mouse 0 42 6 m
 check 20
 [ "$($TMUX show -gv @border-drag)" = 41,5 ] ||
-    fail "custom border binding did not get the terminal coordinates"
+	fail "custom border binding did not get the terminal coordinates"
 [ "$($TMUX show -gv @border-end)" = yes ] ||
-    fail "border drag end binding did not fire"
+	fail "border drag end binding did not fire"
 $TMUX unbind -n MouseDrag1SideStatusBorder || exit 1
 mouse 0 61 6 M
 mouse 32 40 6 M

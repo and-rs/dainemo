@@ -18,14 +18,12 @@ export TMUX_TMPDIR
 INNER="$TEST_TMUX -LtestI$$ -f/dev/null"
 OUTER="$TEST_TMUX -LtestO$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	stop_server $OUTER || exit 1
 	stop_server $INNER || exit 1
 	rm -rf "$DIR"
@@ -33,19 +31,17 @@ cleanup()
 trap cleanup 0 1 15
 
 # Enter a line at a command prompt on client B, adding it to the history.
-add_history()
-{
+add_history() {
 	$INNER command-prompt -b -t "$B" 'set-option -g @b "%%"' || exit 1
 	$INNER send-keys -K -c "$B" -l "$1" || exit 1
 	$INNER send-keys -K -c "$B" Enter || exit 1
-	wait_for_output "$1" $INNER show-option -gqv @b || \
+	wait_for_output "$1" $INNER show-option -gqv @b ||
 		fail "history line $1 not entered"
 }
 
 # Open a prompt on client A and move three lines up the history, then clear
 # the history and add a single new line from client B.
-shrink_under_prompt()
-{
+shrink_under_prompt() {
 	$INNER clear-prompt-history -T command || exit 1
 	add_history one
 	add_history two
@@ -57,10 +53,9 @@ shrink_under_prompt()
 }
 
 # Accept the prompt on client A and check what it ran with.
-check_accepted()
-{
+check_accepted() {
 	$INNER send-keys -K -c "$A" Enter || exit 1
-	wait_for_output "$1" $INNER show-option -gqv @a || \
+	wait_for_output "$1" $INNER show-option -gqv @a ||
 		fail "prompt accepted '$($INNER show-option -gqv @a)', not '$1'"
 	$INNER has-session -t test || fail "server died"
 }

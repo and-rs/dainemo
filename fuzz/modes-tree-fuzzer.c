@@ -48,7 +48,7 @@
 #include "tmux.h"
 
 /* window-customize.c exports its mode but does not declare it in tmux.h. */
-extern const struct window_mode	window_customize_mode;
+extern const struct window_mode window_customize_mode;
 
 #define FUZZER_MAXLEN	1024
 
@@ -58,18 +58,30 @@ static key_code
 modes_tree_fuzzer_key(u_char b)
 {
 	switch (b) {
-	case 0x80: return (KEYC_UP);
-	case 0x81: return (KEYC_DOWN);
-	case 0x82: return (KEYC_LEFT);
-	case 0x83: return (KEYC_RIGHT);
-	case 0x84: return (KEYC_NPAGE);
-	case 0x85: return (KEYC_PPAGE);
-	case 0x86: return (KEYC_HOME);
-	case 0x87: return (KEYC_END);
-	case 0x88: return (KEYC_IC);
-	case 0x89: return (KEYC_DC);
-	case 0x8a: return (KEYC_BTAB);
-	case 0x8b: return (KEYC_BSPACE);
+	case 0x80:
+		return (KEYC_UP);
+	case 0x81:
+		return (KEYC_DOWN);
+	case 0x82:
+		return (KEYC_LEFT);
+	case 0x83:
+		return (KEYC_RIGHT);
+	case 0x84:
+		return (KEYC_NPAGE);
+	case 0x85:
+		return (KEYC_PPAGE);
+	case 0x86:
+		return (KEYC_HOME);
+	case 0x87:
+		return (KEYC_END);
+	case 0x88:
+		return (KEYC_IC);
+	case 0x89:
+		return (KEYC_DC);
+	case 0x8a:
+		return (KEYC_BTAB);
+	case 0x8b:
+		return (KEYC_BSPACE);
 	}
 	if (b < 0x20)
 		return (b == 0 ? KEYC_CTRL | ' ' : b); /* control chars */
@@ -79,10 +91,10 @@ modes_tree_fuzzer_key(u_char b)
 }
 
 static struct window_pane *
-modes_tree_fuzzer_pane(struct window *w, struct window_pane *other,
-    u_int sx, u_int sy)
+modes_tree_fuzzer_pane(struct window *w, struct window_pane *other, u_int sx,
+		       u_int sy)
 {
-	struct window_pane	*wp;
+	struct window_pane *wp;
 
 	wp = window_add_pane(w, other, 0, 0);
 	wp->ictx = input_init(wp, NULL);
@@ -118,7 +130,7 @@ modes_tree_fuzzer_mode(u_char msel)
 static struct args *
 modes_tree_fuzzer_args(u_char msel, u_char flags)
 {
-	struct args	*args;
+	struct args *args;
 
 	args = args_create();
 	if (flags & 1)
@@ -152,20 +164,20 @@ modes_tree_fuzzer_args(u_char msel, u_char flags)
 int
 LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 {
-	struct window		*w[3];
-	struct window_pane	*host;
-	struct session		*s1, *s2;
-	struct winlink		*wl;
-	struct paste_buffer	*pb;
-	struct cmd_find_state	 fs;
-	struct args		*args;
+	struct window		 *w[3];
+	struct window_pane	 *host;
+	struct session		 *s1, *s2;
+	struct winlink		 *wl;
+	struct paste_buffer	 *pb;
+	struct cmd_find_state	  fs;
+	struct args		 *args;
 	const struct window_mode *mode;
-	char			*cause;
-	size_t			 i;
-	u_int			 sx, sy;
-	u_char			 msel, flags;
-	key_code		 key;
-	int			 error;
+	char			 *cause;
+	size_t			  i;
+	u_int			  sx, sy;
+	u_char			  msel, flags;
+	key_code		  key;
+	int			  error;
 
 	if (size < 6 || size > FUZZER_MAXLEN)
 		return (0);
@@ -183,9 +195,9 @@ LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 
 	/* Two sessions with three single-pane windows of real state. */
 	s1 = session_create("fuzz0", "fuzz0", "/tmp", environ_create(),
-	    options_create(global_s_options), NULL);
+			    options_create(global_s_options), NULL);
 	s2 = session_create("fuzz1", "fuzz1", "/tmp", environ_create(),
-	    options_create(global_s_options), NULL);
+			    options_create(global_s_options), NULL);
 
 	/* One wired pane per window, with a real layout root each - the
 	 * invariant production guarantees via the spawn path (panes always
@@ -219,8 +231,8 @@ LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 
 	/* Paste buffers for the buffer chooser. */
 	for (i = 0; i < 3; i++) {
-		size_t		 len = (i == 0 ? 0 : (i == 1 ? 1 : 64));
-		char		*buf;
+		size_t len = (i == 0 ? 0 : (i == 1 ? 1 : 64));
+		char  *buf;
 
 		buf = xmalloc(len + 1);
 		memset(buf, 'a' + (char)i, len);
@@ -243,7 +255,7 @@ LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 	for (i = 4; i < size; i++) {
 		if (data[i] == 0xff) {
 			window_pane_resize(host, 20 + ((i * 37) % 60),
-			    20 + ((i * 53) % 40));
+					   20 + ((i * 53) % 40));
 			continue;
 		}
 		key = modes_tree_fuzzer_key(data[i]);
@@ -289,7 +301,7 @@ LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 int
 LLVMFuzzerInitialize(__unused int *argc, __unused char ***argv)
 {
-	const struct options_table_entry	*oe;
+	const struct options_table_entry *oe;
 
 	global_environ = environ_create();
 	global_options = options_create(NULL);

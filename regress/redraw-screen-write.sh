@@ -19,50 +19,43 @@ INNER=
 OUTER=
 N=0
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	[ -s "$CAPTURE" ] && cat "$CAPTURE" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	[ -n "$OUTER" ] && $OUTER kill-server 2>/dev/null
 	[ -n "$INNER" ] && $INNER kill-server 2>/dev/null
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
 
-wait_outer_has()
-{
+wait_outer_has() {
 	wait_until capture_has_text "$1" "$CAPTURE" \
-	    $OUTER capture-pane -p -t outer:0.0 ||
+		$OUTER capture-pane -p -t outer:0.0 ||
 		fail "outer client did not show $1"
 }
 
-wait_outer_lacks()
-{
+wait_outer_lacks() {
 	wait_until capture_has_count "$1" 0 "$CAPTURE" \
-	    $OUTER capture-pane -p -t outer:0.0 ||
+		$OUTER capture-pane -p -t outer:0.0 ||
 		fail "outer client still showed $1"
 }
 
-wait_inner_has()
-{
+wait_inner_has() {
 	wait_for_text "$1" $INNER capture-pane -p -t inner:0.0 ||
 		fail "inner pane did not contain $1"
 }
 
-wait_inner_lacks()
-{
+wait_inner_lacks() {
 	wait_until capture_has_count "$1" 0 "$CAPTURE" \
-	    $INNER capture-pane -p -t inner:0.0 ||
+		$INNER capture-pane -p -t inner:0.0 ||
 		fail "inner pane still contained $1"
 }
 
-setup()
-{
+setup() {
 	mode=$1
 	[ -n "$OUTER" ] && $OUTER kill-server 2>/dev/null
 	[ -n "$INNER" ] && $INNER kill-server 2>/dev/null
@@ -71,8 +64,8 @@ setup()
 	OUTER="$TEST_TMUX -Lredraw-write-outer-$$-$N -f/dev/null"
 
 	$INNER new-session -d -s inner -x 40 -y 12 \
-	    "MODE=$mode READY='$DIR/ready-$N' TRIGGER='$DIR/trigger-$N' perl '$EMITTER'" ||
-	    exit 1
+		"MODE=$mode READY='$DIR/ready-$N' TRIGGER='$DIR/trigger-$N' perl '$EMITTER'" ||
+		exit 1
 	$INNER set-option -g status off || exit 1
 	$INNER set-option -g window-size manual || exit 1
 
@@ -81,12 +74,11 @@ setup()
 	$OUTER set-option -g window-size manual || exit 1
 	$OUTER set-option -g default-terminal screen || exit 1
 	$OUTER respawn-pane -k -t outer:0.0 \
-	    "$TEST_TMUX -Lredraw-write-inner-$$-$N -f/dev/null attach-session -t inner" ||
-	    exit 1
+		"$TEST_TMUX -Lredraw-write-inner-$$-$N -f/dev/null attach-session -t inner" ||
+		exit 1
 }
 
-trigger()
-{
+trigger() {
 	: >"$DIR/trigger-$N-${1:-1}"
 }
 

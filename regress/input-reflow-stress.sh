@@ -27,63 +27,52 @@ RAW_BOUND=5000000
 COPY_BOUND=20000
 LIVE_BOUND=50000
 
-cleanup()
-{
+cleanup() {
 	rm -f "$TMP" "$EXP"
 	stop_server $TMUX || exit 1
 	stop_server $TMUX2 || exit 1
 }
 trap cleanup 0 1 15
 
-record_fail()
-{
+record_fail() {
 	echo "FAIL: $1" >&2
 	exit_status=1
 }
 
-u8()
-{
+u8() {
 	printf "$1"
 }
 
-wide_a()
-{
+wide_a() {
 	u8 '\0343\0201\0202'
 }
 
-wide_b()
-{
+wide_b() {
 	u8 '\0347\0225\0214'
 }
 
-combining_acute()
-{
+combining_acute() {
 	u8 '\0314\0201'
 }
 
-zero_width_space()
-{
+zero_width_space() {
 	u8 '\0342\0200\0213'
 }
 
-zero_width_joiner()
-{
+zero_width_joiner() {
 	u8 '\0342\0200\0215'
 }
 
-replacement()
-{
+replacement() {
 	u8 '\0357\0277\0275'
 }
 
-assert_alive()
-{
+assert_alive() {
 	$TMUX display-message -p -t stress: alive >/dev/null 2>&1 ||
 		record_fail "server exited after $1"
 }
 
-make_orphan_payload()
-{
+make_orphan_payload() {
 	tag=$1
 
 	printf 'OP%s-01|ECH-half|left' "$tag"
@@ -118,8 +107,7 @@ make_orphan_payload()
 	printf 'SENT-%s|ORPHAN-PHASE|complete\n' "$tag"
 }
 
-make_payload()
-{
+make_payload() {
 	i=0
 	while [ "$i" -lt 16 ]; do
 		printf 'ASCII%02d|abcdefghijklmnopqrstuvwxyz\n' "$i"
@@ -162,21 +150,18 @@ make_payload()
 	printf 'SENT-C|SURVIVES|tail logical line\n'
 }
 
-make_alternate_payload()
-{
+make_alternate_payload() {
 	printf '\033[?1049h'
 	printf 'ALT-SENT|alternate screen|'
 	wide_a
 	printf '\nALT-SENT|resize target\n'
 }
 
-exit_alternate_payload()
-{
+exit_alternate_payload() {
 	printf '\033[?1049l'
 }
 
-load_and_paste()
-{
+load_and_paste() {
 	buffer=$1
 	shift
 
@@ -186,13 +171,11 @@ load_and_paste()
 	sleep 0.3
 }
 
-capture_joined()
-{
+capture_joined() {
 	$TMUX capture-pane -pNJ -t stress: -S -5000 -E - >"$TMP"
 }
 
-assert_joined_sane()
-{
+assert_joined_sane() {
 	label=$1
 
 	capture_joined || {
@@ -259,8 +242,7 @@ assert_joined_sane()
 	fi
 }
 
-assert_final_logical_text()
-{
+assert_final_logical_text() {
 	label=$1
 
 	capture_joined || {
@@ -281,8 +263,7 @@ assert_final_logical_text()
 	done
 }
 
-assert_raw_sane()
-{
+assert_raw_sane() {
 	label=$1
 
 	$TMUX capture-pane -pR -t stress: >"$TMP" ||
@@ -295,7 +276,7 @@ assert_raw_sane()
 
 	width=$($TMUX display-message -p -t stress: '#{pane_width}' 2>/dev/null)
 	case "$width" in
-	''|*[!0-9]*) width=0 ;;
+	'' | *[!0-9]*) width=0 ;;
 	esac
 
 	out=$(
@@ -328,12 +309,11 @@ assert_raw_sane()
 	[ -z "$out" ] || record_fail "$out"
 }
 
-assert_history_sane()
-{
+assert_history_sane() {
 	label=$1
 	size=$($TMUX display-message -p -t stress: '#{history_size}' 2>/dev/null)
 	case "$size" in
-	''|*[!0-9]*)
+	'' | *[!0-9]*)
 		record_fail "bad history size after $label: $size"
 		;;
 	*)
@@ -344,8 +324,7 @@ assert_history_sane()
 	esac
 }
 
-assert_copy_mode_sane()
-{
+assert_copy_mode_sane() {
 	label=$1
 
 	$TMUX capture-pane -pM -S -5000 -E - -t stress: >"$TMP" ||
@@ -365,8 +344,7 @@ assert_copy_mode_sane()
 	fi
 }
 
-run_resize_checks()
-{
+run_resize_checks() {
 	for width in $WIDTHS; do
 		$TMUX resize-window -t stress: -x "$width" -y "$HEIGHT" || exit 1
 		sleep 0.1
@@ -377,8 +355,7 @@ run_resize_checks()
 	done
 }
 
-assert_live_client_redraw()
-{
+assert_live_client_redraw() {
 	$TMUX set-option -t stress: status on >/dev/null || exit 1
 	$TMUX set-option -t stress: status-interval 1 >/dev/null || exit 1
 

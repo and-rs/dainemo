@@ -47,16 +47,16 @@ static u_int hyperlinks_next_inner = 1;
 static u_int global_hyperlinks_count;
 
 struct hyperlinks_uri {
-	struct hyperlinks	*tree;
+	struct hyperlinks *tree;
 
-	u_int			 inner;
-	const char		*internal_id;
-	const char		*external_id;
-	const char		*uri;
+	u_int	    inner;
+	const char *internal_id;
+	const char *external_id;
+	const char *uri;
 
 	TAILQ_ENTRY(hyperlinks_uri) list_entry;
-	RB_ENTRY(hyperlinks_uri)    by_inner_entry;
-	RB_ENTRY(hyperlinks_uri)    by_uri_entry; /* by internal ID and URI */
+	RB_ENTRY(hyperlinks_uri) by_inner_entry;
+	RB_ENTRY(hyperlinks_uri) by_uri_entry; /* by internal ID and URI */
 };
 RB_HEAD(hyperlinks_by_uri_tree, hyperlinks_uri);
 RB_HEAD(hyperlinks_by_inner_tree, hyperlinks_uri);
@@ -66,7 +66,7 @@ static struct hyperlinks_list global_hyperlinks =
     TAILQ_HEAD_INITIALIZER(global_hyperlinks);
 
 struct hyperlinks {
-	struct hyperlinks_by_inner_tree	by_inner;
+	struct hyperlinks_by_inner_tree by_inner;
 	struct hyperlinks_by_uri_tree	by_uri;
 	u_int				references;
 };
@@ -74,7 +74,7 @@ struct hyperlinks {
 static int
 hyperlinks_by_uri_cmp(struct hyperlinks_uri *left, struct hyperlinks_uri *right)
 {
-	int	r;
+	int r;
 
 	if (*left->internal_id == '\0' || *right->internal_id == '\0') {
 		/*
@@ -99,13 +99,13 @@ hyperlinks_by_uri_cmp(struct hyperlinks_uri *left, struct hyperlinks_uri *right)
 	return (strcmp(left->uri, right->uri));
 }
 RB_PROTOTYPE_STATIC(hyperlinks_by_uri_tree, hyperlinks_uri, by_uri_entry,
-    hyperlinks_by_uri_cmp);
+		    hyperlinks_by_uri_cmp);
 RB_GENERATE_STATIC(hyperlinks_by_uri_tree, hyperlinks_uri, by_uri_entry,
-    hyperlinks_by_uri_cmp);
+		   hyperlinks_by_uri_cmp);
 
 static int
 hyperlinks_by_inner_cmp(struct hyperlinks_uri *left,
-    struct hyperlinks_uri *right)
+			struct hyperlinks_uri *right)
 {
 	if (left->inner < right->inner)
 		return (-1);
@@ -114,15 +114,15 @@ hyperlinks_by_inner_cmp(struct hyperlinks_uri *left,
 	return (0);
 }
 RB_PROTOTYPE_STATIC(hyperlinks_by_inner_tree, hyperlinks_uri, by_inner_entry,
-    hyperlinks_by_inner_cmp);
+		    hyperlinks_by_inner_cmp);
 RB_GENERATE_STATIC(hyperlinks_by_inner_tree, hyperlinks_uri, by_inner_entry,
-    hyperlinks_by_inner_cmp);
+		   hyperlinks_by_inner_cmp);
 
 /* Remove a hyperlink. */
 static void
 hyperlinks_remove(struct hyperlinks_uri *hlu)
 {
-	struct hyperlinks	*hl = hlu->tree;
+	struct hyperlinks *hl = hlu->tree;
 
 	TAILQ_REMOVE(&global_hyperlinks, hlu, list_entry);
 	global_hyperlinks_count--;
@@ -139,11 +139,11 @@ hyperlinks_remove(struct hyperlinks_uri *hlu)
 /* Store a new hyperlink or return if it already exists. */
 u_int
 hyperlinks_put(struct hyperlinks *hl, const char *uri_in,
-    const char *internal_id_in)
+	       const char *internal_id_in)
 {
-	struct hyperlinks_uri	 find, *hlu;
-	char			*uri, *internal_id, *external_id;
-	size_t			 len;
+	struct hyperlinks_uri find, *hlu;
+	char		     *uri, *internal_id, *external_id;
+	size_t		      len;
 
 	/*
 	 * Anonymous URI are stored with an empty internal ID and the tree
@@ -153,13 +153,14 @@ hyperlinks_put(struct hyperlinks *hl, const char *uri_in,
 	if (internal_id_in == NULL)
 		internal_id_in = "";
 
-	len = utf8_stravis(&uri, uri_in, VIS_OCTAL|VIS_CSTYLE);
+	len = utf8_stravis(&uri, uri_in, VIS_OCTAL | VIS_CSTYLE);
 	if (len > MAX_HYPERLINK_URI) {
 		free(uri);
 		return (0);
 	}
 
-	len = utf8_stravis(&internal_id, internal_id_in, VIS_OCTAL|VIS_CSTYLE);
+	len =
+	    utf8_stravis(&internal_id, internal_id_in, VIS_OCTAL | VIS_CSTYLE);
 	if (len > MAX_HYPERLINK_ID) {
 		free(uri);
 		free(internal_id);
@@ -171,8 +172,8 @@ hyperlinks_put(struct hyperlinks *hl, const char *uri_in,
 
 		hlu = RB_FIND(hyperlinks_by_uri_tree, &hl->by_uri, &find);
 		if (hlu != NULL) {
-			free (uri);
-			free (internal_id);
+			free(uri);
+			free(internal_id);
 			return (hlu->inner);
 		}
 	}
@@ -203,9 +204,9 @@ hyperlinks_put(struct hyperlinks *hl, const char *uri_in,
 /* Get hyperlink by inner number. */
 int
 hyperlinks_get(struct hyperlinks *hl, u_int inner, const char **uri_out,
-    const char **internal_id_out, const char **external_id_out)
+	       const char **internal_id_out, const char **external_id_out)
 {
-	struct hyperlinks_uri	find, *hlu;
+	struct hyperlinks_uri find, *hlu;
 
 	find.inner = inner;
 
@@ -224,7 +225,7 @@ hyperlinks_get(struct hyperlinks *hl, u_int inner, const char **uri_out,
 struct hyperlinks *
 hyperlinks_init(void)
 {
-	struct hyperlinks	*hl;
+	struct hyperlinks *hl;
 
 	hl = xcalloc(1, sizeof *hl);
 	RB_INIT(&hl->by_uri);
@@ -245,10 +246,10 @@ hyperlinks_copy(struct hyperlinks *hl)
 void
 hyperlinks_reset(struct hyperlinks *hl)
 {
-	struct hyperlinks_uri	*hlu, *hlu1;
+	struct hyperlinks_uri *hlu, *hlu1;
 
 	RB_FOREACH_SAFE(hlu, hyperlinks_by_inner_tree, &hl->by_inner, hlu1)
-		hyperlinks_remove(hlu);
+	hyperlinks_remove(hlu);
 }
 
 /* Free hyperlink set. */

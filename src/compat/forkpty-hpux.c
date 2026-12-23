@@ -30,11 +30,11 @@ void fatalx(const char *, ...);
 pid_t
 forkpty(int *master, char *name, struct termios *tio, struct winsize *ws)
 {
-	int	slave = -1;
-	char   *path;
-	pid_t	pid;
+	int   slave = -1;
+	char *path;
+	pid_t pid;
 
-	if ((*master = open("/dev/ptmx", O_RDWR|O_NOCTTY)) == -1)
+	if ((*master = open("/dev/ptmx", O_RDWR | O_NOCTTY)) == -1)
 		return (-1);
 	if (grantpt(*master) != 0)
 		goto out;
@@ -45,7 +45,7 @@ forkpty(int *master, char *name, struct termios *tio, struct winsize *ws)
 		goto out;
 	if (name != NULL)
 		strlcpy(name, path, TTY_NAME_MAX);
-	if ((slave = open(path, O_RDWR|O_NOCTTY)) == -1)
+	if ((slave = open(path, O_RDWR | O_NOCTTY)) == -1)
 		goto out;
 
 	switch (pid = fork()) {

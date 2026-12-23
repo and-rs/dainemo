@@ -48,7 +48,7 @@ $INNER respawnw -k -t:0 -- sh -c "
 wait_for_output '^[[?997;2n' cat "$TMP" || exit 1
 
 actual=$(cat "$TMP")
-expected='^[[?997;2n'   # 2 = light (from the terminal), not 1 = dark (from bg)
+expected='^[[?997;2n' # 2 = light (from the terminal), not 1 = dark (from bg)
 
 if [ "$actual" = "$expected" ]; then
 	[ -n "$VERBOSE" ] && echo "[PASS] reported terminal theme ($actual)"

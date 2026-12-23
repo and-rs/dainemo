@@ -12,57 +12,50 @@ export TMUX_TMPDIR
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	stop_server $TMUX || exit 1
 	stop_server $TMUX2 || exit 1
 	rm -rf "$TMP"
 }
 trap cleanup EXIT
 
-fail()
-{
+fail() {
 	echo "$1" >&2
 	exit 1
 }
 
-capture()
-{
+capture() {
 	$TMUX2 capture-pane -p -t out:0
 }
 
-keys()
-{
+keys() {
 	$TMUX send-keys -t "$host" "$@" || fail "send-keys failed"
 }
 
 # Navigate by object ID, independently of names and sort order.
-select_row()
-{
+select_row() {
 	wait_for_text "ROW $1 END" capture || fail "missing row $1"
 	row=$(capture | awk -v text="ROW $1 END" \
-	    'BEGIN {n = 0} /ROW / {if (index($0, text)) {print n; exit} n++}')
+		'BEGIN {n = 0} /ROW / {if (index($0, text)) {print n; exit} n++}')
 	keys Home
 	[ "$row" -eq 0 ] || keys -N "$row" Down
 }
 
 # Record the highlighted target through the chooser's command prompt.
-check_selected()
-{
+check_selected() {
 	wait_for_output tree-mode $TMUX display -p -t "$host" '#{pane_mode}' ||
-	    fail "creation closed the chooser"
+		fail "creation closed the chooser"
 	$TMUX set -g @selected unset || exit 1
 	keys :
 	wait_for_text '(current)' capture || fail "command prompt did not open"
 	keys -l "set -g @selected '%%'"
 	keys Enter
 	wait_for_output "$1" $TMUX show -gqv @selected ||
-	    fail "wrong item selected after creation"
+		fail "wrong item selected after creation"
 }
 
 # Check that the parent row is visible and the child row is hidden.
-check_collapsed()
-{
+check_collapsed() {
 	wait_for_text "ROW $1 END" capture || fail "missing row $1"
 	tree=$(capture) || fail "could not capture tree mode"
 	if printf '%s\n' "$tree" | grep -Fq "ROW $2 END"; then
@@ -70,10 +63,9 @@ check_collapsed()
 	fi
 }
 
-check_window()
-{
+check_window() {
 	target=$($TMUX display -p -t "$1" \
-	    '#{session_id}:#{window_index}.')
+		'#{session_id}:#{window_index}.')
 	new_pane=$($TMUX display -p -t "$1" '#{pane_id}') || exit 1
 	check_selected "$target"
 	check_collapsed "W$1" "P$new_pane"
@@ -102,7 +94,7 @@ keys t
 select_row "S$sid"
 keys w
 wait_for_output 2 $TMUX display -p -t "$sid:" '#{session_windows}' ||
-    fail "window was not created in the highlighted session"
+	fail "window was not created in the highlighted session"
 created=$($TMUX display -p -t "$sid:1" '#{window_id}')
 wait_for_text "ROW W$created END" capture || fail "session stayed collapsed"
 keys :
@@ -116,14 +108,14 @@ keys +
 select_row "P$pane"
 keys w
 wait_for_output 3 $TMUX display -p -t "$sid:" '#{session_windows}' ||
-    fail "creation from a pane row failed"
+	fail "creation from a pane row failed"
 created=$($TMUX display -p -t "$sid:1" '#{window_id}')
 check_window "$created"
 
 # Insert after the highlighted window while the first window is active.
 keys w
 wait_for_output 4 $TMUX display -p -t "$sid:" '#{session_windows}' ||
-    fail "creation from a window row failed"
+	fail "creation from a window row failed"
 created=$($TMUX display -p -t "$sid:2" '#{window_id}')
 check_window "$created"
 
@@ -131,29 +123,29 @@ check_window "$created"
 select_row "S$hsid"
 keys w
 wait_for_output 2 $TMUX display -p -t "$hsid:" '#{session_windows}' ||
-    fail "creation in the chooser's session failed"
+	fail "creation in the chooser's session failed"
 created=$($TMUX display -p -t "$hsid:1" '#{window_id}')
 check_window "$created"
 wait_for_output "$hwid" $TMUX display -p -t "$hsid:" '#{window_id}' ||
-    fail "creation changed the active window"
+	fail "creation changed the active window"
 wait_for_output 1 $TMUX display -p -t "$host" '#{window_zoomed_flag}' ||
-    fail "creation changed the chooser's zoom"
+	fail "creation changed the chooser's zoom"
 
 # New sessions get numbered names and are selected without prompting.
 keys s
 wait_for_output 3 $TMUX display -p '#{server_sessions}' ||
-    fail "session was not created"
+	fail "session was not created"
 created=$($TMUX list-sessions -F '#{session_id} #{session_name}' |
-    awk '$2 ~ /^[0-9]+$/ {print $1}')
+	awk '$2 ~ /^[0-9]+$/ {print $1}')
 name=$($TMUX display -p -t "$created:" '#{session_name}')
 case "$name" in
-''|*[!0-9]*) fail "session did not get a numbered name" ;;
+'' | *[!0-9]*) fail "session did not get a numbered name" ;;
 esac
 check_selected "$created:"
 new_window=$($TMUX display -p -t "$created:" '#{window_id}') || exit 1
 check_collapsed "S$created" "W$new_window"
 wait_for_output "$hsid" $TMUX list-clients -F '#{session_id}' ||
-    fail "creation switched the client to the new session"
+	fail "creation switched the client to the new session"
 
 # The choose-window alias has the same creation behavior.
 keys q
@@ -161,21 +153,21 @@ $TMUX choose-window -t "$host" -N -O name -K '' -F "$format" || exit 1
 select_row "S$sid"
 keys w
 wait_for_output 5 $TMUX display -p -t "$sid:" '#{session_windows}' ||
-    fail "choose-window creation failed"
+	fail "choose-window creation failed"
 created=$($TMUX display -p -t "$sid:1" '#{window_id}')
 check_window "$created"
 
 # Hooks can create another window without stealing the new item's selection.
 $TMUX set-hook -g after-new-window \
-    "set -gF @created '#{window_id}'; rename-window hooked; new-window -d" ||
-    exit 1
+	"set -gF @created '#{window_id}'; rename-window hooked; new-window -d" ||
+	exit 1
 select_row "S$sid"
 keys w
 wait_for_output 7 $TMUX display -p -t "$sid:" '#{session_windows}' ||
-    fail "window hook did not finish"
+	fail "window hook did not finish"
 created=$($TMUX show -gqv @created)
 wait_for_output hooked $TMUX display -p -t "$created" '#{window_name}' ||
-    fail "window hook did not rename its target"
+	fail "window hook did not rename its target"
 check_window "$created"
 $TMUX set-hook -gu after-new-window || exit 1
 
@@ -185,16 +177,16 @@ select_row "S$sid"
 keys w
 check_selected "$sid:"
 wait_for_output 7 $TMUX display -p -t "$sid:" '#{session_windows}' ||
-    fail "window removal hook left a window behind"
+	fail "window removal hook left a window behind"
 $TMUX set-hook -gu after-new-window || exit 1
 
 # Session hooks can also create other sessions without changing the result.
 $TMUX set-hook -g after-new-session \
-    "set -gF @created_session '#{session_id}'; new-session -d -s extra" ||
-    exit 1
+	"set -gF @created_session '#{session_id}'; new-session -d -s extra" ||
+	exit 1
 keys s
 wait_for_output 5 $TMUX display -p '#{server_sessions}' ||
-    fail "session hook did not finish"
+	fail "session hook did not finish"
 created=$($TMUX show -gqv @created_session)
 check_selected "$created:"
 $TMUX set-hook -gu after-new-session || exit 1
@@ -204,7 +196,7 @@ $TMUX set-hook -g after-new-session kill-session || exit 1
 keys s
 check_selected "$created:"
 wait_for_output 5 $TMUX display -p '#{server_sessions}' ||
-    fail "session removal hook left a session behind"
+	fail "session removal hook left a session behind"
 $TMUX set-hook -gu after-new-session || exit 1
 
 # Closing the chooser from a creation hook releases its state safely.
@@ -212,7 +204,7 @@ $TMUX set-hook -g after-new-window "kill-pane -t '$host'" || exit 1
 select_row "S$sid"
 keys w
 wait_for_output 1 $TMUX display -p -t "$hwid" '#{window_panes}' ||
-    fail "creation hook did not close the chooser"
+	fail "creation hook did not close the chooser"
 $TMUX has -t "$sid:" || fail "server exited after closing the chooser"
 
 exit 0

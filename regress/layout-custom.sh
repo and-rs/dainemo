@@ -73,16 +73,14 @@ export TERM LANG LC_ALL
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 $TMUX kill-server 2>/dev/null
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	$TMUX kill-server 2>/dev/null
 	exit 1
 }
 
 # must_equal $what $got $expected
-must_equal()
-{
+must_equal() {
 	if [ "$2" != "$3" ]; then
 		echo "$1 wrong." >&2
 		echo "Expected: '$3'" >&2
@@ -93,25 +91,22 @@ must_equal()
 }
 
 # must_differ $what $got $unwanted
-must_differ()
-{
+must_differ() {
 	[ "$2" != "$3" ] || fail "$1 unchanged: '$2'"
 }
 
 # must_contain $what $got $wanted
-must_contain()
-{
+must_contain() {
 	case "$2" in
 	*"$3"*) ;;
-	*) fail "$1: '$2' does not contain '$3'";;
+	*) fail "$1: '$2' does not contain '$3'" ;;
 	esac
 }
 
 # check_ok $cmd...
 #
 # Run a command and require that it succeeds.
-check_ok()
-{
+check_ok() {
 	out=$($TMUX "$@" 2>&1) || fail "Command failed (expected success): $* ($out)"
 }
 
@@ -121,8 +116,7 @@ check_ok()
 # checked anywhere in this test: the wording of a message is not part of what
 # the layout formats promise, so matching on it only makes the test fail when a
 # message is reworded.
-check_fail()
-{
+check_fail() {
 	$TMUX "$@" >/dev/null 2>&1 &&
 		fail "Command succeeded (expected failure): $*"
 }
@@ -131,8 +125,7 @@ check_fail()
 #
 # The layout of a window with pane ids replaced by %N, so that the expected
 # strings do not depend on which ids the server handed out.
-layout()
-{
+layout() {
 	$TMUX display-message -p -t "$1" '#{window_layout}' |
 		sed 's/%[0-9][0-9]*/%N/g'
 }
@@ -140,8 +133,7 @@ layout()
 # visible_layout $target
 #
 # As layout(), but the visible (zoomed) layout.
-visible_layout()
-{
+visible_layout() {
 	$TMUX display-message -p -t "$1" '#{window_visible_layout}' |
 		sed 's/%[0-9][0-9]*/%N/g'
 }
@@ -149,8 +141,7 @@ visible_layout()
 # raw_layout $target
 #
 # The layout of a window with the real pane ids left in place.
-raw_layout()
-{
+raw_layout() {
 	$TMUX display-message -p -t "$1" '#{window_layout}'
 }
 
@@ -159,8 +150,7 @@ raw_layout()
 # The legacy (v1) dump of a window, which is what a control client that has not
 # asked for the "new-layouts" flag is sent. A control client wraps its output in
 # %begin/%end guard lines, which are dropped here.
-v1_layout()
-{
+v1_layout() {
 	$TMUX -C display-message -p -t "$1" '#{window_layout}' | grep -v '^%'
 }
 
@@ -169,8 +159,7 @@ v1_layout()
 # Prefix a legacy (v1) layout body with its checksum. This is a separate
 # implementation of layout_checksum(): a 16 bit rotate right then add, so a
 # mistake in either one shows up as a mismatch.
-v1()
-{
+v1() {
 	awk -v s="$1" 'BEGIN {
 		for (i = 32; i < 127; i++)
 			ord[sprintf("%c", i)] = i
@@ -242,8 +231,7 @@ must_equal 'Trimmed layout' "$(layout L:one)" "$ONE"
 # check_json_ok $what $layout
 #
 # select-layout must parse $layout and leave the window as its single pane.
-check_json_ok()
-{
+check_json_ok() {
 	check_ok select-layout -t L:one "$2"
 	must_equal "Layout after '$1'" "$(layout L:one)" "$ONE"
 }
@@ -251,8 +239,7 @@ check_json_ok()
 # check_json_fail $what $layout
 #
 # select-layout must reject $layout.
-check_json_fail()
-{
+check_json_fail() {
 	$TMUX select-layout -t L:one "$2" >/dev/null 2>&1 &&
 		fail "$1: select-layout succeeded (expected failure)"
 }
@@ -570,8 +557,7 @@ must_equal 'Layout with only false active panes' "$(layout L:two)" \
 # check_layout_fail $layout
 #
 # select-layout must reject $layout.
-check_layout_fail()
-{
+check_layout_fail() {
 	check_fail select-layout -t L:two "$1"
 }
 
@@ -687,13 +673,13 @@ check_layout_fail 'invalid-layout'
 check_layout_fail "$(v1 '80x24,0,0')"
 check_layout_fail '{"V":2,"L":{"t":"p","w":80,"h":24,"x":0,"y":0,"i":0}}'
 must_equal 'Zoom after rejected layouts' \
-    "$($TMUX display -p -t L:two.0 '#{pane_zoomed_flag}')" 1
+	"$($TMUX display -p -t L:two.0 '#{pane_zoomed_flag}')" 1
 must_equal 'Unzoom hook after rejected layouts' "$($TMUX show -gv @unzoomed)" 0
 check_ok select-layout -o -t L:two
 must_equal 'Previous layout after rejected layouts' "$(raw_layout L:two)" \
-    "$unchanged"
+	"$unchanged"
 must_equal 'Unzoom hook after restoring the layout' \
-    "$($TMUX show -gv @unzoomed)" 1
+	"$($TMUX show -gv @unzoomed)" 1
 check_ok set-hook -gu window-unzoomed
 
 # ---------------------------------------------------------------------------
@@ -734,7 +720,7 @@ for flags in '' A mixed; do
 	zt=$($TMUX display-message -p -t L:zoom '#{pane_id}')
 	check_ok split-window -d -h -t "$zt"
 	case "$flags" in
-	A|mixed) first=-Ad ;;
+	A | mixed) first=-Ad ;;
 	*) first=-d ;;
 	esac
 	case "$flags" in
@@ -751,20 +737,20 @@ for flags in '' A mixed; do
 		during=$(raw_layout L:zoom)
 		must_equal 'Layout while zoomed' "$during" "$before"
 		must_equal 'Legacy layout while zoomed' \
-		    "$(v1_layout L:zoom)" "$legacy"
+			"$(v1_layout L:zoom)" "$legacy"
 		must_equal 'Zoom after dumping layout' \
-		    "$($TMUX display-message -p -t L:zoom '#{window_zoomed_flag}')" 1
+			"$($TMUX display-message -p -t L:zoom '#{window_zoomed_flag}')" 1
 		must_differ 'Visible layout while zoomed' \
-		    "$(visible_layout L:zoom)" "$(layout L:zoom)"
+			"$(visible_layout L:zoom)" "$(layout L:zoom)"
 		check_ok select-layout -t L:zoom "$during"
 		must_equal 'Round trip from zoomed layout' \
-		    "$(raw_layout L:zoom)" "$before"
+			"$(raw_layout L:zoom)" "$before"
 	done
 	# A legacy layout counts only tiled panes while a float is zoomed.
 	check_ok resize-pane -Z -t L:zoom.3
 	check_ok select-layout -t L:zoom "$legacy"
 	must_equal 'Legacy layout applied while zoomed' "$(v1_layout L:zoom)" \
-	    "$legacy"
+		"$legacy"
 	check_ok kill-window -t L:zoom
 done
 
@@ -782,8 +768,7 @@ done
 #
 # Everything about a floating pane that a v1 layout has no way to carry, so that
 # applying one can be checked against all of it at once.
-float_state()
-{
+float_state() {
 	$TMUX display-message -p -t "$1" \
 		'#{pane_floating_flag} #{pane_width}x#{pane_height} #{pane_left},#{pane_top} #{pane_z}'
 }
@@ -883,8 +868,7 @@ check_ok kill-window -t L:nested
 # Run a command whose result is not being checked, but which has to come back:
 # only the server surviving it is checked afterwards, and a server wedged rather
 # than killed would otherwise show up as the test never finishing.
-no_hang()
-{
+no_hang() {
 	if command -v timeout >/dev/null 2>&1; then
 		timeout 10 "$@" >/dev/null 2>&1
 	else
@@ -958,8 +942,7 @@ NEWOUT="$DIR/new-out"
 OLDPID=
 NEWPID=
 
-cleanup()
-{
+cleanup() {
 	[ -n "$OLDPID" ] && kill "$OLDPID" 2>/dev/null
 	[ -n "$NEWPID" ] && kill "$NEWPID" 2>/dev/null
 	$TMUX kill-server 2>/dev/null
@@ -970,8 +953,7 @@ trap cleanup EXIT
 # wait_for $file $text
 #
 # Wait for $text to appear in a control client's output.
-wait_for()
-{
+wait_for() {
 	wait_until grep -Fq -- "$2" "$1" || {
 		cat "$1" >&2
 		return 1
@@ -1046,7 +1028,7 @@ saved=$(raw_layout "$target")
 check_ok move-pane -WAd -s "$top" -t "$target.0"
 check_ok select-layout -t "$target" "$saved"
 must_equal 'Always-on-top after layout reload' \
-    "$($TMUX display -p -t "$top" '#{pane_z}')" '0'
+	"$($TMUX display -p -t "$top" '#{pane_z}')" '0'
 
 if [ "$($TMUX display-message -p alive 2>&1)" != "alive" ]; then
 	echo "Server died." >&2

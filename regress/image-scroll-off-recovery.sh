@@ -13,13 +13,11 @@ export TERM LC_ALL
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	$TMUX kill-server >/dev/null 2>&1
 	$TMUX2 kill-server >/dev/null 2>&1
 }
-fail()
-{
+fail() {
 	echo "$*" >&2
 	cleanup
 	exit 1
@@ -29,15 +27,14 @@ cleanup
 
 # Wait for the outer pane's output to contain an image raster and then not
 # change for a second.
-wait_image()
-{
+wait_image() {
 	previous=-1
 	stable=0
 	i=0
 	while [ "$i" -lt 100 ]; do
 		current=$(wc -c <$TMP)
 		if grep -aq '"1;1;[0-9]*;[0-9]*' $TMP &&
-		    [ "$current" -eq "$previous" ]; then
+			[ "$current" -eq "$previous" ]; then
 			stable=$((stable + 1))
 			[ "$stable" -eq 10 ] && return 0
 		else

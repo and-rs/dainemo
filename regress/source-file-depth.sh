@@ -14,16 +14,14 @@ TMP=$(test_tmpdir) || exit 1
 TMUX="$TEST_TMUX -LtestA$$"
 TMUX2="$TEST_TMUX -LtestB$$"
 
-cleanup()
-{
+cleanup() {
 	stop_server $TMUX || exit 1
 	stop_server $TMUX2 || exit 1
 	rm -rf "$TMP"
 }
 trap cleanup EXIT
 
-fail()
-{
+fail() {
 	echo "$1" >&2
 	exit 1
 }
@@ -55,8 +53,8 @@ set -gF @n "#{e|+:#{?@n,#{@n},0},1}"
 source-file $TMP/self.conf
 EOF
 perl -e 'alarm 20; exec @ARGV or die $!' \
-    $TMUX2 -f$TMP/self.conf new-session -d ||
-    fail "self.conf did not stop"
+	$TMUX2 -f$TMP/self.conf new-session -d ||
+	fail "self.conf did not stop"
 n=$($TMUX2 show -gv @n)
 [ "$n" = 51 ] || fail "self.conf ran $n times, expected 51"
 

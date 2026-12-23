@@ -33,44 +33,43 @@
 
 #include "tmux.h"
 
-struct options	*global_options;	/* server options */
-struct options	*global_s_options;	/* session options */
-struct options	*global_w_options;	/* window options */
-struct environ	*global_environ;
+struct options *global_options;	  /* server options */
+struct options *global_s_options; /* session options */
+struct options *global_w_options; /* window options */
+struct environ *global_environ;
 
-struct timeval	 start_time;
-const char	*socket_path;
-int		 ptm_fd = -1;
-const char	*shell_command;
+struct timeval start_time;
+const char    *socket_path;
+int	       ptm_fd = -1;
+const char    *shell_command;
 
-static __dead void	 usage(int);
-static char		*make_label(const char *, char **);
+static __dead void usage(int);
+static char	  *make_label(const char *, char **);
 
-static int		 areshell(const char *);
-static const char	*getshell(void);
+static int	   areshell(const char *);
+static const char *getshell(void);
 
 #ifdef ASAN
 __attribute__((used)) const char *__asan_default_options(void);
 __attribute__((used)) const char *
 __asan_default_options(void)
 {
-	return (
-	    "abort_on_error=1:"
-	    "halt_on_error=1:"
-	    "detect_leaks=0:"
-	    "detect_stack_use_after_return=1:"
-	    "strict_string_checks=1:"
-	    "check_initialization_order=1:"
-	    "log_path=/tmp/dainemo-asan:"
-	    "log_exe_name=1"
-	);
+	return ("abort_on_error=1:"
+		"halt_on_error=1:"
+		"detect_leaks=0:"
+		"detect_stack_use_after_return=1:"
+		"strict_string_checks=1:"
+		"check_initialization_order=1:"
+		"log_path=/tmp/dainemo-asan:"
+		"log_exe_name=1");
 }
 #endif
 
 static __dead void
 usage(int status)
 {
-	fprintf(status ? stderr : stdout,
+	fprintf(
+	    status ? stderr : stdout,
 	    "usage: %s [-2CDhlNuVv] [-c shell-command] [-f file] [-L socket-name]\n"
 	    "            [-S socket-path] [-T features] [command [flags]]\n",
 	    getprogname());
@@ -80,8 +79,8 @@ usage(int status)
 static const char *
 getshell(void)
 {
-	struct passwd	*pw;
-	const char	*shell;
+	struct passwd *pw;
+	const char    *shell;
 
 	shell = getenv("SHELL");
 	if (checkshell(shell))
@@ -109,7 +108,7 @@ checkshell(const char *shell)
 static int
 areshell(const char *shell)
 {
-	const char	*progname, *ptr;
+	const char *progname, *ptr;
 
 	if ((ptr = strrchr(shell, '/')) != NULL)
 		ptr++;
@@ -126,9 +125,9 @@ areshell(const char *shell)
 static char *
 expand_path(const char *path, const char *home)
 {
-	char			*expanded, *name;
-	const char		*end;
-	struct environ_entry	*value;
+	char		     *expanded, *name;
+	const char	     *end;
+	struct environ_entry *value;
 
 	if (strncmp(path, "~/", 2) == 0) {
 		if (home == NULL)
@@ -159,10 +158,10 @@ expand_path(const char *path, const char *home)
 static void
 expand_paths(const char *s, char ***paths, u_int *n, int no_realpath)
 {
-	const char	*home = find_home();
-	char		*copy, *next, *tmp, resolved[PATH_MAX], *expanded;
-	char		*path;
-	u_int		 i;
+	const char *home = find_home();
+	char	   *copy, *next, *tmp, resolved[PATH_MAX], *expanded;
+	char	   *path;
+	u_int	    i;
 
 	*paths = NULL;
 	*n = 0;
@@ -179,7 +178,7 @@ expand_paths(const char *s, char ***paths, u_int *n, int no_realpath)
 		else {
 			if (realpath(expanded, resolved) == NULL) {
 				log_debug("%s: realpath(\"%s\") failed: %s",
-				    __func__, expanded, strerror(errno));
+					  __func__, expanded, strerror(errno));
 				free(expanded);
 				continue;
 			}
@@ -204,18 +203,18 @@ expand_paths(const char *s, char ***paths, u_int *n, int no_realpath)
 static int
 check_socket_path(const char *path, char **cause)
 {
-	char	*copy, *next, *tmp;
+	char *copy, *next, *tmp;
 
 	if (!PATH_IS_ABSOLUTE(path)) {
 		xasprintf(cause, "socket directory %s is not an absolute path",
-		    path);
+			  path);
 		return (0);
 	}
 	copy = tmp = xstrdup(path);
 	while ((next = strsep(&tmp, "/")) != NULL) {
 		if (strcmp(next, "..") == 0) {
 			xasprintf(cause, "socket directory %s contains ..",
-			    path);
+				  path);
 			free(copy);
 			return (0);
 		}
@@ -227,10 +226,10 @@ check_socket_path(const char *path, char **cause)
 static char *
 make_label(const char *label, char **cause)
 {
-	char		**paths, *path = NULL, *base, resolved[PATH_MAX];
-	u_int		  i, n;
-	struct stat	  sb;
-	uid_t		  uid;
+	char	  **paths, *path = NULL, *base, resolved[PATH_MAX];
+	u_int	    i, n;
+	struct stat sb;
+	uid_t	    uid;
 
 	*cause = NULL;
 	if (label == NULL)
@@ -250,8 +249,8 @@ make_label(const char *label, char **cause)
 			break;
 		if (realpath(paths[i], resolved) == NULL) {
 			xasprintf(cause,
-			    "couldn't resolve socket directory %s (%s)",
-			    paths[i], strerror(errno));
+				  "couldn't resolve socket directory %s (%s)",
+				  paths[i], strerror(errno));
 			break;
 		}
 		path = xstrdup(resolved);
@@ -270,12 +269,12 @@ make_label(const char *label, char **cause)
 	free(path);
 	if (mkdir(base, S_IRWXU) != 0 && errno != EEXIST) {
 		xasprintf(cause, "couldn't create directory %s (%s)", base,
-		    strerror(errno));
+			  strerror(errno));
 		goto fail;
 	}
 	if (lstat(base, &sb) != 0) {
 		xasprintf(cause, "couldn't read directory %s (%s)", base,
-		    strerror(errno));
+			  strerror(errno));
 		goto fail;
 	}
 	if (!S_ISDIR(sb.st_mode)) {
@@ -298,8 +297,8 @@ fail:
 char *
 shell_argv0(const char *shell, int is_login)
 {
-	const char	*slash, *name;
-	char		*argv0;
+	const char *slash, *name;
+	char	   *argv0;
 
 	slash = strrchr(shell, '/');
 	if (slash != NULL && slash[1] != '\0')
@@ -330,7 +329,7 @@ setblocking(int fd, int state)
 uint64_t
 get_timer(void)
 {
-	struct timespec	ts;
+	struct timespec ts;
 
 	/*
 	 * We want a timestamp in milliseconds suitable for time measurement,
@@ -344,8 +343,8 @@ get_timer(void)
 char *
 clean_name(const char *name, int flags)
 {
-	char	*copy, *cp, *new_name;
-	int	 vflags = VIS_OCTAL|VIS_CSTYLE|VIS_TAB|VIS_NL;
+	char *copy, *cp, *new_name;
+	int   vflags = VIS_OCTAL | VIS_CSTYLE | VIS_TAB | VIS_NL;
 
 	if (!utf8_isvalid(name))
 		return (NULL);
@@ -374,22 +373,22 @@ check_name(const char *name)
 const char *
 sig2name(int signo)
 {
-     static char	s[11];
+	static char s[11];
 
 #ifdef HAVE_SYS_SIGNAME
-     if (signo > 0 && signo < NSIG)
-	     return (sys_signame[signo]);
+	if (signo > 0 && signo < NSIG)
+		return (sys_signame[signo]);
 #endif
-     xsnprintf(s, sizeof s, "%d", signo);
-     return (s);
+	xsnprintf(s, sizeof s, "%d", signo);
+	return (s);
 }
 
 const char *
 find_cwd(void)
 {
-	char		 resolved1[PATH_MAX], resolved2[PATH_MAX];
-	static char	 cwd[PATH_MAX];
-	const char	*pwd;
+	char	    resolved1[PATH_MAX], resolved2[PATH_MAX];
+	static char cwd[PATH_MAX];
+	const char *pwd;
 
 	if (getcwd(cwd, sizeof cwd) == NULL)
 		return (NULL);
@@ -412,8 +411,8 @@ find_cwd(void)
 const char *
 find_home(void)
 {
-	struct passwd		*pw;
-	static const char	*home;
+	struct passwd	  *pw;
+	static const char *home;
 
 	if (home != NULL)
 		return (home);
@@ -439,13 +438,13 @@ getversion(void)
 int
 main(int argc, char **argv)
 {
-	char					*path = NULL, *label = NULL;
-	char					*cause, **var;
-	const char				*s, *cwd;
-	int					 opt, keys, feat = 0, fflag = 0;
-	uint64_t				 flags = 0;
-	const struct options_table_entry	*oe;
-	u_int					 i;
+	char				 *path = NULL, *label = NULL;
+	char				 *cause, **var;
+	const char			 *s, *cwd;
+	int				  opt, keys, feat = 0, fflag = 0;
+	uint64_t			  flags = 0;
+	const struct options_table_entry *oe;
+	u_int				  i;
 
 	if (setlocale(LC_CTYPE, "en_US.UTF-8") == NULL &&
 	    setlocale(LC_CTYPE, "C.UTF-8") == NULL) {
@@ -494,7 +493,7 @@ main(int argc, char **argv)
 				cfg_nfiles = 0;
 			}
 			cfg_files = xreallocarray(cfg_files, cfg_nfiles + 1,
-			    sizeof *cfg_files);
+						  sizeof *cfg_files);
 			cfg_files[cfg_nfiles++] = xstrdup(optarg);
 			cfg_quiet = 0;
 			break;
@@ -543,7 +542,8 @@ main(int argc, char **argv)
 	if ((ptm_fd = getptmfd()) == -1)
 		err(1, "getptmfd");
 	if (pledge("stdio rpath wpath cpath flock fattr unix getpw sendfd "
-	    "recvfd proc exec tty ps", NULL) != 0)
+		   "recvfd proc exec tty ps",
+		   NULL) != 0)
 		err(1, "pledge");
 
 	/*
@@ -585,7 +585,7 @@ main(int argc, char **argv)
 	 * if available.
 	 */
 	options_set_string(global_s_options, "default-shell", 0, "%s",
-	    getshell());
+			   getshell());
 
 	/* Override keys to vi if VISUAL or EDITOR are set. */
 	if ((s = getenv("VISUAL")) != NULL || (s = getenv("EDITOR")) != NULL) {

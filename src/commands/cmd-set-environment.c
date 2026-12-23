@@ -27,33 +27,32 @@
  * Set an environment variable.
  */
 
-static enum cmd_retval	cmd_set_environment_exec(struct cmd *,
-			    struct cmdq_item *);
+static enum cmd_retval cmd_set_environment_exec(struct cmd *,
+						struct cmdq_item *);
 
 const struct cmd_entry cmd_set_environment_entry = {
-	.name = "set-environment",
-	.description = "Set or remove an environment variable.",
-	.alias = "setenv",
+    .name = "set-environment",
+    .description = "Set or remove an environment variable.",
+    .alias = "setenv",
 
-	.args = { "Fhgrt:u", 1, 2, NULL },
-	.usage = "[-Fhgru] " CMD_TARGET_SESSION_USAGE " variable [value]",
+    .args = {"Fhgrt:u", 1, 2, NULL},
+    .usage = "[-Fhgru] " CMD_TARGET_SESSION_USAGE " variable [value]",
 
-	.target = { 't', CMD_FIND_SESSION, CMD_FIND_CANFAIL },
+    .target = {'t', CMD_FIND_SESSION, CMD_FIND_CANFAIL},
 
-	.flags = CMD_AFTERHOOK,
-	.exec = cmd_set_environment_exec
-};
+    .flags = CMD_AFTERHOOK,
+    .exec = cmd_set_environment_exec};
 
 static enum cmd_retval
 cmd_set_environment_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		*args = cmd_get_args(self);
-	struct cmd_find_state	*target = cmdq_get_target(item);
-	struct environ		*env;
-	const char		*name = args_string(args, 0), *value;
-	const char		*tflag;
-	char			*expanded = NULL;
-	enum cmd_retval		 retval = CMD_RETURN_NORMAL;
+	struct args	      *args = cmd_get_args(self);
+	struct cmd_find_state *target = cmdq_get_target(item);
+	struct environ	      *env;
+	const char	      *name = args_string(args, 0), *value;
+	const char	      *tflag;
+	char		      *expanded = NULL;
+	enum cmd_retval	       retval = CMD_RETURN_NORMAL;
 
 	if (*name == '\0') {
 		cmdq_error(item, "empty variable name");

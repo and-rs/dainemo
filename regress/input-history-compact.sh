@@ -2,8 +2,7 @@
 
 . ./input-common.inc
 
-check_bytes()
-{
+check_bytes() {
 	actual=$($TMUX display-message -p -t "$1:" '#{history_bytes}')
 	if [ "$actual" != "$2" ]; then
 		printf '%s\n' "$2" >"$EXP"

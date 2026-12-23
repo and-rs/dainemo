@@ -17,8 +17,7 @@ export TMUX_TMPDIR
 INNER="$TEST_TMUX -Li$$ -f/dev/null"
 OUTER="$TEST_TMUX -Lo$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	stop_server $OUTER || exit 1
 	stop_server $INNER || exit 1
 	rm -rf "$DIR"
@@ -26,15 +25,13 @@ cleanup()
 trap cleanup 0
 trap 'exit 1' 1 2 3 15
 
-line()
-{
+line() {
 	row=$1
 	shift
 	$OUTER capture-pane -p -S "$row" -E "$row" "$@"
 }
 
-check()
-{
+check() {
 	expected=$1
 	shift
 	wait_for_output "$expected" line "$@" || {
@@ -47,7 +44,7 @@ full=ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789wXyZ
 wrapped=${full%wXyZ}ABCD
 wide=界界界界界界界界界界界界界界界界界界界終
 $INNER new-session -d -s inner -x 40 -y 8 \
-    "printf '%s\n' '$full' '${wrapped}continued' '$wide';
+	"printf '%s\n' '$full' '${wrapped}continued' '$wide';
     printf '\033]2;ready\007'; exec sleep 100" || exit 1
 $INNER set -g status off || exit 1
 $INNER set -g window-size manual || exit 1

@@ -30,16 +30,16 @@ void fatalx(const char *, ...);
 
 pid_t
 forkpty(int *master, __unused char *name, struct termios *tio,
-    struct winsize *ws)
+	struct winsize *ws)
 {
-	int	slave = -1, fd, pipe_fd[2];
-	char   *path, dummy;
-	pid_t	pid;
+	int   slave = -1, fd, pipe_fd[2];
+	char *path, dummy;
+	pid_t pid;
 
 	if (pipe(pipe_fd) == -1)
 		return (-1);
 
-	if ((*master = open("/dev/ptc", O_RDWR|O_NOCTTY)) == -1)
+	if ((*master = open("/dev/ptc", O_RDWR | O_NOCTTY)) == -1)
 		goto out;
 
 	if ((path = ttyname(*master)) == NULL)
@@ -48,7 +48,7 @@ forkpty(int *master, __unused char *name, struct termios *tio,
 	if (name != NULL)
 		strlcpy(name, path, TTY_NAME_MAX);
 
-	if ((slave = open(path, O_RDWR|O_NOCTTY)) == -1)
+	if ((slave = open(path, O_RDWR | O_NOCTTY)) == -1)
 		goto out;
 
 	switch (pid = fork()) {
@@ -64,7 +64,7 @@ forkpty(int *master, __unused char *name, struct termios *tio,
 		}
 		close(pipe_fd[0]);
 
-		fd = open(_PATH_TTY, O_RDWR|O_NOCTTY);
+		fd = open(_PATH_TTY, O_RDWR | O_NOCTTY);
 		if (fd >= 0) {
 			ioctl(fd, TIOCNOTTY, NULL);
 			close(fd);
@@ -73,7 +73,7 @@ forkpty(int *master, __unused char *name, struct termios *tio,
 		if (setsid() < 0)
 			fatal("setsid");
 
-		fd = open(_PATH_TTY, O_RDWR|O_NOCTTY);
+		fd = open(_PATH_TTY, O_RDWR | O_NOCTTY);
 		if (fd >= 0)
 			fatalx("open succeeded (failed to disconnect)");
 

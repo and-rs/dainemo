@@ -22,18 +22,18 @@ fail() {
 
 style_seen() {
 	tail -c +"$((offset + 1))" "$log" |
-	    grep -qF "$(printf '\033[%s q' "$1")"
+		grep -qF "$(printf '\033[%s q' "$1")"
 }
 
 check_style() {
 	wait_until style_seen "$1" ||
-	    fail "$2: expected cursor style $1"
-	offset=$(wc -c < "$log")
+		fail "$2: expected cursor style $1"
+	offset=$(wc -c <"$log")
 }
 
 check_colour() {
 	wait_for_output "$1" $OUT display -p '#{cursor_colour}' ||
-	    fail "$2: expected cursor colour $1"
+		fail "$2: expected cursor colour $1"
 }
 
 $IN new -d -x80 -y23 "printf '\033[4 q'; exec sleep 1000" || exit 1
@@ -46,11 +46,11 @@ check_colour '#ff0000' "initial pane"
 $OUT pipe-pane -O "cat > '$log'" || exit 1
 
 [ "$($IN show -gwv copy-mode-cursor-style)" = inherit ] ||
-    fail "default is not inherit"
+	fail "default is not inherit"
 [ -z "$($IN show -gwv copy-mode-cursor-colour)" ] ||
-    fail "default colour is not empty"
+	fail "default colour is not empty"
 
-offset=$(wc -c < "$log")
+offset=$(wc -c <"$log")
 $OUT send C-b '[' || exit 1
 check_style 6 "inherited copy mode"
 check_colour '#ff0000' "inherited copy mode"

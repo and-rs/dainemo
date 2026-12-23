@@ -14,26 +14,22 @@ DIR=$(mktemp -d) || exit 1
 INNER="$TEST_TMUX -Lviewports-inner-$$ -f/dev/null"
 OUTER="$TEST_TMUX -Lviewports-outer-$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	$OUTER kill-server 2>/dev/null
 	$INNER kill-server 2>/dev/null
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
-mouse()
-{
+mouse() {
 	sequence=$(printf '\033[<%s;%s;%s%s' "$1" "$2" "$3" "$4")
 	$OUTER send-keys -t wide:0.0 -l "$sequence" || exit 1
 	sleep 0.2
 }
-assert_scene()
-{
+assert_scene() {
 	# Compare what each terminal actually received with a fresh full redraw.
 	# Capture both first: refreshing one client must not repair the other.
 	for target in wide small; do
@@ -45,7 +41,7 @@ assert_scene()
 	for target in wide small; do
 		$OUTER capture-pane -p -t "$target:0.0" >"$DIR/$target-after" || exit 1
 		diff -u "$DIR/$target-before" "$DIR/$target-after" ||
-		    fail "$1: $target client differed from a full redraw"
+			fail "$1: $target client differed from a full redraw"
 	done
 }
 

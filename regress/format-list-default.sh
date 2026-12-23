@@ -13,15 +13,13 @@ export PATH TERM LC_ALL
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	$TMUX2 kill-server >/dev/null 2>&1
 	$TMUX kill-server >/dev/null 2>&1
 }
 trap cleanup 0 1 15
 
-check()
-{
+check() {
 	$TMUX set -g 'status-format[0]' "$1" || exit 1
 	wait_for_output "$2" $TMUX2 capture-pane -p -t outer:0.0 -S 0 -E 0 || {
 		echo "format '$1': expected '$2'" >&2

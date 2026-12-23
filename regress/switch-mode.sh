@@ -18,38 +18,32 @@ export TMUX_TMPDIR
 INNER="$TEST_TMUX -LtestI$$ -f/dev/null"
 OUTER="$TEST_TMUX -LtestO$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	stop_server $OUTER || exit 1
 	stop_server $INNER || exit 1
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
 
-capture()
-{
+capture() {
 	$OUTER capture-pane -p -t outer:0.0 2>/dev/null
 }
 
-wait_capture()
-{
+wait_capture() {
 	wait_for_text "$1" capture || fail "timed out waiting for '$1'"
 }
 
-wait_count()
-{
+wait_count() {
 	wait_until capture_has_count "$1" "$2" "$DIR/capture" capture ||
 		fail "timed out waiting for $2 lines of '$1'"
 }
 
-wait_first()
-{
+wait_first() {
 	marker=$1
 	want=$2
 	i=0
@@ -64,14 +58,12 @@ wait_first()
 	fail "first '$marker' row is '$got', expected prefix '$want'"
 }
 
-wait_format()
-{
+wait_format() {
 	wait_for_output "$3" $INNER display-message -p -t "$1" "$2" ||
 		fail "expected $2 for $1 to be '$3'"
 }
 
-wait_client_session()
-{
+wait_client_session() {
 	wait_for_output "$1" $INNER list-clients -F '#{client_session}' ||
 		fail "expected client session '$1'"
 }
@@ -131,7 +123,7 @@ wait_count 'WINDOW ' 2
 $INNER send-keys -t alpha:main.0 Down Enter || exit 1
 picked=$($INNER show-option -gv @picked)
 bravo=$($INNER display-message -p -t bravo: '#{session_id}')
-[ "$picked" = "$bravo:0." ] || \
+[ "$picked" = "$bravo:0." ] ||
 	fail "window selection produced '$picked', expected '$bravo:0.'"
 
 # -O selects the sort order and -r reverses it. By name the aaa window is
@@ -193,8 +185,8 @@ wait_format "$kill_pane" '#{pane_mode}' switch-mode
 $INNER send-keys -t "$kill_pane" Escape || exit 1
 i=0
 while [ "$i" -lt 50 ]; do
-	$INNER list-panes -s -t alpha -F '#{pane_id}' 2>/dev/null | \
-	    grep -q -x "$kill_pane" || break
+	$INNER list-panes -s -t alpha -F '#{pane_id}' 2>/dev/null |
+		grep -q -x "$kill_pane" || break
 	sleep 0.1
 	i=$((i + 1))
 done

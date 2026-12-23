@@ -14,14 +14,12 @@ export PATH TERM
 INNER="$TEST_TMUX -LtestI$$ -f/dev/null"
 OUTER="$TEST_TMUX -LtestO$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	stop_server $OUTER
 	stop_server $INNER
 }
@@ -29,7 +27,7 @@ trap cleanup 0
 trap 'exit 1' 1 2 15
 
 $INNER new-session -d -s inner -x80 -y10 \
-    "stty raw -echo; printf '\033[?2004h'; exec cat -v" || exit 1
+	"stty raw -echo; printf '\033[?2004h'; exec cat -v" || exit 1
 $INNER set-option -g status off || exit 1
 $INNER set-option -g assume-paste-time 0 || exit 1
 $INNER set-option -s escape-time 20 || exit 1
@@ -43,19 +41,16 @@ wait_for_clients 1 $INNER || fail "inner client did not attach"
 wait_for_output 1 $INNER display-message -p '#{bracket_paste_flag}' ||
 	fail "client did not enable bracketed paste"
 
-send_raw()
-{
+send_raw() {
 	bytes=$(printf '%s' "$1" | od -An -v -tx1)
 	$OUTER send-keys -H $bytes || exit 1
 }
 
-capture()
-{
+capture() {
 	$INNER capture-pane -p | tr -d '\n'
 }
 
-assert_output()
-{
+assert_output() {
 	wait_for_output "$1" capture || fail "expected '$1'"
 }
 

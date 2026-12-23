@@ -23,8 +23,7 @@ $TMUX kill-server 2>/dev/null
 # check_value $args $expected
 #
 # Run show-option with $args and compare the single-line output with $expected.
-check_value()
-{
+check_value() {
 	out=$($TMUX show $1 2>&1)
 	if [ "$out" != "$2" ]; then
 		echo "show $1 failed."
@@ -37,8 +36,7 @@ check_value()
 # check_ok $cmd...
 #
 # Run a command and require that it succeeds.
-check_ok()
-{
+check_ok() {
 	if ! $TMUX "$@"; then
 		echo "Command failed (expected success): $*"
 		exit 1
@@ -48,8 +46,7 @@ check_ok()
 # check_fail $expected_error $cmd...
 #
 # Run a command and require that it fails with the given error message.
-check_fail()
-{
+check_fail() {
 	exp="$1"
 	shift
 	out=$($TMUX "$@" 2>&1)
@@ -65,8 +62,7 @@ check_fail()
 	fi
 }
 
-assert_alive()
-{
+assert_alive() {
 	if [ "$($TMUX display-message -p alive)" != "alive" ]; then
 		echo "Server died: $1"
 		exit 1

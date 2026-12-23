@@ -14,14 +14,12 @@ export PATH TERM
 INNER="$TEST_TMUX -LtestI$$ -f/dev/null"
 OUTER="$TEST_TMUX -LtestO$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$OUTER kill-server 2>/dev/null
 	$INNER kill-server 2>/dev/null
 }
@@ -29,7 +27,7 @@ trap cleanup 0
 trap 'exit 1' 1 2 15
 
 $INNER new-session -d -s inner -x80 -y10 \
-    "printf '\033[?1004h'; stty raw -echo; exec cat -v" || exit 1
+	"printf '\033[?1004h'; stty raw -echo; exec cat -v" || exit 1
 $INNER set-option -g status off || exit 1
 $INNER set-option -g assume-paste-time 0 || exit 1
 $INNER set-option -g focus-events on || exit 1
@@ -40,28 +38,24 @@ $OUTER set-option -g assume-paste-time 0 || exit 1
 
 wait_for_clients 1 $INNER || fail 'inner client did not attach'
 
-bind_key()
-{
+bind_key() {
 	$INNER bind-key -n "$1" send-keys -l "$2" || exit 1
 }
 bind_key Escape E
 bind_key M-Escape A
 bind_key M-Up U
 
-send_raw()
-{
+send_raw() {
 	# Hex arguments avoid command separators in a partial sequence.
 	bytes=$(printf '%s' "$1" | od -An -v -tx1)
 	$OUTER send-keys -H $bytes || exit 1
 }
 
-capture()
-{
+capture() {
 	$INNER capture-pane -p | tr -d '\n'
 }
 
-focused()
-{
+focused() {
 	case $($INNER list-clients -F '#{client_flags}') in
 	*focused*)
 		echo yes
@@ -91,8 +85,7 @@ expected_output=$(capture)
 # A focus report is forwarded to the pane directly, while the Escape binding
 # runs from the command queue, so the pane may see them in either order. The
 # second expected output, if not empty, is that other order.
-assert_events()
-{
+assert_events() {
 	name=$1
 	expected=$expected_output$2
 	if [ -n "$3" ]; then
@@ -111,7 +104,7 @@ assert_events()
 		actual=$(capture)
 		actual_focus=$(focused)
 		if [ "$actual" = "$expected" ] ||
-		    [ "$actual" = "$alternative" ]; then
+			[ "$actual" = "$alternative" ]; then
 			if [ "$actual_focus" = "$expected_focus" ]; then
 				expected_output=$actual
 				return 0
@@ -121,19 +114,19 @@ assert_events()
 		i=$((i + 1))
 	done
 	fail "$name: got '$actual' focused=$actual_focus," \
-	    "expected '$expected' focused=$expected_focus"
+		"expected '$expected' focused=$expected_focus"
 }
 
 assert_events 'FocusIn' '^[[I' '' yes "$(printf '\033[I')"
 assert_events 'FocusOut' '^[[O' '' no "$(printf '\033[O')"
 assert_events 'Escape and FocusIn' 'E^[[I' '^[[IE' yes \
-    "$(printf '\033\033[I')"
+	"$(printf '\033\033[I')"
 assert_events 'Escape and FocusOut' 'E^[[O' '^[[OE' no \
-    "$(printf '\033\033[O')"
+	"$(printf '\033\033[O')"
 assert_events 'split FocusIn' 'E^[[I' '^[[IE' yes \
-    "$(printf '\033\033[')" 'I'
+	"$(printf '\033\033[')" 'I'
 assert_events 'FocusOut split after two Escapes' 'E^[[O' '^[[OE' no \
-    "$(printf '\033\033')" '[O'
+	"$(printf '\033\033')" '[O'
 assert_events 'M-Escape' A '' no "$(printf '\033\033')"
 assert_events 'M-Up' U '' no "$(printf '\033\033[A')"
 

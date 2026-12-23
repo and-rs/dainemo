@@ -18,15 +18,14 @@ $TMUX2 new -d "unset TMUX; exec $TMUX attach" || exit 1
 wait_for_clients 1 $TMUX || exit 1
 
 P=$($TMUX splitw -d -P -F '#{pane_id}' 'printf TARGET; exec sleep 1000') ||
-    exit 1
+	exit 1
 wait_for_text TARGET $TMUX2 capturep -p || exit 1
 $TMUX display-menu -c "$($TMUX lsc -F '#{client_name}')" -t "$P" \
-    MENUITEM 1 '' || exit 1
+	MENUITEM 1 '' || exit 1
 wait_for_text MENUITEM $TMUX2 capturep -p || exit 1
 $TMUX kill-pane -t "$P" || exit 1
 
-redrawn()
-{
+redrawn() {
 	screen=$($TMUX2 capturep -p) || return 1
 	case "$screen" in
 	*TARGET*) return 1 ;;

@@ -13,29 +13,29 @@ NCURSES=https://ftp.gnu.org/gnu/ncurses/ncurses-6.2.tar.gz
 wget -4q -O libevent-2.1.11-stable.tar.gz "$LIBEVENT"
 tar -zxf libevent-2.1.11-stable.tar.gz
 (cd libevent-2.1.11-stable/ &&
-	 ./configure --prefix="$BUILD" \
-		     --enable-shared \
-		     --disable-libevent-regress \
-		     --disable-samples &&
-	 "${MAKE:-make}" && "${MAKE:-make}" install)
+	./configure --prefix="$BUILD" \
+		--enable-shared \
+		--disable-libevent-regress \
+		--disable-samples &&
+	"${MAKE:-make}" && "${MAKE:-make}" install)
 
 wget -4q -O ncurses-6.2.tar.gz "$NCURSES"
 tar -zxf ncurses-6.2.tar.gz
 (cd ncurses-6.2/ &&
 	CPPFLAGS=-P ./configure --prefix="$BUILD" \
-				--with-shared \
-				--with-termlib \
-				--without-ada \
-				--without-cxx \
-				--without-manpages \
-				--without-progs \
-				--without-tests \
-				--without-tack \
-				--disable-database \
-				--enable-termcap \
-				--enable-pc-files \
-				--with-pkg-config-libdir="$BUILD/lib/pkgconfig" &&
-	 "${MAKE:-make}" && "${MAKE:-make}" install)
+		--with-shared \
+		--with-termlib \
+		--without-ada \
+		--without-cxx \
+		--without-manpages \
+		--without-progs \
+		--without-tests \
+		--without-tack \
+		--disable-database \
+		--enable-termcap \
+		--enable-pc-files \
+		--with-pkg-config-libdir="$BUILD/lib/pkgconfig" &&
+	"${MAKE:-make}" && "${MAKE:-make}" install)
 
 if ! PKG_CONFIG_PATH="$BUILD/lib/pkgconfig" sh "$ROOT/tools/autotools-build.sh" --prefix="$BUILD" "$@"; then
 	if [ -f "$BUILD/autotools/config.log" ]; then

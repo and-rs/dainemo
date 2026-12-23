@@ -40,7 +40,7 @@ compare() {
 		echo "generated $1"
 	else
 		wait_until capture_matches_file "$RESULTS/$1.result" "$TMP" $TMUX capturep -pe ||
-		    fail "scene $1 differs from $RESULTS/$1.result"
+			fail "scene $1 differs from $RESULTS/$1.result"
 	fi
 }
 

@@ -55,7 +55,7 @@ $TMUX set -g window-size manual || exit 1
 run "printf 'abcdefghij\\033[?1049h\\033[?47l\\033[?1049lX\\033]7;done\\007'" 10 5
 if wait_path done "1049l outside the alternate screen"; then
 	check "1049l outside the alternate screen" \
-	    "$($TMUX capture-pane -p | head -1)" abcdefghiX
+		"$($TMUX capture-pane -p | head -1)" abcdefghiX
 fi
 
 # A full line, 1049h, a wider screen, 1049l: the cursor is after the line's
@@ -65,8 +65,8 @@ if wait_path in "full line, then wider"; then
 	$TMUX resize-window -x 20 || exit 1
 	touch $DIR/go
 	wait_path done "full line, then wider" &&
-	    check "full line, then wider" \
-	    "$($TMUX capture-pane -p | head -1)" abcdefghijX
+		check "full line, then wider" \
+			"$($TMUX capture-pane -p | head -1)" abcdefghijX
 fi
 
 # cy 8 saved 10 high; 47l, 20x4, 47h, 40x4, 1049l. The cursor goes to the
@@ -79,8 +79,8 @@ if wait_path one "saved taller"; then
 		$TMUX resize-window -x 40 -y 4 || exit 1
 		touch $DIR/go2
 		wait_path done "saved taller" &&
-		    check "saved taller" \
-		    "$($TMUX capture-pane -p | grep row)" rowX
+			check "saved taller" \
+				"$($TMUX capture-pane -p | grep row)" rowX
 	fi
 fi
 

@@ -29,24 +29,24 @@
  * string!
  */
 
-static u_int	paste_next_index;
-static u_int	paste_next_order;
-static u_int	paste_num_automatic;
+static u_int paste_next_index;
+static u_int paste_next_order;
+static u_int paste_num_automatic;
 static RB_HEAD(paste_name_tree, paste_buffer) paste_by_name;
 static RB_HEAD(paste_time_tree, paste_buffer) paste_by_time;
 
-static int	paste_cmp_names(const struct paste_buffer *,
-		    const struct paste_buffer *);
+static int paste_cmp_names(const struct paste_buffer *,
+			   const struct paste_buffer *);
 RB_GENERATE_STATIC(paste_name_tree, paste_buffer, name_entry, paste_cmp_names);
 
-static int	paste_cmp_times(const struct paste_buffer *,
-		    const struct paste_buffer *);
+static int paste_cmp_times(const struct paste_buffer *,
+			   const struct paste_buffer *);
 RB_GENERATE_STATIC(paste_time_tree, paste_buffer, time_entry, paste_cmp_times);
 
 static void
 paste_fire_event(const char *name, const char *pbname)
 {
-	struct event_payload	*ep;
+	struct event_payload *ep;
 
 	ep = event_payload_create();
 	event_payload_set_string(ep, "paste_buffer", "%s", pbname);
@@ -118,7 +118,7 @@ paste_is_empty(void)
 struct paste_buffer *
 paste_get_top(char **name)
 {
-	struct paste_buffer	*pb;
+	struct paste_buffer *pb;
 
 	pb = RB_MIN(paste_time_tree, &paste_by_time);
 	while (pb != NULL && !pb->automatic)
@@ -134,7 +134,7 @@ paste_get_top(char **name)
 struct paste_buffer *
 paste_get_name(const char *name)
 {
-	struct paste_buffer	pbfind;
+	struct paste_buffer pbfind;
 
 	if (name == NULL || *name == '\0')
 		return (NULL);
@@ -166,8 +166,8 @@ paste_free(struct paste_buffer *pb)
 void
 paste_add(const char *prefix, char *data, size_t size)
 {
-	struct paste_buffer	*pb, *pb1;
-	u_int			 limit;
+	struct paste_buffer *pb, *pb1;
+	u_int		     limit;
 
 	if (prefix == NULL)
 		prefix = "buffer";
@@ -178,7 +178,8 @@ paste_add(const char *prefix, char *data, size_t size)
 	}
 
 	limit = options_get_number(global_options, "buffer-limit");
-	RB_FOREACH_REVERSE_SAFE(pb, paste_time_tree, &paste_by_time, pb1) {
+	RB_FOREACH_REVERSE_SAFE(pb, paste_time_tree, &paste_by_time, pb1)
+	{
 		if (paste_num_automatic < limit)
 			break;
 		if (pb->automatic)
@@ -212,8 +213,8 @@ paste_add(const char *prefix, char *data, size_t size)
 int
 paste_rename(const char *oldname, const char *newname, char **cause)
 {
-	struct paste_buffer	*pb, *pb_new;
-	char			*name;
+	struct paste_buffer *pb, *pb_new;
+	char		    *name;
 
 	if (cause != NULL)
 		*cause = NULL;
@@ -276,8 +277,8 @@ paste_rename(const char *oldname, const char *newname, char **cause)
 int
 paste_set(char *data, size_t size, const char *name, char **cause)
 {
-	struct paste_buffer	*pb, *old;
-	char			*newname;
+	struct paste_buffer *pb, *old;
+	char		    *newname;
 
 	if (cause != NULL)
 		*cause = NULL;
@@ -341,10 +342,10 @@ paste_replace(struct paste_buffer *pb, char *data, size_t size)
 char *
 paste_make_sample(struct paste_buffer *pb)
 {
-	char		*buf;
-	size_t		 len, used;
-	const int	 flags = VIS_OCTAL|VIS_CSTYLE|VIS_TAB|VIS_NL;
-	const size_t	 width = 200;
+	char	    *buf;
+	size_t	     len, used;
+	const int    flags = VIS_OCTAL | VIS_CSTYLE | VIS_TAB | VIS_NL;
+	const size_t width = 200;
 
 	len = pb->size;
 	if (len > width)

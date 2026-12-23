@@ -34,8 +34,8 @@ struct event_base *libevent;
 int
 LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 {
-	struct format_tree	*ft;
-	char			*buf, *expanded;
+	struct format_tree *ft;
+	char		   *buf, *expanded;
 
 	if (size > 2048 || size == 0)
 		return 0;
@@ -68,7 +68,7 @@ LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 int
 LLVMFuzzerInitialize(__unused int *argc, __unused char ***argv)
 {
-	const struct options_table_entry	*oe;
+	const struct options_table_entry *oe;
 
 	global_environ = environ_create();
 	global_options = options_create(NULL);

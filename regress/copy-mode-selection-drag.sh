@@ -12,23 +12,20 @@ export PATH TERM
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	$TMUX2 kill-server >/dev/null 2>&1
 	$TMUX kill-server >/dev/null 2>&1
 }
 trap cleanup 0
 trap 'exit 1' 1 2 3 15
 
-drag()
-{
+drag() {
 	seq=$(printf '\033[<0;%s;%sM\033[<32;%s;%sM\033[<0;%s;%sm' \
-	    "$1" "$2" "$3" "$4" "$3" "$4")
+		"$1" "$2" "$3" "$4" "$3" "$4")
 	$TMUX2 send-keys -l "$seq"
 }
 
-expect_selection()
-{
+expect_selection() {
 	wait_for_output "$1" $TMUX show-buffer || {
 		echo "$mode: expected [$1], got [$($TMUX show-buffer)]" >&2
 		exit 1
@@ -51,13 +48,13 @@ for mode in emacs vi; do
 
 	# Keep the selection on release and treat consecutive drags separately.
 	$TMUX bind -T "$table" DoubleClick1Pane select-pane \; \
-	    bind -T "$table" TripleClick1Pane select-pane \; \
-	    bind -T "$table" MouseDragEnd1Pane \
-	    send -X copy-selection-no-clear -C || exit 1
+		bind -T "$table" TripleClick1Pane select-pane \; \
+		bind -T "$table" MouseDragEnd1Pane \
+		send -X copy-selection-no-clear -C || exit 1
 
 	# Select beta, then drag from its middle into gamma.
 	$TMUX copy-mode \; send -X history-top \; send -X cursor-down \; \
-	    send -N7 -X cursor-right \; send -X select-word || exit 1
+		send -N7 -X cursor-right \; send -X select-word || exit 1
 	drag 8 2 14 2 || exit 1
 	expect_selection 'beta gamma'
 
@@ -75,7 +72,7 @@ for mode in emacs vi; do
 
 	# Drag from the selected line into the middle of the next line.
 	$TMUX send -X history-top \; send -X cursor-down \; \
-	    send -X select-line || exit 1
+		send -X select-line || exit 1
 	drag 8 2 4 3 || exit 1
 	expect_selection 'alpha beta gamma
 delta epsilon'

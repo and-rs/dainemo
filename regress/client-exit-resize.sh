@@ -74,5 +74,7 @@ else:
     sys.exit(1)
 EOF2
 sleep 1
-$TMUX has || { echo "the server died"; exit 1; }
+$TMUX has || {
+	echo "the server died"; exit 1
+}
 exit 0

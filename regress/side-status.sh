@@ -37,7 +37,7 @@ compare() {
 		echo "generated $1"
 	else
 		wait_until capture_matches_file "$RESULTS/$1.result" "$TMP" $TMUX capturep -p ||
-		    fail "scene $1 differs from $RESULTS/$1.result"
+			fail "scene $1 differs from $RESULTS/$1.result"
 	fi
 }
 
@@ -64,7 +64,7 @@ compare side-left
 # A floating pane at the window's top left corner sits beside the side status
 # line, not over it.
 id=$($TMUX2 new-pane -dPF '#{pane_id}' -x 12 -y 4 -X 0 -Y 0 \
-    "sh -c 'printf FLOAT; exec sleep 100'") || exit 1
+	"sh -c 'printf FLOAT; exec sleep 100'") || exit 1
 compare side-left-floating
 $TMUX2 kill-pane -t "$id" || exit 1
 

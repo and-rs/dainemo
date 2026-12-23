@@ -49,7 +49,7 @@ refreshes() {
 	sleep 3
 	after=$(count "$1")
 	[ $((after - before)) -ge 2 ] ||
-	    fail "$2: side status ran $before then $after times, did not refresh"
+		fail "$2: side status ran $before then $after times, did not refresh"
 }
 
 stop_server $TMUX || exit 1

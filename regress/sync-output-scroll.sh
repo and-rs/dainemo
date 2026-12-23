@@ -21,22 +21,19 @@ CLIENT_BYTES=$DIR/client-bytes
 CONTROL=$DIR/control
 EMITTER=$DIR/emitter.pl
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	stop_server $OUTER || exit 1
 	stop_server $INNER || exit 1
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
 
-wait_for_stable_bytes()
-{
+wait_for_stable_bytes() {
 	previous=-1
 	stable=0
 	i=0
@@ -87,14 +84,14 @@ select undef, undef, undef, 3;
 PERL
 
 $INNER new-session -d -s inner -x 80 -y 24 \
-    "CONTROL='$CONTROL' perl '$EMITTER'" || exit 1
+	"CONTROL='$CONTROL' perl '$EMITTER'" || exit 1
 $INNER set-option -g status off || exit 1
 $INNER set-option -g window-size manual || exit 1
 $INNER set-option -as terminal-features '*:sync' || exit 1
 
 $OUTER new-session -d -s outer -x 80 -y 24 \
-    "$TEST_TMUX -Li$$ -f/dev/null attach-session -t inner" ||
-    exit 1
+	"$TEST_TMUX -Li$$ -f/dev/null attach-session -t inner" ||
+	exit 1
 $OUTER set-option -g status off || exit 1
 $OUTER set-option -g window-size manual || exit 1
 wait_for_text sync $INNER list-clients -F '#{client_termfeatures}' ||
@@ -123,9 +120,9 @@ fi
 # The client must show the scrolled screen.
 $OUTER capture-pane -p -t outer:0.0 >"$DIR/screen" || exit 1
 sed -n 1p "$DIR/screen" | grep -q '^INIT_ROW_02_' ||
-    fail "first line not scrolled"
+	fail "first line not scrolled"
 sed -n 23p "$DIR/screen" | grep -q 'INIT_ROW_24_.*CHANGED_' ||
-    fail "changed cell not on screen"
+	fail "changed cell not on screen"
 sed -n 24p "$DIR/screen" | grep -q '^SCROLLED_LINE_' ||
-    fail "scrolled line not on screen"
+	fail "scrolled line not on screen"
 exit 0

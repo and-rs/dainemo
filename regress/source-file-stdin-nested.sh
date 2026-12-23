@@ -13,8 +13,7 @@ TERM=screen
 TMPDIR=$(test_tmpdir) || exit 1
 TMUX="$TEST_TMUX -S$TMPDIR/tmux.sock"
 
-cleanup()
-{
+cleanup() {
 	[ -n "$pid" ] && kill -9 $pid 2>/dev/null
 	stop_server $TMUX || exit 1
 	rm -rf "$TMPDIR"

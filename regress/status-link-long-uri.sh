@@ -23,16 +23,14 @@ TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
 LOGDIR=$(test_tmpdir) || exit 1
 
-cleanup()
-{
+cleanup() {
 	$TMUX2 kill-server >/dev/null 2>&1
 	$TMUX kill-server >/dev/null 2>&1
 	rm -rf "$LOGDIR"
 }
 trap cleanup 0 1 15
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
@@ -42,18 +40,16 @@ URI="https://example.com/?$(head -c 3000 /dev/zero | tr '\0' a)"
 # Start the inner server in LOGDIR so its log does not land in the source tree,
 # and with logging on so style_tostring() is called at all.
 (cd "$LOGDIR" && $TMUX -v new-session -d -s inner -x 40 -y 10 'sleep 100') ||
-    fail "failed to start the inner server"
+	fail "failed to start the inner server"
 $TMUX2 new-session -d -s outer -x 40 -y 10 "$TMUX attach -t inner" ||
-    fail "failed to start the outer server"
+	fail "failed to start the outer server"
 wait_for_clients 1 $TMUX || fail "the inner client did not attach"
 
-status_row()
-{
+status_row() {
 	$TMUX2 capture-pane -ep -t outer:0.0 | tail -1
 }
 
-status_row_has_uri()
-{
+status_row_has_uri() {
 	status_row | grep -Fq -- "$URI"
 }
 

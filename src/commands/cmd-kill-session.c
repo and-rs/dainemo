@@ -29,34 +29,33 @@
  * Note this deliberately has no alias to make it hard to hit by accident.
  */
 
-static enum cmd_retval	cmd_kill_session_exec(struct cmd *, struct cmdq_item *);
-static enum cmd_retval	cmd_kill_session_all(struct cmdq_item *, const char *);
-static int		cmd_kill_session_filter(struct cmdq_item *,
-			    struct session *, const char *);
+static enum cmd_retval cmd_kill_session_exec(struct cmd *, struct cmdq_item *);
+static enum cmd_retval cmd_kill_session_all(struct cmdq_item *, const char *);
+static int cmd_kill_session_filter(struct cmdq_item *, struct session *,
+				   const char *);
 
 const struct cmd_entry cmd_kill_session_entry = {
-	.name = "kill-session",
-	.description = "Destroy one or more sessions.",
-	.alias = NULL,
+    .name = "kill-session",
+    .description = "Destroy one or more sessions.",
+    .alias = NULL,
 
-	.args = { "aCgf:t:", 0, 0, NULL },
-	.usage = "[-aCg] [-f filter] " CMD_TARGET_SESSION_USAGE,
+    .args = {"aCgf:t:", 0, 0, NULL},
+    .usage = "[-aCg] [-f filter] " CMD_TARGET_SESSION_USAGE,
 
-	.target = { 't', CMD_FIND_SESSION, 0 },
+    .target = {'t', CMD_FIND_SESSION, 0},
 
-	.flags = 0,
-	.exec = cmd_kill_session_exec
-};
+    .flags = 0,
+    .exec = cmd_kill_session_exec};
 
 static enum cmd_retval
 cmd_kill_session_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		*args = cmd_get_args(self);
-	struct cmd_find_state	*target = cmdq_get_target(item);
-	struct session		*s = target->s, *sloop, *stmp;
-	struct session_group	*sg;
-	struct winlink		*wl;
-	const char		*filter = args_get(args, 'f');
+	struct args	      *args = cmd_get_args(self);
+	struct cmd_find_state *target = cmdq_get_target(item);
+	struct session	      *s = target->s, *sloop, *stmp;
+	struct session_group  *sg;
+	struct winlink	      *wl;
+	const char	      *filter = args_get(args, 'f');
 
 	if (filter != NULL && (!args_has(args, 'a') || args_has(args, 'C'))) {
 		cmdq_error(item, "-f only valid with -a");
@@ -64,7 +63,8 @@ cmd_kill_session_exec(struct cmd *self, struct cmdq_item *item)
 	}
 
 	if (args_has(args, 'C')) {
-		RB_FOREACH(wl, winlinks, &s->windows) {
+		RB_FOREACH(wl, winlinks, &s->windows)
+		{
 			wl->window->flags &= ~WINDOW_ALERTFLAGS;
 			wl->flags &= ~WINLINK_ALERTFLAGS;
 		}
@@ -72,8 +72,9 @@ cmd_kill_session_exec(struct cmd *self, struct cmdq_item *item)
 	} else if (args_has(args, 'a'))
 		return (cmd_kill_session_all(item, filter));
 	else if (args_has(args, 'g') &&
-	    (sg = session_group_contains(s)) != NULL) {
-		TAILQ_FOREACH_SAFE(sloop, &sg->sessions, gentry, stmp) {
+		 (sg = session_group_contains(s)) != NULL) {
+		TAILQ_FOREACH_SAFE(sloop, &sg->sessions, gentry, stmp)
+		{
 			server_destroy_session(sloop);
 			session_destroy(sloop, 1, __func__);
 		}
@@ -87,10 +88,11 @@ cmd_kill_session_exec(struct cmd *self, struct cmdq_item *item)
 static enum cmd_retval
 cmd_kill_session_all(struct cmdq_item *item, const char *filter)
 {
-	struct session	*s = cmdq_get_target(item)->s;
-	struct session	*sloop, *stmp;
+	struct session *s = cmdq_get_target(item)->s;
+	struct session *sloop, *stmp;
 
-	RB_FOREACH_SAFE(sloop, sessions, &sessions, stmp) {
+	RB_FOREACH_SAFE(sloop, sessions, &sessions, stmp)
+	{
 		if (sloop == s)
 			continue;
 		if (!cmd_kill_session_filter(item, sloop, filter))
@@ -103,11 +105,11 @@ cmd_kill_session_all(struct cmdq_item *item, const char *filter)
 
 static int
 cmd_kill_session_filter(struct cmdq_item *item, struct session *s,
-    const char *filter)
+			const char *filter)
 {
-	struct format_tree	*ft;
-	char			*expanded;
-	int			 flag;
+	struct format_tree *ft;
+	char		   *expanded;
+	int		    flag;
 
 	if (filter == NULL)
 		return (1);

@@ -39,37 +39,36 @@
 	"(#{window_panes} panes) "				\
 	"[#{window_width}x#{window_height}] "
 
-static enum cmd_retval	cmd_list_windows_exec(struct cmd *, struct cmdq_item *);
+static enum cmd_retval cmd_list_windows_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_list_windows_entry = {
-	.name = "list-windows",
-	.description = "List windows and their state.",
-	.alias = "lsw",
+    .name = "list-windows",
+    .description = "List windows and their state.",
+    .alias = "lsw",
 
-	.args = { "aF:f:O:rt:", 0, 0, NULL },
-	.usage = "[-ar] [-F format] [-f filter] [-O order] "
-		 CMD_TARGET_SESSION_USAGE,
+    .args = {"aF:f:O:rt:", 0, 0, NULL},
+    .usage =
+	"[-ar] [-F format] [-f filter] [-O order] " CMD_TARGET_SESSION_USAGE,
 
-	.target = { 't', CMD_FIND_SESSION, 0 },
+    .target = {'t', CMD_FIND_SESSION, 0},
 
-	.flags = CMD_AFTERHOOK,
-	.exec = cmd_list_windows_exec
-};
+    .flags = CMD_AFTERHOOK,
+    .exec = cmd_list_windows_exec};
 
 static enum cmd_retval
 cmd_list_windows_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		*args = cmd_get_args(self);
-	struct cmd_find_state	*target = cmdq_get_target(item);
-	struct client		*c = cmdq_get_client(item);
-	struct winlink		*wl, **l;
-	struct session		*s;
-	u_int			 i, n;
-	struct format_tree	*ft;
-	const char		*template, *filter;
-	char			*line, *expanded;
-	int			 flag;
-	struct sort_criteria	 sort_crit;
+	struct args	      *args = cmd_get_args(self);
+	struct cmd_find_state *target = cmdq_get_target(item);
+	struct client	      *c = cmdq_get_client(item);
+	struct winlink	      *wl, **l;
+	struct session	      *s;
+	u_int		       i, n;
+	struct format_tree    *ft;
+	const char	      *template, *filter;
+	char		      *line, *expanded;
+	int		       flag;
+	struct sort_criteria   sort_crit;
 
 	template = args_get(args, 'F');
 	filter = args_get(args, 'f');

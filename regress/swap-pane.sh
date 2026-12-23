@@ -10,54 +10,47 @@ TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 trap '$TMUX kill-server 2>/dev/null' 0
 trap 'exit 1' 1 2 15
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-run()
-{
+run() {
 	$TMUX "$@" || fail "failed: $*"
 }
 
 # check <pane> <expected floating:zoomed:window>
-check()
-{
+check() {
 	got=$(run display-message -p -t "$1" \
-	    '#{pane_floating_flag}:#{pane_zoomed_flag}:#{window_index}') ||
-	    exit 1
+		'#{pane_floating_flag}:#{pane_zoomed_flag}:#{window_index}') ||
+		exit 1
 	[ "$got" = "$2" ] || fail "$3: $1 got '$got', expected '$2'"
 }
 
 # checkwin <window> <expected window_zoomed_flag:window_panes> <label>
-checkwin()
-{
+checkwin() {
 	got=$(run display-message -p -t "$1" \
-	    '#{window_zoomed_flag}:#{window_panes}') || exit 1
+		'#{window_zoomed_flag}:#{window_panes}') || exit 1
 	[ "$got" = "$2" ] || fail "$3: window $1 got '$got', expected '$2'"
 }
 
 # checkgeom <pane> <expected WxH+X+Y> <label>
-checkgeom()
-{
+checkgeom() {
 	got=$(run display-message -p -t "$1" \
-	    '#{pane_width}x#{pane_height}+#{pane_left}+#{pane_top}') || exit 1
+		'#{pane_width}x#{pane_height}+#{pane_left}+#{pane_top}') || exit 1
 	[ "$got" = "$2" ] || fail "$3: $1 geometry got '$got', expected '$2'"
 }
 
 # checkactive <window> <expected pane> <label>
-checkactive()
-{
+checkactive() {
 	got=$(run display-message -p -t "$1" '#{pane_id}') || exit 1
 	[ "$got" = "$2" ] ||
-	    fail "$3: window $1 active got '$got', expected '$2'"
+		fail "$3: window $1 active got '$got', expected '$2'"
 }
 
 # The layout has to survive being read back, which catches a cell that no
 # longer matches its pane.
-checklayout()
-{
+checklayout() {
 	l=$(run display-message -p -t "$1" '#{window_layout}') || exit 1
 	run select-layout -t "$1" "$l"
 	got=$(run display-message -p -t "$1" '#{window_layout}') || exit 1

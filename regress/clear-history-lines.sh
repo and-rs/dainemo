@@ -19,7 +19,7 @@ $TMUX clear-history -l 2 -t clear: || exit 1
 output_is 'KEEP
 PROMPT' $TMUX capture-pane -p -S - -t clear: || exit 1
 output_is '0,3,1' $TMUX display -p -t clear: \
-    '#{history_size},#{cursor_x},#{cursor_y}' || exit 1
+	'#{history_size},#{cursor_x},#{cursor_y}' || exit 1
 
 $TMUX clear-history -l -t clear: || exit 1
 output_is 'PROMPT' $TMUX capture-pane -p -S - -t clear: || exit 1

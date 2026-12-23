@@ -21,7 +21,7 @@
 #include <unistd.h>
 #include <stdio.h>
 #ifdef HAVE_FCNTL_H
-# include <fcntl.h>
+#include <fcntl.h>
 #endif
 #include <limits.h>
 #include <stdlib.h>
@@ -29,29 +29,29 @@
 #include <string.h>
 #include <unistd.h>
 #ifdef HAVE_DIRENT_H
-# include <dirent.h>
-# define NAMLEN(dirent) strlen((dirent)->d_name)
+#include <dirent.h>
+#define NAMLEN(dirent) strlen((dirent)->d_name)
 #else
-# define dirent direct
-# define NAMLEN(dirent) (dirent)->d_namlen
-# ifdef HAVE_SYS_NDIR_H
-#  include <sys/ndir.h>
-# endif
-# ifdef HAVE_SYS_DIR_H
-#  include <sys/dir.h>
-# endif
-# ifdef HAVE_NDIR_H
-#  include <ndir.h>
-# endif
+#define dirent direct
+#define NAMLEN(dirent) (dirent)->d_namlen
+#ifdef HAVE_SYS_NDIR_H
+#include <sys/ndir.h>
+#endif
+#ifdef HAVE_SYS_DIR_H
+#include <sys/dir.h>
+#endif
+#ifdef HAVE_NDIR_H
+#include <ndir.h>
+#endif
 #endif
 #if defined(HAVE_LIBPROC_H)
-# include <libproc.h>
+#include <libproc.h>
 #endif
 
 #include "compat.h"
 
 #ifndef OPEN_MAX
-# define OPEN_MAX	256
+#define OPEN_MAX	256
 #endif
 
 #if 0
@@ -81,7 +81,7 @@ closefrom_fallback(int lowfd)
 		maxfd = OPEN_MAX;
 
 	for (fd = lowfd; fd < maxfd; fd++)
-		(void) close((int) fd);
+		(void)close((int)fd);
 }
 #endif /* HAVE_FCNTL_CLOSEM */
 
@@ -89,14 +89,14 @@ closefrom_fallback(int lowfd)
 void
 closefrom(int lowfd)
 {
-    (void) fcntl(lowfd, F_CLOSEM, 0);
+	(void)fcntl(lowfd, F_CLOSEM, 0);
 }
 #elif defined(HAVE_LIBPROC_H) && defined(HAVE_PROC_PIDINFO)
 void
 closefrom(int lowfd)
 {
-	int i, r, sz;
-	pid_t pid = getpid();
+	int		    i, r, sz;
+	pid_t		    pid = getpid();
 	struct proc_fdinfo *fdinfo_buf = NULL;
 
 	sz = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, NULL, 0);
@@ -115,7 +115,7 @@ closefrom(int lowfd)
 	}
 	free(fdinfo_buf);
 	return;
- fallback:
+fallback:
 	free(fdinfo_buf);
 	closefrom_fallback(lowfd);
 	return;
@@ -124,26 +124,27 @@ closefrom(int lowfd)
 void
 closefrom(int lowfd)
 {
-    long fd;
-    char fdpath[PATH_MAX], *endp;
-    struct dirent *dent;
-    DIR *dirp;
-    int len;
+	long	       fd;
+	char	       fdpath[PATH_MAX], *endp;
+	struct dirent *dent;
+	DIR	      *dirp;
+	int	       len;
 
-    /* Check for a /proc/$$/fd directory. */
-    len = snprintf(fdpath, sizeof(fdpath), "/proc/%ld/fd", (long)getpid());
-    if (len > 0 && (size_t)len < sizeof(fdpath) && (dirp = opendir(fdpath))) {
-	while ((dent = readdir(dirp)) != NULL) {
-	    fd = strtol(dent->d_name, &endp, 10);
-	    if (dent->d_name != endp && *endp == '\0' &&
-		fd >= 0 && fd < INT_MAX && fd >= lowfd && fd != dirfd(dirp))
-		(void) close((int) fd);
+	/* Check for a /proc/$$/fd directory. */
+	len = snprintf(fdpath, sizeof(fdpath), "/proc/%ld/fd", (long)getpid());
+	if (len > 0 && (size_t)len < sizeof(fdpath) &&
+	    (dirp = opendir(fdpath))) {
+		while ((dent = readdir(dirp)) != NULL) {
+			fd = strtol(dent->d_name, &endp, 10);
+			if (dent->d_name != endp && *endp == '\0' && fd >= 0 &&
+			    fd < INT_MAX && fd >= lowfd && fd != dirfd(dirp))
+				(void)close((int)fd);
+		}
+		(void)closedir(dirp);
+		return;
 	}
-	(void) closedir(dirp);
-	return;
-    }
-    /* /proc/$$/fd strategy failed, fall back to brute force closure */
-    closefrom_fallback(lowfd);
+	/* /proc/$$/fd strategy failed, fall back to brute force closure */
+	closefrom_fallback(lowfd);
 }
 #else
 void

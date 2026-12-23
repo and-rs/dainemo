@@ -16,8 +16,7 @@ TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
 TMP=$(test_tmpdir) || exit 1
-cleanup()
-{
+cleanup() {
 	$TMUX2 kill-server >/dev/null 2>&1
 	$TMUX kill-server >/dev/null 2>&1
 	rm -rf "$TMP"
@@ -38,11 +37,10 @@ $TMUX2 set -g status off || exit 1
 $TMUX2 respawn-pane -k -t outer:0.0 "$TMUX attach -t inner" || exit 1
 
 # Compare the outer pane with the expected rows on standard input.
-compare()
-{
+compare() {
 	cat >"$TMP/expected" || exit 1
 	if ! wait_until capture_matches_file "$TMP/expected" "$TMP/actual" \
-	    $TMUX2 capture-pane -p -t outer:0.0; then
+		$TMUX2 capture-pane -p -t outer:0.0; then
 		echo "$1 differs:" >&2
 		diff -u "$TMP/expected" "$TMP/actual" >&2
 		exit 1
@@ -81,11 +79,8 @@ EOF
 
 # A format with its list styles in the same order as on the status line, with
 # list=on before the markers, draws the same rows.
-$TMUX set -g side-status-format '#[list=on]#[list=left-marker]^#[nl]'\
-'#[list=right-marker]v#[nl]'\
-'#{W:#[range=window|#{window_index}]#I:#W#[norange]#[nl],'\
-'#[range=window|#{window_index} list=focus]#I:#W*#[norange list=on]#[nl]}' ||
-    exit 1
+$TMUX set -g side-status-format '#[list=on]#[list=left-marker]^#[nl]''#[list=right-marker]v#[nl]''#{W:#[range=window|#{window_index}]#I:#W#[norange]#[nl],''#[range=window|#{window_index} list=focus]#I:#W*#[norange list=on]#[nl]}' ||
+	exit 1
 $TMUX rename-window -t inner:0 w0 || exit 1
 $TMUX select-window -t inner:7 || exit 1
 compare "status line order" <<EOF
@@ -104,8 +99,8 @@ EOF
 # With list=on at the start of each window row and the focus closed in the
 # current row, a long current window name is still cut on the right.
 $TMUX set -g side-status-format \
-    '#{W:#[list=on]#I:#W#[nl],#[list=on]#[list=focus]#I:#W*#[list=on]#[nl]}' ||
-    exit 1
+	'#{W:#[list=on]#I:#W#[nl],#[list=on]#[list=focus]#I:#W*#[list=on]#[nl]}' ||
+	exit 1
 $TMUX rename-window -t inner:0 dotfiles-repo || exit 1
 $TMUX select-window -t inner:0 || exit 1
 compare "list=on rows" <<EOF

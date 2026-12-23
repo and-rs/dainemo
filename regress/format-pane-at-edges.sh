@@ -14,16 +14,14 @@ TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 trap 'stop_server $TMUX || exit 1' 0
 trap 'exit 1' 1 2 15
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-check_edges()
-{
+check_edges() {
 	got=$($TMUX display-message -p -t "$1" \
-	    '#{pane_at_left} #{pane_at_right}') || exit 1
+		'#{pane_at_left} #{pane_at_right}') || exit 1
 	[ "$got" = "$2" ] ||
 		fail "$tag: $1: expected '$2', got '$got'"
 }

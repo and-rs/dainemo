@@ -16,14 +16,12 @@ export TERM
 TMP=$(test_tmpdir) || exit 1
 SOCKET="$TMP/ro/socket"
 
-cleanup()
-{
+cleanup() {
 	chmod 700 "$TMP/ro" 2>/dev/null
 	rm -rf "$TMP"
 }
 
-fail()
-{
+fail() {
 	echo "$1" >&2
 	cleanup
 	exit 1
@@ -33,8 +31,7 @@ mkdir "$TMP/ro" || exit 1
 chmod 500 "$TMP/ro" || exit 1
 trap cleanup 0 1 15
 
-check_failure()
-{
+check_failure() {
 	output=$($TEST_TMUX -S "$SOCKET" -f/dev/null "$@" 2>&1)
 	retval=$?
 

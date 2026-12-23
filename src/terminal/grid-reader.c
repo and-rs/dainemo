@@ -47,8 +47,8 @@ grid_reader_line_length(struct grid_reader *gr)
 void
 grid_reader_cursor_right(struct grid_reader *gr, int wrap, int all, int onemore)
 {
-	u_int			px;
-	struct grid_cell	gc;
+	u_int		 px;
+	struct grid_cell gc;
 
 	if (all)
 		px = gr->gd->sx;
@@ -75,7 +75,7 @@ grid_reader_cursor_right(struct grid_reader *gr, int wrap, int all, int onemore)
 void
 grid_reader_cursor_left(struct grid_reader *gr, int wrap)
 {
-	struct grid_cell	gc;
+	struct grid_cell gc;
 
 	while (gr->cx > 0) {
 		grid_get_cell(gr->gd, gr->cx, gr->cy, &gc);
@@ -103,7 +103,7 @@ grid_reader_cursor_left(struct grid_reader *gr, int wrap)
 void
 grid_reader_cursor_down(struct grid_reader *gr)
 {
-	struct grid_cell	gc;
+	struct grid_cell gc;
 
 	if (gr->cy < gr->gd->hsize + gr->gd->sy - 1)
 		gr->cy++;
@@ -119,7 +119,7 @@ grid_reader_cursor_down(struct grid_reader *gr)
 void
 grid_reader_cursor_up(struct grid_reader *gr)
 {
-	struct grid_cell	gc;
+	struct grid_cell gc;
 
 	if (gr->cy > 0)
 		gr->cy--;
@@ -136,9 +136,8 @@ void
 grid_reader_cursor_start_of_line(struct grid_reader *gr, int wrap)
 {
 	if (wrap) {
-		while (gr->cy > 0 &&
-		    grid_get_line(gr->gd, gr->cy - 1)->flags &
-		        GRID_LINE_WRAPPED)
+		while (gr->cy > 0 && grid_get_line(gr->gd, gr->cy - 1)->flags &
+					 GRID_LINE_WRAPPED)
 			gr->cy--;
 	}
 	gr->cx = 0;
@@ -148,12 +147,12 @@ grid_reader_cursor_start_of_line(struct grid_reader *gr, int wrap)
 void
 grid_reader_cursor_end_of_line(struct grid_reader *gr, int wrap, int all)
 {
-	u_int	yy;
+	u_int yy;
 
 	if (wrap) {
 		yy = gr->gd->hsize + gr->gd->sy - 1;
-		while (gr->cy < yy && grid_get_line(gr->gd, gr->cy)->flags &
-		    GRID_LINE_WRAPPED)
+		while (gr->cy < yy &&
+		       grid_get_line(gr->gd, gr->cy)->flags & GRID_LINE_WRAPPED)
 			gr->cy++;
 	}
 	if (all)
@@ -196,7 +195,7 @@ grid_reader_in_set(struct grid_reader *gr, const char *set)
 void
 grid_reader_cursor_next_word(struct grid_reader *gr, const char *separators)
 {
-	u_int	xx, yy, width;
+	u_int xx, yy, width;
 
 	/* Do not break up wrapped words. */
 	if (grid_get_line(gr->gd, gr->cy)->flags & GRID_LINE_WRAPPED)
@@ -222,18 +221,18 @@ grid_reader_cursor_next_word(struct grid_reader *gr, const char *separators)
 			do
 				gr->cx++;
 			while (grid_reader_handle_wrap(gr, &xx, &yy) &&
-			    grid_reader_in_set(gr, separators) &&
-			    !grid_reader_in_set(gr, WHITESPACE));
+			       grid_reader_in_set(gr, separators) &&
+			       !grid_reader_in_set(gr, WHITESPACE));
 		} else {
 			do
 				gr->cx++;
 			while (grid_reader_handle_wrap(gr, &xx, &yy) &&
-			    !(grid_reader_in_set(gr, separators) ||
-			    grid_reader_in_set(gr, WHITESPACE)));
+			       !(grid_reader_in_set(gr, separators) ||
+				 grid_reader_in_set(gr, WHITESPACE)));
 		}
 	}
 	while (grid_reader_handle_wrap(gr, &xx, &yy) &&
-	    (width = grid_reader_in_set(gr, WHITESPACE)))
+	       (width = grid_reader_in_set(gr, WHITESPACE)))
 		gr->cx += width;
 }
 
@@ -241,7 +240,7 @@ grid_reader_cursor_next_word(struct grid_reader *gr, const char *separators)
 void
 grid_reader_cursor_next_word_end(struct grid_reader *gr, const char *separators)
 {
-	u_int	xx, yy;
+	u_int xx, yy;
 
 	/* Do not break up wrapped words. */
 	if (grid_get_line(gr->gd, gr->cy)->flags & GRID_LINE_WRAPPED)
@@ -268,15 +267,15 @@ grid_reader_cursor_next_word_end(struct grid_reader *gr, const char *separators)
 			do
 				gr->cx++;
 			while (grid_reader_handle_wrap(gr, &xx, &yy) &&
-			    grid_reader_in_set(gr, separators) &&
-			    !grid_reader_in_set(gr, WHITESPACE));
+			       grid_reader_in_set(gr, separators) &&
+			       !grid_reader_in_set(gr, WHITESPACE));
 			return;
 		} else {
 			do
 				gr->cx++;
 			while (grid_reader_handle_wrap(gr, &xx, &yy) &&
-			    !(grid_reader_in_set(gr, WHITESPACE) ||
-			    grid_reader_in_set(gr, separators)));
+			       !(grid_reader_in_set(gr, WHITESPACE) ||
+				 grid_reader_in_set(gr, separators)));
 			return;
 		}
 	}
@@ -285,9 +284,9 @@ grid_reader_cursor_next_word_end(struct grid_reader *gr, const char *separators)
 /* Move to the previous place where a word begins. */
 void
 grid_reader_cursor_previous_word(struct grid_reader *gr, const char *separators,
-    int already, int stop_at_eol)
+				 int already, int stop_at_eol)
 {
-	int	oldx, oldy, at_eol, word_is_letters;
+	int oldx, oldy, at_eol, word_is_letters;
 
 	/* Move back to the previous word character. */
 	if (already || grid_reader_in_set(gr, WHITESPACE)) {
@@ -309,8 +308,8 @@ grid_reader_cursor_previous_word(struct grid_reader *gr, const char *separators,
 				if (stop_at_eol && gr->cx > 0) {
 					oldx = gr->cx;
 					gr->cx--;
-					at_eol = grid_reader_in_set(gr,
-					    WHITESPACE);
+					at_eol =
+					    grid_reader_in_set(gr, WHITESPACE);
 					gr->cx = oldx;
 					if (at_eol) {
 						word_is_letters = 0;
@@ -329,7 +328,7 @@ grid_reader_cursor_previous_word(struct grid_reader *gr, const char *separators,
 		if (gr->cx == 0) {
 			if (gr->cy == 0 ||
 			    (~grid_get_line(gr->gd, gr->cy - 1)->flags &
-			    GRID_LINE_WRAPPED))
+			     GRID_LINE_WRAPPED))
 				break;
 			grid_reader_cursor_up(gr);
 			grid_reader_cursor_end_of_line(gr, 0, 1);
@@ -337,7 +336,7 @@ grid_reader_cursor_previous_word(struct grid_reader *gr, const char *separators,
 		if (gr->cx > 0)
 			gr->cx--;
 	} while (!grid_reader_in_set(gr, WHITESPACE) &&
-	    word_is_letters != grid_reader_in_set(gr, separators));
+		 word_is_letters != grid_reader_in_set(gr, separators));
 	gr->cx = oldx;
 	gr->cy = oldy;
 }
@@ -345,7 +344,7 @@ grid_reader_cursor_previous_word(struct grid_reader *gr, const char *separators,
 /* Compare grid cell to UTF-8 data. Return 1 if equal, 0 if not. */
 static int
 grid_reader_cell_equals_data(const struct grid_cell *gc,
-    const struct utf8_data *ud)
+			     const struct utf8_data *ud)
 {
 	if (gc->flags & GRID_FLAG_PADDING)
 		return (0);
@@ -360,8 +359,8 @@ grid_reader_cell_equals_data(const struct grid_cell *gc,
 int
 grid_reader_cursor_jump(struct grid_reader *gr, const struct utf8_data *jc)
 {
-	struct grid_cell	gc;
-	u_int			px, py, xx, yy;
+	struct grid_cell gc;
+	u_int		 px, py, xx, yy;
 
 	px = gr->cx;
 	yy = gr->gd->hsize + gr->gd->sy - 1;
@@ -390,8 +389,8 @@ grid_reader_cursor_jump(struct grid_reader *gr, const struct utf8_data *jc)
 int
 grid_reader_cursor_jump_back(struct grid_reader *gr, const struct utf8_data *jc)
 {
-	struct grid_cell	gc;
-	u_int			px, py, xx;
+	struct grid_cell gc;
+	u_int		 px, py, xx;
 
 	xx = gr->cx + 1;
 
@@ -417,8 +416,8 @@ grid_reader_cursor_jump_back(struct grid_reader *gr, const struct utf8_data *jc)
 void
 grid_reader_cursor_back_to_indentation(struct grid_reader *gr)
 {
-	struct grid_cell	gc;
-	u_int			px, py, xx, yy, oldx, oldy;
+	struct grid_cell gc;
+	u_int		 px, py, xx, yy, oldx, oldy;
 
 	yy = gr->gd->hsize + gr->gd->sy - 1;
 	oldx = gr->cx;
@@ -448,7 +447,7 @@ grid_reader_cursor_back_to_indentation(struct grid_reader *gr)
 static void
 grid_reader_output_end(struct grid *gd, u_int *x, u_int *y)
 {
-	u_int	last = gd->hsize + gd->sy - 1;
+	u_int last = gd->hsize + gd->sy - 1;
 
 	while (last > 0 && grid_get_line(gd, last)->cellused == 0)
 		last--;
@@ -458,18 +457,18 @@ grid_reader_output_end(struct grid *gd, u_int *x, u_int *y)
 
 /* Find the most recent complete output at or before the cursor. */
 static int
-grid_reader_previous_output_range(struct grid_reader *gr, u_int *sx,
-    u_int *sy, u_int *ex, u_int *ey)
+grid_reader_previous_output_range(struct grid_reader *gr, u_int *sx, u_int *sy,
+				  u_int *ex, u_int *ey)
 {
-	struct grid		*gd = gr->gd;
-	struct grid_line	*gl;
-	struct osc133_data	*od;
-	u_int			 cursor_x = gr->cx, cursor_y = gr->cy;
-	u_int			 start_x, start_y, y, total;
-	int			 found = 0, have_prompt = 0;
-	int			 pending = 0;
-	int			 has_start, has_end, end_first;
-	int			 cleared;
+	struct grid	   *gd = gr->gd;
+	struct grid_line   *gl;
+	struct osc133_data *od;
+	u_int		    cursor_x = gr->cx, cursor_y = gr->cy;
+	u_int		    start_x, start_y, y, total;
+	int		    found = 0, have_prompt = 0;
+	int		    pending = 0;
+	int		    has_start, has_end, end_first;
+	int		    cleared;
 
 	total = gd->hsize + gd->sy;
 
@@ -549,17 +548,17 @@ grid_reader_previous_output_range(struct grid_reader *gr, u_int *sx,
  */
 int
 grid_reader_output_range(struct grid_reader *gr, u_int *sx, u_int *sy,
-    u_int *ex, u_int *ey)
+			 u_int *ex, u_int *ey)
 {
-	struct grid		*gd = gr->gd;
-	struct grid_line	*gl;
-	struct osc133_data	*od;
-	u_int			 cursor_x = gr->cx, cursor_y = gr->cy;
-	u_int			 prompt_x = 0, prompt_y = UINT_MAX;
-	u_int			 y, total;
-	int			 found_start = 0, found_end = 0;
-	int			 next_prompt, in_range, end_ok;
-	int			 found;
+	struct grid	   *gd = gr->gd;
+	struct grid_line   *gl;
+	struct osc133_data *od;
+	u_int		    cursor_x = gr->cx, cursor_y = gr->cy;
+	u_int		    prompt_x = 0, prompt_y = UINT_MAX;
+	u_int		    y, total;
+	int		    found_start = 0, found_end = 0;
+	int		    next_prompt, in_range, end_ok;
+	int		    found;
 
 	/* Find the last prompt at or before the cursor. */
 	total = gd->hsize + gd->sy;

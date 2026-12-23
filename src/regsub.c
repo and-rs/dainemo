@@ -25,9 +25,9 @@
 
 static void
 regsub_copy(char **buf, ssize_t *len, const char *text, size_t start,
-    size_t end)
+	    size_t end)
 {
-	size_t	add = end - start;
+	size_t add = end - start;
 
 	*buf = xrealloc(*buf, (*len) + add + 1);
 	memcpy((*buf) + *len, text + start, add);
@@ -36,10 +36,10 @@ regsub_copy(char **buf, ssize_t *len, const char *text, size_t start,
 
 static void
 regsub_expand(char **buf, ssize_t *len, const char *with, const char *text,
-    regmatch_t *m, u_int n)
+	      regmatch_t *m, u_int n)
 {
-	const char	*cp;
-	u_int		 i;
+	const char *cp;
+	u_int	    i;
 
 	for (cp = with; *cp != '\0'; cp++) {
 		if (cp[0] == '\\' && cp[1] != '\0') {
@@ -48,7 +48,7 @@ regsub_expand(char **buf, ssize_t *len, const char *with, const char *text,
 				i = *cp - '0';
 				if (i < n && m[i].rm_so != m[i].rm_eo) {
 					regsub_copy(buf, len, text, m[i].rm_so,
-					    m[i].rm_eo);
+						    m[i].rm_eo);
 					continue;
 				}
 			}
@@ -61,11 +61,11 @@ regsub_expand(char **buf, ssize_t *len, const char *with, const char *text,
 char *
 regsub(const char *pattern, const char *with, const char *text, int flags)
 {
-	regex_t		 r;
-	regmatch_t	 m[10];
-	ssize_t		 start, end, last, len = 0;
-	int		 empty, eflags;
-	char		*buf = NULL;
+	regex_t	   r;
+	regmatch_t m[10];
+	ssize_t	   start, end, last, len = 0;
+	int	   empty, eflags;
+	char	  *buf = NULL;
 
 	if (*text == '\0')
 		return (xstrdup(""));
@@ -98,11 +98,10 @@ regsub(const char *pattern, const char *with, const char *text, int flags)
 		 * later or has matched text), expand this match. If it is
 		 * empty, move on one character and try again from there.
 		 */
-		if (empty ||
-		    start + m[0].rm_so != last ||
+		if (empty || start + m[0].rm_so != last ||
 		    m[0].rm_so != m[0].rm_eo) {
 			regsub_expand(&buf, &len, with, text + start, m,
-			    nitems(m));
+				      nitems(m));
 
 			last = start + m[0].rm_eo;
 			start += m[0].rm_eo;

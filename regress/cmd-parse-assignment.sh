@@ -12,8 +12,7 @@ trap '$TMUX kill-server 2>/dev/null; rm -f "$CONF"' 0
 trap 'exit 1' 1 2 15
 $TMUX new-session -d || exit 1
 
-check()
-{
+check() {
 	name=$1
 	expected=$2
 	$TMUX set -g @trace '' || exit 1
@@ -31,27 +30,27 @@ check()
 }
 
 check trailing 'ab:PARSE_ASSIGN=1' \
-    'set -ag @trace a; set -ag @trace b; PARSE_ASSIGN=1'
+	'set -ag @trace a; set -ag @trace b; PARSE_ASSIGN=1'
 check middle 'ab:PARSE_ASSIGN=1' \
-    'set -ag @trace a; PARSE_ASSIGN=1; set -ag @trace b'
+	'set -ag @trace a; PARSE_ASSIGN=1; set -ag @trace b'
 check leading 'ab:PARSE_ASSIGN=1' \
-    'PARSE_ASSIGN=1; set -ag @trace a; set -ag @trace b'
+	'PARSE_ASSIGN=1; set -ag @trace a; set -ag @trace b'
 check repeated 'ab:PARSE_ASSIGN=2' \
-    'set -ag @trace a; PARSE_ASSIGN=1; set -ag @trace b; PARSE_ASSIGN=2'
+	'set -ag @trace a; PARSE_ASSIGN=1; set -ag @trace b; PARSE_ASSIGN=2'
 check semicolon 'a:PARSE_ASSIGN=1' \
-    'set -ag @trace a; PARSE_ASSIGN=1;'
+	'set -ag @trace a; PARSE_ASSIGN=1;'
 check standalone ':PARSE_ASSIGN=1' 'PARSE_ASSIGN=1'
 check braces 'ab:PARSE_ASSIGN=1' \
-    'if-shell -F 1 { set -ag @trace a; set -ag @trace b; PARSE_ASSIGN=1 }'
+	'if-shell -F 1 { set -ag @trace a; set -ag @trace b; PARSE_ASSIGN=1 }'
 check active 'ab:PARSE_ASSIGN=1' \
-    '%if 1 set -ag @trace a; set -ag @trace b; PARSE_ASSIGN=1 %endif'
+	'%if 1 set -ag @trace a; set -ag @trace b; PARSE_ASSIGN=1 %endif'
 check inactive ':' \
-    '%if 0 set -ag @trace a; set -ag @trace b; PARSE_ASSIGN=1 %endif'
+	'%if 0 set -ag @trace a; set -ag @trace b; PARSE_ASSIGN=1 %endif'
 
 # An assignment must not hide an invalid command earlier in the sequence.
 $TMUX set -g @trace '' || exit 1
 printf '%s\n' \
-    'set -ag @trace a; nonexistent-command; PARSE_ASSIGN=1' >"$CONF"
+	'set -ag @trace a; nonexistent-command; PARSE_ASSIGN=1' >"$CONF"
 if out=$($TMUX source-file "$CONF" 2>&1); then
 	echo 'Invalid command before assignment was ignored'
 	exit 1

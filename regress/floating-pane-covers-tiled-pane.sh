@@ -21,15 +21,13 @@ FILLER=$DIR/filler.pl
 TRIGGER=$DIR/trigger
 CAPTURE=$DIR/capture
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	[ -s "$CAPTURE" ] && cat "$CAPTURE" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$OUTER kill-server 2>/dev/null
 	$INNER kill-server 2>/dev/null
 	rm -rf "$DIR"
@@ -79,7 +77,7 @@ $INNER split-window -d -E -h -l 20 -t inner:0.1 || exit 1
 
 # The covered pane is the one in the middle of the short row.
 set -- $($INNER list-panes -F '#{pane_left} #{pane_id}' -f '#{==:#{pane_top},7}' |
-    sort -n | awk '{ print $2 }')
+	sort -n | awk '{ print $2 }')
 [ $# -eq 3 ] || fail "expected three panes in the middle row, got $#"
 COVERED=$2
 X=$($INNER display-message -p -t "$COVERED" '#{pane_left}')
@@ -89,20 +87,20 @@ H=$($INNER display-message -p -t "$COVERED" '#{pane_height}')
 
 # Bigger than the covered pane on all four sides.
 FLOAT=$($INNER new-pane -d -PF '#{pane_id}' -x $((W + 6)) -y $((H + 4)) \
-    -X $((X - 3)) -Y $((Y - 2)) "perl '$FILLER'") || fail "new-pane failed"
+	-X $((X - 3)) -Y $((Y - 2)) "perl '$FILLER'") || fail "new-pane failed"
 
 $INNER respawn-pane -t "$COVERED" "TRIGGER='$TRIGGER' perl '$EMITTER'" ||
-    exit 1
+	exit 1
 
 $OUTER set-option -g status off \; \
-    set-option -g window-size manual \; \
-    set-option -g default-terminal screen \; \
-    new-session -d -s outer -x 60 -y 20 \
-    "$TEST_TMUX" -Lcovers-inner-$$ -f/dev/null attach-session -t inner ||
-    exit 1
+	set-option -g window-size manual \; \
+	set-option -g default-terminal screen \; \
+	new-session -d -s outer -x 60 -y 20 \
+	"$TEST_TMUX" -Lcovers-inner-$$ -f/dev/null attach-session -t inner ||
+	exit 1
 
 wait_until capture_has_text FFFFFFFFFF "$CAPTURE" \
-    $OUTER capture-pane -p -t outer:0.0 ||
+	$OUTER capture-pane -p -t outer:0.0 ||
 	fail "outer client did not show FFFFFFFFFF"
 sleep 1
 : >"$TRIGGER"

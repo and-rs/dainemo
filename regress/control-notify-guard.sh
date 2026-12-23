@@ -17,8 +17,7 @@ OUT="$TMPDIR/out"
 BADCFG="$TMPDIR/bad.conf"
 PID=
 
-cleanup()
-{
+cleanup() {
 	exec 3>&- 2>/dev/null
 	[ -n "$PID" ] && kill "$PID" 2>/dev/null
 	$TMUX kill-server 2>/dev/null
@@ -26,20 +25,17 @@ cleanup()
 }
 trap cleanup EXIT
 
-fail()
-{
+fail() {
 	echo "$1" >&2
 	[ -s "$OUT" ] && cat "$OUT" >&2
 	exit 1
 }
 
-wait_for()
-{
+wait_for() {
 	wait_until grep -Fq -- "$1" "$OUT" || fail "missing: $1"
 }
 
-wait_for_count()
-{
+wait_for_count() {
 	pattern=$1
 	expected=$2
 	timeout=${3:-60}
@@ -54,16 +50,14 @@ wait_for_count()
 	fail "missing count $expected for: $pattern"
 }
 
-send()
-{
+send() {
 	printf '%s\n' "$1" >&3 || fail "failed to send: $1"
 }
 
 # A notification is a standalone protocol message. It must never be part of
 # the response between the real %begin and matching %end or %error for a
 # command. Ignore guard-looking command output while a real guard is open.
-check_guards()
-{
+check_guards() {
 	awk '
 	function notification(line) {
 		return line ~ /^%(sessions-changed|session-changed |unlinked-window-add )/ ||

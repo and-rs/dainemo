@@ -25,8 +25,8 @@
 static void
 resize_fire_window_resized(struct window *w, u_int old_sx, u_int old_sy)
 {
-	struct event_payload	*ep;
-	struct cmd_find_state	 fs;
+	struct event_payload *ep;
+	struct cmd_find_state fs;
 
 	ep = event_payload_create();
 	cmd_find_from_window(&fs, w, 0);
@@ -42,8 +42,8 @@ resize_fire_window_resized(struct window *w, u_int old_sx, u_int old_sy)
 void
 resize_window(struct window *w, u_int sx, u_int sy, int xpixel, int ypixel)
 {
-	struct window_pane	*zwp;
-	u_int			 old_sx = w->sx, old_sy = w->sy;
+	struct window_pane *zwp;
+	u_int		    old_sx = w->sx, old_sy = w->sy;
 
 	/* Check size limits. */
 	if (sx < WINDOW_MINIMUM)
@@ -72,8 +72,8 @@ resize_window(struct window *w, u_int sx, u_int sy, int xpixel, int ypixel)
 			sy = w->layout_root->g.sy;
 	}
 	window_resize(w, sx, sy, xpixel, ypixel);
-	log_debug("%s: @%u resized to %ux%u; layout %ux%u", __func__, w->id,
-	    sx, sy, w->layout_root->g.sx, w->layout_root->g.sy);
+	log_debug("%s: @%u resized to %ux%u; layout %ux%u", __func__, w->id, sx,
+		  sy, w->layout_root->g.sx, w->layout_root->g.sy);
 
 	/* Restore the window zoom state. */
 	if (zwp != NULL && window_has_pane(w, zwp))
@@ -89,7 +89,7 @@ resize_window(struct window *w, u_int sx, u_int sy, int xpixel, int ypixel)
 static int
 ignore_client_size(struct client *c)
 {
-	struct client	*loop;
+	struct client *loop;
 
 	if (c->session == NULL)
 		return (1);
@@ -100,7 +100,8 @@ ignore_client_size(struct client *c)
 		 * Ignore flagged clients if there are any attached clients
 		 * that aren't flagged.
 		 */
-		TAILQ_FOREACH (loop, &clients, entry) {
+		TAILQ_FOREACH(loop, &clients, entry)
+		{
 			if (loop->session == NULL)
 				continue;
 			if (loop->flags & CLIENT_NOSIZEFLAGS)
@@ -109,8 +110,7 @@ ignore_client_size(struct client *c)
 				return (1);
 		}
 	}
-	if ((c->flags & CLIENT_CONTROL) &&
-	    (~c->flags & CLIENT_SIZECHANGED) &&
+	if ((c->flags & CLIENT_CONTROL) && (~c->flags & CLIENT_SIZECHANGED) &&
 	    (~c->flags & CLIENT_WINDOWSIZECHANGED))
 		return (1);
 	return (0);
@@ -119,10 +119,11 @@ ignore_client_size(struct client *c)
 static u_int
 clients_with_window(struct window *w)
 {
-	struct client	*loop;
-	u_int		 n = 0;
+	struct client *loop;
+	u_int	       n = 0;
 
-	TAILQ_FOREACH(loop, &clients, entry) {
+	TAILQ_FOREACH(loop, &clients, entry)
+	{
 		if (ignore_client_size(loop) || !session_has(loop->session, w))
 			continue;
 		if (++n > 1)
@@ -133,12 +134,13 @@ clients_with_window(struct window *w)
 
 static int
 clients_calculate_size(int type, int current, struct client *c,
-    struct session *s, struct window *w, int (*skip_client)(struct client *,
-    int, int, struct session *, struct window *), u_int *sx, u_int *sy,
-    u_int *xpixel, u_int *ypixel)
+		       struct session *s, struct window *w,
+		       int (*skip_client)(struct client *, int, int,
+					  struct session *, struct window *),
+		       u_int *sx, u_int *sy, u_int *xpixel, u_int *ypixel)
 {
-	struct client	*loop;
-	u_int		 cx, cy, n = 0;
+	struct client *loop;
+	u_int	       cx, cy, n = 0;
 
 	/*
 	 * Start comparing with 0 for largest and UINT_MAX for smallest or
@@ -175,7 +177,8 @@ clients_calculate_size(int type, int current, struct client *c,
 		goto skip;
 
 	/* Loop over the clients and work out the size. */
-	TAILQ_FOREACH(loop, &clients, entry) {
+	TAILQ_FOREACH(loop, &clients, entry)
+	{
 		if (loop != c && ignore_client_size(loop)) {
 			log_debug("%s: ignoring %s (1)", __func__, loop->name);
 			continue;
@@ -223,7 +226,7 @@ clients_calculate_size(int type, int current, struct client *c,
 			*ypixel = loop->tty.ypixel;
 		}
 		log_debug("%s: after %s (%ux%u), size is %ux%u", __func__,
-		    loop->name, cx, cy, *sx, *sy);
+			  loop->name, cx, cy, *sx, *sy);
 	}
 	if (*sx != UINT_MAX && *sy != UINT_MAX)
 		log_debug("%s: calculated size %ux%u", __func__, *sx, *sy);
@@ -236,7 +239,8 @@ skip:
 	 * if one exists.
 	 */
 	if (w != NULL) {
-		TAILQ_FOREACH(loop, &clients, entry) {
+		TAILQ_FOREACH(loop, &clients, entry)
+		{
 			if (loop != c && ignore_client_size(loop))
 				continue;
 			if (loop != c && skip_client(loop, type, current, s, w))
@@ -250,7 +254,7 @@ skip:
 
 			/* Clamp the size. */
 			log_debug("%s: %s size for @%u is %ux%u", __func__,
-			    loop->name, w->id, cx, cy);
+				  loop->name, w->id, cx, cy);
 			if (cx != 0 && *sx > cx)
 				*sx = cx;
 			if (cy != 0 && *sy > cy)
@@ -280,7 +284,8 @@ skip:
 
 static int
 default_window_size_skip_client(struct client *loop, __unused int type,
-    __unused int current, struct session *s, struct window *w)
+				__unused int current, struct session *s,
+				struct window *w)
 {
 	if (w != NULL && !session_has(loop->session, w))
 		return (1);
@@ -291,9 +296,10 @@ default_window_size_skip_client(struct client *loop, __unused int type,
 
 void
 default_window_size(struct client *c, struct session *s, struct window *w,
-	u_int *sx, u_int *sy, u_int *xpixel, u_int *ypixel, int type)
+		    u_int *sx, u_int *sy, u_int *xpixel, u_int *ypixel,
+		    int type)
 {
-	const char	*value;
+	const char *value;
 
 	/* Get type if not provided. */
 	if (type == -1)
@@ -309,7 +315,7 @@ default_window_size(struct client *c, struct session *s, struct window *w,
 		*xpixel = c->tty.xpixel;
 		*ypixel = c->tty.ypixel;
 		log_debug("%s: using %ux%u from %s", __func__, *sx, *sy,
-		    c->name);
+			  c->name);
 		goto done;
 	}
 
@@ -325,14 +331,15 @@ default_window_size(struct client *c, struct session *s, struct window *w,
 	 * is manual), use the default-size option.
 	 */
 	if (!clients_calculate_size(type, 0, c, s, w,
-	    default_window_size_skip_client, sx, sy, xpixel, ypixel)) {
+				    default_window_size_skip_client, sx, sy,
+				    xpixel, ypixel)) {
 		value = options_get_string(s->options, "default-size");
 		if (sscanf(value, "%ux%u", sx, sy) != 2) {
 			*sx = 80;
 			*sy = 24;
 		}
 		log_debug("%s: using %ux%u from default-size", __func__, *sx,
-		    *sy);
+			  *sy);
 	}
 
 done:
@@ -350,7 +357,8 @@ done:
 
 static int
 recalculate_size_skip_client(struct client *loop, __unused int type,
-    int current, __unused struct session *s, struct window *w)
+			     int current, __unused struct session *s,
+			     struct window *w)
 {
 	/*
 	 * If the current flag is set, then skip any client where this window
@@ -367,8 +375,8 @@ recalculate_size_skip_client(struct client *loop, __unused int type,
 void
 recalculate_size(struct window *w, int now)
 {
-	u_int	sx, sy, xpixel = 0, ypixel = 0;
-	int	type, current, changed;
+	u_int sx, sy, xpixel = 0, ypixel = 0;
+	int   type, current, changed;
 
 	/*
 	 * Do not attempt to resize windows which have no pane, they must be on
@@ -388,7 +396,8 @@ recalculate_size(struct window *w, int now)
 
 	/* Look for a suitable client and get the new size. */
 	changed = clients_calculate_size(type, current, NULL, NULL, w,
-	    recalculate_size_skip_client, &sx, &sy, &xpixel, &ypixel);
+					 recalculate_size_skip_client, &sx, &sy,
+					 &xpixel, &ypixel);
 	if (xpixel == 0)
 		xpixel = DEFAULT_XPIXEL;
 	if (ypixel == 0)
@@ -399,20 +408,12 @@ recalculate_size(struct window *w, int now)
 	 * got a resize scheduled, then use the new size; otherwise the old.
 	 */
 	if (w->flags & WINDOW_RESIZE) {
-		if (!now &&
-		    changed &&
-		    w->new_sx == sx &&
-		    w->new_sy == sy &&
-		    w->new_xpixel == xpixel &&
-		    w->new_ypixel == ypixel)
+		if (!now && changed && w->new_sx == sx && w->new_sy == sy &&
+		    w->new_xpixel == xpixel && w->new_ypixel == ypixel)
 			changed = 0;
 	} else {
-		if (!now &&
-		    changed &&
-		    w->sx == sx &&
-		    w->sy == sy &&
-		    w->xpixel == xpixel &&
-		    w->ypixel == ypixel)
+		if (!now && changed && w->sx == sx && w->sy == sy &&
+		    w->xpixel == xpixel && w->ypixel == ypixel)
 			changed = 0;
 	}
 
@@ -454,15 +455,16 @@ recalculate_sizes(void)
 void
 recalculate_sizes_now(int now)
 {
-	struct session	*s;
-	struct client	*c;
-	struct window	*w;
+	struct session *s;
+	struct client  *c;
+	struct window  *w;
 
 	/*
 	 * Clear attached count and update saved status line information for
 	 * each session.
 	 */
-	RB_FOREACH(s, sessions, &sessions) {
+	RB_FOREACH(s, sessions, &sessions)
+	{
 		s->attached = 0;
 		status_update_cache(s);
 	}
@@ -471,7 +473,8 @@ recalculate_sizes_now(int now)
 	 * Increment attached count and check the status line size for each
 	 * client.
 	 */
-	TAILQ_FOREACH(c, &clients, entry) {
+	TAILQ_FOREACH(c, &clients, entry)
+	{
 		s = c->session;
 		if (s != NULL && !(c->flags & CLIENT_UNATTACHEDFLAGS))
 			s->attached++;
@@ -489,5 +492,5 @@ recalculate_sizes_now(int now)
 
 	/* Walk each window and adjust the size. */
 	RB_FOREACH(w, windows, &windows)
-		recalculate_size(w, now);
+	recalculate_size(w, now);
 }

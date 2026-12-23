@@ -65,7 +65,7 @@ daemon(int nochdir, int noclose)
 		(void)dup2(fd, STDOUT_FILENO);
 		(void)dup2(fd, STDERR_FILENO);
 		if (fd > 2)
-			(void)close (fd);
+			(void)close(fd);
 	}
 
 #ifdef __APPLE__

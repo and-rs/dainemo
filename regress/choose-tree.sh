@@ -32,34 +32,29 @@ export TMUX_TMPDIR
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	stop_server $TMUX || exit 1
 	stop_server $TMUX2 || exit 1
 	rm -rf "$TMP"
 }
 trap cleanup EXIT
 
-fail()
-{
+fail() {
 	echo "$1" >&2
 	exit 1
 }
 
 # Capture the screen shown by the inner client.
-capture()
-{
+capture() {
 	$TMUX2 capture-pane -p -t out:0 2>/dev/null
 }
 
-wait_for()
-{
+wait_for() {
 	wait_for_text "$1" capture ||
 		fail "timed out waiting for '$1'"
 }
 
-wait_count()
-{
+wait_count() {
 	wait_until capture_has_count "$1" "$2" "$TMP/capture" capture ||
 		fail "timed out waiting for $2 lines of '$1'"
 }
@@ -67,15 +62,13 @@ wait_count()
 # wait_mode $target $state
 #
 # Wait (up to ~10s) until a pane enters or leaves mode.
-wait_mode()
-{
+wait_mode() {
 	wait_for_output "$2" $TMUX display-message -p -t "$1" \
-	    '#{pane_in_mode}' ||
+		'#{pane_in_mode}' ||
 		fail "expected pane $1 mode state to be $2"
 }
 
-exit_mode()
-{
+exit_mode() {
 	$TMUX send-keys -t aaa:0 "$@" || fail "send-keys $* failed"
 	wait_mode aaa:0 0
 }
@@ -102,9 +95,9 @@ wait_for_clients 1 $TMUX || fail "no client attached to test server"
 # (session, window, pane).
 $TMUX choose-tree -t aaa:0 -F 'F1' -f '#{==:#{session_name},aaa}' || exit 1
 wait_count ': F1' 3
-grep -F -q 'aaa: F1' "$TMP/capture" || \
+grep -F -q 'aaa: F1' "$TMP/capture" ||
 	fail "aaa missing when filter matches it"
-grep -F -q 'zzz: F1' "$TMP/capture" && \
+grep -F -q 'zzz: F1' "$TMP/capture" &&
 	fail "zzz shown but no pane matches"
 exit_mode q
 
@@ -114,9 +107,9 @@ exit_mode q
 # disappear.
 $TMUX choose-tree -t aaa:0 -F 'F2' -f '#{==:#{session_name},zzz}' || exit 1
 wait_count ': F2' 6
-grep -F -q 'zzz: F2' "$TMP/capture" || \
+grep -F -q 'zzz: F2' "$TMP/capture" ||
 	fail "zzz missing when filter matches it"
-grep -F -q 'aaa: F2' "$TMP/capture" && \
+grep -F -q 'aaa: F2' "$TMP/capture" &&
 	fail "aaa shown but no pane matches"
 exit_mode q
 
@@ -126,11 +119,11 @@ exit_mode q
 # and that pane; zzz:1 and all of aaa must disappear.
 $TMUX choose-tree -t aaa:0 -F 'F3' -f '#{==:#{pane_index},1}' || exit 1
 wait_count ': F3' 3
-grep -F -q 'zzz: F3' "$TMP/capture" || \
+grep -F -q 'zzz: F3' "$TMP/capture" ||
 	fail "zzz missing when its pane matches"
-grep -F -q 'aaa: F3' "$TMP/capture" && \
+grep -F -q 'aaa: F3' "$TMP/capture" &&
 	fail "aaa shown but no pane matches"
-grep -F -q '1: F3' "$TMP/capture" || \
+grep -F -q '1: F3' "$TMP/capture" ||
 	fail "matching pane missing"
 exit_mode q
 
@@ -139,11 +132,11 @@ exit_mode q
 # Everything is shown and the filter indicator reports no matches.
 $TMUX choose-tree -t aaa:0 -F 'F4' -f '#{==:#{session_name},nosuch}' || exit 1
 wait_count ': F4' 9
-grep -F -q 'aaa: F4' "$TMP/capture" || \
+grep -F -q 'aaa: F4' "$TMP/capture" ||
 	fail "aaa missing with no-match filter"
-grep -F -q 'zzz: F4' "$TMP/capture" || \
+grep -F -q 'zzz: F4' "$TMP/capture" ||
 	fail "zzz missing with no-match filter"
-grep -F -q 'no matches' "$TMP/capture" || \
+grep -F -q 'no matches' "$TMP/capture" ||
 	fail "no matches indicator missing"
 exit_mode q
 
@@ -151,10 +144,10 @@ exit_mode q
 #
 # With -h the pane the tree is drawn in is hidden, but it still counts as a
 # match, so session and window aaa stay listed: two lines, no pane line.
-$TMUX choose-tree -h -t aaa:0 -F 'F5' -f '#{==:#{session_name},aaa}' || \
+$TMUX choose-tree -h -t aaa:0 -F 'F5' -f '#{==:#{session_name},aaa}' ||
 	exit 1
 wait_count ': F5' 2
-grep -F -q 'aaa: F5' "$TMP/capture" || \
+grep -F -q 'aaa: F5' "$TMP/capture" ||
 	fail "aaa missing with -h"
 exit_mode q
 
@@ -163,22 +156,22 @@ exit_mode q
 # By index zzz (created first) sorts first, by name aaa does, and -r reverses.
 $TMUX choose-tree -t aaa:0 -F 'F6' -O index || exit 1
 wait_count ': F6' 9
-grep -F ': F6' "$TMP/capture" | head -1 | \
-	grep -F -q 'zzz: F6' || \
+grep -F ': F6' "$TMP/capture" | head -1 |
+	grep -F -q 'zzz: F6' ||
 	fail "zzz not first with -O index"
 exit_mode q
 
 $TMUX choose-tree -t aaa:0 -F 'F7' -O name || exit 1
 wait_count ': F7' 9
-grep -F ': F7' "$TMP/capture" | head -1 | \
-	grep -F -q 'aaa: F7' || \
+grep -F ': F7' "$TMP/capture" | head -1 |
+	grep -F -q 'aaa: F7' ||
 	fail "aaa not first with -O name"
 exit_mode q
 
 $TMUX choose-tree -t aaa:0 -F 'F8' -O name -r || exit 1
 wait_count ': F8' 9
-grep -F ': F8' "$TMP/capture" | head -1 | \
-	grep -F -q 'zzz: F8' || \
+grep -F ': F8' "$TMP/capture" | head -1 |
+	grep -F -q 'zzz: F8' ||
 	fail "zzz not first with -O name -r"
 exit_mode q
 
@@ -198,13 +191,13 @@ exit_mode q
 $TMUX choose-tree -t aaa:0 -F 'G2' -O index || exit 1
 wait_count ': G2' 9
 $TMUX send-keys -t aaa:0 f || fail "send-keys f failed"
-$TMUX send-keys -t aaa:0 -l '#{==:#{session_name},aaa}' || \
+$TMUX send-keys -t aaa:0 -l '#{==:#{session_name},aaa}' ||
 	fail "send-keys filter failed"
 $TMUX send-keys -t aaa:0 Enter || fail "send-keys Enter failed"
 wait_count ': G2' 3
-grep -F -q 'aaa: G2' "$TMP/capture" || \
+grep -F -q 'aaa: G2' "$TMP/capture" ||
 	fail "aaa missing with prompt filter"
-grep -F -q 'zzz: G2' "$TMP/capture" && \
+grep -F -q 'zzz: G2' "$TMP/capture" &&
 	fail "zzz shown with prompt filter"
 $TMUX send-keys -t aaa:0 c || fail "send-keys c failed"
 wait_count ': G2' 9
@@ -218,7 +211,7 @@ wait_count ': G3' 9
 $TMUX send-keys -t aaa:0 g Enter || fail "send-keys Enter failed"
 wait_for_output zzz $TMUX list-clients -F '#{client_session}' ||
 	fail "client did not switch to zzz"
-$TMUX switch-client -c "$($TMUX list-clients -F '#{client_name}')" -t aaa || \
+$TMUX switch-client -c "$($TMUX list-clients -F '#{client_name}')" -t aaa ||
 	exit 1
 wait_mode aaa:0 0
 
@@ -232,7 +225,7 @@ $TMUX send-keys -t aaa:0 g j j j j x || fail "send-keys x failed"
 wait_for 'Kill window 1'
 $TMUX send-keys -t aaa:0 y || fail "send-keys y failed"
 wait_count ': G4' 7
-[ "$($TMUX list-windows -t zzz -F x | grep -c x)" -eq 1 ] || \
+[ "$($TMUX list-windows -t zzz -F x | grep -c x)" -eq 1 ] ||
 	fail "window 1 of zzz not killed"
 exit_mode q
 
@@ -270,10 +263,10 @@ exit_mode q
 # in place.
 $TMUX new-window -d -t aaa: -n swap-a 'cat' || exit 1
 $TMUX new-window -d -t aaa: -n swap-b 'cat' || exit 1
-aidx=$($TMUX list-windows -t aaa -F '#{window_index}:#{window_name}' | \
-    awk -F: '$2 == "swap-a" {print $1}')
-bidx=$($TMUX list-windows -t aaa -F '#{window_index}:#{window_name}' | \
-    awk -F: '$2 == "swap-b" {print $1}')
+aidx=$($TMUX list-windows -t aaa -F '#{window_index}:#{window_name}' |
+	awk -F: '$2 == "swap-a" {print $1}')
+bidx=$($TMUX list-windows -t aaa -F '#{window_index}:#{window_name}' |
+	awk -F: '$2 == "swap-b" {print $1}')
 $TMUX choose-tree -w -t aaa:0 -O index -F 'WT #{window_name}' \
 	-f '#{m:swap-*,#{window_name}}' || exit 1
 wait_count 'WT swap-' 2
@@ -324,8 +317,8 @@ wait_for 'Kill 2 tagged?'
 $TMUX send-keys -t aaa:0 y || fail "tagged kill confirmation failed"
 i=0
 while [ "$i" -lt 50 ]; do
-	left=$($TMUX list-windows -t aaa -F '#{window_name}' | \
-	    grep -c '^swap-' || true)
+	left=$($TMUX list-windows -t aaa -F '#{window_name}' |
+		grep -c '^swap-' || true)
 	[ "$left" -eq 0 ] && break
 	sleep 0.2
 	i=$((i + 1))

@@ -59,9 +59,9 @@ SERVER=$($TMUX display -pt rt '#{pid}')
 
 # One control client with output down the unread fifo and one reading
 # normally; stdin of both held open by sleep so they stay attached.
-( sleep 60 ) | $TMUX -f/dev/null -C attach -t rt >"$FIFO" 2>&1 &
+(sleep 60) | $TMUX -f/dev/null -C attach -t rt >"$FIFO" 2>&1 &
 exec 8<"$FIFO"
-( sleep 60 ) | $TMUX -f/dev/null -C attach -t rt >/dev/null 2>&1 &
+(sleep 60) | $TMUX -f/dev/null -C attach -t rt >/dev/null 2>&1 &
 wait_clients 2
 
 # Let the first client fall behind, then respawn the pane. The new process

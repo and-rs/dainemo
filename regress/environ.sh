@@ -25,8 +25,7 @@ $TMUX kill-server 2>/dev/null
 # check_value $args $expected
 #
 # Run show-environment with $args and compare the single-line output.
-check_value()
-{
+check_value() {
 	out=$($TMUX show-environment $1 2>&1)
 	if [ "$out" != "$2" ]; then
 		echo "show-environment $1 failed."
@@ -36,8 +35,7 @@ check_value()
 	fi
 }
 
-check_ok()
-{
+check_ok() {
 	if ! $TMUX "$@"; then
 		echo "Command failed (expected success): $*"
 		exit 1
@@ -45,8 +43,7 @@ check_ok()
 }
 
 # check_fail $expected_error $cmd...
-check_fail()
-{
+check_fail() {
 	exp="$1"
 	shift
 	out=$($TMUX "$@" 2>&1)
@@ -62,8 +59,7 @@ check_fail()
 	fi
 }
 
-assert_alive()
-{
+assert_alive() {
 	if [ "$($TMUX display-message -p alive)" != "alive" ]; then
 		echo "Server died: $1"
 		exit 1
@@ -78,7 +74,9 @@ check_value "FOO" "FOO=bar"
 # setenv is an alias for set-environment; showenv for show-environment.
 check_ok setenv FOO2 bar2
 out=$($TMUX showenv FOO2 2>&1)
-[ "$out" = "FOO2=bar2" ] || { echo "setenv/showenv alias failed: '$out'"; exit 1; }
+[ "$out" = "FOO2=bar2" ] || {
+	echo "setenv/showenv alias failed: '$out'"; exit 1
+}
 
 # --- set and show at global scope -----------------------------------------
 #
@@ -133,13 +131,21 @@ check_ok set-environment -g LISTA 1
 check_ok set-environment -g LISTB 2
 check_ok set-environment -gh LISTHID 3
 out=$($TMUX show-environment -g 2>&1)
-echo "$out" | grep -q '^LISTA=1$' || { echo "list missing LISTA"; exit 1; }
-echo "$out" | grep -q '^LISTB=2$' || { echo "list missing LISTB"; exit 1; }
+echo "$out" | grep -q '^LISTA=1$' || {
+	echo "list missing LISTA"; exit 1
+}
+echo "$out" | grep -q '^LISTB=2$' || {
+	echo "list missing LISTB"; exit 1
+}
 # A hidden variable is not listed without -h.
-echo "$out" | grep -q '^LISTHID' && { echo "list showed hidden var without -h"; exit 1; }
+echo "$out" | grep -q '^LISTHID' && {
+	echo "list showed hidden var without -h"; exit 1
+}
 # With -h only hidden variables are listed.
-$TMUX show-environment -gh 2>&1 | grep -q '^LISTHID=3$' || \
-	{ echo "list -h missing LISTHID"; exit 1; }
+$TMUX show-environment -gh 2>&1 | grep -q '^LISTHID=3$' ||
+	{
+		echo "list -h missing LISTHID"; exit 1
+	}
 
 # --- config-file assignment forms (environ_put) ---------------------------
 #
@@ -147,23 +153,37 @@ $TMUX show-environment -gh 2>&1 | grep -q '^LISTHID=3$' || \
 # NAME=value line sets a hidden one.  Start a second server from such a config
 # and read the values back.
 CONF=$(mktemp)
-cat > "$CONF" <<EOF
+cat >"$CONF" <<EOF
 CFGVAR=fromconfig
 %hidden CFGHID=hiddencfg
 EOF
 CTMUX="$TEST_TMUX -LtestB$$ -f$CONF"
 $CTMUX kill-server 2>/dev/null
-$CTMUX new-session -d -s c -x 80 -y 24 || { rm -f "$CONF"; exit 1; }
+$CTMUX new-session -d -s c -x 80 -y 24 || {
+	rm -f "$CONF"; exit 1
+}
 out=$($CTMUX show-environment -g CFGVAR 2>&1)
-[ "$out" = "CFGVAR=fromconfig" ] || \
-	{ echo "config assignment failed: '$out'"; $CTMUX kill-server; rm -f "$CONF"; exit 1; }
+[ "$out" = "CFGVAR=fromconfig" ] ||
+	{
+		echo "config assignment failed: '$out'"
+		$CTMUX kill-server
+		rm -f "$CONF"; exit 1
+	}
 out=$($CTMUX show-environment -gh CFGHID 2>&1)
-[ "$out" = "CFGHID=hiddencfg" ] || \
-	{ echo "config %hidden failed: '$out'"; $CTMUX kill-server; rm -f "$CONF"; exit 1; }
+[ "$out" = "CFGHID=hiddencfg" ] ||
+	{
+		echo "config %hidden failed: '$out'"
+		$CTMUX kill-server
+		rm -f "$CONF"; exit 1
+	}
 # The %hidden variable is hidden from a plain show.
 out=$($CTMUX show-environment -g CFGHID 2>&1)
-[ "$out" = "" ] || \
-	{ echo "config %hidden not hidden: '$out'"; $CTMUX kill-server; rm -f "$CONF"; exit 1; }
+[ "$out" = "" ] ||
+	{
+		echo "config %hidden not hidden: '$out'"
+		$CTMUX kill-server
+		rm -f "$CONF"; exit 1
+	}
 $CTMUX kill-server 2>/dev/null
 rm -f "$CONF"
 

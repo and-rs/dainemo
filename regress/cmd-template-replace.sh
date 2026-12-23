@@ -20,28 +20,24 @@ export TMUX_TMPDIR
 OUT="$TEST_TMUX -LtestA$$ -f/dev/null"
 IN="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	stop_server $OUT || exit 1
 	stop_server $IN || exit 1
 	rm -rf "$TMP"
 }
 trap cleanup EXIT
 
-fail()
-{
+fail() {
 	echo "[FAIL] $1"
 	exit 1
 }
 
-wait_option()
-{
+wait_option() {
 	wait_for_output "$2" $IN show -gqv "$1" ||
 		fail "expected $1 to be '$2'"
 }
 
-accept_prompt()
-{
+accept_prompt() {
 	key=$1
 	value=$2
 
@@ -50,8 +46,7 @@ accept_prompt()
 	$OUT send-keys Enter || exit 1
 }
 
-accept_two_prompts()
-{
+accept_two_prompts() {
 	key=$1
 	first=$2
 	second=$3
@@ -63,11 +58,10 @@ accept_two_prompts()
 	$OUT send-keys Enter || exit 1
 }
 
-reset_options()
-{
+reset_options() {
 	for option in \
-	    @r @first @second @plain @raw_tail @one @two @two_again \
-	    @double_index @marker; do
+		@r @first @second @plain @raw_tail @one @two @two_again \
+		@double_index @marker; do
 		$IN set -g "$option" SENTINEL || exit 1
 	done
 	$IN set -g @marker unchanged || exit 1

@@ -16,8 +16,7 @@ TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 DIR=$(mktemp -d) || exit 1
 HEIGHT=8
 
-cleanup()
-{
+cleanup() {
 	$TMUX2 kill-server >/dev/null 2>&1
 	$TMUX kill-server >/dev/null 2>&1
 	rm -f "$DIR/actual" "$DIR/expected"
@@ -25,8 +24,7 @@ cleanup()
 }
 trap cleanup 0 1 15
 
-check()
-{
+check() {
 	format=$1
 	shift
 	$TMUX set -g side-status-format "$format" || exit 1
@@ -41,14 +39,13 @@ check()
 		n=$((n + 1))
 	done
 	wait_until capture_matches_file "$DIR/expected" "$DIR/actual" \
-	    $TMUX2 capture-pane -p -t outer:0.0 && return
+		$TMUX2 capture-pane -p -t outer:0.0 && return
 	echo "format '$format' at height $HEIGHT differs:" >&2
 	diff -u "$DIR/expected" "$DIR/actual" >&2
 	exit 1
 }
 
-resize()
-{
+resize() {
 	HEIGHT=$1
 	$TMUX2 resize-window -t outer:0 -y "$HEIGHT" || exit 1
 }
@@ -88,16 +85,16 @@ C' 'A#[nl]B│' 'C      │'
 check '#[align=centre]X#[nl]Y' '   X   │' '   Y   │'
 check '#[align=absolute-centre]X#[nl]Y' '   X   │' '   Y   │'
 check 'abcde界#[nl]abcdef界#[nl]abcdeéf' \
-    'abcde界│' 'abcdef │' 'abcdeéf│'
+	'abcde界│' 'abcdef │' 'abcdeéf│'
 
 format='H1#[nl]H2#[nl]#[list=on]L0#[nl]L1#[nl]'
 format=$format'#[list=focus]L2#[nl]#[list=on]L3#[nl]L4#[nl]'
 format=$format'#[nolist]F1#[nl]F2'
 check "$format" 'H1     │' 'H2     │' 'L0     │' 'L1     │' \
-    'L2     │' 'L3     │' 'F1     │' 'F2     │'
+	'L2     │' 'L3     │' 'F1     │' 'F2     │'
 resize 6
 check "$format" 'H1     │' 'H2     │' 'L1     │' 'L2     │' \
-    'F1     │' 'F2     │'
+	'F1     │' 'F2     │'
 resize 4
 check "$format" 'H1     │' 'H2     │' 'F1     │' 'F2     │'
 resize 3

@@ -18,8 +18,7 @@ IN="$TMPDIR/in"
 OUT="$TMPDIR/out"
 CONTROL_PID=
 
-cleanup()
-{
+cleanup() {
 	exec 3>&- 2>/dev/null
 	[ -n "$CONTROL_PID" ] && kill "$CONTROL_PID" 2>/dev/null
 	$TMUX kill-server 2>/dev/null
@@ -27,16 +26,14 @@ cleanup()
 	rm -rf "$TMPDIR"
 }
 
-fail()
-{
+fail() {
 	echo "$1" >&2
 	[ -s "$OUT" ] && sed -n '1,120p' "$OUT" >&2
 	cleanup
 	exit 1
 }
 
-run_tmux()
-{
+run_tmux() {
 	out=
 	if command -v timeout >/dev/null 2>&1; then
 		out=$(timeout 10 $TMUX "$@" 2>&1)
@@ -48,28 +45,25 @@ run_tmux()
 	printf '%s' "$out"
 }
 
-send_control()
-{
+send_control() {
 	printf '%s\n' "$1" >&3 || fail "failed to write control command: $1"
 }
 
-assert_alive()
-{
+assert_alive() {
 	run_tmux has-session -t life >/dev/null
 	fields=$(run_tmux display-message -p -t life \
-	    '#{session_name}:#{window_id}:#{pane_id}:#{session_windows}:#{window_panes}')
+		'#{session_name}:#{window_id}:#{pane_id}:#{session_windows}:#{window_panes}')
 	case "$fields" in
 	life:@*:%*:*) ;;
 	*) fail "bad current fields after $1: $fields" ;;
 	esac
 }
 
-check_control_output()
-{
+check_control_output() {
 	sleep 1
 
 	if grep -E '(^%error |server exited|lost server|\(null\)|no current)' \
-	    "$OUT" >/dev/null 2>&1; then
+		"$OUT" >/dev/null 2>&1; then
 		fail "control client reported an error or invalid object"
 	fi
 
@@ -94,47 +88,47 @@ $TMUX kill-server 2>/dev/null
 $TMUX2 kill-server 2>/dev/null
 
 run_tmux new-session -d -s life -n prompt -x 80 -y 24 'sleep 1000' \
-    >/dev/null
+	>/dev/null
 run_tmux set-option -g detach-on-destroy off >/dev/null
 run_tmux new-window -t life -n tree 'sleep 1000' >/dev/null
 run_tmux new-window -t life -n work 'sleep 1000' >/dev/null
 run_tmux select-window -t life:prompt >/dev/null
 
 run_tmux set-hook -g after-new-window \
-    'display-message -p "hook-new #{session_name}:#{window_id}:#{pane_id}"' \
-    >/dev/null
+	'display-message -p "hook-new #{session_name}:#{window_id}:#{pane_id}"' \
+	>/dev/null
 run_tmux set-hook -g after-split-window \
-    'display-message -p "hook-split #{session_name}:#{window_id}:#{pane_id}"' \
-    >/dev/null
+	'display-message -p "hook-split #{session_name}:#{window_id}:#{pane_id}"' \
+	>/dev/null
 run_tmux set-hook -g after-kill-pane \
-    'display-message -p "hook-kill #{session_name}:#{window_id}:#{pane_id}"' \
-    >/dev/null
+	'display-message -p "hook-kill #{session_name}:#{window_id}:#{pane_id}"' \
+	>/dev/null
 run_tmux set-hook -g pane-exited \
-    'display-message -p "hook-exit #{session_name}:#{window_id}:#{pane_id}"' \
-    >/dev/null
+	'display-message -p "hook-exit #{session_name}:#{window_id}:#{pane_id}"' \
+	>/dev/null
 run_tmux set-hook -g window-layout-changed \
-    'display-message -p "hook-layout #{session_name}:#{window_id}:#{pane_id}"' \
-    >/dev/null
+	'display-message -p "hook-layout #{session_name}:#{window_id}:#{pane_id}"' \
+	>/dev/null
 run_tmux set-hook -g session-window-changed \
-    'display-message -p "hook-current #{session_name}:#{window_id}:#{pane_id}"' \
-    >/dev/null
+	'display-message -p "hook-current #{session_name}:#{window_id}:#{pane_id}"' \
+	>/dev/null
 run_tmux bind-key -n M-p command-prompt -P -p '(life)' \
-    "set -g @lifecycle-prompt '%% #{session_name}:#{window_id}:#{pane_id}'" \
-    >/dev/null
+	"set -g @lifecycle-prompt '%% #{session_name}:#{window_id}:#{pane_id}'" \
+	>/dev/null
 
-$TMUX2 new-session -d -s outer -n prompt -x 80 -y 24 "$TMUX attach -t life" \
-    || fail "failed to start first attached client"
-$TMUX2 new-window -t outer -n tree "$TMUX attach -t life" \
-    || fail "failed to start second attached client"
+$TMUX2 new-session -d -s outer -n prompt -x 80 -y 24 "$TMUX attach -t life" ||
+	fail "failed to start first attached client"
+$TMUX2 new-window -t outer -n tree "$TMUX attach -t life" ||
+	fail "failed to start second attached client"
 wait_for_clients 2 $TMUX || fail "normal clients did not attach"
 
 $TMUX2 send-keys -t outer:prompt M-p || fail "failed to open command prompt"
 sleep 1
 run_tmux choose-tree -t life:tree.0 \
-    -F 'tree #{session_name}:#{window_id}:#{pane_id}' >/dev/null
+	-F 'tree #{session_name}:#{window_id}:#{pane_id}' >/dev/null
 wait_for_output tree-mode $TMUX display-message -p -t life:tree.0 \
-    '#{pane_mode}' ||
-    fail "choose-tree did not enter tree-mode"
+	'#{pane_mode}' ||
+	fail "choose-tree did not enter tree-mode"
 
 mkfifo "$IN" || fail "failed to create control fifo"
 (cat "$IN" | $TMUX -C attach -t life >"$OUT" 2>&1) &
@@ -143,7 +137,7 @@ exec 3>"$IN"
 wait_for_clients 3 $TMUX || fail "control client did not attach"
 
 CONTROL_CLIENT=$($TMUX list-clients -F '#{client_name} #{client_control_mode}' |
-    awk '$2 == 1 { print $1; exit }')
+	awk '$2 == 1 { print $1; exit }')
 [ -n "$CONTROL_CLIENT" ] || fail "missing control client"
 
 send_control "refresh-client -B 'all:%*:#{session_name}:#{window_id}:#{pane_id}:#{session_windows}:#{window_panes}'"

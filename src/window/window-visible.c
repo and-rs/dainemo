@@ -30,8 +30,8 @@
 int
 window_position_is_visible(struct visible_ranges *r, u_int px)
 {
-	u_int			 i;
-	struct visible_range	*ri;
+	u_int		      i;
+	struct visible_range *ri;
 
 	if (r == NULL)
 		return (1);
@@ -47,9 +47,9 @@ window_position_is_visible(struct visible_ranges *r, u_int px)
 static void
 window_visible_ranges_remove(struct visible_ranges *r, int px, u_int width)
 {
-	struct visible_range	*ri;
-	u_int			 i;
-	int			 start, end, right = px + width;
+	struct visible_range *ri;
+	u_int		      i;
+	int		      start, end, right = px + width;
 
 	if (width == 0)
 		return;
@@ -70,7 +70,7 @@ window_visible_ranges_remove(struct visible_ranges *r, int px, u_int width)
 			if (right < end) {
 				server_client_ensure_ranges(r, r->used + 1);
 				memmove(&r->ranges[i + 2], &r->ranges[i + 1],
-				    (r->used - i - 1) * sizeof *r->ranges);
+					(r->used - i - 1) * sizeof *r->ranges);
 				r->ranges[i + 1].px = right;
 				r->ranges[i + 1].nx = end - right;
 				r->used++;
@@ -85,14 +85,14 @@ window_visible_ranges_remove(struct visible_ranges *r, int px, u_int width)
  */
 struct visible_ranges *
 window_visible_ranges(struct window_pane *base_wp, int px, int py, u_int width,
-    struct visible_ranges *r)
+		      struct visible_ranges *r)
 {
-	struct window_pane		*wp;
-	struct window			*w;
-	struct menu_data		*md;
-	static struct visible_ranges	 sr = { NULL, 0, 0 };
-	int				 found_self, sb_w, sb_pos;
-	int				 lb, rb, tb, bb, no_border;
+	struct window_pane	    *wp;
+	struct window		    *w;
+	struct menu_data	    *md;
+	static struct visible_ranges sr = {NULL, 0, 0};
+	int			     found_self, sb_w, sb_pos;
+	int			     lb, rb, tb, bb, no_border;
 
 	if (py < 0 || width == 0)
 		goto empty;
@@ -132,14 +132,14 @@ window_visible_ranges(struct window_pane *base_wp, int px, int py, u_int width,
 
 	/* The menu is above every pane in the window. */
 	md = w->menu;
-	if (md != NULL &&
-	    (u_int)py >= menu_y(md) &&
+	if (md != NULL && (u_int)py >= menu_y(md) &&
 	    (u_int)py - menu_y(md) < menu_height(md)) {
 		window_visible_ranges_remove(r, menu_x(md), menu_width(md));
 	}
 
 	found_self = 0;
-	TAILQ_FOREACH_REVERSE(wp, &w->z_index, window_panes_zindex, zentry) {
+	TAILQ_FOREACH_REVERSE(wp, &w->z_index, window_panes_zindex, zentry)
+	{
 		if (wp == base_wp) {
 			found_self = 1;
 			continue;

@@ -30,39 +30,39 @@
  * Attach existing session to the current terminal.
  */
 
-static enum cmd_retval	cmd_attach_session_exec(struct cmd *,
-			    struct cmdq_item *);
+static enum cmd_retval cmd_attach_session_exec(struct cmd *,
+					       struct cmdq_item *);
 
 const struct cmd_entry cmd_attach_session_entry = {
-	.name = "attach-session",
-	.description = "Attach to an existing session.",
-	.alias = "attach",
+    .name = "attach-session",
+    .description = "Attach to an existing session.",
+    .alias = "attach",
 
-	.args = { "c:dEf:rt:x", 0, 0, NULL },
-	.usage = "[-dErx] [-c working-directory] [-f flags] "
-	         CMD_TARGET_SESSION_USAGE,
+    .args = {"c:dEf:rt:x", 0, 0, NULL},
+    .usage =
+	"[-dErx] [-c working-directory] [-f flags] " CMD_TARGET_SESSION_USAGE,
 
-	/* -t is special */
+    /* -t is special */
 
-	.flags = CMD_STARTSERVER|CMD_READONLY,
-	.exec = cmd_attach_session_exec
-};
+    .flags = CMD_STARTSERVER | CMD_READONLY,
+    .exec = cmd_attach_session_exec};
 
 enum cmd_retval
 cmd_attach_session(struct cmdq_item *item, const char *tflag, int dflag,
-    int xflag, int rflag, const char *cflag, int Eflag, const char *fflag)
+		   int xflag, int rflag, const char *cflag, int Eflag,
+		   const char *fflag)
 {
-	struct cmd_find_state	*current = cmdq_get_current(item);
-	struct cmd_find_state	 target;
-	enum cmd_find_type	 type;
-	int			 flags, ro = 0;
-	struct client		*c = cmdq_get_client(item), *c_loop;
-	struct session		*s;
-	struct winlink		*wl;
-	struct window_pane	*wp;
-	char			*cwd, *cause;
-	enum msgtype		 msgtype;
-	uid_t			 uid;
+	struct cmd_find_state *current = cmdq_get_current(item);
+	struct cmd_find_state  target;
+	enum cmd_find_type     type;
+	int		       flags, ro = 0;
+	struct client	      *c = cmdq_get_client(item), *c_loop;
+	struct session	      *s;
+	struct winlink	      *wl;
+	struct window_pane    *wp;
+	char		      *cwd, *cause;
+	enum msgtype	       msgtype;
+	uid_t		       uid;
 
 	if (RB_EMPTY(&sessions)) {
 		cmdq_error(item, "no sessions");
@@ -82,7 +82,7 @@ cmd_attach_session(struct cmdq_item *item, const char *tflag, int dflag,
 
 	if (server_client_check_nested(c)) {
 		cmdq_error(item, "sessions should be nested with care, "
-		    "unset $TMUX to force");
+				 "unset $TMUX to force");
 		return (CMD_RETURN_ERROR);
 	}
 
@@ -131,7 +131,7 @@ cmd_attach_session(struct cmdq_item *item, const char *tflag, int dflag,
 				return (CMD_RETURN_ERROR);
 			}
 		}
-		c->flags |= (CLIENT_READONLY|CLIENT_IGNORESIZE);
+		c->flags |= (CLIENT_READONLY | CLIENT_IGNORESIZE);
 	}
 
 	c->last_session = c->session;
@@ -141,7 +141,8 @@ cmd_attach_session(struct cmdq_item *item, const char *tflag, int dflag,
 				msgtype = MSG_DETACHKILL;
 			else
 				msgtype = MSG_DETACH;
-			TAILQ_FOREACH(c_loop, &clients, entry) {
+			TAILQ_FOREACH(c_loop, &clients, entry)
+			{
 				if (c_loop->session != s || c == c_loop)
 					continue;
 				server_client_detach(c_loop, msgtype);
@@ -165,7 +166,8 @@ cmd_attach_session(struct cmdq_item *item, const char *tflag, int dflag,
 				msgtype = MSG_DETACHKILL;
 			else
 				msgtype = MSG_DETACH;
-			TAILQ_FOREACH(c_loop, &clients, entry) {
+			TAILQ_FOREACH(c_loop, &clients, entry)
+			{
 				if (c_loop->session != s || c == c_loop)
 					continue;
 				server_client_detach(c_loop, msgtype);
@@ -192,9 +194,10 @@ cmd_attach_session(struct cmdq_item *item, const char *tflag, int dflag,
 static enum cmd_retval
 cmd_attach_session_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args	*args = cmd_get_args(self);
+	struct args *args = cmd_get_args(self);
 
 	return (cmd_attach_session(item, args_get(args, 't'),
-	    args_has(args, 'd'), args_has(args, 'x'), args_has(args, 'r'),
-	    args_get(args, 'c'), args_has(args, 'E'), args_get(args, 'f')));
+				   args_has(args, 'd'), args_has(args, 'x'),
+				   args_has(args, 'r'), args_get(args, 'c'),
+				   args_has(args, 'E'), args_get(args, 'f')));
 }

@@ -33,8 +33,7 @@ trap 'rm -f "$TMP" "$TMP2" "$TMP".*; $TMUX kill-server 2>/dev/null' 0 1 15
 # check_ok $cmd...
 #
 # Run a command and require that it succeeds.
-check_ok()
-{
+check_ok() {
 	if ! $TMUX "$@"; then
 		echo "Command failed (expected success): $*"
 		exit 1
@@ -44,8 +43,7 @@ check_ok()
 # check_fail $expected_error $cmd...
 #
 # Run a command and require that it fails with the given error message.
-check_fail()
-{
+check_fail() {
 	exp="$1"
 	shift
 	out=$($TMUX "$@" 2>&1)
@@ -65,10 +63,9 @@ check_fail()
 #
 # Compare the buffer list (as "name=content ...", most recent first) with
 # $expected.
-check_buffers()
-{
+check_buffers() {
 	out=$(echo $($TMUX list-buffers -F \
-	    '#{buffer_name}=#{buffer_sample}'))
+		'#{buffer_name}=#{buffer_sample}'))
 	if [ "$out" != "$1" ]; then
 		echo "Buffer list wrong."
 		echo "Expected: '$1'"
@@ -80,8 +77,7 @@ check_buffers()
 # check_show $args $expected
 #
 # Compare show-buffer output with $expected.
-check_show()
-{
+check_show() {
 	out=$($TMUX show-buffer $1 2>&1)
 	if [ "$out" != "$2" ]; then
 		echo "show-buffer $1 wrong."
@@ -91,8 +87,7 @@ check_show()
 	fi
 }
 
-assert_alive()
-{
+assert_alive() {
 	if [ "$($TMUX display-message -p alive 2>&1)" != "alive" ]; then
 		echo "Server died: $1"
 		exit 1
@@ -184,7 +179,9 @@ if [ "$out" != 'a4 a3 a2 precious' ]; then
 fi
 check_ok set-option -g buffer-limit 50
 check_ok delete-buffer -b keepme
-check_ok delete-buffer; check_ok delete-buffer; check_ok delete-buffer
+check_ok delete-buffer
+check_ok delete-buffer
+check_ok delete-buffer
 
 # ---------------------------------------------------------------------------
 # paste-buffer.
@@ -196,22 +193,23 @@ check_ok delete-buffer; check_ok delete-buffer; check_ok delete-buffer
 #
 # Set a buffer, paste it into a fresh cat -v pane and compare the first
 # screen line with $expected.
-paste_line()
-{
+paste_line() {
 	$TMUX kill-window -t B:9 2>/dev/null
 	check_ok new-window -d -t B:9 'stty raw -echo && exec cat -v'
 	i=0
 	while [ "$($TMUX display-message -p -t B:9.0 \
-	    '#{pane_current_command}')" != "cat" ]; do
+		'#{pane_current_command}')" != "cat" ]; do
 		i=$((i + 1))
-		[ $i -gt 50 ] && { echo "cat did not start."; exit 1; }
+		[ $i -gt 50 ] && {
+			echo "cat did not start."; exit 1
+		}
 		sleep 0.1
 	done
 	check_ok set-buffer -b paste "$1"
 	check_ok paste-buffer $2 -b paste -t B:9.0
 	i=0
-	while out=$($TMUX capture-pane -p -t B:9.0 | sed -n 1p) && \
-	    [ "$out" != "$3" ]; do
+	while out=$($TMUX capture-pane -p -t B:9.0 | sed -n 1p) &&
+		[ "$out" != "$3" ]; do
 		i=$((i + 1))
 		if [ $i -gt 50 ]; then
 			echo "Paste of '$1' ($2) wrong."

@@ -32,28 +32,28 @@
 	"#{window_name}, current pane #{pane_index} "	\
 	"- (%H:%M %d-%b-%y)"
 
-static enum cmd_retval	cmd_display_message_exec(struct cmd *,
-			    struct cmdq_item *);
+static enum cmd_retval cmd_display_message_exec(struct cmd *,
+						struct cmdq_item *);
 
 const struct cmd_entry cmd_display_message_entry = {
-	.name = "display-message",
-	.description = "Display a message or expand formats.",
-	.alias = "display",
+    .name = "display-message",
+    .description = "Display a message or expand formats.",
+    .alias = "display",
 
-	.args = { "aCc:d:jlINpt:F:v", 0, 1, NULL },
-	.usage = "[-aCIjlNpv] [-c target-client] [-d delay] [-F format] "
-		 CMD_TARGET_PANE_USAGE " [message]",
+    .args = {"aCc:d:jlINpt:F:v", 0, 1, NULL},
+    .usage =
+	"[-aCIjlNpv] [-c target-client] [-d delay] [-F format] " CMD_TARGET_PANE_USAGE
+	" [message]",
 
-	.target = { 't', CMD_FIND_PANE, CMD_FIND_CANFAIL },
+    .target = {'t', CMD_FIND_PANE, CMD_FIND_CANFAIL},
 
-	.flags = CMD_AFTERHOOK|CMD_CLIENT_CFLAG|CMD_CLIENT_CANFAIL,
-	.exec = cmd_display_message_exec
-};
+    .flags = CMD_AFTERHOOK | CMD_CLIENT_CFLAG | CMD_CLIENT_CANFAIL,
+    .exec = cmd_display_message_exec};
 
 static void
 cmd_display_message_each(const char *key, const char *value, void *arg)
 {
-	struct cmdq_item	*item = arg;
+	struct cmdq_item *item = arg;
 
 	cmdq_print(item, "%s=%s", key, value);
 }
@@ -61,20 +61,20 @@ cmd_display_message_each(const char *key, const char *value, void *arg)
 static enum cmd_retval
 cmd_display_message_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		*args = cmd_get_args(self);
-	struct cmd_find_state	*target = cmdq_get_target(item);
-	struct client		*tc = cmdq_get_target_client(item), *c;
-	struct session		*s = target->s;
-	struct winlink		*wl = target->wl;
-	struct window_pane	*wp = target->wp;
-	const char		*template;
-	char			*msg, *cause = NULL;
-	int			 delay = -1, flags, Nflag = args_has(args, 'N');
-	int			 Cflag = args_has(args, 'C');
-	struct format_tree	*ft;
-	u_int			 count = args_count(args);
-	struct evbuffer		*evb;
-	struct json_node	*jn;
+	struct args	      *args = cmd_get_args(self);
+	struct cmd_find_state *target = cmdq_get_target(item);
+	struct client	      *tc = cmdq_get_target_client(item), *c;
+	struct session	      *s = target->s;
+	struct winlink	      *wl = target->wl;
+	struct window_pane    *wp = target->wp;
+	const char	      *template;
+	char		      *msg, *cause = NULL;
+	int		       delay = -1, flags, Nflag = args_has(args, 'N');
+	int		       Cflag = args_has(args, 'C');
+	struct format_tree    *ft;
+	u_int		       count = args_count(args);
+	struct evbuffer	      *evb;
+	struct json_node      *jn;
 
 	if (args_has(args, 'I') && !args_has(args, 'j')) {
 		if (wp == NULL)

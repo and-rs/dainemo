@@ -23,15 +23,15 @@ fail() {
 
 style_seen() {
 	tail -c +"$((offset + 1))" "$log" |
-	    grep -qF "$(printf '\033[%s q' "$1")"
+		grep -qF "$(printf '\033[%s q' "$1")"
 }
 
 check() {
 	wait_for_output "$1" $OUT display -p '#{cursor_colour}' ||
-	    fail "$2: expected cursor colour $1"
+		fail "$2: expected cursor colour $1"
 	if [ -n "$3" ]; then
 		wait_until style_seen "$3" ||
-		    fail "$2: expected cursor style $3"
+			fail "$2: expected cursor style $3"
 	fi
 }
 
@@ -59,10 +59,10 @@ $OUT send / || exit 1
 check '#ff0000' 'copy-mode search prompt'
 $OUT send -l abc || exit 1
 wait_for_text abc $OUT capturep -p || fail "search text did not appear"
-offset=$(wc -c < "$log")
+offset=$(wc -c <"$log")
 $OUT send Escape || exit 1
 check '#00ff00' 'copy-mode search command mode' 2
-offset=$(wc -c < "$log")
+offset=$(wc -c <"$log")
 $OUT send i || exit 1
 check '#ff0000' 'copy-mode search insert mode' 6
 $OUT send C-c || exit 1

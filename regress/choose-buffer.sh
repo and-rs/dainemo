@@ -25,34 +25,29 @@ export TMUX_TMPDIR
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	stop_server $TMUX || exit 1
 	stop_server $TMUX2 || exit 1
 	rm -rf "$TMP"
 }
 trap cleanup EXIT
 
-fail()
-{
+fail() {
 	echo "$1" >&2
 	exit 1
 }
 
 # Capture the screen shown by the inner client.
-capture()
-{
+capture() {
 	$TMUX2 capture-pane -p -t out:0 2>/dev/null
 }
 
-wait_gone()
-{
+wait_gone() {
 	wait_until capture_has_count "$1" 0 "$TMP/capture" capture ||
 		fail "timed out waiting for '$1' to disappear"
 }
 
-wait_count()
-{
+wait_count() {
 	wait_until capture_has_count "$1" "$2" "$TMP/capture" capture ||
 		fail "timed out waiting for $2 lines of '$1'"
 }
@@ -60,24 +55,21 @@ wait_count()
 # wait_buffers $n
 #
 # Wait (up to ~10s) until the test server has exactly $n paste buffers.
-wait_buffers()
-{
+wait_buffers() {
 	wait_until capture_has_count x "$1" "$TMP/buffers" \
-	    $TMUX list-buffers -F x || fail "expected $1 buffers"
+		$TMUX list-buffers -F x || fail "expected $1 buffers"
 }
 
 # wait_mode $target $state
 #
 # Wait (up to ~10s) until a pane enters or leaves mode.
-wait_mode()
-{
+wait_mode() {
 	wait_for_output "$2" $TMUX display-message -p -t "$1" \
-	    '#{pane_in_mode}' ||
+		'#{pane_in_mode}' ||
 		fail "expected pane $1 mode state to be $2"
 }
 
-exit_mode()
-{
+exit_mode() {
 	marker=$1
 	shift
 
@@ -98,46 +90,46 @@ $TMUX set-buffer -b bufz "other buffer" || exit 1
 # --- filter by buffer name ---------------------------------------------------
 $TMUX choose-buffer -t aaa:0 -F 'B1' -f '#{==:#{buffer_name},bufa}' || exit 1
 wait_count ': B1' 1
-grep -F -q 'bufa: B1' "$TMP/capture" || \
+grep -F -q 'bufa: B1' "$TMP/capture" ||
 	fail "bufa missing when it matches"
-grep -F -q 'bufz: B1' "$TMP/capture" && \
+grep -F -q 'bufz: B1' "$TMP/capture" &&
 	fail "bufz shown but does not match"
-[ "$(grep -F -c ': B1' "$TMP/capture")" -eq 1 ] || \
+[ "$(grep -F -c ': B1' "$TMP/capture")" -eq 1 ] ||
 	fail "expected 1 buffer"
 exit_mode ': B1' q
 
 # --- filter by buffer content ------------------------------------------------
-$TMUX choose-buffer -t aaa:0 -F 'B2' -f '#{m:*hello*,#{buffer_sample}}' || \
+$TMUX choose-buffer -t aaa:0 -F 'B2' -f '#{m:*hello*,#{buffer_sample}}' ||
 	exit 1
 wait_count ': B2' 1
-grep -F -q 'bufa: B2' "$TMP/capture" || \
+grep -F -q 'bufa: B2' "$TMP/capture" ||
 	fail "bufa missing when content matches"
-grep -F -q 'bufz: B2' "$TMP/capture" && \
+grep -F -q 'bufz: B2' "$TMP/capture" &&
 	fail "bufz shown but content not matched"
 exit_mode ': B2' q
 
 # --- no filter shows both buffers ---------------------------------------------
 $TMUX choose-buffer -t aaa:0 -F 'B3' || exit 1
 wait_count ': B3' 2
-grep -F -q 'bufa: B3' "$TMP/capture" || \
+grep -F -q 'bufa: B3' "$TMP/capture" ||
 	fail "bufa missing with no filter"
-grep -F -q 'bufz: B3' "$TMP/capture" || \
+grep -F -q 'bufz: B3' "$TMP/capture" ||
 	fail "bufz missing with no filter"
-[ "$(grep -F -c ': B3' "$TMP/capture")" -eq 2 ] || \
+[ "$(grep -F -c ': B3' "$TMP/capture")" -eq 2 ] ||
 	fail "expected 2 buffers"
 exit_mode ': B3' q
 
 # --- filter matching nothing ---------------------------------------------------
 #
 # Everything is shown and the filter indicator reports no matches.
-$TMUX choose-buffer -t aaa:0 -F 'B4' -f '#{==:#{buffer_name},nosuch}' || \
+$TMUX choose-buffer -t aaa:0 -F 'B4' -f '#{==:#{buffer_name},nosuch}' ||
 	exit 1
 wait_count ': B4' 2
-grep -F -q 'bufa: B4' "$TMP/capture" || \
+grep -F -q 'bufa: B4' "$TMP/capture" ||
 	fail "bufa missing with no-match filter"
-grep -F -q 'bufz: B4' "$TMP/capture" || \
+grep -F -q 'bufz: B4' "$TMP/capture" ||
 	fail "bufz missing with no-match filter"
-grep -F -q 'no matches' "$TMP/capture" || \
+grep -F -q 'no matches' "$TMP/capture" ||
 	fail "no matches indicator missing"
 exit_mode ': B4' q
 
@@ -146,15 +138,15 @@ exit_mode ': B4' q
 # By name bufa sorts first and -r reverses.
 $TMUX choose-buffer -t aaa:0 -F 'B5' -O name || exit 1
 wait_count ': B5' 2
-grep -F ': B5' "$TMP/capture" | head -1 | \
-	grep -F -q 'bufa: B5' || \
+grep -F ': B5' "$TMP/capture" | head -1 |
+	grep -F -q 'bufa: B5' ||
 	fail "bufa not first with -O name"
 exit_mode ': B5' q
 
 $TMUX choose-buffer -t aaa:0 -F 'B6' -O name -r || exit 1
 wait_count ': B6' 2
-grep -F ': B6' "$TMP/capture" | head -1 | \
-	grep -F -q 'bufz: B6' || \
+grep -F ': B6' "$TMP/capture" | head -1 |
+	grep -F -q 'bufz: B6' ||
 	fail "bufz not first with -O name -r"
 exit_mode ': B6' q
 
@@ -165,7 +157,7 @@ $TMUX choose-buffer -t aaa:0 -F 'G1' -f '#{==:#{buffer_name},bufz}' || exit 1
 wait_for_text 'bufz: G1' capture || fail "missing bufz: G1"
 $TMUX send-keys -t aaa:0 d
 wait_buffers 1
-$TMUX list-buffers -F '#{buffer_name}' | grep -F -q 'bufa' || \
+$TMUX list-buffers -F '#{buffer_name}' | grep -F -q 'bufa' ||
 	fail "wrong buffer deleted"
 exit_mode ': G1' q
 

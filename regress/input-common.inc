@@ -15,25 +15,21 @@ trap 'rm -f "$TMP" "$EXP"; stop_server $TMUX || exit 1' 0 1 15
 
 exit_status=0
 
-fail()
-{
+fail() {
 	echo "FAIL: $1"
 	diff -u "$EXP" "$TMP"
 	exit_status=1
 }
 
-start_pane()
-{
+start_pane() {
 	start_pane_hlimit "$1" "$2" "$3" "$4" 0
 }
 
-start_pane_history()
-{
+start_pane_history() {
 	start_pane_hlimit "$1" "$2" "$3" "$4" 2000
 }
 
-start_pane_hlimit()
-{
+start_pane_hlimit() {
 	name=$1
 	sx=$2
 	sy=$3
@@ -50,14 +46,13 @@ start_pane_hlimit()
 	fi
 	$TMUX set-option -g history-limit "$hlimit" || exit 1
 	$TMUX new-session -d -x "$sx" -y "$sy" -s "$name" \
-	    "printf '$seq'; printf '\\033]2;input-ready\\007'; $INPUT_HOLD" || exit 1
+		"printf '$seq'; printf '\\033]2;input-ready\\007'; $INPUT_HOLD" || exit 1
 	input_session=$name
 	wait_for_output input-ready $TMUX display-message -p -t "$name:" \
-	    '#{pane_title}' || exit 1
+		'#{pane_title}' || exit 1
 }
 
-start_cmd()
-{
+start_cmd() {
 	name=$1
 	sx=$2
 	sy=$3
@@ -68,26 +63,22 @@ start_cmd()
 	input_session=$name
 }
 
-normalize_capture()
-{
+normalize_capture() {
 	sed 's/[	 ]*$//' |
-	    awk '{ line[NR] = $0; if ($0 != "") last = NR }
+		awk '{ line[NR] = $0; if ($0 != "") last = NR }
 	        END { for (i = 1; i <= last; i++) print line[i] }'
 }
 
-capture_grid()
-{
+capture_grid() {
 	$TMUX capture-pane -pN -t "$1:" -S 0 -E - | normalize_capture
 }
 
-capture_matches()
-{
+capture_matches() {
 	capture_grid "$1" >"$TMP" || return 1
 	cmp -s "$TMP" "$EXP"
 }
 
-check_capture()
-{
+check_capture() {
 	name=$1
 	expected=$2
 
@@ -95,8 +86,7 @@ check_capture()
 	wait_until capture_matches "$name" || fail "$name"
 }
 
-check_cursor()
-{
+check_cursor() {
 	name=$1
 	expected=$2
 
@@ -108,42 +98,37 @@ check_cursor()
 	fi
 }
 
-check_flags()
-{
+check_flags() {
 	name=$1
 	expected=$2
 
 	$TMUX capture-pane -pNF -t "$name:" -S 0 -E - |
-	    normalize_capture |
-	    awk '$0 != "-"' >"$TMP"
+		normalize_capture |
+		awk '$0 != "-"' >"$TMP"
 	printf "%s\n" "$expected" >"$EXP"
 	cmp "$TMP" "$EXP" || fail "$name flags"
 }
 
-check_joined()
-{
+check_joined() {
 	name=$1
 	expected=$2
 
 	$TMUX capture-pane -pNJ -t "$name:" -S 0 -E - |
-	    normalize_capture >"$TMP"
+		normalize_capture >"$TMP"
 	printf "%s\n" "$expected" >"$EXP"
 	cmp "$TMP" "$EXP" || fail "$name joined"
 }
 
-capture_raw()
-{
+capture_raw() {
 	$TMUX capture-pane -pR -t "$1:"
 }
 
-capture_raw_used()
-{
+capture_raw_used() {
 	capture_raw "$1" |
-	    awk '/^(G|	L)/ || /^		C/ && $3 !~ /^data=\(1,1, \)$/'
+		awk '/^(G|	L)/ || /^		C/ && $3 !~ /^data=\(1,1, \)$/'
 }
 
-check_raw()
-{
+check_raw() {
 	name=$1
 	expected=$2
 
@@ -152,8 +137,7 @@ check_raw()
 	cmp "$TMP" "$EXP" || fail "$name raw"
 }
 
-check_raw_used()
-{
+check_raw_used() {
 	name=$1
 	expected=$2
 
@@ -162,8 +146,7 @@ check_raw_used()
 	cmp "$TMP" "$EXP" || fail "$name raw used"
 }
 
-check_raw_has()
-{
+check_raw_has() {
 	name=$1
 	shift
 
@@ -176,8 +159,7 @@ check_raw_has()
 	done
 }
 
-check_raw_matches()
-{
+check_raw_matches() {
 	name=$1
 	shift
 
@@ -190,8 +172,7 @@ check_raw_matches()
 	done
 }
 
-check_raw_no_matches()
-{
+check_raw_no_matches() {
 	name=$1
 	shift
 

@@ -15,61 +15,53 @@ trap 'stop_server $TMUX; rm -rf "$DIR"' 0
 trap 'exit 1' 1 2 15
 
 # Report a failed assertion.
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
 # Run a command against the isolated server.
-run()
-{
+run() {
 	$TMUX "$@" || fail "failed: $*"
 }
 
 # Compare a format in the given pane's context.
-check()
-{
+check() {
 	got=$(run display -p -t "$1" "$2") || exit 1
 	[ "$got" = "$3" ] || fail "$1 $2: got '$got', expected '$3'"
 }
 
 # Capture pane order independently of geometry and focus.
-order()
-{
+order() {
 	run list-panes -F '#{pane_id}' | paste -sd ' ' -
 }
 
 # Check the complete pane order.
-check_order()
-{
+check_order() {
 	got=$(order) || exit 1
 	[ "$got" = "$1" ] || fail "pane order: got '$got', expected '$1'"
 }
 
 # Capture floating geometry and stacking order in a fixed pane order.
-floats()
-{
+floats() {
 	for float in "$F0" "$F1" "$F2" "$F3"; do
 		run display -p -t "$float" \
-		    "#{pane_id}:#{pane_floating_flag}:#{pane_z}:$geometry" ||
-		    exit 1
+			"#{pane_id}:#{pane_floating_flag}:#{pane_z}:$geometry" ||
+			exit 1
 	done
 }
 
 # Rotation must leave floating geometry and stacking order unchanged.
-check_floats()
-{
+check_floats() {
 	got=$(floats) || exit 1
 	[ "$got" = "$floating" ] ||
-	    fail 'floating positions or stacking changed'
+		fail 'floating positions or stacking changed'
 }
 
 # Capture enough state to check rotations with fewer than two tiled panes.
-state()
-{
+state() {
 	run list-panes -F \
-	    "#{pane_id}:#{pane_floating_flag}:#{pane_active}:$geometry"
+		"#{pane_id}:#{pane_floating_flag}:#{pane_active}:$geometry"
 }
 
 A=$(run new-session -dP -F '#{pane_id}' -x121 -y61 'exec cat') || exit 1
@@ -85,7 +77,7 @@ gb=$(run display -p -t "$B" "$geometry") || exit 1
 gc=$(run display -p -t "$C" "$geometry") || exit 1
 check_order "$F0 $A $F1 $B $F2 $C $F3"
 run set-hook -g pane-resized \
-    'set -gF @rotation-events "#{@rotation-events} #{hook_pane}"'
+	'set -gF @rotation-events "#{@rotation-events} #{hook_pane}"'
 
 # Unequal heights make every tiled move emit one resize event. Check all
 # active tiled positions, as well as an active float which must stay active.
@@ -107,7 +99,7 @@ for active in "$A" "$B" "$C" "$F1"; do
 	check "$next" '#{pane_active}' 1
 	check_floats
 	wait_for_output " $B $C $A" run show -gv @rotation-events ||
-	    fail 'upward resize event order changed'
+		fail 'upward resize event order changed'
 
 	run set -g @rotation-events ''
 	run rotate-window -D
@@ -118,7 +110,7 @@ for active in "$A" "$B" "$C" "$F1"; do
 	check "$active" '#{pane_active}' 1
 	check_floats
 	wait_for_output " $A $B $C" run show -gv @rotation-events ||
-	    fail 'downward resize event order changed'
+		fail 'downward resize event order changed'
 done
 run set-hook -gu pane-resized
 
@@ -132,7 +124,7 @@ for active in "$A" "$F1"; do
 		run rotate-window "$direction"
 		after=$(state) || exit 1
 		[ "$after" = "$before" ] ||
-		    fail 'one-tile rotation changed state'
+			fail 'one-tile rotation changed state'
 	done
 done
 

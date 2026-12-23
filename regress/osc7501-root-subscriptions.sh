@@ -12,8 +12,7 @@ OUT="$TMPDIR/out"
 PID=
 FORMAT='#{pane_program_state}|#{pane_program_name}|#{pane_program_message}'
 
-cleanup()
-{
+cleanup() {
 	result=$?
 	trap - 0 1 15
 	if [ -n "$PID" ]; then
@@ -26,12 +25,10 @@ cleanup()
 }
 trap cleanup 0 1 15
 
-send()
-{
+send() {
 	printf '%s\n' "$*" >&3
 }
-attach()
-{
+attach() {
 	: >"$OUT"
 	$TMUX -C attach-session -t status <"$IN" >"$OUT" 2>&1 &
 	PID=$!
@@ -40,21 +37,18 @@ attach()
 	wait_for_text ready cat "$OUT" || exit 1
 	send "refresh-client -B 'status:$pane:$FORMAT'"
 }
-detach()
-{
+detach() {
 	send detach-client
 	exec 3>&-
 	wait "$PID" || exit 1
 	PID=
 }
-emit()
-{
+emit() {
 	$TMUX send-keys -t "$pane" -l "printf '\033]7501;$1\007'" || exit 1
 	$TMUX send-keys -t "$pane" Enter || exit 1
 	wait_for_output "$2" $TMUX display-message -p -t "$pane" "$FORMAT" || exit 1
 }
-changed()
-{
+changed() {
 	wait_for_text "$prefix$1" cat "$OUT" || exit 1
 }
 

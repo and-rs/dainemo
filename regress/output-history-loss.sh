@@ -2,29 +2,28 @@
 
 . ./input-common.inc
 
-check_output()
-{
+check_output() {
 	name=$1
 	search=$2
 
 	for position in inside after; do
 		for keys in emacs vi; do
 			$TMUX set-option -w -t "$name:" mode-keys "$keys" ||
-			    exit 1
+				exit 1
 			$TMUX copy-mode -t "$name:" || exit 1
 			if [ "$position" = inside ]; then
 				$TMUX send-keys -t "$name:" -X search-backward \
-				    "$search" || exit 1
+					"$search" || exit 1
 			fi
 			$TMUX set-buffer sentinel || exit 1
 			$TMUX send-keys -t "$name:" -X copy-output || exit 1
 			$TMUX save-buffer "$TMP" || exit 1
 			cmp "$TMP" "$EXP" ||
-			    fail "$name $position $keys output"
+				fail "$name $position $keys output"
 
 			$TMUX send-keys -t "$name:" -X select-output || exit 1
 			present=$($TMUX display-message -p -t "$name:" \
-			    '#{selection_present}')
+				'#{selection_present}')
 			if [ "$present" != 1 ]; then
 				echo "FAIL: $name $position $keys no selection"
 				exit_status=1
@@ -33,7 +32,7 @@ check_output()
 			$TMUX send-keys -t "$name:" -X copy-selection || exit 1
 			$TMUX save-buffer "$TMP" || exit 1
 			cmp "$TMP" "$EXP" ||
-			    fail "$name $position $keys selection"
+				fail "$name $position $keys selection"
 			$TMUX send-keys -t "$name:" -X cancel || exit 1
 		done
 	done
@@ -51,7 +50,7 @@ OUTPUT=$(printf 'one\ntwo')
 for state in complete unfinished next-prompt; do
 	seq="${command}zz\033]133;C\007one\ntwo"
 	case "$state" in
-	complete|next-prompt)
+	complete | next-prompt)
 		seq="${seq}\033]133;D;0\007separator"
 		;;
 	esac
@@ -93,7 +92,7 @@ for state in complete next-prompt same-line-prompt; do
 	fi
 	check_raw_matches clipped 'END_OUTPUT'
 	$TMUX capture-pane -p -t clipped: -S - |
-	    sed '/^separator/,$d' >"$EXP"
+		sed '/^separator/,$d' >"$EXP"
 	check_output clipped row29
 done
 
@@ -109,7 +108,7 @@ for newline in '' '\n'; do
 	[ "$($TMUX show-buffer)" = sentinel ] || exit 1
 	$TMUX send-keys -t later: -X select-output || exit 1
 	[ "$($TMUX display-message -p -t later: '#{selection_present}')" = 0 ] ||
-	    exit 1
+		exit 1
 done
 
 exit $exit_status

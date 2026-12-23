@@ -31,37 +31,36 @@
  * Saves a paste buffer to a file.
  */
 
-static enum cmd_retval	cmd_save_buffer_exec(struct cmd *, struct cmdq_item *);
+static enum cmd_retval cmd_save_buffer_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_save_buffer_entry = {
-	.name = "save-buffer",
-	.description = "Save a paste buffer to a file.",
-	.alias = "saveb",
+    .name = "save-buffer",
+    .description = "Save a paste buffer to a file.",
+    .alias = "saveb",
 
-	.args = { "ab:", 1, 1, NULL },
-	.usage = "[-a] " CMD_BUFFER_USAGE " path",
+    .args = {"ab:", 1, 1, NULL},
+    .usage = "[-a] " CMD_BUFFER_USAGE " path",
 
-	.flags = CMD_AFTERHOOK,
-	.exec = cmd_save_buffer_exec
-};
+    .flags = CMD_AFTERHOOK,
+    .exec = cmd_save_buffer_exec};
 
-const struct cmd_entry cmd_show_buffer_entry = {
-	.name = "show-buffer",
-	.description = "Print a paste buffer.",
-	.alias = "showb",
+const struct cmd_entry cmd_show_buffer_entry = {.name = "show-buffer",
+						.description =
+						    "Print a paste buffer.",
+						.alias = "showb",
 
-	.args = { "b:", 0, 0, NULL },
-	.usage = CMD_BUFFER_USAGE,
+						.args = {"b:", 0, 0, NULL},
+						.usage = CMD_BUFFER_USAGE,
 
-	.flags = CMD_AFTERHOOK,
-	.exec = cmd_save_buffer_exec
-};
+						.flags = CMD_AFTERHOOK,
+						.exec = cmd_save_buffer_exec};
 
 static void
 cmd_save_buffer_done(__unused struct client *c, const char *path, int error,
-    __unused int closed, __unused struct evbuffer *buffer, void *data)
+		     __unused int closed, __unused struct evbuffer *buffer,
+		     void *data)
 {
-	struct cmdq_item	*item = data;
+	struct cmdq_item *item = data;
 
 	if (!closed)
 		return;
@@ -74,14 +73,14 @@ cmd_save_buffer_done(__unused struct client *c, const char *path, int error,
 static enum cmd_retval
 cmd_save_buffer_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		*args = cmd_get_args(self);
-	struct client		*c = cmdq_get_client(item);
-	struct paste_buffer	*pb;
-	int			 flags;
-	const char		*bufname = args_get(args, 'b'), *bufdata;
-	size_t			 bufsize;
-	char			*path;
-	struct evbuffer		*evb;
+	struct args	    *args = cmd_get_args(self);
+	struct client	    *c = cmdq_get_client(item);
+	struct paste_buffer *pb;
+	int		     flags;
+	const char	    *bufname = args_get(args, 'b'), *bufdata;
+	size_t		     bufsize;
+	char		    *path;
+	struct evbuffer	    *evb;
 
 	if (bufname == NULL) {
 		if ((pb = paste_get_top(NULL)) == NULL) {
@@ -117,7 +116,7 @@ cmd_save_buffer_exec(struct cmd *self, struct cmdq_item *item)
 	else
 		flags = O_TRUNC;
 	file_write(cmdq_get_client(item), path, flags, bufdata, bufsize,
-	    cmd_save_buffer_done, item);
+		   cmd_save_buffer_done, item);
 	free(path);
 
 	return (CMD_RETURN_WAIT);

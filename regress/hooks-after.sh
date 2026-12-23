@@ -14,36 +14,32 @@ TMUX_TMPDIR="$OUT"
 export TMUX_TMPDIR
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	stop_server $TMUX || exit 1
 	rm -rf "$OUT"
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	stop_server $TMUX || exit 1
 	rm -rf "$OUT"
 }
 trap cleanup EXIT
 
-wait_for()
-{
+wait_for() {
 	wait_for_output "$2" $TMUX show -gqv "$1" ||
 		fail "expected $1 to be '$2'"
 }
 
-assert_unchanged()
-{
+assert_unchanged() {
 	option=$1
 	expected=$2
 	i=0
 
 	while [ $i -lt 10 ]; do
 		value=$($TMUX show -gqv "$option" 2>/dev/null || true)
-		[ "$value" = "$expected" ] || \
+		[ "$value" = "$expected" ] ||
 			fail "expected $option to remain '$expected' but got '$value'"
 		i=$((i + 1))
 		sleep 0.2

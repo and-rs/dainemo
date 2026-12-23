@@ -33,61 +33,60 @@
 
 #define NEW_SESSION_TEMPLATE "#{session_name}:"
 
-static enum cmd_retval	cmd_new_session_exec(struct cmd *, struct cmdq_item *);
+static enum cmd_retval cmd_new_session_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_new_session_entry = {
-	.name = "new-session",
-	.description = "Create a new session.",
-	.alias = "new",
+    .name = "new-session",
+    .description = "Create a new session.",
+    .alias = "new",
 
-	.args = { "Ac:dDe:EF:f:n:Ps:t:x:Xy:", 0, -1, NULL },
-	.usage = "[-AdDEPX] [-c start-directory] [-e environment] [-F format] "
-		 "[-f flags] [-n window-name] [-s session-name] "
-		 CMD_TARGET_SESSION_USAGE " [-x width] [-y height] "
-		 "[shell-command [argument ...]]",
+    .args = {"Ac:dDe:EF:f:n:Ps:t:x:Xy:", 0, -1, NULL},
+    .usage =
+	"[-AdDEPX] [-c start-directory] [-e environment] [-F format] "
+	"[-f flags] [-n window-name] [-s session-name] " CMD_TARGET_SESSION_USAGE
+	" [-x width] [-y height] "
+	"[shell-command [argument ...]]",
 
-	.target = { 't', CMD_FIND_SESSION, CMD_FIND_CANFAIL },
+    .target = {'t', CMD_FIND_SESSION, CMD_FIND_CANFAIL},
 
-	.flags = CMD_STARTSERVER,
-	.exec = cmd_new_session_exec
-};
+    .flags = CMD_STARTSERVER,
+    .exec = cmd_new_session_exec};
 
 const struct cmd_entry cmd_has_session_entry = {
-	.name = "has-session",
-	.description = "Check whether a session exists.",
-	.alias = "has",
+    .name = "has-session",
+    .description = "Check whether a session exists.",
+    .alias = "has",
 
-	.args = { "t:", 0, 0, NULL },
-	.usage = CMD_TARGET_SESSION_USAGE,
+    .args = {"t:", 0, 0, NULL},
+    .usage = CMD_TARGET_SESSION_USAGE,
 
-	.target = { 't', CMD_FIND_SESSION, 0 },
+    .target = {'t', CMD_FIND_SESSION, 0},
 
-	.flags = 0,
-	.exec = cmd_new_session_exec
-};
+    .flags = 0,
+    .exec = cmd_new_session_exec};
 
 static enum cmd_retval
 cmd_new_session_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		*args = cmd_get_args(self);
-	struct cmd_find_state	*current = cmdq_get_current(item);
-	struct cmd_find_state	*target = cmdq_get_target(item);
-	struct client		*c = cmdq_get_client(item);
-	struct session		*s, *as, *groupwith = NULL;
-	struct environ		*env;
-	struct options		*oo;
-	struct termios		 tio, *tiop;
-	struct session_group	*sg = NULL;
-	const char		*errstr, *template, *group, *tmp;
-	char			*cause, *cwd = NULL, *cp, *ename;
-	char			*wname = NULL, *sname = NULL, *prefix = NULL;
-	int			 detached, already_attached, is_control = 0;
-	u_int			 sx, sy, dsx, dsy, idx;
-	u_int			 count = args_count(args);
-	struct spawn_context	 sc = { 0 };
-	enum cmd_retval		 retval;
-	struct cmd_find_state    fs;
-	struct args_value	*av;
+	struct args	      *args = cmd_get_args(self);
+	struct cmd_find_state *current = cmdq_get_current(item);
+	struct cmd_find_state *target = cmdq_get_target(item);
+	struct client	      *c = cmdq_get_client(item);
+	struct session	      *s, *as, *groupwith = NULL;
+	struct environ	      *env;
+	struct options	      *oo;
+	struct termios	       tio, *tiop;
+	struct session_group  *sg = NULL;
+	const char	      *errstr, *template, *group, *tmp;
+	char		      *cause, *cwd = NULL, *cp, *ename;
+	char		      *wname = NULL, *sname = NULL, *prefix = NULL;
+	int		       detached, already_attached, is_control = 0;
+	u_int		       sx, sy, dsx, dsy, idx;
+	u_int		       count = args_count(args);
+	struct spawn_context   sc = {0};
+	enum cmd_retval	       retval;
+	struct cmd_find_state  fs;
+	struct args_value     *av;
 
 	if (cmd_get_entry(self) == &cmd_has_session_entry) {
 		/*
@@ -129,9 +128,9 @@ cmd_new_session_exec(struct cmd *self, struct cmdq_item *item)
 			as = target->s;
 		if (as != NULL) {
 			xasprintf(&cp, "$%u", as->id);
-			retval = cmd_attach_session(item, cp,
-			    args_has(args, 'D'), args_has(args, 'X'), 0,
-			    args_get(args, 'c'), args_has(args, 'E'),
+			retval = cmd_attach_session(
+			    item, cp, args_has(args, 'D'), args_has(args, 'X'),
+			    0, args_get(args, 'c'), args_has(args, 'E'),
 			    args_get(args, 'f'));
 			free(cp);
 			free(wname);
@@ -159,7 +158,8 @@ cmd_new_session_exec(struct cmd *self, struct cmdq_item *item)
 		else {
 			if (!check_name(group)) {
 				cmdq_error(item,
-				    "invalid session group name: %s", group);
+					   "invalid session group name: %s",
+					   group);
 				goto fail;
 			}
 			prefix = clean_name(group, CLEAN_NOSLASH);
@@ -193,13 +193,11 @@ cmd_new_session_exec(struct cmd *self, struct cmdq_item *item)
 	 * the terminal as that calls tcsetattr() to prepare for tmux taking
 	 * over.
 	 */
-	if (!detached &&
-	    !already_attached &&
-	    c->fd != -1 &&
+	if (!detached && !already_attached && c->fd != -1 &&
 	    (~c->flags & CLIENT_CONTROL)) {
 		if (server_client_check_nested(cmdq_get_client(item))) {
 			cmdq_error(item, "sessions should be nested with care, "
-			    "unset $TMUX to force");
+					 "unset $TMUX to force");
 			goto fail;
 		}
 		if (tcgetattr(c->fd, &tio) != 0)

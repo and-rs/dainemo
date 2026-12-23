@@ -17,25 +17,22 @@ INNER="$TEST_TMUX -Lstatuscc-inner-$$ -f/dev/null"
 OUTER="$TEST_TMUX -Lstatuscc-outer-$$ -f/dev/null"
 CAPTURE=$DIR/capture
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	[ -s "$CAPTURE" ] && cat "$CAPTURE" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$OUTER kill-server 2>/dev/null
 	$INNER kill-server 2>/dev/null
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
 
-wait_for_marker()
-{
+wait_for_marker() {
 	wait_until capture_has_text "$2" "$CAPTURE" \
-	    $OUTER capture-pane -p -t "$1" ||
+		$OUTER capture-pane -p -t "$1" ||
 		fail "outer pane $1 did not show $2"
 }
 
@@ -55,7 +52,7 @@ sleep 100;
 PERL
 
 $INNER new-session -d -s inner -x 60 -y 20 \
-    "TRIGGER='$DIR/trigger' perl '$DIR/emitter.pl'" || exit 1
+	"TRIGGER='$DIR/trigger' perl '$DIR/emitter.pl'" || exit 1
 $INNER set -g status off || exit 1
 $INNER set -g window-size manual || exit 1
 $INNER set -g automatic-rename off || exit 1
@@ -64,7 +61,7 @@ $INNER set -g pane-border-lines simple || exit 1
 $INNER set -g pane-border-status top || exit 1
 $INNER set -g pane-border-format 'CLIENT=<#{client_name}>' || exit 1
 FLOAT=$($INNER new-pane -d -PF '#{pane_id}' -x 35 -y 6 -X 5 -Y 5 \
-    'sleep 100') || exit 1
+	'sleep 100') || exit 1
 
 $OUTER new-session -d -s outer -x 121 -y 20 'sleep 100' || exit 1
 $OUTER set -g status off || exit 1
@@ -74,7 +71,7 @@ LEFT=$($OUTER display-message -p -t outer:0.0 '#{pane_id}') || exit 1
 RIGHT=$($OUTER split-window -h -PF '#{pane_id}' 'sleep 100') || exit 1
 for target in "$LEFT" "$RIGHT"; do
 	$OUTER respawn-pane -k -t "$target" "$INNER attach-session -t inner" ||
-	    exit 1
+		exit 1
 done
 wait_for_clients 2 $INNER || fail "two inner clients did not attach"
 
@@ -102,9 +99,9 @@ for phase in 0 1 2; do
 			other=$NAME1
 		fi
 		$OUTER capture-pane -p -S 5 -E 10 -t "$target" \
-		    >"$CAPTURE" || exit 1
+			>"$CAPTURE" || exit 1
 		grep -Fq "CLIENT=<$name>" "$CAPTURE" ||
-		    fail "phase $phase: missing $name's pane status"
+			fail "phase $phase: missing $name's pane status"
 		if grep -Fq "CLIENT=<$other>" "$CAPTURE"; then
 			fail "phase $phase: $name received $other's pane status"
 		fi

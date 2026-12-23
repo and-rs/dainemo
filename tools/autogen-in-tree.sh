@@ -5,10 +5,9 @@ if [ "$(uname)" = "OpenBSD" ]; then
 	[ -z "$AUTOCONF_VERSION" ] && export AUTOCONF_VERSION=2.69
 fi
 
-die()
-{
-    echo "$@" >&2
-    exit 1
+die() {
+	echo "$@" >&2
+	exit 1
 }
 
 mkdir -p etc

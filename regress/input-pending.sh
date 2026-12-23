@@ -13,41 +13,38 @@ TMUX_TMPDIR=$DIR
 export TMUX_TMPDIR
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	stop_server $TMUX || exit 1
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-pending_matches()
-{
+pending_matches() {
 	$TMUX capture-pane -pP >"$DIR/actual" || return 1
 	cmp -s "$DIR/expected" "$DIR/actual"
 }
 
-check_pending()
-{
-	{ cat "$DIR/pending"; printf '\n'; } >"$DIR/expected"
+check_pending() {
+	{
+		cat "$DIR/pending"
+		printf '\n'
+	} >"$DIR/expected"
 	wait_until pending_matches || fail 'pending input differs'
 }
 
-append_pending()
-{
+append_pending() {
 	printf '%b' "$1" >"$DIR/chunk"
 	cat "$DIR/chunk" >>"$DIR/pending"
 	cat "$DIR/chunk" >"$DIR/input"
 	check_pending
 }
 
-finish_pending()
-{
+finish_pending() {
 	printf '%b' "$1" >"$DIR/input"
 	: >"$DIR/pending"
 	check_pending
@@ -57,7 +54,7 @@ finish_pending()
 mkfifo "$DIR/input" || exit 1
 : >"$DIR/pending"
 $TMUX new-session -d -s pending \
-    "stty raw -echo; exec 3<>'$DIR/input';
+	"stty raw -echo; exec 3<>'$DIR/input';
      printf '\033]2;pending-ready\007'; exec cat <&3" || exit 1
 wait_for_output pending-ready $TMUX display-message -p '#{pane_title}' || exit 1
 check_pending
@@ -72,7 +69,7 @@ append_pending '\033]999;'
 for size in 63 64 65 127 128 129 255 256 257 4095 4096 4097 16384; do
 	length=$(wc -c <"$DIR/pending")
 	awk -v n="$((size - length))" \
-	    'BEGIN { for (i = 0; i < n; i++) printf "x" }' >"$DIR/chunk"
+		'BEGIN { for (i = 0; i < n; i++) printf "x" }' >"$DIR/chunk"
 	cat "$DIR/chunk" >>"$DIR/pending"
 	cat "$DIR/chunk" >"$DIR/input"
 	check_pending
@@ -109,7 +106,10 @@ check_pending
 # The tab moves the cursor once the parser has read past the limit.
 $TMUX set-option -s input-buffer-size 1048578 || exit 1
 perl -e 'print "\e[", "\0" x 1048576' >"$DIR/pending"
-{ cat "$DIR/pending"; printf '\t5'; } >"$DIR/input"
+{
+	cat "$DIR/pending"
+	printf '\t5'
+} >"$DIR/input"
 wait_for_output 8 $TMUX display-message -p '#{cursor_x}' || exit 1
 check_pending
 

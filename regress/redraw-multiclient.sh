@@ -27,30 +27,26 @@ INNER="$TEST_TMUX -Lredraw-multi-inner-$$ -f/dev/null"
 OUTER="$TEST_TMUX -Lredraw-multi-outer-$$ -f/dev/null"
 CAPTURE=$DIR/capture
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	[ -s "$CAPTURE" ] && cat "$CAPTURE" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$OUTER kill-server 2>/dev/null
 	$INNER kill-server 2>/dev/null
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
 
-wait_outer_has()
-{
+wait_outer_has() {
 	wait_until capture_has_text "$2" "$CAPTURE" \
-	    $OUTER capture-pane -p -t "$1" ||
+		$OUTER capture-pane -p -t "$1" ||
 		fail "outer pane $1 did not show $2"
 }
 
-wait_float_left()
-{
+wait_float_left() {
 	comparison=$1
 	limit=$2
 	i=0
@@ -68,15 +64,13 @@ wait_float_left()
 	fail "floating pane did not move"
 }
 
-mouse()
-{
+mouse() {
 	sequence=$(printf '\033[<%s;%s;%s%s' "$2" "$3" "$4" "$5")
 	$OUTER send-keys -t "$1" -l "$sequence" || exit 1
 	sleep 0.1
 }
 
-drag_float()
-{
+drag_float() {
 	target=$1
 	startcol=$2
 	startrow=$3
@@ -86,8 +80,7 @@ drag_float()
 	mouse "$target" 0 "$endcol" "$startrow" m
 }
 
-assert_scene()
-{
+assert_scene() {
 	target=$1
 	base=$2
 	firstcol=$3
@@ -100,12 +93,12 @@ assert_scene()
 	# them; more means a stale frame was left behind somewhere.
 	corners=$(grep -o '+' "$CAPTURE" | wc -l)
 	[ "$corners" -eq 4 ] ||
-	    fail "outer pane $target had $corners floating frames"
+		fail "outer pane $target had $corners floating frames"
 
 	sed -n '6,11p' "$base" | cut -c"$firstcol-$lastcol" >"$DIR/want"
 	sed -n '6,11p' "$CAPTURE" | cut -c"$firstcol-$lastcol" >"$DIR/got"
 	cmp -s "$DIR/want" "$DIR/got" ||
-	    fail "outer pane $target did not restore the old floating area"
+		fail "outer pane $target did not restore the old floating area"
 }
 
 C="sh -c 'i=0; while [ \$i -lt 20 ]; do printf \"\\033[%d;1HBG-ROW-%02d-abcdefghijklmnopqrstuvwxyz0123456789\" \$((i + 1)) \$i; i=\$((i + 1)); done; exec sleep 100'"
@@ -129,11 +122,11 @@ RIGHT=$(echo "$PANES" | sort -k2 -n | tail -1 | cut -d' ' -f1)
 [ -n "$LEFT" ] && [ -n "$RIGHT" ] || fail "could not find outer panes"
 
 $OUTER respawn-pane -k -t "$LEFT" \
-    "$TEST_TMUX -Lredraw-multi-inner-$$ -f/dev/null attach-session -t inner" ||
-    exit 1
+	"$TEST_TMUX -Lredraw-multi-inner-$$ -f/dev/null attach-session -t inner" ||
+	exit 1
 $OUTER respawn-pane -k -t "$RIGHT" \
-    "$TEST_TMUX -Lredraw-multi-inner-$$ -f/dev/null attach-session -t inner" ||
-    exit 1
+	"$TEST_TMUX -Lredraw-multi-inner-$$ -f/dev/null attach-session -t inner" ||
+	exit 1
 
 wait_for_clients 2 $INNER || fail "two inner clients did not attach"
 wait_outer_has "$LEFT" BG-ROW-19
@@ -142,7 +135,7 @@ $OUTER capture-pane -p -t "$LEFT" >"$DIR/base-left" || exit 1
 $OUTER capture-pane -p -t "$RIGHT" >"$DIR/base-right" || exit 1
 
 FLOAT=$($INNER new-pane -dPF '#{pane_id}' -x 16 -y 5 -X 5 -Y 5) ||
-    fail "could not create floating pane"
+	fail "could not create floating pane"
 wait_outer_has "$LEFT" '+'
 wait_outer_has "$RIGHT" '+'
 

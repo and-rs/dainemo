@@ -26,8 +26,8 @@ while [ -z "$target" ]; do
 	[ "$i" -eq 50 ] && exit 1
 	i=$((i + 1))
 	sleep 0.1
-	target=$($TMUX lsp -F'#{pane_id} #{pane_start_command}' 2>/dev/null|
-	    awk '/sleep/{print $1; exit}')
+	target=$($TMUX lsp -F'#{pane_id} #{pane_start_command}' 2>/dev/null |
+		awk '/sleep/{print $1; exit}')
 done
 
 $TMUX killp -t "$target"

@@ -9,19 +9,16 @@ TERM=screen
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	$TMUX kill-server >/dev/null 2>&1
 	$TMUX2 kill-server >/dev/null 2>&1
 }
-fail()
-{
+fail() {
 	echo "$*" >&2
 	cleanup
 	exit 1
 }
-must_equal()
-{
+must_equal() {
 	got=$1
 	want=$2
 	[ "$got" = "$want" ] || fail "got '$got', expected '$want'"
@@ -31,8 +28,7 @@ must_equal()
 #
 # Write an SGR Ctrl-mouse press, drag update and release at 1-based positions
 # to the outer pane holding the inner client.
-drag()
-{
+drag() {
 	scol="$1"
 	srow="$2"
 	ecol="$3"
@@ -52,8 +48,7 @@ drag()
 # right_click COL ROW KEY
 #
 # Open the right-click menu at a 1-based position and choose KEY.
-right_click()
-{
+right_click() {
 	col="$1"
 	row="$2"
 	key="$3"

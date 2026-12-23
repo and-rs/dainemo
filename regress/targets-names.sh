@@ -17,31 +17,27 @@ export TMUX_TMPDIR
 INNER="$TEST_TMUX -LtestI$$ -f/dev/null"
 OUTER="$TEST_TMUX -LtestO$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	stop_server $OUTER || exit 1
 	stop_server $INNER || exit 1
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-wait_client_target()
-{
+wait_client_target() {
 	wait_for_output "$1" $INNER list-clients -F \
-	    '#{session_id}:#{window_index}:#{pane_id}' ||
+		'#{session_id}:#{window_index}:#{pane_id}' ||
 		fail "$mode with name '$name': expected client target '$1'"
 }
 
-wait_rows()
-{
+wait_rows() {
 	wait_until capture_has_count "$marker" "$1" "$DIR/capture" \
-	    $OUTER capture-pane -p -t out:0 ||
+		$OUTER capture-pane -p -t out:0 ||
 		fail "$mode with name '$name': expected $1 rows"
 }
 
@@ -59,7 +55,7 @@ client=$($INNER list-clients -F '#{client_name}')
 serial=0
 for name in '' 'a:b.c' '$0'; do
 	sid=$($INNER new-session -dP -F '#{session_id}' -s "$name" \
-	    'exec cat') || exit 1
+		'exec cat') || exit 1
 	$INNER split-window -t "$sid:0" 'exec cat' || exit 1
 	$INNER new-window -t "$sid:1" 'exec cat' || exit 1
 
@@ -67,7 +63,7 @@ for name in '' 'a:b.c' '$0'; do
 	# or pane id would lose the selected session's context.
 	$INNER link-window -d -s "$sid:0" -t "$host:1" || exit 1
 	for mode in tree-session tree-window tree-pane \
-	    switch-session switch-window attach; do
+		switch-session switch-window attach; do
 		$INNER switch-client -c "$client" -t "$host:0" || exit 1
 		wait_client_target "$host_target"
 		$INNER select-window -t "$sid:1" || exit 1
@@ -75,11 +71,11 @@ for name in '' 'a:b.c' '$0'; do
 		marker=NAMES$serial
 		target=$sid:1
 		case "$mode" in
-		tree-window|switch-window) target=$sid:0 ;;
+		tree-window | switch-window) target=$sid:0 ;;
 		tree-pane) target=$sid:0.0 ;;
 		esac
 		expected=$($INNER display-message -p -t "$target" \
-		    '#{session_id}:#{window_index}:#{pane_id}')
+			'#{session_id}:#{window_index}:#{pane_id}')
 
 		case "$mode" in
 		tree-*)
@@ -87,11 +83,20 @@ for name in '' 'a:b.c' '$0'; do
 			[ "$mode" = tree-session ] && flags=-s
 			[ "$mode" = tree-window ] && flags=-w
 			$INNER choose-tree $flags -t "$host:0" -O index \
-			    -F "$marker" -f "#{==:#{session_id},$sid}" || exit 1
+				-F "$marker" -f "#{==:#{session_id},$sid}" || exit 1
 			case "$mode" in
-			tree-session) wait_rows 1; keys='g Enter' ;;
-			tree-window) wait_rows 3; keys='g Down Enter' ;;
-			tree-pane) wait_rows 6; keys='g Down Down Enter' ;;
+			tree-session)
+				wait_rows 1
+				keys='g Enter'
+				;;
+			tree-window)
+				wait_rows 3
+				keys='g Down Enter'
+				;;
+			tree-pane)
+				wait_rows 6
+				keys='g Down Down Enter'
+				;;
 			esac
 			$INNER send-keys -t "$host:0" $keys || exit 1
 			;;
@@ -99,7 +104,7 @@ for name in '' 'a:b.c' '$0'; do
 			flags=-s
 			[ "$mode" = switch-window ] && flags=-w
 			$INNER switch-mode $flags -t "$host:0" -O index \
-			    -F "#{?#{==:#{session_id},$sid},$marker,OTHER}" || exit 1
+				-F "#{?#{==:#{session_id},$sid},$marker,OTHER}" || exit 1
 			[ "$mode" = switch-session ] && wait_rows 1
 			[ "$mode" = switch-window ] && wait_rows 2
 			$INNER send-keys -t "$host:0" -l "$marker" || exit 1

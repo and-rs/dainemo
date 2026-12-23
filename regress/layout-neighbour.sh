@@ -15,8 +15,7 @@ pane_geometry='#{pane_left},#{pane_top},#{pane_width},#{pane_height}'
 DIR=$(test_tmpdir) || exit 1
 TMUX="$TEST_TMUX -S$DIR/socket -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	status=$?
 	stop_server $TMUX || status=1
 	rm -rf "$DIR"
@@ -25,63 +24,54 @@ cleanup()
 trap cleanup 0
 trap 'exit 1' 1 2 15
 
-fail()
-{
+fail() {
 	echo "$axis $operation $test_case: $*" >&2
 	exit 1
 }
 
-run()
-{
+run() {
 	$TMUX "$@" || fail "failed: $*"
 }
 
 # Capture tiled rectangles without focus or stacking metadata.
-geometry()
-{
+geometry() {
 	run list-panes -f '#{!:#{pane_floating_flag}}' \
-	    -F "#{pane_id}:$pane_geometry"
+		-F "#{pane_id}:$pane_geometry"
 }
 
 # Capture selected panes, including their tiled/floating state.
-rectangles()
-{
+rectangles() {
 	for pane in "$@"; do
 		run display -p -t "$pane" \
-		    "#{pane_id}:$pane_geometry:#{pane_floating_flag}" ||
-		    exit 1
+			"#{pane_id}:$pane_geometry:#{pane_floating_flag}" ||
+			exit 1
 	done
 }
 
-check()
-{
+check() {
 	got=$(run display -p -t "$1" "$2") || exit 1
 	[ "$got" = "$3" ] || fail "$1 $2: got '$got', expected '$3'"
 }
 
 # Keep panes alive until explicitly removed. Each case gets a fresh server.
-reset()
-{
+reset() {
 	stop_server $TMUX || fail 'could not stop previous server'
 	A=$(run new-session -dP -F '#{pane_id}' -x 121 -y 81 \
-	    'exec cat') || exit 1
+		'exec cat') || exit 1
 }
 
-split()
-{
+split() {
 	run split-window -dP -F '#{pane_id}' -"$2" -t "$1" -l "$3" \
-	    'exec cat'
+		'exec cat'
 }
 
-new_float()
-{
+new_float() {
 	run new-pane -dP -F '#{pane_id}' -t "$1" -x20 -y8 -X10 -Y5 \
-	    'exec cat'
+		'exec cat'
 }
 
 # Create three panes of different sizes in the same split.
-three_panes()
-{
+three_panes() {
 	reset
 	B=$(split "$A" "$axis" 40) || exit 1
 	C=$(split "$B" "$axis" 15) || exit 1
@@ -89,8 +79,7 @@ three_panes()
 }
 
 # Put an excluded sibling after every tile, including after the last one.
-add_neighbours()
-{
+add_neighbours() {
 	for tiled in "$A" "$B" "$C"; do
 		case $neighbours in
 		none) ;;
@@ -109,15 +98,14 @@ add_neighbours()
 	done
 }
 
-remove()
-{
+remove() {
 	case $operation in
 	close) run kill-pane -t "$1" ;;
 	exit)
 		run send-keys -t "$1" C-d
 		wait_for_output '' $TMUX list-panes -a \
-		    -f "#{==:#{pane_id},$1}" -F '#{pane_id}' ||
-		    fail "$1 did not exit"
+			-f "#{==:#{pane_id},$1}" -F '#{pane_id}' ||
+			fail "$1 did not exit"
 		;;
 	float)
 		run break-pane -Wd -s "$1"
@@ -127,37 +115,35 @@ remove()
 }
 
 # Check the recipient's entire rectangle and all explicitly preserved panes.
-release()
-{
+release() {
 	release_target=$1
 	release_recipient=$2
 	shift 2
 	preserved_panes="$*"
 	preserved=$(rectangles "$@") || exit 1
 	values=$(run display -p -t "$release_recipient" "$pane_format") ||
-	    exit 1
+		exit 1
 	set -- $values
 	recipient_size=$1
 	recipient_offset=$2
 	recipient_cross="$3 $4"
 	values=$(run display -p -t "$release_target" "$dimension $offset") ||
-	    exit 1
+		exit 1
 	set -- $values
 	merged_size=$((recipient_size + $1 + 1))
 	merged_offset=$recipient_offset
 	[ "$2" -lt "$merged_offset" ] && merged_offset=$2
 	remove "$release_target"
 	check "$release_recipient" "$pane_format" \
-	    "$merged_size $merged_offset $recipient_cross"
+		"$merged_size $merged_offset $recipient_cross"
 	after=$(rectangles $preserved_panes) || exit 1
 	[ "$after" = "$preserved" ] ||
-	    fail 'an unrelated pane moved or changed size'
+		fail 'an unrelated pane moved or changed size'
 }
 
 # After a resize, the returning pane and its neighbour split the available
 # space evenly and keep their size in the other direction.
-retile()
-{
+retile() {
 	tile_target=$1
 	tile_donor=$2
 	tile_side=$3
@@ -179,10 +165,10 @@ retile()
 	new_size=$(run display -p -t "$tile_target" "$dimension") || exit 1
 	remaining=$(run display -p -t "$tile_donor" "$dimension") || exit 1
 	[ "$((new_size + remaining + 1))" -eq "$donor_size" ] ||
-	    fail 'the two panes did not fill the space left by the neighbour'
+		fail 'the two panes did not fill the space left by the neighbour'
 	difference=$((new_size - remaining))
 	[ "$difference" -ge -1 ] && [ "$difference" -le 1 ] ||
-	    fail 'the two panes did not split the space evenly'
+		fail 'the two panes did not split the space evenly'
 	if [ "$tile_side" = before ]; then
 		new_offset=$donor_offset
 		donor_offset=$((donor_offset + new_size + 1))
@@ -191,10 +177,10 @@ retile()
 	fi
 	check "$tile_target" "$pane_format" "$new_size $new_offset $tile_cross"
 	check "$tile_donor" "$pane_format" \
-	    "$remaining $donor_offset $donor_cross"
+		"$remaining $donor_offset $donor_cross"
 	after=$(rectangles $preserved_panes) || exit 1
 	[ "$after" = "$preserved" ] ||
-	    fail 'retiling moved or resized an unrelated pane'
+		fail 'retiling moved or resized an unrelated pane'
 }
 
 for axis in h v; do
@@ -220,7 +206,7 @@ for axis in h v; do
 		C=$(split "$A" "$axis" "$other_size") || exit 1
 		before=$(geometry) || exit 1
 		B=$(run split-window -dP -F '#{pane_id}' -"$axis" \
-		    -t "$A" 'exec cat') || exit 1
+			-t "$A" 'exec cat') || exit 1
 		remove "$B"
 		after=$(geometry) || exit 1
 		[ "$after" = "$before" ] || fail 'temporary split changed layout'
@@ -231,9 +217,21 @@ for axis in h v; do
 				three_panes
 				add_neighbours
 				case $position in
-				first) target=$A; recipient=$B; untouched=$C ;;
-				middle) target=$B; recipient=$A; untouched=$C ;;
-				last) target=$C; recipient=$B; untouched=$A ;;
+				first)
+					target=$A
+					recipient=$B
+					untouched=$C
+					;;
+				middle)
+					target=$B
+					recipient=$A
+					untouched=$C
+					;;
+				last)
+					target=$C
+					recipient=$B
+					untouched=$A
+					;;
 				esac
 				release "$target" "$recipient" "$untouched" $floating_panes
 			done
@@ -245,19 +243,21 @@ for axis in h v; do
 			test_case="nested-$direction"
 			three_panes
 			if [ "$direction" = previous ]; then
-				target=$B; recipient=$A
+				target=$B
+				recipient=$A
 			else
-				target=$A; recipient=$B
+				target=$A
+				recipient=$B
 			fi
 			D=$(split "$recipient" "$cross" 17) || exit 1
 			E=$(new_float "$recipient") || exit 1
 			saved=$(run display -p '#{window_layout}') || exit 1
 			run select-layout "$saved"
 			other_cross=$(run display -p -t "$D" "$cross_geometry") ||
-			    exit 1
+				exit 1
 			release "$target" "$recipient" "$C" "$E"
 			shared=$(run display -p -t "$recipient" "$dimension $offset") ||
-			    exit 1
+				exit 1
 			check "$D" "$pane_format" "$shared $other_cross"
 		done
 
@@ -345,7 +345,7 @@ for axis in h v; do
 	run break-pane -Wd -s "$F"
 	after=$(geometry) || exit 1
 	[ "$after" = "$before" ] ||
-	    fail 'floating the new pane again changed another pane'
+		fail 'floating the new pane again changed another pane'
 
 	for neighbours in none leaves subtrees; do
 		for position in first middle last; do
@@ -353,12 +353,27 @@ for axis in h v; do
 			three_panes
 			add_neighbours
 			case $position in
-			first) target=$A; donor=$B; side=before; untouched=$C ;;
-			middle) target=$B; donor=$A; side=after; untouched=$C ;;
-			last) target=$C; donor=$B; side=after; untouched=$A ;;
+			first)
+				target=$A
+				donor=$B
+				side=before
+				untouched=$C
+				;;
+			middle)
+				target=$B
+				donor=$A
+				side=after
+				untouched=$C
+				;;
+			last)
+				target=$C
+				donor=$B
+				side=after
+				untouched=$A
+				;;
 			esac
 			tile_cross=$(run display -p -t "$target" "$cross_geometry") ||
-			    exit 1
+				exit 1
 			run break-pane -Wd -s "$target"
 			retile "$target" "$donor" "$side" "$untouched" $floating_panes
 		done
@@ -368,9 +383,13 @@ for axis in h v; do
 		test_case="nested-$direction"
 		three_panes
 		if [ "$direction" = previous ]; then
-			target=$B; donor=$A; side=after
+			target=$B
+			donor=$A
+			side=after
 		else
-			target=$A; donor=$B; side=before
+			target=$A
+			donor=$B
+			side=before
 		fi
 		D=$(split "$donor" "$cross" 17) || exit 1
 		E=$(new_float "$donor") || exit 1

@@ -13,14 +13,12 @@ export PATH TERM
 DIR=$(test_tmpdir) || exit 1
 TMUX="$TEST_TMUX -S$DIR/socket -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$TMUX kill-server 2>/dev/null
 	rm -rf "$DIR"
 }
@@ -28,8 +26,7 @@ trap cleanup 0
 trap 'exit 1' 1 2 15
 
 # Generate a checksum-valid v1 layout with one child in every nested group.
-layout()
-{
+layout() {
 	awk -v depth="$1" -v open="$2" 'BEGIN {
 		closing = (open == "{" ? "}" : "]")
 		body = ""
@@ -61,7 +58,7 @@ for open in '{' '['; do
 	$TMUX select-layout -t deep "$value" ||
 		fail "layout at the depth limit was rejected ($open)"
 	before=$($TMUX display-message -p -t deep \
-	    '#{pane_id} #{pane_width} #{pane_height} #{window_layout}') || exit 1
+		'#{pane_id} #{pane_width} #{pane_height} #{window_layout}') || exit 1
 
 	for depth in 1001 1500; do
 		value=$(layout "$depth" "$open") || fail "could not generate layout"
@@ -70,7 +67,7 @@ for open in '{' '['; do
 		$TMUX has-session -t deep ||
 			fail "server died on excessive nesting ($open, $depth)"
 		after=$($TMUX display-message -p -t deep \
-		    '#{pane_id} #{pane_width} #{pane_height} #{window_layout}') || exit 1
+			'#{pane_id} #{pane_width} #{pane_height} #{window_layout}') || exit 1
 		[ "$before" = "$after" ] ||
 			fail "pane or layout changed after rejection ($open, $depth)"
 	done

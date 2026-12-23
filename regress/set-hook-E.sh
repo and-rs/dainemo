@@ -14,23 +14,20 @@ TMUX_TMPDIR="$OUT"
 export TMUX_TMPDIR
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	stop_server $TMUX || exit 1
 	rm -rf "$OUT"
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	stop_server $TMUX || exit 1
 	rm -rf "$OUT"
 }
 trap cleanup EXIT
 
-wait_channel()
-{
+wait_channel() {
 	channel=$1
 
 	if command -v timeout >/dev/null 2>&1; then
@@ -48,14 +45,12 @@ wait_channel()
 	wait "$pid" || fail "wait-for $channel failed"
 }
 
-wait_for()
-{
+wait_for() {
 	wait_for_output "$2" $TMUX show -gqv "$1" ||
 		fail "expected $1 to be '$2'"
 }
 
-assert_unchanged()
-{
+assert_unchanged() {
 	option=$1
 	expected=$2
 	count=${3:-15}
@@ -70,8 +65,7 @@ assert_unchanged()
 	done
 }
 
-wait_list()
-{
+wait_list() {
 	name=$1
 	i=0
 

@@ -10,8 +10,7 @@ export PATH TERM
 DIR=$(test_tmpdir) || exit 1
 TMUX="$TEST_TMUX -S$DIR/socket -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	status=$?
 	stop_server $TMUX || status=1
 	rm -rf "$DIR"
@@ -20,19 +19,16 @@ cleanup()
 trap cleanup 0
 trap 'exit 1' 1 2 15
 
-fail()
-{
+fail() {
 	echo "$command $axis $before $scope $full: $*" >&2
 	exit 1
 }
 
-run()
-{
+run() {
 	$TMUX "$@" || fail "failed: $*"
 }
 
-check_order()
-{
+check_order() {
 	expected=
 	index=0
 	for pane in "$@"; do
@@ -41,36 +37,37 @@ check_order()
 		index=$((index + 1))
 	done
 	actual=$(run list-panes -t test:1 -F '#{pane_index} #{pane_id}') ||
-	    exit 1
+		exit 1
 	[ "$actual" = "${expected%?}" ] ||
-	    fail "unexpected pane order: $actual"
+		fail "unexpected pane order: $actual"
 }
 
-test_order()
-{
+test_order() {
 	A=$(run new-window -dP -F '#{pane_id}' \
-	    -t test:1 'exec cat') || exit 1
+		-t test:1 'exec cat') || exit 1
 	B=$(run split-window -dP -F '#{pane_id}' \
-	    -"$axis" -t "$A" 'exec cat') || exit 1
+		-"$axis" -t "$A" 'exec cat') || exit 1
 	C=$(run split-window -dP -F '#{pane_id}' \
-	    -"$cross" -t "$B" 'exec cat') || exit 1
+		-"$cross" -t "$B" 'exec cat') || exit 1
 
 	# Target a pane away from the requested edge.
 	if [ -n "$before" ]; then
-		src=$C; dst=$B
+		src=$C
+		dst=$B
 	else
-		src=$B; dst=$A
+		src=$B
+		dst=$A
 	fi
 	if [ "$command" = split-window ]; then
 		src=$(run split-window -dP -F '#{pane_id}' $full $before \
-		    -"$axis" -t "$dst" 'exec cat') || exit 1
+			-"$axis" -t "$dst" 'exec cat') || exit 1
 	else
 		if [ "$scope" = other-window ]; then
 			src=$(run new-window -dP -F '#{pane_id}' \
-			    -t test:2 'exec cat') || exit 1
+				-t test:2 'exec cat') || exit 1
 		fi
 		run "$command" -d $full $before -"$axis" \
-		    -s "$src" -t "$dst"
+			-s "$src" -t "$dst"
 	fi
 
 	if [ "$command" != split-window ] && [ "$scope" = same-window ]; then
@@ -107,7 +104,7 @@ test_order()
 			[ "$1" -eq 0 ] || fail 'pane is not at the first edge'
 		else
 			[ "$2" -eq "$(($3 - 1))" ] ||
-			    fail 'pane is not at the last edge'
+				fail 'pane is not at the last edge'
 		fi
 	fi
 

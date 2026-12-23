@@ -8,7 +8,7 @@
 # cursor can move down through it and past it without the view needing to
 # scroll.
 $TMUX new-session -d -s inner -x 40 -y 20 \
-    "printf '$SIXEL_HEADER'; for i in \$(seq 1 15); do echo line\$i; done; exec sh" ||
+	"printf '$SIXEL_HEADER'; for i in \$(seq 1 15); do echo line\$i; done; exec sh" ||
 	exit 1
 image_check_support $TMUX
 wait_for_text line15 $TMUX capture-pane -p || fail "pane output missing"
@@ -35,7 +35,7 @@ while [ $i -lt 6 ]; do
 	i=$((i + 1))
 done
 output_is 1:6:0 $TMUX display -p \
-    '#{selection_present}:#{copy_cursor_y}:#{scroll_position}' ||
+	'#{selection_present}:#{copy_cursor_y}:#{scroll_position}' ||
 	fail "selection did not move six rows without scrolling"
 
 # Allow the last redraw to reach the capture.

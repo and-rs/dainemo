@@ -15,8 +15,7 @@ TMUX="$TEST_TMUX -S$DIR/socket -f/dev/null"
 OUT=$DIR/output
 pid=
 
-cleanup()
-{
+cleanup() {
 	# Release any shell still waiting, including on a failed assertion.
 	touch "$DIR/go"
 	exec 3>&-
@@ -31,8 +30,7 @@ cleanup()
 trap cleanup 0
 trap 'exit 1' 1 2 15
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	[ ! -f "$OUT" ] || cat "$OUT" >&2
 	exit 1
@@ -42,8 +40,7 @@ fail()
 # Neither the job callback nor its output can run before the client is lost.
 GATE="touch '$DIR/started'; while [ ! -f '$DIR/go' ]; do sleep 0.05; done"
 
-start_client()
-{
+start_client() {
 	rm -f "$DIR/go" "$DIR/started"
 	$TMUX -C attach -t "$1" <"$DIR/input" >"$OUT" 2>&1 &
 	pid=$!
@@ -51,8 +48,7 @@ start_client()
 	wait_for_clients 1 $TMUX || fail "control client did not attach"
 }
 
-lose_client()
-{
+lose_client() {
 	exec 3>&-
 	wait_for_exit "$pid" || fail "control client did not exit"
 	wait "$pid" || fail "control client failed"
@@ -61,14 +57,12 @@ lose_client()
 	grep -q '^%exit' "$OUT" || fail "control client did not report exit"
 }
 
-error_or_exit()
-{
+error_or_exit() {
 	! $TMUX has-session -t main 2>/dev/null ||
-	    output_has "Unknown command: $1" $TMUX show-messages
+		output_has "Unknown command: $1" $TMUX show-messages
 }
 
-late_error()
-{
+late_error() {
 	wait_until error_or_exit "$1" || fail "no late error from $1"
 	$TMUX has-session -t main || fail "server exited after $1"
 }
@@ -103,7 +97,7 @@ kill -STOP "$pid" || exit 1
 # Arm the timer and destroy its target session in one command queue. The
 # timer cannot parse wibble2 until that queue has cleared the client's session.
 $TMUX run-shell -b -d 0.01 -t stopped -C wibble2 \; \
-    kill-session -t stopped || fail "destroy stopped session failed"
+	kill-session -t stopped || fail "destroy stopped session failed"
 $TMUX has-session -t stopped 2>/dev/null && fail "stopped session still exists"
 kill -0 "$pid" || fail "stopped client disappeared"
 touch "$DIR/go"

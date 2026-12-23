@@ -42,71 +42,47 @@
 
 /* A named terminal feature. */
 struct tty_feature {
-	const char		*name;
-	const char *const	*capabilities;
-	int			 flags;
+	const char	  *name;
+	const char *const *capabilities;
+	int		   flags;
 };
 
 /* Terminal has xterm(1) title setting. */
 static const char *const tty_feature_title_capabilities[] = {
-	"tsl=\\E]0;", /* should be using TS really */
-	"fsl=\\a",
-	NULL
-};
+    "tsl=\\E]0;", /* should be using TS really */
+    "fsl=\\a", NULL};
 static const struct tty_feature tty_feature_title = {
-	"title",
-	tty_feature_title_capabilities,
-	0
-};
+    "title", tty_feature_title_capabilities, 0};
 
 /* Terminal has OSC 7 working directory. */
-static const char *const tty_feature_osc7_capabilities[] = {
-	"Swd=\\E]7;",
-	"fsl=\\a",
-	NULL
-};
+static const char *const	tty_feature_osc7_capabilities[] = {"Swd=\\E]7;",
+								   "fsl=\\a", NULL};
 static const struct tty_feature tty_feature_osc7 = {
-	"osc7",
-	tty_feature_osc7_capabilities,
-	0
-};
+    "osc7", tty_feature_osc7_capabilities, 0};
 
 /* Terminal has mouse support. */
-static const char *const tty_feature_mouse_capabilities[] = {
-	"kmous=\\E[M",
-	NULL
-};
+static const char *const tty_feature_mouse_capabilities[] = {"kmous=\\E[M",
+							     NULL};
 static const struct tty_feature tty_feature_mouse = {
-	"mouse",
-	tty_feature_mouse_capabilities,
-	0
-};
+    "mouse", tty_feature_mouse_capabilities, 0};
 
 /* Terminal can set the clipboard with OSC 52. */
 static const char *const tty_feature_clipboard_capabilities[] = {
-	"Ms=\\E]52;%p1%s;%p2%s\\a",
-	NULL
-};
+    "Ms=\\E]52;%p1%s;%p2%s\\a", NULL};
 static const struct tty_feature tty_feature_clipboard = {
-	"clipboard",
-	tty_feature_clipboard_capabilities,
-	0
-};
+    "clipboard", tty_feature_clipboard_capabilities, 0};
 
 /* Terminal supports OSC 8 hyperlinks. */
 static const char *tty_feature_hyperlinks_capabilities[] = {
-#if defined (__OpenBSD__) || (defined(NCURSES_VERSION_MAJOR) && \
-	(NCURSES_VERSION_MAJOR > 5 || \
-	(NCURSES_VERSION_MAJOR == 5 && NCURSES_VERSION_MINOR > 8)))
-	"Hls=\\E]8;%?%p1%l%tid=%p1%s%;;%p2%s\\E\\\\",
+#if defined(__OpenBSD__) ||                                                    \
+    (defined(NCURSES_VERSION_MAJOR) &&                                         \
+     (NCURSES_VERSION_MAJOR > 5 ||                                             \
+      (NCURSES_VERSION_MAJOR == 5 && NCURSES_VERSION_MINOR > 8)))
+    "Hls=\\E]8;%?%p1%l%tid=%p1%s%;;%p2%s\\E\\\\",
 #endif
-	NULL
-};
+    NULL};
 static const struct tty_feature tty_feature_hyperlinks = {
-	"hyperlinks",
-	tty_feature_hyperlinks_capabilities,
-	0
-};
+    "hyperlinks", tty_feature_hyperlinks_capabilities, 0};
 
 /*
  * Terminal supports RGB colour. This replaces setab and setaf also since
@@ -114,357 +90,167 @@ static const struct tty_feature tty_feature_hyperlinks = {
  * 256 palette.
  */
 static const char *const tty_feature_rgb_capabilities[] = {
-	"AX",
-	"setrgbf=\\E[38;2;%p1%d;%p2%d;%p3%dm",
-	"setrgbb=\\E[48;2;%p1%d;%p2%d;%p3%dm",
-	"setab=\\E[%?%p1%{8}%<%t4%p1%d%e%p1%{16}%<%t10%p1%{8}%-%d%e48;5;%p1%d%;m",
-	"setaf=\\E[%?%p1%{8}%<%t3%p1%d%e%p1%{16}%<%t9%p1%{8}%-%d%e38;5;%p1%d%;m",
-	NULL
-};
+    "AX",
+    "setrgbf=\\E[38;2;%p1%d;%p2%d;%p3%dm",
+    "setrgbb=\\E[48;2;%p1%d;%p2%d;%p3%dm",
+    "setab=\\E[%?%p1%{8}%<%t4%p1%d%e%p1%{16}%<%t10%p1%{8}%-%d%e48;5;%p1%d%;m",
+    "setaf=\\E[%?%p1%{8}%<%t3%p1%d%e%p1%{16}%<%t9%p1%{8}%-%d%e38;5;%p1%d%;m",
+    NULL};
 static const struct tty_feature tty_feature_rgb = {
-	"RGB",
-	tty_feature_rgb_capabilities,
-	TERM_256COLOURS|TERM_RGBCOLOURS
-};
+    "RGB", tty_feature_rgb_capabilities, TERM_256COLOURS | TERM_RGBCOLOURS};
 
 /* Terminal supports 256 colours. */
 static const char *const tty_feature_256_capabilities[] = {
-	"AX",
-	"setab=\\E[%?%p1%{8}%<%t4%p1%d%e%p1%{16}%<%t10%p1%{8}%-%d%e48;5;%p1%d%;m",
-	"setaf=\\E[%?%p1%{8}%<%t3%p1%d%e%p1%{16}%<%t9%p1%{8}%-%d%e38;5;%p1%d%;m",
-	NULL
-};
+    "AX",
+    "setab=\\E[%?%p1%{8}%<%t4%p1%d%e%p1%{16}%<%t10%p1%{8}%-%d%e48;5;%p1%d%;m",
+    "setaf=\\E[%?%p1%{8}%<%t3%p1%d%e%p1%{16}%<%t9%p1%{8}%-%d%e38;5;%p1%d%;m",
+    NULL};
 static const struct tty_feature tty_feature_256 = {
-	"256",
-	tty_feature_256_capabilities,
-	TERM_256COLOURS
-};
+    "256", tty_feature_256_capabilities, TERM_256COLOURS};
 
 /* Terminal supports the separate resets from ECMA-48 third edition. */
-static const char *const tty_feature_ecmasgr_capabilities[] = {
-	"Esgr",
-	NULL
-};
+static const char *const tty_feature_ecmasgr_capabilities[] = {"Esgr", NULL};
 static const struct tty_feature tty_feature_ecmasgr = {
-	"ecmasgr",
-	tty_feature_ecmasgr_capabilities,
-	0
-};
+    "ecmasgr", tty_feature_ecmasgr_capabilities, 0};
 
 /* Terminal supports overline. */
-static const char *const tty_feature_overline_capabilities[] = {
-	"Smol=\\E[53m",
-	NULL
-};
+static const char *const tty_feature_overline_capabilities[] = {"Smol=\\E[53m",
+								NULL};
 static const struct tty_feature tty_feature_overline = {
-	"overline",
-	tty_feature_overline_capabilities,
-	0
-};
+    "overline", tty_feature_overline_capabilities, 0};
 
 /* Terminal supports underscore styles. */
 static const char *const tty_feature_usstyle_capabilities[] = {
-	"Smulx=\\E[4::%p1%dm",
-	"Setulc=\\E[58::2::%p1%{65536}%/%d::%p1%{256}%/%{255}%&%d::%p1%{255}%&%dm",
-	"Setulc1=\\E[58::5::%p1%dm",
-	"ol=\\E[59m",
-	NULL
-};
+    "Smulx=\\E[4::%p1%dm",
+    "Setulc=\\E[58::2::%p1%{65536}%/%d::%p1%{256}%/%{255}%&%d::%p1%{255}%&%dm",
+    "Setulc1=\\E[58::5::%p1%dm", "ol=\\E[59m", NULL};
 static const struct tty_feature tty_feature_usstyle = {
-	"usstyle",
-	tty_feature_usstyle_capabilities,
-	0
-};
+    "usstyle", tty_feature_usstyle_capabilities, 0};
 
 /* Terminal supports bracketed paste. */
 static const char *const tty_feature_bpaste_capabilities[] = {
-	"Enbp=\\E[?2004h",
-	"Dsbp=\\E[?2004l",
-	NULL
-};
+    "Enbp=\\E[?2004h", "Dsbp=\\E[?2004l", NULL};
 static const struct tty_feature tty_feature_bpaste = {
-	"bpaste",
-	tty_feature_bpaste_capabilities,
-	0
-};
+    "bpaste", tty_feature_bpaste_capabilities, 0};
 
 /* Terminal supports focus reporting. */
 static const char *const tty_feature_focus_capabilities[] = {
-	"Enfcs=\\E[?1004h",
-	"Dsfcs=\\E[?1004l",
-	NULL
-};
+    "Enfcs=\\E[?1004h", "Dsfcs=\\E[?1004l", NULL};
 static const struct tty_feature tty_feature_focus = {
-	"focus",
-	tty_feature_focus_capabilities,
-	0
-};
+    "focus", tty_feature_focus_capabilities, 0};
 
 /* Terminal supports application escape key mode. */
 static const char *const tty_feature_appesc_capabilities[] = {
-	"Enesc=\\E[?7727h",
-	"Dsesc=\\E[?7727l",
-	NULL
-};
+    "Enesc=\\E[?7727h", "Dsesc=\\E[?7727l", NULL};
 static const struct tty_feature tty_feature_appesc = {
-	"appesc",
-	tty_feature_appesc_capabilities,
-	0
-};
+    "appesc", tty_feature_appesc_capabilities, 0};
 
 /* Terminal supports cursor styles. */
 static const char *const tty_feature_cstyle_capabilities[] = {
-	"Ss=\\E[%p1%d q",
-	"Se=\\E[2 q",
-	NULL
-};
+    "Ss=\\E[%p1%d q", "Se=\\E[2 q", NULL};
 static const struct tty_feature tty_feature_cstyle = {
-	"cstyle",
-	tty_feature_cstyle_capabilities,
-	TERM_NOREPLACE
-};
+    "cstyle", tty_feature_cstyle_capabilities, TERM_NOREPLACE};
 
 /* Terminal supports cursor colours. */
 static const char *const tty_feature_ccolour_capabilities[] = {
-	"Cs=\\E]12;%p1%s\\a",
-	"Cr=\\E]112\\a",
-	NULL
-};
+    "Cs=\\E]12;%p1%s\\a", "Cr=\\E]112\\a", NULL};
 static const struct tty_feature tty_feature_ccolour = {
-	"ccolour",
-	tty_feature_ccolour_capabilities,
-	0
-};
+    "ccolour", tty_feature_ccolour_capabilities, 0};
 
 /* Terminal supports strikethrough. */
 static const char *const tty_feature_strikethrough_capabilities[] = {
-	"smxx=\\E[9m",
-	NULL
-};
+    "smxx=\\E[9m", NULL};
 static const struct tty_feature tty_feature_strikethrough = {
-	"strikethrough",
-	tty_feature_strikethrough_capabilities,
-	0
-};
+    "strikethrough", tty_feature_strikethrough_capabilities, 0};
 
 /* Terminal supports synchronized updates. */
 static const char *const tty_feature_sync_capabilities[] = {
-	"Sync=\\E[?2026%?%p1%{1}%-%tl%eh%;",
-	NULL
-};
+    "Sync=\\E[?2026%?%p1%{1}%-%tl%eh%;", NULL};
 static const struct tty_feature tty_feature_sync = {
-	"sync",
-	tty_feature_sync_capabilities,
-	0
-};
+    "sync", tty_feature_sync_capabilities, 0};
 
 /* Terminal supports extended keys. */
 static const char *const tty_feature_extkeys_capabilities[] = {
-	"Eneks=\\E[>4;2m",
-	"Dseks=\\E[>4m",
-	NULL
-};
+    "Eneks=\\E[>4;2m", "Dseks=\\E[>4m", NULL};
 static const struct tty_feature tty_feature_extkeys = {
-	"extkeys",
-	tty_feature_extkeys_capabilities,
-	0
-};
+    "extkeys", tty_feature_extkeys_capabilities, 0};
 
 /* Terminal supports DECSLRM margins. */
 static const char *const tty_feature_margins_capabilities[] = {
-	"Enmg=\\E[?69h",
-	"Dsmg=\\E[?69l",
-	"Clmg=\\E[s",
-	"Cmg=\\E[%i%p1%d;%p2%ds",
-	NULL
-};
+    "Enmg=\\E[?69h", "Dsmg=\\E[?69l", "Clmg=\\E[s", "Cmg=\\E[%i%p1%d;%p2%ds",
+    NULL};
 static const struct tty_feature tty_feature_margins = {
-	"margins",
-	tty_feature_margins_capabilities,
-	TERM_DECSLRM
-};
+    "margins", tty_feature_margins_capabilities, TERM_DECSLRM};
 
 /* Terminal supports DECFRA rectangle fill. */
-static const char *const tty_feature_rectfill_capabilities[] = {
-	"Rect",
-	NULL
-};
+static const char *const tty_feature_rectfill_capabilities[] = {"Rect", NULL};
 static const struct tty_feature tty_feature_rectfill = {
-	"rectfill",
-	tty_feature_rectfill_capabilities,
-	TERM_DECFRA
-};
+    "rectfill", tty_feature_rectfill_capabilities, TERM_DECFRA};
 
 /* Use builtin function keys only. */
 static const char *const tty_feature_ignorefkeys_capabilities[] = {
-	"kf0@",
-	"kf1@",
-	"kf2@",
-	"kf3@",
-	"kf4@",
-	"kf5@",
-	"kf6@",
-	"kf7@",
-	"kf8@",
-	"kf9@",
-	"kf10@",
-	"kf11@",
-	"kf12@",
-	"kf13@",
-	"kf14@",
-	"kf15@",
-	"kf16@",
-	"kf17@",
-	"kf18@",
-	"kf19@",
-	"kf20@",
-	"kf21@",
-	"kf22@",
-	"kf23@",
-	"kf24@",
-	"kf25@",
-	"kf26@",
-	"kf27@",
-	"kf28@",
-	"kf29@",
-	"kf30@",
-	"kf31@",
-	"kf32@",
-	"kf33@",
-	"kf34@",
-	"kf35@",
-	"kf36@",
-	"kf37@",
-	"kf38@",
-	"kf39@",
-	"kf40@",
-	"kf41@",
-	"kf42@",
-	"kf43@",
-	"kf44@",
-	"kf45@",
-	"kf46@",
-	"kf47@",
-	"kf48@",
-	"kf49@",
-	"kf50@",
-	"kf51@",
-	"kf52@",
-	"kf53@",
-	"kf54@",
-	"kf55@",
-	"kf56@",
-	"kf57@",
-	"kf58@",
-	"kf59@",
-	"kf60@",
-	"kf61@",
-	"kf62@",
-	"kf63@",
-	NULL
-};
+    "kf0@",  "kf1@",  "kf2@",  "kf3@",	"kf4@",	 "kf5@",  "kf6@",  "kf7@",
+    "kf8@",  "kf9@",  "kf10@", "kf11@", "kf12@", "kf13@", "kf14@", "kf15@",
+    "kf16@", "kf17@", "kf18@", "kf19@", "kf20@", "kf21@", "kf22@", "kf23@",
+    "kf24@", "kf25@", "kf26@", "kf27@", "kf28@", "kf29@", "kf30@", "kf31@",
+    "kf32@", "kf33@", "kf34@", "kf35@", "kf36@", "kf37@", "kf38@", "kf39@",
+    "kf40@", "kf41@", "kf42@", "kf43@", "kf44@", "kf45@", "kf46@", "kf47@",
+    "kf48@", "kf49@", "kf50@", "kf51@", "kf52@", "kf53@", "kf54@", "kf55@",
+    "kf56@", "kf57@", "kf58@", "kf59@", "kf60@", "kf61@", "kf62@", "kf63@",
+    NULL};
 static const struct tty_feature tty_feature_ignorefkeys = {
-	"ignorefkeys",
-	tty_feature_ignorefkeys_capabilities,
-	0
-};
+    "ignorefkeys", tty_feature_ignorefkeys_capabilities, 0};
 
 /* Terminal has sixel capability. */
-static const char *const tty_feature_sixel_capabilities[] = {
-	"Sxl",
-	NULL
-};
+static const char *const tty_feature_sixel_capabilities[] = {"Sxl", NULL};
 static const struct tty_feature tty_feature_sixel = {
-	"sixel",
-	tty_feature_sixel_capabilities,
-	TERM_SIXEL
-};
+    "sixel", tty_feature_sixel_capabilities, TERM_SIXEL};
 
 /* Terminal supports the Kitty graphics protocol. */
 static const struct tty_feature tty_feature_kittygraphics = {
-	"kittygraphics",
-	NULL,
-	TERM_KITTYGRAPHICS
-};
+    "kittygraphics", NULL, TERM_KITTYGRAPHICS};
 
 /* Terminal moves images with scroll regions. */
-static const char *const tty_feature_imagescroll_capabilities[] = {
-	"Iscrl",
-	NULL
-};
+static const char *const tty_feature_imagescroll_capabilities[] = {"Iscrl",
+								   NULL};
 static const struct tty_feature tty_feature_imagescroll = {
-	"imagescroll",
-	tty_feature_imagescroll_capabilities,
-	0
-};
+    "imagescroll", tty_feature_imagescroll_capabilities, 0};
 
 /* Terminal supports the OSC 9;4 progress bar. */
 static const char *const tty_feature_progressbar_capabilities[] = {
-	"Spb=\\E]9;4;%p1%d;%p2%d\\E\\\\",
-	NULL
-};
+    "Spb=\\E]9;4;%p1%d;%p2%d\\E\\\\", NULL};
 static const struct tty_feature tty_feature_progressbar = {
-	"progressbar",
-	tty_feature_progressbar_capabilities,
-	0
-};
+    "progressbar", tty_feature_progressbar_capabilities, 0};
 
 /* Terminal supports OSC 7501 program status. */
 static const struct tty_feature tty_feature_programstatus = {
-	"programstatus",
-	NULL,
-	TERM_PROGRAMSTATUS
-};
+    "programstatus", NULL, TERM_PROGRAMSTATUS};
 
 /* Terminal supports setting the mouse pointer shape with OSC 22. */
 static const char *const tty_feature_pointer_capabilities[] = {
-	"Spt=\\E]22;%p1%s\\a",
-	NULL
-};
+    "Spt=\\E]22;%p1%s\\a", NULL};
 static const struct tty_feature tty_feature_pointer = {
-	"pointer",
-	tty_feature_pointer_capabilities,
-	0
-};
+    "pointer", tty_feature_pointer_capabilities, 0};
 
 /* Terminal supports UTF-8. */
-static const struct tty_feature tty_feature_utf8 = {
-	"utf8",
-	NULL,
-	0
-};
+static const struct tty_feature tty_feature_utf8 = {"utf8", NULL, 0};
 
 /* Available terminal features. */
 static const struct tty_feature *const tty_features[] = {
-	&tty_feature_256,
-	&tty_feature_appesc,
-	&tty_feature_bpaste,
-	&tty_feature_ccolour,
-	&tty_feature_clipboard,
-	&tty_feature_cstyle,
-	&tty_feature_ecmasgr,
-	&tty_feature_extkeys,
-	&tty_feature_focus,
-	&tty_feature_hyperlinks,
-	&tty_feature_ignorefkeys,
-	&tty_feature_imagescroll,
-	&tty_feature_kittygraphics,
-	&tty_feature_margins,
-	&tty_feature_mouse,
-	&tty_feature_osc7,
-	&tty_feature_overline,
-	&tty_feature_programstatus,
-	&tty_feature_pointer,
-	&tty_feature_progressbar,
-	&tty_feature_rectfill,
-	&tty_feature_rgb,
-	&tty_feature_sixel,
-	&tty_feature_strikethrough,
-	&tty_feature_sync,
-	&tty_feature_title,
-	&tty_feature_usstyle,
-	&tty_feature_utf8
-};
+    &tty_feature_256,		&tty_feature_appesc,
+    &tty_feature_bpaste,	&tty_feature_ccolour,
+    &tty_feature_clipboard,	&tty_feature_cstyle,
+    &tty_feature_ecmasgr,	&tty_feature_extkeys,
+    &tty_feature_focus,		&tty_feature_hyperlinks,
+    &tty_feature_ignorefkeys,	&tty_feature_imagescroll,
+    &tty_feature_kittygraphics, &tty_feature_margins,
+    &tty_feature_mouse,		&tty_feature_osc7,
+    &tty_feature_overline,	&tty_feature_programstatus,
+    &tty_feature_pointer,	&tty_feature_progressbar,
+    &tty_feature_rectfill,	&tty_feature_rgb,
+    &tty_feature_sixel,		&tty_feature_strikethrough,
+    &tty_feature_sync,		&tty_feature_title,
+    &tty_feature_usstyle,	&tty_feature_utf8};
 
 /* Parse features for client. */
 void
@@ -477,10 +263,10 @@ tty_parse_client_features(struct client *c, const char *s, const char *sep)
 void
 tty_parse_features(const char *s, const char *sep, int *enabled, int *disabled)
 {
-	const struct tty_feature	 *tf;
-	char				 *next, *loop, *copy;
-	u_int				  i;
-	int				  remove;
+	const struct tty_feature *tf;
+	char			 *next, *loop, *copy;
+	u_int			  i;
+	int			  remove;
 
 	log_debug("adding terminal features %s", s);
 
@@ -519,9 +305,9 @@ tty_parse_features(const char *s, const char *sep, int *enabled, int *disabled)
 const char *
 tty_get_features(int feat)
 {
-	const struct tty_feature	*tf;
-	static char			 s[512];
-	u_int				 i;
+	const struct tty_feature *tf;
+	static char		  s[512];
+	u_int			  i;
 
 	*s = '\0';
 	for (i = 0; i < nitems(tty_features); i++) {
@@ -541,10 +327,10 @@ tty_get_features(int feat)
 int
 tty_feature_present(struct tty_term *term, const char *name)
 {
-	const struct tty_feature	*tf = NULL;
-	const char *const		*capability;
-	u_int				 i;
-	char				*copy;
+	const struct tty_feature *tf = NULL;
+	const char *const	 *capability;
+	u_int			  i;
+	char			 *copy;
 
 	if (strcmp(name, "utf8") == 0)
 		return ((term->tty->client->flags & CLIENT_UTF8) != 0);
@@ -585,11 +371,11 @@ tty_feature_present(struct tty_term *term, const char *name)
 int
 tty_apply_features(struct tty_term *term)
 {
-	struct client			*c = term->tty->client;
-	const struct tty_feature	*tf;
-	const char *const		*capability;
-	int				 feat;
-	u_int				 i;
+	struct client		 *c = term->tty->client;
+	const struct tty_feature *tf;
+	const char *const	 *capability;
+	int			  feat;
+	u_int			  i;
 
 	feat = (c->term_features & ~c->term_nofeatures);
 	if (feat == 0)
@@ -616,7 +402,7 @@ tty_apply_features(struct tty_term *term)
 		if (tf == &tty_feature_utf8)
 			c->flags |= CLIENT_UTF8;
 	}
-	if ((term->applied_features|feat) == term->applied_features)
+	if ((term->applied_features | feat) == term->applied_features)
 		return (0);
 	term->applied_features |= feat;
 	return (1);
@@ -627,136 +413,126 @@ void
 tty_default_features(struct client *c, const char *name, u_int version)
 {
 	static const struct {
-		const char	*name;
-		u_int		 version;
-		const char	*features;
+		const char *name;
+		u_int	    version;
+		const char *features;
 	} table[] = {
 #define TTY_FEATURES_BASE_MODERN_XTERM \
 	"256,RGB,bpaste,clipboard,ecmasgr,mouse,strikethrough,title"
-		{ .name = "mintty",
-		  .features = TTY_FEATURES_BASE_MODERN_XTERM ","
-			      "appesc,"
-			      "ccolour,"
-			      "cstyle,"
-			      "extkeys,"
-			      "margins,"
-			      "overline,"
-			      "usstyle"
-		},
-		{ .name = "tmux",
-		  .features = TTY_FEATURES_BASE_MODERN_XTERM ","
-			      "ccolour,"
-			      "cstyle,"
-			      "extkeys,"
-			      "focus,"
-			      "hyperlinks,"
-			      "overline,"
-			      "progressbar,"
-			      "usstyle"
-		},
-		{ .name = "rxvt-unicode",
-		  .features = "256,"
-			      "bpaste,"
-			      "ccolour,"
-			      "cstyle,"
-			      "ignorefkeys,"
-			      "mouse,"
-			      "title"
-		},
-		{ .name = "iTerm2",
-		  .features = TTY_FEATURES_BASE_MODERN_XTERM ","
-			      "cstyle,"
-			      "extkeys,"
-			      "hyperlinks,"
-			      "margins,"
-			      "osc7,"
-			      "pointer,"
-			      "progressbar,"
-			      "sync,"
-			      "usstyle"
-		},
-		{ .name = "foot",
-		  .features = TTY_FEATURES_BASE_MODERN_XTERM ","
-			      "ccolour,"
-			      "cstyle,"
-			      "extkeys,"
-			      "hyperlinks,"
-			      "osc7,"
-			      "pointer,"
-			      "sync,"
-			      "usstyle"
-		},
-		{ .name = "WezTerm",
-		  .features = TTY_FEATURES_BASE_MODERN_XTERM ","
-			      "ccolour,"
-			      "cstyle,"
-			      "extkeys,"
-			      "focus,"
-			      "hyperlinks,"
-			      "imagescroll,"
-			      "overline,"
-			      "sixel,"
-			      "sync,"
-			      "usstyle"
-		},
-		{ .name = "ghostty",
-		  .features = TTY_FEATURES_BASE_MODERN_XTERM ","
-			      "ccolour,"
-			      "cstyle,"
-			      "extkeys,"
-			      "focus,"
-			      "hyperlinks,"
-			      "imagescroll,"
-			      "kittygraphics,"
-			      "margins,"
-			      "osc7,"
-			      "overline,"
-			      "progressbar,"
-			      "sync,"
-			      "usstyle"
-		},
-		{ .name = "kitty",
-		  .features = TTY_FEATURES_BASE_MODERN_XTERM ","
-			      "ccolour,"
-			      "cstyle,"
-			      "extkeys,"
-			      "focus,"
-			      "hyperlinks,"
-			      "imagescroll,"
-			      "kittygraphics,"
-			      "osc7,"
-			      "pointer,"
-			      "progressbar,"
-			      "sync,"
-			      "usstyle"
-		},
-		{ .name = "Rio",
-		  .features = TTY_FEATURES_BASE_MODERN_XTERM ","
-			      "ccolour,"
-			      "cstyle,"
-			      "focus,"
-			      "hyperlinks,"
-			      "osc7,"
-			      "overline,"
-			      "progressbar,"
-			      "sync,"
-			      "usstyle"
-		},
-		{ .name = "XTerm",
-		  /*
-		   * xterm also supports DECSLRM and DECFRA, but they can be
-		   * disabled so not set it here - they will be added if
-		   * secondary DA shows VT420.
-		   */
-		  .features = TTY_FEATURES_BASE_MODERN_XTERM ","
-			      "ccolour,"
-			      "cstyle,"
-			      "extkeys,"
-			      "focus,"
-			      "pointer"
-		},
+	    {.name = "mintty",
+	     .features = TTY_FEATURES_BASE_MODERN_XTERM ","
+							"appesc,"
+							"ccolour,"
+							"cstyle,"
+							"extkeys,"
+							"margins,"
+							"overline,"
+							"usstyle"},
+	    {.name = "tmux",
+	     .features = TTY_FEATURES_BASE_MODERN_XTERM ","
+							"ccolour,"
+							"cstyle,"
+							"extkeys,"
+							"focus,"
+							"hyperlinks,"
+							"overline,"
+							"progressbar,"
+							"usstyle"},
+	    {.name = "rxvt-unicode",
+	     .features = "256,"
+			 "bpaste,"
+			 "ccolour,"
+			 "cstyle,"
+			 "ignorefkeys,"
+			 "mouse,"
+			 "title"},
+	    {.name = "iTerm2",
+	     .features = TTY_FEATURES_BASE_MODERN_XTERM ","
+							"cstyle,"
+							"extkeys,"
+							"hyperlinks,"
+							"margins,"
+							"osc7,"
+							"pointer,"
+							"progressbar,"
+							"sync,"
+							"usstyle"},
+	    {.name = "foot",
+	     .features = TTY_FEATURES_BASE_MODERN_XTERM ","
+							"ccolour,"
+							"cstyle,"
+							"extkeys,"
+							"hyperlinks,"
+							"osc7,"
+							"pointer,"
+							"sync,"
+							"usstyle"},
+	    {.name = "WezTerm",
+	     .features = TTY_FEATURES_BASE_MODERN_XTERM ","
+							"ccolour,"
+							"cstyle,"
+							"extkeys,"
+							"focus,"
+							"hyperlinks,"
+							"imagescroll,"
+							"overline,"
+							"sixel,"
+							"sync,"
+							"usstyle"},
+	    {.name = "ghostty",
+	     .features = TTY_FEATURES_BASE_MODERN_XTERM ","
+							"ccolour,"
+							"cstyle,"
+							"extkeys,"
+							"focus,"
+							"hyperlinks,"
+							"imagescroll,"
+							"kittygraphics,"
+							"margins,"
+							"osc7,"
+							"overline,"
+							"progressbar,"
+							"sync,"
+							"usstyle"},
+	    {.name = "kitty",
+	     .features = TTY_FEATURES_BASE_MODERN_XTERM ","
+							"ccolour,"
+							"cstyle,"
+							"extkeys,"
+							"focus,"
+							"hyperlinks,"
+							"imagescroll,"
+							"kittygraphics,"
+							"osc7,"
+							"pointer,"
+							"progressbar,"
+							"sync,"
+							"usstyle"},
+	    {.name = "Rio",
+	     .features = TTY_FEATURES_BASE_MODERN_XTERM ","
+							"ccolour,"
+							"cstyle,"
+							"focus,"
+							"hyperlinks,"
+							"osc7,"
+							"overline,"
+							"progressbar,"
+							"sync,"
+							"usstyle"},
+	    {.name = "XTerm",
+	     /*
+	      * xterm also supports DECSLRM and DECFRA, but they can be
+	      * disabled so not set it here - they will be added if
+	      * secondary DA shows VT420.
+	      */
+	     .features = TTY_FEATURES_BASE_MODERN_XTERM ","
+							"ccolour,"
+							"cstyle,"
+							"extkeys,"
+							"focus,"
+							"pointer"},
 	};
-	u_int	i;
+	u_int i;
 
 	for (i = 0; i < nitems(table); i++) {
 		if (strcmp(table[i].name, name) != 0)

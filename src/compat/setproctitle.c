@@ -30,7 +30,7 @@ void
 setproctitle(const char *fmt, ...)
 {
 	char	title[16], name[16], *cp;
-	va_list	ap;
+	va_list ap;
 	int	used;
 
 	va_start(ap, fmt);

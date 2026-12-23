@@ -10,7 +10,7 @@ trap 'exit 1' 1 2 15
 
 $TMUX2 new-session -d -x40 -y12 'exec cat' || exit 1
 $TMUX2 set -g status off \; set -w pane-border-lines double \; \
-    split-window -dh 'exec cat' || exit 1
+	split-window -dh 'exec cat' || exit 1
 
 # Both clients attach while the border is Unicode. Only the screen client
 # has an ACS map when the server switches to wide ambiguous characters.
@@ -23,14 +23,14 @@ done
 
 $TMUX2 set -s ambiguous-width 2 || exit 1
 wait_for_text 'data=(1,1,x) flags=NONE[0] attr=CHARSET[' \
-    $TMUX capture-pane -pRt :acs || exit 1
+	$TMUX capture-pane -pRt :acs || exit 1
 wait_for_text 'data=(1,1,|) flags=NONE[0] attr=NONE[0]' \
-    $TMUX capture-pane -pRt :ascii || exit 1
+	$TMUX capture-pane -pRt :ascii || exit 1
 
 # A line drawn by a pane occupies two columns on a non-UTF-8 client too.
 $TMUX2 respawn-pane -k "printf 'A─B'; exec cat" || exit 1
 $TMUX new-window -d -n nonutf \
-    "env -i TERM=screen LC_ALL=C $TMUX2 attach" || exit 1
+	"env -i TERM=screen LC_ALL=C $TMUX2 attach" || exit 1
 wait_for_text 'A__B' $TMUX capture-pane -pt :nonutf || exit 1
 
 $TMUX2 set -s ambiguous-width 1 || exit 1

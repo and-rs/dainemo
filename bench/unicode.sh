@@ -4,8 +4,7 @@ set -e
 . "$(dirname "$0")/common.inc"
 
 # Latin, CJK, Hangul and combining characters mixed with ASCII and tabs.
-generate()
-{
+generate() {
 	awk 'function pick(n) {
 		r = (r * 48271) % 2147483647
 		return 1 + r % n
@@ -30,7 +29,7 @@ generate()
 
 generate >"$DIR/input-0-0"
 dainemo new-session -d -s bench -x 120 -y 40 \
-    /bin/sh "$BENCH_DIR/pane.inc" "$TEST_TMUX" "$SOCKET" 0 "$DIR" 1
+	/bin/sh "$BENCH_DIR/pane.inc" "$TEST_TMUX" "$SOCKET" 0 "$DIR" 1
 dainemo wait-for ready-0-0
 bench_run attach-session -t bench \; wait-for -S start-0-0 \; \
-    wait-for done-0-0 \; run-shell "$BENCH_DRAIN" \; detach-client
+	wait-for done-0-0 \; run-shell "$BENCH_DRAIN" \; detach-client

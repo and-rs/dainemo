@@ -15,22 +15,20 @@ EXP=$(mktemp)
 trap 'rm -f "$TMP" "$EXP"; stop_server $TMUX || exit 1' 0 1 15
 
 $TMUX new-session -d -x 80 -y 24 -s replies \; \
-    set-window-option -t replies:0 remain-on-exit on || exit 1
+	set-window-option -t replies:0 remain-on-exit on || exit 1
 $TMUX set-option -s set-clipboard on || exit 1
 $TMUX set-option -s get-clipboard buffer || exit 1
 printf Hello | $TMUX load-buffer -
 
 exit_status=0
 
-fail()
-{
+fail() {
 	echo "FAIL: $1"
 	diff -u "$EXP" "$TMP"
 	exit_status=1
 }
 
-query()
-{
+query() {
 	name=$1
 	expected=$2
 	seq=$3
@@ -38,7 +36,7 @@ query()
 	setup=$5
 
 	$TMUX respawn-window -k -t replies:0 \
-	    "stty raw -echo min 1 time 20; printf '$setup'; printf '$seq'; dd bs=1 count=$count 2>/dev/null | cat -v >$TMP"
+		"stty raw -echo min 1 time 20; printf '$setup'; printf '$seq'; dd bs=1 count=$count 2>/dev/null | cat -v >$TMP"
 	wait_for_output 1 $TMUX display -p -t replies:0 '#{pane_dead}' || {
 		fail "$name (reply reader did not exit)"
 		return
@@ -47,15 +45,14 @@ query()
 	cmp "$TMP" "$EXP" || fail "$name"
 }
 
-query_timeout()
-{
+query_timeout() {
 	name=$1
 	expected=$2
 	seq=$3
 	setup=$4
 
 	$TMUX respawn-window -k -t replies:0 \
-	    "stty raw -echo min 0 time 5; printf '$setup'; printf '$seq'; sleep 0.1; dd bs=1 count=128 2>/dev/null | cat -v >$TMP"
+		"stty raw -echo min 0 time 5; printf '$setup'; printf '$seq'; sleep 0.1; dd bs=1 count=128 2>/dev/null | cat -v >$TMP"
 	wait_for_output 1 $TMUX display -p -t replies:0 '#{pane_dead}' || {
 		fail "$name (reply reader did not exit)"
 		return

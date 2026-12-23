@@ -13,21 +13,18 @@ export PATH TERM
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 OUT=$(mktemp) || exit 1
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$TMUX kill-server 2>/dev/null
 	rm -f "$OUT"
 }
 trap cleanup 0 1 15
 
-expect_fail()
-{
+expect_fail() {
 	message=$1
 	shift
 	if $TMUX "$@" >"$OUT" 2>&1; then
@@ -35,16 +32,14 @@ expect_fail()
 	fi
 }
 
-assert_entry()
-{
+assert_entry() {
 	entry=$1
 	$TMUX server-access -l >"$OUT" || exit 1
 	grep -Fxq "$entry" "$OUT" ||
 		fail "missing ACL entry '$entry'"
 }
 
-assert_no_entry()
-{
+assert_no_entry() {
 	entry=$1
 	$TMUX server-access -l >"$OUT" || exit 1
 	if grep -Fxq "$entry" "$OUT"; then

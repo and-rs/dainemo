@@ -24,13 +24,11 @@ export TERM LC_ALL
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	$TMUX kill-server >/dev/null 2>&1
 	$TMUX2 kill-server >/dev/null 2>&1
 }
-fail()
-{
+fail() {
 	echo "$*" >&2
 	cleanup
 	exit 1
@@ -42,8 +40,7 @@ fail()
 # 1-based positions to the outer pane holding the inner client - this
 # matches the default MouseDown1Border/MouseDrag1Border bindings used to
 # move or resize a floating pane by its border.
-drag()
-{
+drag() {
 	scol="$1"
 	srow="$2"
 	ecol="$3"

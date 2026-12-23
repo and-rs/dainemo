@@ -11,8 +11,7 @@ TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 OUT="$TEST_TMUX -LtestB$$ -f/dev/null"
 
 # Stop the attached client before stopping the server under test.
-cleanup()
-{
+cleanup() {
 	stop_server $OUT || exit 1
 	stop_server $TMUX || exit 1
 }
@@ -30,30 +29,26 @@ $OUT new -d -x40 -y11 "exec $TMUX attach" || exit 1
 wait_for_clients 1 $TMUX || exit 1
 
 # Send keys through the attached client's prompt and key tables.
-keys()
-{
+keys() {
 	$TMUX send -K "$@" || exit 1
 }
 
 # Check the line and column, allowing queued prompt callbacks to run.
-check_cursor()
-{
+check_cursor() {
 	wait_for_output "$1|$2" $TMUX display -p \
-	    '#{copy_cursor_line}|#{copy_cursor_x}' || exit 1
+		'#{copy_cursor_line}|#{copy_cursor_x}' || exit 1
 }
 
 # Save the cursor and viewport before a search that should leave them alone.
-save_position()
-{
+save_position() {
 	position=$($TMUX display -p \
-	    '#{copy_cursor_x}|#{copy_cursor_y}|#{scroll_position}') || exit 1
+		'#{copy_cursor_x}|#{copy_cursor_y}|#{scroll_position}') || exit 1
 }
 
 # Check that neither the cursor nor the viewport moved.
-check_position()
-{
+check_position() {
 	wait_for_output "$position" $TMUX display -p \
-	    '#{copy_cursor_x}|#{copy_cursor_y}|#{scroll_position}' || exit 1
+		'#{copy_cursor_x}|#{copy_cursor_y}|#{scroll_position}' || exit 1
 }
 
 for wrap in on off; do
@@ -231,11 +226,11 @@ for host in status pane; do
 		flags=-i
 	fi
 	$TMUX bind -T copy-mode C-s \
-	    "send -X search-reset; command-prompt $flags -p '(down)' {
+		"send -X search-reset; command-prompt $flags -p '(down)' {
 		send -X search-forward-incremental -- '%%'
 	    }" || exit 1
 	$TMUX bind -T copy-mode C-r \
-	    "send -X search-reset; command-prompt $flags -p '(up)' {
+		"send -X search-reset; command-prompt $flags -p '(up)' {
 		send -X search-backward-incremental -- '%%'
 	    }" || exit 1
 	$TMUX copy-mode || exit 1

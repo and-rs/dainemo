@@ -15,8 +15,7 @@ DIR=$(test_tmpdir) || exit 1
 OUT=$DIR/output
 PID=
 
-cleanup()
-{
+cleanup() {
 	exec 3>&-
 	[ -n "$PID" ] && kill "$PID" 2>/dev/null
 	stop_server $TMUX || exit 1
@@ -25,25 +24,21 @@ cleanup()
 trap cleanup 0
 trap 'exit 1' 1 2 15
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-has_output()
-{
+has_output() {
 	grep -Fxq -- "$1" "$OUT"
 }
 
-notification_count()
-{
+notification_count() {
 	awk '/^%layout-change / { n++ } END { print n + 0 }' "$OUT"
 }
 
 serial=0
-check_change()
-{
+check_change() {
 	expected_window=$1
 	expected_count=$2
 	shift 2
@@ -87,7 +82,7 @@ printf 'display-message -p ready\n' >&3
 wait_until has_output ready || fail "control client did not attach"
 
 $TMUX set-hook -g window-layout-changed \
-    'set -gF @layout_count "#{e|+:#{@layout_count},1}"; set -gF @layout_window "#{hook_window}"' ||
+	'set -gF @layout_count "#{e|+:#{@layout_count},1}"; set -gF @layout_window "#{hook_window}"' ||
 	fail "set layout hook failed"
 
 check_change "$main" 1 set -w -t notify:main pane-scrollbars on
@@ -130,7 +125,7 @@ for nested in no yes; do
 	$TMUX new-window -d -t notify: -n fit 'cat' || exit 1
 	fit=$($TMUX display -p -t notify:fit '#{window_id}') || exit 1
 	$TMUX resize-window -t notify:fit -x 20 -y 10 \; \
-	    set -w -t notify:fit pane-border-type separate || exit 1
+		set -w -t notify:fit pane-border-type separate || exit 1
 	if [ "$nested" = yes ]; then
 		$TMUX split-window -dv -t notify:fit.0 'cat' || exit 1
 		pane=1
@@ -140,12 +135,12 @@ for nested in no yes; do
 		hidden=1
 	fi
 	$TMUX split-window -dh -t notify:fit.$pane 'cat' \; \
-	    select-layout -E -t notify:fit.$pane \; \
-	    resize-pane -Z -t notify:fit.0 || exit 1
+		select-layout -E -t notify:fit.$pane \; \
+		resize-pane -Z -t notify:fit.0 || exit 1
 	saved_before=$($TMUX display -p -t notify:fit '#{window_layout}')
 	visible=$($TMUX display -p -t notify:fit '#{window_visible_layout}')
 	check_change "$fit" 1 set -p -t notify:fit.$hidden \
-	    pane-scrollbars-style 'width=8,pad=0'
+		pane-scrollbars-style 'width=8,pad=0'
 	saved_after=$($TMUX display -p -t notify:fit '#{window_layout}')
 	[ "$saved_after" != "$saved_before" ] || fail "saved layout did not change"
 	[ "$($TMUX display -p -t notify:fit '#{window_visible_layout}')" = "$visible" ] ||
@@ -155,9 +150,9 @@ for nested in no yes; do
 	last_layout=$(awk '/^%layout-change / { layout = $3 } END { print layout }' "$OUT")
 	[ "$last_layout" = "$saved_after" ] || fail "notification has stale saved layout"
 	check_change none 0 set -p -t notify:fit.$hidden \
-	    pane-scrollbars-style 'width=8,pad=0'
+		pane-scrollbars-style 'width=8,pad=0'
 	check_change none 0 set -p -t notify:fit.$hidden \
-	    pane-scrollbars-style 'fg=red,width=8,pad=0'
+		pane-scrollbars-style 'fg=red,width=8,pad=0'
 	$TMUX kill-window -t notify:fit || exit 1
 done
 

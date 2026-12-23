@@ -1,0 +1,8 @@
+pre-commit:
+  commands:
+    treefmt:
+      run: |
+        snapshot=$(mktemp -d) || exit 1
+        trap 'rm -rf "$snapshot"' EXIT
+        git checkout-index --all --ignore-skip-worktree-bits --prefix="$snapshot/" || exit 1
+        treefmt -C "$snapshot" --tree-root "$snapshot" --walk filesystem --ci

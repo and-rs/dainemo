@@ -17,21 +17,18 @@ export PATH TERM LC_ALL
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	$TMUX2 kill-server >/dev/null 2>&1
 	$TMUX kill-server >/dev/null 2>&1
 }
 trap cleanup 0 1 15
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-row_starts_with()
-{
+row_starts_with() {
 	got=$($TMUX2 capture-pane -ep -t outer:0.0 -S1 -E1) || return 1
 	case "$got" in
 	"$1"*) return 0 ;;
@@ -39,8 +36,7 @@ row_starts_with()
 	return 1
 }
 
-row2()
-{
+row2() {
 	wait_until row_starts_with "$2" || fail "$1: wrong second row"
 }
 
@@ -59,12 +55,11 @@ row2 "nobold" "two"
 
 $TMUX set -g side-status-style default || exit 1
 $TMUX set -g side-status-format \
-    '#[fg=red]#[push-default]one#[nl]#[fg=blue]#[default]two' || exit 1
+	'#[fg=red]#[push-default]one#[nl]#[fg=blue]#[default]two' || exit 1
 row2 "push-default" "$ESC[31mtwo"
 
 $TMUX set -g side-status-format \
-    '#[fg=red]#[set-default]#[fg=blue]#[push-default]one#[nl]'\
-'#[pop-default]#[default]three' || exit 1
+	'#[fg=red]#[set-default]#[fg=blue]#[push-default]one#[nl]''#[pop-default]#[default]three' || exit 1
 row2 "set-default" "$ESC[31mthree"
 
 $TMUX set -g side-status-format '#[align=right]one#[nl]two' || exit 1
@@ -74,7 +69,7 @@ $TMUX set -g side-status-format '#[fill=red]one#[nl]two' || exit 1
 row2 "fill" "two$ESC[41m"
 
 $TMUX set -g side-status-format '#[link=https://example.com/]one#[nl]two' ||
-    exit 1
+	exit 1
 row2 "link" "$ESC]8;"
 
 exit 0

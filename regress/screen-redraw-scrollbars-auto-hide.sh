@@ -19,22 +19,19 @@ HIDDEN=$DIR/hidden
 VISIBLE=$DIR/visible
 AFTER=$DIR/after
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$OUTER kill-server 2>/dev/null
 	$INNER kill-server 2>/dev/null
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
 
-capture()
-{
+capture() {
 	$OUTER capture-pane -pe -t outer:0.0 >"$1" || exit 1
 }
 

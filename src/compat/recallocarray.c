@@ -33,7 +33,7 @@ void *
 recallocarray(void *ptr, size_t oldnmemb, size_t newnmemb, size_t size)
 {
 	size_t oldsize, newsize;
-	void *newptr;
+	void  *newptr;
 
 	if (ptr == NULL)
 		return calloc(newnmemb, size);

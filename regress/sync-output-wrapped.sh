@@ -22,14 +22,12 @@ OUTER="$TEST_TMUX -Lo$$ -f/dev/null"
 CONTROL=$DIR/control
 EMITTER=$DIR/emitter.pl
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	stop_server $OUTER || exit 1
 	stop_server $INNER || exit 1
 	rm -rf "$DIR"
@@ -71,14 +69,14 @@ select undef, undef, undef, 3;
 PERL
 
 $INNER new-session -d -s inner -x 80 -y 24 \
-    "CONTROL='$CONTROL' perl '$EMITTER'" || exit 1
+	"CONTROL='$CONTROL' perl '$EMITTER'" || exit 1
 $INNER set-option -g status off || exit 1
 $INNER set-option -g window-size manual || exit 1
 $INNER set-option -as terminal-features '*:sync' || exit 1
 
 $OUTER new-session -d -s outer -x 80 -y 24 \
-    "$TEST_TMUX -Li$$ -f/dev/null attach-session -t inner" ||
-    exit 1
+	"$TEST_TMUX -Li$$ -f/dev/null attach-session -t inner" ||
+	exit 1
 $OUTER set-option -g status off || exit 1
 $OUTER set-option -g window-size manual || exit 1
 wait_for_text sync $INNER list-clients -F '#{client_termfeatures}' ||

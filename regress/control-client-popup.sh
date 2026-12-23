@@ -16,14 +16,12 @@ FIFO=$DIR/input
 OUT=$DIR/output
 RAN=$DIR/popup-ran
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	exec 3>&-
 	$TMUX kill-server 2>/dev/null
 	rm -rf "$DIR"
@@ -39,7 +37,7 @@ exec 3>"$FIFO"
 i=0
 while [ "$i" -lt 50 ]; do
 	$TMUX list-clients -F '#{client_flags}' 2>/dev/null |
-	    grep -q 'control-mode' && break
+		grep -q 'control-mode' && break
 	sleep 0.1
 	i=$((i + 1))
 done

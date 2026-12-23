@@ -15,9 +15,9 @@ new -sbar -nbar0; neww -nbar1; neww -nbar2
 EOF
 $TMUX -f$TMP start </dev/null || exit 1
 sleep 1
-$TMUX lsw -aF '#{session_name},#{window_name}'|sort >$TMP || exit 1
+$TMUX lsw -aF '#{session_name},#{window_name}' | sort >$TMP || exit 1
 $TMUX kill-server 2>/dev/null
-cat <<EOF|cmp -s $TMP - || exit 1
+cat <<EOF | cmp -s $TMP - || exit 1
 bar,bar0
 bar,bar1
 bar,bar2
@@ -37,9 +37,9 @@ neww -nbar2
 EOF
 $TMUX -f$TMP start </dev/null || exit 1
 sleep 1
-$TMUX lsw -aF '#{session_name},#{window_name}'|sort >$TMP || exit 1
+$TMUX lsw -aF '#{session_name},#{window_name}' | sort >$TMP || exit 1
 $TMUX kill-server 2>/dev/null
-cat <<EOF|cmp -s $TMP - || exit 1
+cat <<EOF | cmp -s $TMP - || exit 1
 bar,bar0
 bar,bar1
 bar,bar2

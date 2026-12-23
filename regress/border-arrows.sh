@@ -31,7 +31,7 @@ sleep 1
 
 # Helper to check for arrow characters in captured output
 has_arrow() {
-    echo "$1" | grep -qE '(←|→|↑|↓)'
+	echo "$1" | grep -qE '(←|→|↑|↓)'
 }
 
 # Test 1: Select left pane (pane 0) and check for arrows

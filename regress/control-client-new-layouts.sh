@@ -18,14 +18,12 @@ OUT=$DIR/output
 CFG=$DIR/flags.conf
 PID=
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	exec 3>&-
 	[ -n "$PID" ] && kill "$PID" 2>/dev/null
 	$TMUX kill-server 2>/dev/null
@@ -33,8 +31,7 @@ cleanup()
 }
 trap cleanup EXIT
 
-wait_for()
-{
+wait_for() {
 	pattern=$1
 	i=0
 
@@ -49,13 +46,11 @@ wait_for()
 	fail "missing: $pattern"
 }
 
-send()
-{
+send() {
 	printf '%s\n' "$*" >&3
 }
 
-check_commands()
-{
+check_commands() {
 	name=$1
 	expected=$2
 	match='#{m:*new-layouts*,#{client_flags}}'
@@ -72,8 +67,7 @@ check_commands()
 	wait_for "CLIENTS-$name $expected"
 }
 
-check_config()
-{
+check_config() {
 	name=$1
 	expected=$2
 

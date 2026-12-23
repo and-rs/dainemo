@@ -27,48 +27,41 @@ export TMUX_TMPDIR
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	stop_servers
 	rm -rf "$TMP"
 }
 trap cleanup EXIT
 
-fail()
-{
+fail() {
 	echo "$1" >&2
 	exit 1
 }
 
-must_equal()
-{
+must_equal() {
 	got=$1
 	want=$2
 	msg=${3:-"got '$got', expected '$want'"}
 	[ "$got" = "$want" ] || fail "$msg"
 }
 
-pane_fmt()
-{
+pane_fmt() {
 	$TMUX display-message -p -t "$1" "$2"
 }
 
 # layout_cell_w layout width — true if JSON #{window_layout} has a cell w:WIDTH.
-layout_cell_w()
-{
+layout_cell_w() {
 	echo "$1" | grep -E '"w":'"$2"'(,|})' >/dev/null
 }
 
 # layout_no_cell_w layout width — true if no cell has w:WIDTH.
-layout_no_cell_w()
-{
+layout_no_cell_w() {
 	echo "$1" | grep -E '"w":'"$2"'(,|})' >/dev/null && return 1
 	return 0
 }
 
 # click COL ROW — SGR button-1 press+release at 1-based outer coords.
-click()
-{
+click() {
 	col=$1
 	row=$2
 	seq=$(printf '\033[<0;%s;%sM\033[<0;%s;%sm' "$col" "$row" "$col" "$row")
@@ -294,20 +287,20 @@ stop_server $TMUX || exit 1
 # ---------------------------------------------------------------------------
 for sb in off on; do
 	for l in main-vertical main-vertical-mirrored main-horizontal \
-	    main-horizontal-mirrored; do
+		main-horizontal-mirrored; do
 		$TMUX new-session -d -s main -x 80 -y 24 'cat' || exit 1
 		$TMUX set -g pane-border-type separate &&
-		$TMUX set -g pane-scrollbars "$sb" ||
+			$TMUX set -g pane-scrollbars "$sb" ||
 			fail "set options failed"
 		$TMUX split-window -t main:0 'cat' &&
-		$TMUX split-window -t main:0 'cat' &&
-		$TMUX select-layout -t main:0 "$l" || fail "$l failed"
+			$TMUX split-window -t main:0 'cat' &&
+			$TMUX select-layout -t main:0 "$l" || fail "$l failed"
 		$TMUX list-panes -t main:0 -F \
-		    '#{pane_left} #{pane_top} #{pane_right} #{pane_bottom}' \
-		    >"$TMP/main.panes"
+			'#{pane_left} #{pane_top} #{pane_right} #{pane_bottom}' \
+			>"$TMP/main.panes"
 		while read -r left top right bottom; do
 			[ "$left" -ge 1 ] && [ "$top" -ge 1 ] &&
-			[ "$right" -le 78 ] && [ "$bottom" -le 22 ] ||
+				[ "$right" -le 78 ] && [ "$bottom" -le 22 ] ||
 				fail "$l sb=$sb: pane outside borders ($left,$top-$right,$bottom)"
 		done <"$TMP/main.panes"
 		stop_server $TMUX || exit 1
@@ -316,19 +309,19 @@ done
 
 $TMUX new-session -d -s mpw -x 80 -y 24 'cat' || exit 1
 $TMUX set -g pane-border-type separate &&
-$TMUX set -w -t mpw:0 main-pane-width 30 &&
-$TMUX split-window -t mpw:0 'cat' &&
-$TMUX select-layout -t mpw:0 main-vertical || fail "main-pane-width failed"
+	$TMUX set -w -t mpw:0 main-pane-width 30 &&
+	$TMUX split-window -t mpw:0 'cat' &&
+	$TMUX select-layout -t mpw:0 main-vertical || fail "main-pane-width failed"
 must_equal "$(pane_fmt mpw:0.0 '#{pane_width}')" "30" "main-pane-width 30"
 stop_server $TMUX || exit 1
 
 # A small main-pane-width with scrollbars still leaves both borders.
 $TMUX new-session -d -s mpw -x 80 -y 24 'cat' || exit 1
 $TMUX set -g pane-border-type separate &&
-$TMUX set -g pane-scrollbars on &&
-$TMUX set -w -t mpw:0 main-pane-width 1 &&
-$TMUX split-window -t mpw:0 'cat' &&
-$TMUX select-layout -t mpw:0 main-vertical || fail "main-pane-width 1 failed"
+	$TMUX set -g pane-scrollbars on &&
+	$TMUX set -w -t mpw:0 main-pane-width 1 &&
+	$TMUX split-window -t mpw:0 'cat' &&
+	$TMUX select-layout -t mpw:0 main-vertical || fail "main-pane-width 1 failed"
 must_equal "$(pane_fmt mpw:0.1 '#{pane_left}')" "5" "main-pane-width 1 borders"
 stop_server $TMUX || exit 1
 
@@ -344,7 +337,7 @@ must_equal "$($TMUX display -p -t grow:0 '#{window_height}')" "12" \
 must_equal "$($TMUX list-panes -t grow:0 -F '#{pane_top}' | tr '\n' ' ')" \
 	"1 1 4 7 10 " "main-vertical stacked panes"
 $TMUX resize-window -t grow:0 -x 12 -y 8 &&
-$TMUX select-layout -t grow:0 even-vertical || fail "even-vertical failed"
+	$TMUX select-layout -t grow:0 even-vertical || fail "even-vertical failed"
 $TMUX list-panes -t grow:0 -F '#{pane_top} #{pane_bottom}' >"$TMP/grow.panes"
 last=-2
 while read -r top bottom; do
@@ -357,11 +350,11 @@ stop_server $TMUX || exit 1
 # outer separate border. This covers both axes and nested cells in tiled.
 for sb in off on; do
 	for l in even-horizontal even-vertical main-horizontal \
-	    main-horizontal-mirrored main-vertical main-vertical-mirrored tiled; do
+		main-horizontal-mirrored main-vertical main-vertical-mirrored tiled; do
 		$TMUX new-session -d -s preset -x 80 -y 24 'cat' || exit 1
 		$TMUX set -g status off &&
-		$TMUX set -g pane-border-type separate &&
-		$TMUX set -g pane-scrollbars "$sb" || fail "set options failed"
+			$TMUX set -g pane-border-type separate &&
+			$TMUX set -g pane-scrollbars "$sb" || fail "set options failed"
 		for i in 1 2 3 4; do
 			$TMUX split-window -h -t preset:0 'cat' ||
 				fail "split $i failed"
@@ -372,13 +365,13 @@ for sb in off on; do
 		win_w=$($TMUX display-message -p -t preset:0 '#{window_width}')
 		win_h=$($TMUX display-message -p -t preset:0 '#{window_height}')
 		$TMUX list-panes -t preset:0 -F \
-		    '#{pane_width} #{pane_height} #{pane_left} #{pane_top} #{pane_right} #{pane_bottom}' \
-		    >"$TMP/preset.panes"
+			'#{pane_width} #{pane_height} #{pane_left} #{pane_top} #{pane_right} #{pane_bottom}' \
+			>"$TMP/preset.panes"
 		while read -r width height left top right bottom; do
 			[ "$width" -ge 1 ] && [ "$height" -ge 1 ] &&
-			    [ "$left" -ge 1 ] && [ "$top" -ge 1 ] &&
-			    [ "$right" -lt $((win_w - 1)) ] &&
-			    [ "$bottom" -lt $((win_h - 1)) ] ||
+				[ "$left" -ge 1 ] && [ "$top" -ge 1 ] &&
+				[ "$right" -lt $((win_w - 1)) ] &&
+				[ "$bottom" -lt $((win_h - 1)) ] ||
 				fail "$l sb=$sb: pane outside borders ($left,$top-$right,$bottom in ${win_w}x${win_h})"
 		done <"$TMP/preset.panes"
 		stop_server $TMUX || exit 1
@@ -389,11 +382,11 @@ done
 # taken from whichever pane happens to be active.
 $TMUX new-session -d -s mixed -x 30 -y 10 'cat' || exit 1
 $TMUX set -g status off &&
-$TMUX set -g pane-border-type separate &&
-$TMUX set -g pane-scrollbars on || fail "set mixed scrollbar options failed"
+	$TMUX set -g pane-border-type separate &&
+	$TMUX set -g pane-scrollbars on || fail "set mixed scrollbar options failed"
 $TMUX split-window -h -t mixed:0 'cat' || fail "mixed scrollbar split failed"
 $TMUX set -p -t mixed:0.0 pane-scrollbars-style 'width=5,pad=3' &&
-$TMUX set -p -t mixed:0.1 pane-scrollbars-style 'width=1,pad=0' ||
+	$TMUX set -p -t mixed:0.1 pane-scrollbars-style 'width=1,pad=0' ||
 	fail "set mixed scrollbar styles failed"
 $TMUX select-pane -t mixed:0.1 || fail "select narrow-scrollbar pane failed"
 $TMUX resize-window -t mixed:0 -x 5 -y 5 || fail "mixed resize failed"
@@ -411,9 +404,9 @@ stop_server $TMUX || exit 1
 # the floating pane.
 $TMUX new-session -d -s floatonly -x 80 -y 24 'cat' || exit 1
 $TMUX set -g status off &&
-$TMUX resize-window -t floatonly:0 -x 40 -y 12 &&
-$TMUX new-pane -t floatonly:0 -x 60 -y 6 -X 0 -Y 2 'cat' &&
-$TMUX kill-pane -t floatonly:0.0 || fail "create floating-only layout failed"
+	$TMUX resize-window -t floatonly:0 -x 40 -y 12 &&
+	$TMUX new-pane -t floatonly:0 -x 60 -y 6 -X 0 -Y 2 'cat' &&
+	$TMUX kill-pane -t floatonly:0.0 || fail "create floating-only layout failed"
 before=$($TMUX list-panes -t floatonly:0 \
 	-F '#{pane_width}x#{pane_height}@#{pane_left},#{pane_top}')
 $TMUX set -g pane-scrollbars-style fg=red ||
@@ -428,13 +421,13 @@ stop_server $TMUX || exit 1
 # Fitting scrollbar minimums must not enlarge a small floating-only cell.
 $TMUX new-session -d -s floattiny -x 40 -y 12 'cat' || exit 1
 $TMUX set -g status off &&
-$TMUX new-pane -t floattiny:0 -x 3 -y 3 -X 5 -Y 2 'cat' &&
-$TMUX kill-pane -t floattiny:0.0 &&
-$TMUX set -g pane-border-type separate ||
+	$TMUX new-pane -t floattiny:0 -x 3 -y 3 -X 5 -Y 2 'cat' &&
+	$TMUX kill-pane -t floattiny:0.0 &&
+	$TMUX set -g pane-border-type separate ||
 	fail "create small floating-only layout failed"
 before=$($TMUX display -p -t floattiny:0 '#{window_layout}')
 $TMUX set -g pane-scrollbars-style 'width=5,pad=0' &&
-$TMUX set -g pane-scrollbars on || fail "enable small floating scrollbar failed"
+	$TMUX set -g pane-scrollbars on || fail "enable small floating scrollbar failed"
 after=$($TMUX display -p -t floattiny:0 '#{window_layout}')
 must_equal "$after" "$before" "fitting enlarged small floating-only cell"
 stop_server $TMUX || exit 1
@@ -453,10 +446,10 @@ stop_server $TMUX || exit 1
 # update cell offsets before the layout is restored.
 $TMUX new-session -d -s zoomfit -x 20 -y 5 'cat' || exit 1
 $TMUX set -g status off &&
-$TMUX set -g pane-border-type separate &&
-$TMUX set -g pane-scrollbars on || fail "set no-growth zoom options failed"
+	$TMUX set -g pane-border-type separate &&
+	$TMUX set -g pane-scrollbars on || fail "set no-growth zoom options failed"
 $TMUX split-window -h -t zoomfit:0 'cat' &&
-$TMUX select-layout -t zoomfit:0 even-horizontal ||
+	$TMUX select-layout -t zoomfit:0 even-horizontal ||
 	fail "create no-growth zoom layout failed"
 $TMUX resize-pane -Z -t zoomfit:0.0 || fail "zoom no-growth pane failed"
 $TMUX set -p -t zoomfit:0.1 pane-scrollbars-style 'width=8,pad=0' ||
@@ -473,7 +466,7 @@ stop_server $TMUX || exit 1
 $TMUX new-session -d -s dynamicborder -x 3 -y 5 'cat' || exit 1
 $TMUX set -g status off || fail "disable dynamic border status failed"
 $TMUX split-window -h -t dynamicborder:0 'cat' &&
-$TMUX select-layout -t dynamicborder:0 even-horizontal ||
+	$TMUX select-layout -t dynamicborder:0 even-horizontal ||
 	fail "create dynamic border layout failed"
 $TMUX set -g pane-border-type separate ||
 	fail "enable dynamic separate borders failed"
@@ -488,9 +481,9 @@ stop_server $TMUX || exit 1
 # refit it immediately rather than leaving the scrollbar over pane content.
 $TMUX new-session -d -s dynamic -x 6 -y 5 'cat' || exit 1
 $TMUX set -g status off &&
-$TMUX set -g pane-border-type separate || fail "set dynamic options failed"
+	$TMUX set -g pane-border-type separate || fail "set dynamic options failed"
 $TMUX split-window -h -t dynamic:0 'cat' &&
-$TMUX select-layout -t dynamic:0 even-horizontal ||
+	$TMUX select-layout -t dynamic:0 even-horizontal ||
 	fail "create dynamic layout failed"
 must_equal "$($TMUX display-message -p -t dynamic:0 '#{window_width}')" "6" \
 	"dynamic initial width"
@@ -513,9 +506,9 @@ stop_server $TMUX || exit 1
 # temporary one-pane zoom layout.
 $TMUX new-session -d -s zoomopt -x 6 -y 5 'cat' || exit 1
 $TMUX set -g status off &&
-$TMUX set -g pane-border-type separate || fail "set zoom options failed"
+	$TMUX set -g pane-border-type separate || fail "set zoom options failed"
 $TMUX split-window -h -t zoomopt:0 'cat' &&
-$TMUX select-layout -t zoomopt:0 even-horizontal ||
+	$TMUX select-layout -t zoomopt:0 even-horizontal ||
 	fail "create zoom option layout failed"
 $TMUX resize-pane -Z -t zoomopt:0.0 || fail "zoom option pane failed"
 $TMUX set -g pane-scrollbars on || fail "enable zoomed scrollbars failed"
@@ -555,10 +548,10 @@ for st in off top bottom; do
 	for p in 0 1; do
 		$TMUX new-session -d -s ry -x 80 -y 24 'cat' || exit 1
 		$TMUX set -g pane-border-type separate &&
-		$TMUX set -g pane-border-status "$st" &&
-		$TMUX split-window -t ry:0 'cat' &&
-		$TMUX select-layout -t ry:0 even-vertical &&
-		$TMUX resize-pane -t ry:0.$p -y 10 || fail "resize-pane -y failed"
+			$TMUX set -g pane-border-status "$st" &&
+			$TMUX split-window -t ry:0 'cat' &&
+			$TMUX select-layout -t ry:0 even-vertical &&
+			$TMUX resize-pane -t ry:0.$p -y 10 || fail "resize-pane -y failed"
 		must_equal "$(pane_fmt ry:0.$p '#{pane_height}')" "10" \
 			"status $st: resize-pane -t $p -y 10"
 		stop_server $TMUX || exit 1
@@ -698,8 +691,7 @@ must_equal "$($TMUX show -gv @hit)" "pane" \
 # Mouse: pane-border-status controls and dragging the border above a pane
 # ---------------------------------------------------------------------------
 # mouse_session TYPE STATUS SPLIT — two panes attached from an outer client.
-mouse_session()
-{
+mouse_session() {
 	stop_servers
 	$TMUX new-session -d -s ms -x 80 -y 24 'cat' || exit 1
 	$TMUX set -g status off || fail "status off failed"
@@ -709,7 +701,7 @@ mouse_session()
 	$TMUX split-window "$3" -t ms:0 'cat' || fail "split $3 failed"
 	# Long hostnames in the default titles can hide the border controls.
 	$TMUX select-pane -t ms:0.0 -T left &&
-	$TMUX select-pane -t ms:0.1 -T right || fail "set pane titles failed"
+		$TMUX select-pane -t ms:0.1 -T right || fail "set pane titles failed"
 	$TMUX2 new-session -d -s out -x 80 -y 24 "$TMUX attach -t ms" ||
 		exit 1
 	sleep 0.5
@@ -723,8 +715,8 @@ for type in joined separate; do
 		# Click [f], [z] and [x] on the right pane's status line.
 		mouse_session "$type" "$status" -h
 		$TMUX bind -n MouseDown1Control7 "set -g @hit f" &&
-		$TMUX bind -n MouseDown1Control8 "set -g @hit z" &&
-		$TMUX bind -n MouseDown1Control9 "set -g @hit x" ||
+			$TMUX bind -n MouseDown1Control8 "set -g @hit z" &&
+			$TMUX bind -n MouseDown1Control9 "set -g @hit x" ||
 			fail "bind controls failed"
 		if [ "$status" = top ]; then row=1; else row=24; fi
 		line=$($TMUX2 capture-pane -p -t "$OUTER" | sed -n "${row}p")
@@ -751,7 +743,7 @@ for type in joined separate; do
 		for row in $rows; do
 			mouse_session "$type" "$status" -v
 			seq=$(printf '\033[<0;40;%sM\033[<32;40;%sM\033[<32;40;%sM\033[<0;40;%sm' \
-			    "$row" $((row - 2)) $((row - 4)) $((row - 4)))
+				"$row" $((row - 2)) $((row - 4)) $((row - 4)))
 			$TMUX2 send-keys -t "$OUTER" -l "$seq"
 			sleep 0.4
 			after=$($TMUX display-message -p -t ms:0.1 '#{pane_top}')

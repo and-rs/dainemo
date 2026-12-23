@@ -28,32 +28,32 @@
  * one-off and generate a layout tree.
  */
 
-static void	layout_set_even_h(struct window *);
-static void	layout_set_even_v(struct window *);
-static void	layout_set_main_h(struct window *);
-static void	layout_set_main_h_mirrored(struct window *);
-static void	layout_set_main_v(struct window *);
-static void	layout_set_main_v_mirrored(struct window *);
-static void	layout_set_tiled(struct window *);
+static void layout_set_even_h(struct window *);
+static void layout_set_even_v(struct window *);
+static void layout_set_main_h(struct window *);
+static void layout_set_main_h_mirrored(struct window *);
+static void layout_set_main_v(struct window *);
+static void layout_set_main_v_mirrored(struct window *);
+static void layout_set_tiled(struct window *);
 
 static const struct {
-	const char	*name;
-	void	      	(*arrange)(struct window *);
+	const char *name;
+	void (*arrange)(struct window *);
 } layout_sets[] = {
-	{ "even-horizontal", layout_set_even_h },
-	{ "even-vertical", layout_set_even_v },
-	{ "main-horizontal", layout_set_main_h },
-	{ "main-horizontal-mirrored", layout_set_main_h_mirrored },
-	{ "main-vertical", layout_set_main_v },
-	{ "main-vertical-mirrored", layout_set_main_v_mirrored },
-	{ "tiled", layout_set_tiled },
+    {"even-horizontal", layout_set_even_h},
+    {"even-vertical", layout_set_even_v},
+    {"main-horizontal", layout_set_main_h},
+    {"main-horizontal-mirrored", layout_set_main_h_mirrored},
+    {"main-vertical", layout_set_main_v},
+    {"main-vertical-mirrored", layout_set_main_v_mirrored},
+    {"tiled", layout_set_tiled},
 };
 
 int
 layout_set_lookup(const char *name)
 {
-	u_int	i;
-	int	matched = -1;
+	u_int i;
+	int   matched = -1;
 
 	for (i = 0; i < nitems(layout_sets); i++) {
 		if (strcmp(layout_sets[i].name, name) == 0)
@@ -61,7 +61,7 @@ layout_set_lookup(const char *name)
 	}
 	for (i = 0; i < nitems(layout_sets); i++) {
 		if (strncmp(layout_sets[i].name, name, strlen(name)) == 0) {
-			if (matched != -1)	/* ambiguous */
+			if (matched != -1) /* ambiguous */
 				return (-1);
 			matched = i;
 		}
@@ -86,7 +86,7 @@ layout_set_select(struct window *w, u_int layout)
 u_int
 layout_set_next(struct window *w)
 {
-	u_int	layout;
+	u_int layout;
 
 	if (w->lastlayout == -1)
 		layout = 0;
@@ -105,7 +105,7 @@ layout_set_next(struct window *w)
 u_int
 layout_set_previous(struct window *w)
 {
-	u_int	layout;
+	u_int layout;
 
 	if (w->lastlayout == -1)
 		layout = nitems(layout_sets) - 1;
@@ -126,9 +126,10 @@ layout_set_previous(struct window *w)
 static struct window_pane *
 layout_set_first_tiled(struct window *w)
 {
-	struct window_pane	*wp;
+	struct window_pane *wp;
 
-	TAILQ_FOREACH(wp, &w->panes, entry) {
+	TAILQ_FOREACH(wp, &w->panes, entry)
+	{
 		if (wp->layout_cell && layout_cell_is_tiled(wp->layout_cell))
 			return (wp);
 	}
@@ -138,10 +139,11 @@ layout_set_first_tiled(struct window *w)
 static void
 layout_set_link_floating(struct window *w, struct layout_cell *lcroot)
 {
-	struct window_pane	*wp;
-	struct layout_cell	*lc;
+	struct window_pane *wp;
+	struct layout_cell *lc;
 
-	TAILQ_FOREACH(wp, &w->panes, entry) {
+	TAILQ_FOREACH(wp, &w->panes, entry)
+	{
 		lc = wp->layout_cell;
 		if (!layout_cell_is_tiled(lc)) {
 			TAILQ_INSERT_TAIL(&lcroot->cells, lc, entry);
@@ -162,9 +164,9 @@ layout_set_update(struct window *w)
 static void
 layout_set_even(struct window *w, enum layout_type type)
 {
-	struct window_pane	*wp;
-	struct layout_cell	*lcroot, *lcchild;
-	u_int			 n, sx, sy;
+	struct window_pane *wp;
+	struct layout_cell *lcroot, *lcchild;
+	u_int		    n, sx, sy;
 
 	layout_print_cell(w->layout_root, __func__, 1);
 
@@ -189,7 +191,8 @@ layout_set_even(struct window *w, enum layout_type type)
 	layout_set_size(lcroot, sx, sy, 0, 0);
 	layout_make_node(lcroot, type);
 
-	TAILQ_FOREACH(wp, &w->panes, entry) {
+	TAILQ_FOREACH(wp, &w->panes, entry)
+	{
 		lcchild = wp->layout_cell;
 		TAILQ_INSERT_TAIL(&lcroot->cells, lcchild, entry);
 		lcchild->parent = lcroot;
@@ -224,7 +227,7 @@ layout_set_even_v(struct window *w)
 
 static void
 layout_set_main_borders(struct window *w, int mirrored, u_int *mainb,
-    u_int *otherb)
+			u_int *otherb)
 {
 	*mainb = *otherb = 0;
 	if (window_border_type_is_separate(w)) {
@@ -236,18 +239,18 @@ layout_set_main_borders(struct window *w, int mirrored, u_int *mainb,
 static void
 layout_set_main_h(struct window *w)
 {
-	struct window_pane	*wp, *wpmain;
-	struct layout_cell	*lcroot, *lcmain, *lcother, *lcchild;
-	u_int			 n, mainh, otherh, mainb, otherb, sx, sy;
-	char			*cause;
-	const char		*s;
+	struct window_pane *wp, *wpmain;
+	struct layout_cell *lcroot, *lcmain, *lcother, *lcchild;
+	u_int		    n, mainh, otherh, mainb, otherb, sx, sy;
+	char		   *cause;
+	const char	   *s;
 
 	layout_print_cell(w->layout_root, __func__, 1);
 
 	n = window_count_panes(w, 0);
 	if (n <= 1)
 		return;
-	n--;	/* take off main pane */
+	n--; /* take off main pane */
 
 	/* Find available height - take off one line for the border. */
 	sy = w->sy - 1;
@@ -317,7 +320,8 @@ layout_set_main_h(struct window *w)
 		layout_make_node(lcother, LAYOUT_LEFTRIGHT);
 		TAILQ_INSERT_TAIL(&lcroot->cells, lcother, entry);
 
-		TAILQ_FOREACH(wp, &w->panes, entry) {
+		TAILQ_FOREACH(wp, &w->panes, entry)
+		{
 			if (wp == wpmain)
 				continue;
 			lcchild = wp->layout_cell;
@@ -325,7 +329,7 @@ layout_set_main_h(struct window *w)
 			lcchild->parent = lcother;
 			if (layout_cell_is_tiled(lcchild))
 				layout_set_size(lcchild, PANE_MINIMUM, otherh,
-				    0, 0);
+						0, 0);
 		}
 		layout_spread_cell(w, lcother);
 	}
@@ -342,18 +346,18 @@ layout_set_main_h(struct window *w)
 static void
 layout_set_main_h_mirrored(struct window *w)
 {
-	struct window_pane	*wp, *wpmain;
-	struct layout_cell	*lcroot, *lcmain, *lcother, *lcchild;
-	u_int			 n, mainh, otherh, mainb, otherb, sx, sy;
-	char			*cause;
-	const char		*s;
+	struct window_pane *wp, *wpmain;
+	struct layout_cell *lcroot, *lcmain, *lcother, *lcchild;
+	u_int		    n, mainh, otherh, mainb, otherb, sx, sy;
+	char		   *cause;
+	const char	   *s;
 
 	layout_print_cell(w->layout_root, __func__, 1);
 
 	n = window_count_panes(w, 0);
 	if (n <= 1)
 		return;
-	n--;	/* take off main pane */
+	n--; /* take off main pane */
 
 	/* Find available height - take off one line for the border. */
 	sy = w->sy - 1;
@@ -423,7 +427,8 @@ layout_set_main_h_mirrored(struct window *w)
 		layout_make_node(lcother, LAYOUT_LEFTRIGHT);
 		TAILQ_INSERT_HEAD(&lcroot->cells, lcother, entry);
 
-		TAILQ_FOREACH(wp, &w->panes, entry) {
+		TAILQ_FOREACH(wp, &w->panes, entry)
+		{
 			if (wp == wpmain)
 				continue;
 			lcchild = wp->layout_cell;
@@ -431,7 +436,7 @@ layout_set_main_h_mirrored(struct window *w)
 			lcchild->parent = lcother;
 			if (layout_cell_is_tiled(lcchild))
 				layout_set_size(lcchild, PANE_MINIMUM, otherh,
-				    0, 0);
+						0, 0);
 		}
 		layout_spread_cell(w, lcother);
 	}
@@ -448,18 +453,18 @@ layout_set_main_h_mirrored(struct window *w)
 static void
 layout_set_main_v(struct window *w)
 {
-	struct window_pane	*wp, *wpmain;
-	struct layout_cell	*lcroot, *lcmain, *lcother, *lcchild;
-	u_int			 n, mainw, otherw, mainb, otherb, sx, sy;
-	char			*cause;
-	const char		*s;
+	struct window_pane *wp, *wpmain;
+	struct layout_cell *lcroot, *lcmain, *lcother, *lcchild;
+	u_int		    n, mainw, otherw, mainb, otherb, sx, sy;
+	char		   *cause;
+	const char	   *s;
 
 	layout_print_cell(w->layout_root, __func__, 1);
 
 	n = window_count_panes(w, 0);
 	if (n <= 1)
 		return;
-	n--;	/* take off main pane */
+	n--; /* take off main pane */
 
 	/* Find available width - take off one column for the border. */
 	sx = w->sx - 1;
@@ -529,7 +534,8 @@ layout_set_main_v(struct window *w)
 		layout_set_size(lcother, otherw, sy, 0, 0);
 		TAILQ_INSERT_TAIL(&lcroot->cells, lcother, entry);
 
-		TAILQ_FOREACH(wp, &w->panes, entry) {
+		TAILQ_FOREACH(wp, &w->panes, entry)
+		{
 			if (wp == wpmain)
 				continue;
 			lcchild = wp->layout_cell;
@@ -537,7 +543,7 @@ layout_set_main_v(struct window *w)
 			lcchild->parent = lcother;
 			if (layout_cell_is_tiled(lcchild))
 				layout_set_size(lcchild, otherw, PANE_MINIMUM,
-				    0, 0);
+						0, 0);
 		}
 		layout_spread_cell(w, lcother);
 	}
@@ -554,11 +560,11 @@ layout_set_main_v(struct window *w)
 static void
 layout_set_main_v_mirrored(struct window *w)
 {
-	struct window_pane	*wp, *wpmain;
-	struct layout_cell	*lcroot, *lcmain, *lcother, *lcchild;
-	u_int			 n, mainw, otherw, mainb, otherb, sx, sy;
-	char			*cause;
-	const char		*s;
+	struct window_pane *wp, *wpmain;
+	struct layout_cell *lcroot, *lcmain, *lcother, *lcchild;
+	u_int		    n, mainw, otherw, mainb, otherb, sx, sy;
+	char		   *cause;
+	const char	   *s;
 
 	layout_print_cell(w->layout_root, __func__, 1);
 
@@ -566,7 +572,7 @@ layout_set_main_v_mirrored(struct window *w)
 	n = window_count_panes(w, 0);
 	if (n <= 1)
 		return;
-	n--;	/* take off main pane */
+	n--; /* take off main pane */
 
 	/* Find available width - take off one column for the border. */
 	sx = w->sx - 1;
@@ -636,7 +642,8 @@ layout_set_main_v_mirrored(struct window *w)
 		layout_set_size(lcother, otherw, sy, 0, 0);
 		TAILQ_INSERT_HEAD(&lcroot->cells, lcother, entry);
 
-		TAILQ_FOREACH(wp, &w->panes, entry) {
+		TAILQ_FOREACH(wp, &w->panes, entry)
+		{
 			if (wp == wpmain)
 				continue;
 			lcchild = wp->layout_cell;
@@ -644,7 +651,7 @@ layout_set_main_v_mirrored(struct window *w)
 			lcchild->parent = lcother;
 			if (layout_cell_is_tiled(lcchild))
 				layout_set_size(lcchild, otherw, PANE_MINIMUM,
-				    0, 0);
+						0, 0);
 		}
 		layout_spread_cell(w, lcother);
 	}
@@ -661,11 +668,11 @@ layout_set_main_v_mirrored(struct window *w)
 static void
 layout_set_tiled(struct window *w)
 {
-	struct options		*oo = w->options;
-	struct window_pane	*wp;
-	struct layout_cell	*lcroot, *lcrow, *lcchild;
-	u_int			 n, width, height, used, sx, sy;
-	u_int			 i, j, columns, rows, min_columns, max_columns;
+	struct options	   *oo = w->options;
+	struct window_pane *wp;
+	struct layout_cell *lcroot, *lcrow, *lcchild;
+	u_int		    n, width, height, used, sx, sy;
+	u_int		    i, j, columns, rows, min_columns, max_columns;
 
 	layout_print_cell(w->layout_root, __func__, 1);
 
@@ -749,7 +756,7 @@ layout_set_tiled(struct window *w)
 			/* Move to the next non-floating cell. */
 			wp = TAILQ_NEXT(wp, entry);
 			while (wp != NULL &&
-			    !layout_cell_is_tiled(wp->layout_cell))
+			       !layout_cell_is_tiled(wp->layout_cell))
 				wp = TAILQ_NEXT(wp, entry);
 			if (wp == NULL)
 				break;
@@ -767,14 +774,13 @@ layout_set_tiled(struct window *w)
 			continue;
 		lcchild = TAILQ_LAST(&lcrow->cells, layout_cells);
 		layout_resize_adjust(w, lcchild, LAYOUT_LEFTRIGHT,
-		    w->sx - used);
+				     w->sx - used);
 	}
 
 	used = (rows * height) + rows - 1;
 	if (w->sy > used) {
 		lcrow = TAILQ_LAST(&lcroot->cells, layout_cells);
-		layout_resize_adjust(w, lcrow, LAYOUT_TOPBOTTOM,
-		    w->sy - used);
+		layout_resize_adjust(w, lcrow, LAYOUT_TOPBOTTOM, w->sy - used);
 	}
 
 	layout_set_link_floating(w, lcroot);

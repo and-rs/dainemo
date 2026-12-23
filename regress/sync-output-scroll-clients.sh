@@ -22,14 +22,12 @@ OUTER="$TEST_TMUX -Lo$$ -f/dev/null"
 CONTROL=$DIR/control
 EMITTER=$DIR/emitter.pl
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	stop_server $OUTER || exit 1
 	stop_server $INNER || exit 1
 	rm -rf "$DIR"
@@ -63,7 +61,7 @@ select undef, undef, undef, 3;
 PERL
 
 $INNER new-session -d -s inner -x 80 -y 24 \
-    "CONTROL='$CONTROL' perl '$EMITTER'" || exit 1
+	"CONTROL='$CONTROL' perl '$EMITTER'" || exit 1
 $INNER set-option -g status off || exit 1
 $INNER set-option -g window-size manual || exit 1
 $INNER set-option -as terminal-features '*:sync' || exit 1
@@ -73,7 +71,7 @@ $INNER split-window -h -d -t inner:0.0 'sleep 30' || exit 1
 
 for name in a b; do
 	$OUTER new-session -d -s $name -x 80 -y 24 \
-	    "$TEST_TMUX -Li$$ -f/dev/null attach-session -t inner" || exit 1
+		"$TEST_TMUX -Li$$ -f/dev/null attach-session -t inner" || exit 1
 	$OUTER set-option -t $name status off || exit 1
 	if [ "$name" = a ]; then
 		wait_for_clients 1 $INNER || fail "client 1 did not attach"
@@ -96,8 +94,8 @@ sleep 1
 $OUTER capture-pane -p -t a: >"$DIR/a" || exit 1
 $OUTER capture-pane -p -t b: >"$DIR/b" || exit 1
 sed -n 1p "$DIR/b" | grep -q '^INIT_ROW_02_' ||
-    fail "second client not scrolled"
+	fail "second client not scrolled"
 sed -n 24p "$DIR/b" | grep -q '^SCROLLED_LINE_' ||
-    fail "second client missing scrolled line"
+	fail "second client missing scrolled line"
 cmp -s "$DIR/a" "$DIR/b" || fail "first client differs from second client"
 exit 0

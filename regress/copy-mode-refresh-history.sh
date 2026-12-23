@@ -13,8 +13,7 @@ trap 'exit 1' 1 2 15
 
 set -e
 
-check()
-{
+check() {
 	expected=$1
 	shift
 	actual=$($TMUX "$@")
@@ -24,18 +23,16 @@ check()
 	fi
 }
 
-pane()
-{
+pane() {
 	$TMUX new-window '' \; resize-window -x "$1" -y "$2"
 }
 
-input()
-{
+input() {
 	printf '%b' "$1" | $TMUX display-message -I
 }
 
 $TMUX new-session -d 'exec sleep 300' \; set -g status off \; \
-    set -g window-size manual
+	set -g window-size manual
 
 # Edit exposed history, then shrink back.
 pane 4 3

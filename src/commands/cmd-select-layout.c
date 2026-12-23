@@ -26,50 +26,46 @@
  * Switch window to selected layout.
  */
 
-static enum cmd_retval	cmd_select_layout_exec(struct cmd *,
-			    struct cmdq_item *);
+static enum cmd_retval cmd_select_layout_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_select_layout_entry = {
-	.name = "select-layout",
-	.description = "Choose or apply a layout.",
-	.alias = "selectl",
+    .name = "select-layout",
+    .description = "Choose or apply a layout.",
+    .alias = "selectl",
 
-	.args = { "Enopt:", 0, 1, NULL },
-	.usage = "[-Enop] " CMD_TARGET_PANE_USAGE " [layout-name]",
+    .args = {"Enopt:", 0, 1, NULL},
+    .usage = "[-Enop] " CMD_TARGET_PANE_USAGE " [layout-name]",
 
-	.target = { 't', CMD_FIND_PANE, 0 },
+    .target = {'t', CMD_FIND_PANE, 0},
 
-	.flags = CMD_AFTERHOOK,
-	.exec = cmd_select_layout_exec
-};
+    .flags = CMD_AFTERHOOK,
+    .exec = cmd_select_layout_exec};
 
 const struct cmd_entry cmd_next_layout_entry = {
-	.name = "next-layout",
-	.description = "Select the next layout.",
-	.alias = "nextl",
+    .name = "next-layout",
+    .description = "Select the next layout.",
+    .alias = "nextl",
 
-	.args = { "t:", 0, 0, NULL },
-	.usage = CMD_TARGET_WINDOW_USAGE,
+    .args = {"t:", 0, 0, NULL},
+    .usage = CMD_TARGET_WINDOW_USAGE,
 
-	.target = { 't', CMD_FIND_WINDOW, 0 },
+    .target = {'t', CMD_FIND_WINDOW, 0},
 
-	.flags = CMD_AFTERHOOK,
-	.exec = cmd_select_layout_exec
-};
+    .flags = CMD_AFTERHOOK,
+    .exec = cmd_select_layout_exec};
 
 const struct cmd_entry cmd_previous_layout_entry = {
-	.name = "previous-layout",
-	.description = "Select the previous layout.",
-	.alias = "prevl",
+    .name = "previous-layout",
+    .description = "Select the previous layout.",
+    .alias = "prevl",
 
-	.args = { "t:", 0, 0, NULL },
-	.usage = CMD_TARGET_WINDOW_USAGE,
+    .args = {"t:", 0, 0, NULL},
+    .usage = CMD_TARGET_WINDOW_USAGE,
 
-	.target = { 't', CMD_FIND_WINDOW, 0 },
+    .target = {'t', CMD_FIND_WINDOW, 0},
 
-	.flags = CMD_AFTERHOOK,
-	.exec = cmd_select_layout_exec
-};
+    .flags = CMD_AFTERHOOK,
+    .exec = cmd_select_layout_exec};
 
 static enum cmd_retval
 cmd_select_layout_exec(struct cmd *self, struct cmdq_item *item)
@@ -80,7 +76,7 @@ cmd_select_layout_exec(struct cmd *self, struct cmdq_item *item)
 	struct winlink		*wl = target->wl;
 	struct window		*w = wl->window;
 	struct window_pane	*wp = target->wp;
-	struct layout_parse_ctx	*pctx = NULL;
+	struct layout_parse_ctx *pctx = NULL;
 	const char		*layoutname;
 	char			*cause = NULL;
 	int			 next, previous, spread, layout = -1, flags = 0;
@@ -93,8 +89,7 @@ cmd_select_layout_exec(struct cmd *self, struct cmdq_item *item)
 		previous = 1;
 	spread = args_has(args, 'E');
 
-	if (c != NULL &&
-	    (c->flags & CLIENT_CONTROL) &&
+	if (c != NULL && (c->flags & CLIENT_CONTROL) &&
 	    (~c->flags & CLIENT_CONTROL_NEWLAYOUTS))
 		flags |= LAYOUT_CUSTOM_OLD_FORMAT;
 

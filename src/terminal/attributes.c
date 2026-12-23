@@ -25,18 +25,19 @@
 const char *
 attributes_tostring(int attr)
 {
-	static char	buf[512];
-	size_t		len;
+	static char buf[512];
+	size_t	    len;
 
 	if (attr == 0)
 		return ("none");
 
-	len = xsnprintf(buf, sizeof buf, "%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s",
+	len = xsnprintf(
+	    buf, sizeof buf, "%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s",
 	    (attr & GRID_ATTR_CHARSET) ? "acs," : "",
 	    (attr & GRID_ATTR_BRIGHT) ? "bright," : "",
 	    (attr & GRID_ATTR_DIM) ? "dim," : "",
 	    (attr & GRID_ATTR_UNDERSCORE) ? "underscore," : "",
-	    (attr & GRID_ATTR_BLINK)? "blink," : "",
+	    (attr & GRID_ATTR_BLINK) ? "blink," : "",
 	    (attr & GRID_ATTR_REVERSE) ? "reverse," : "",
 	    (attr & GRID_ATTR_HIDDEN) ? "hidden," : "",
 	    (attr & GRID_ATTR_ITALICS) ? "italics," : "",
@@ -56,30 +57,28 @@ attributes_tostring(int attr)
 int
 attributes_fromstring(const char *str)
 {
-	const char	delimiters[] = " ,|";
-	int		attr;
-	size_t		end;
-	u_int		i;
+	const char delimiters[] = " ,|";
+	int	   attr;
+	size_t	   end;
+	u_int	   i;
 	struct {
-		const char	*name;
-		int		 attr;
-	} table[] = {
-		{ "acs", GRID_ATTR_CHARSET },
-		{ "bright", GRID_ATTR_BRIGHT },
-		{ "bold", GRID_ATTR_BRIGHT },
-		{ "dim", GRID_ATTR_DIM },
-		{ "underscore", GRID_ATTR_UNDERSCORE },
-		{ "blink", GRID_ATTR_BLINK },
-		{ "reverse", GRID_ATTR_REVERSE },
-		{ "hidden", GRID_ATTR_HIDDEN },
-		{ "italics", GRID_ATTR_ITALICS },
-		{ "strikethrough", GRID_ATTR_STRIKETHROUGH },
-		{ "double-underscore", GRID_ATTR_UNDERSCORE_2 },
-		{ "curly-underscore", GRID_ATTR_UNDERSCORE_3 },
-		{ "dotted-underscore", GRID_ATTR_UNDERSCORE_4 },
-		{ "dashed-underscore", GRID_ATTR_UNDERSCORE_5 },
-		{ "overline", GRID_ATTR_OVERLINE }
-	};
+		const char *name;
+		int	    attr;
+	} table[] = {{"acs", GRID_ATTR_CHARSET},
+		     {"bright", GRID_ATTR_BRIGHT},
+		     {"bold", GRID_ATTR_BRIGHT},
+		     {"dim", GRID_ATTR_DIM},
+		     {"underscore", GRID_ATTR_UNDERSCORE},
+		     {"blink", GRID_ATTR_BLINK},
+		     {"reverse", GRID_ATTR_REVERSE},
+		     {"hidden", GRID_ATTR_HIDDEN},
+		     {"italics", GRID_ATTR_ITALICS},
+		     {"strikethrough", GRID_ATTR_STRIKETHROUGH},
+		     {"double-underscore", GRID_ATTR_UNDERSCORE_2},
+		     {"curly-underscore", GRID_ATTR_UNDERSCORE_3},
+		     {"dotted-underscore", GRID_ATTR_UNDERSCORE_4},
+		     {"dashed-underscore", GRID_ATTR_UNDERSCORE_5},
+		     {"overline", GRID_ATTR_OVERLINE}};
 
 	if (*str == '\0' || strcspn(str, delimiters) == 0)
 		return (-1);

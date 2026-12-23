@@ -27,16 +27,16 @@
 
 #include "tmux.h"
 
-static struct screen	*window_buffer_init(struct window_mode_entry *,
-			     struct cmdq_item *, struct cmd_find_state *,
-			     struct args *);
-static void		 window_buffer_free(struct window_mode_entry *);
-static void		 window_buffer_resize(struct window_mode_entry *, u_int,
-			     u_int);
-static void		 window_buffer_update(struct window_mode_entry *);
-static void		 window_buffer_key(struct window_mode_entry *,
-			     struct client *, struct session *,
-			     struct winlink *, key_code, struct mouse_event *);
+static struct screen *window_buffer_init(struct window_mode_entry *,
+					 struct cmdq_item *,
+					 struct cmd_find_state *,
+					 struct args *);
+static void	      window_buffer_free(struct window_mode_entry *);
+static void window_buffer_resize(struct window_mode_entry *, u_int, u_int);
+static void window_buffer_update(struct window_mode_entry *);
+static void window_buffer_key(struct window_mode_entry *, struct client *,
+			      struct session *, struct winlink *, key_code,
+			      struct mouse_event *);
 
 #define WINDOW_BUFFER_DEFAULT_COMMAND "paste-buffer -p -b '%%'"
 
@@ -51,77 +51,71 @@ static void		 window_buffer_key(struct window_mode_entry *,
 	"}"
 
 static const struct menu_item window_buffer_menu_items[] = {
-	{ "Paste", 'p', NULL },
-	{ "Paste Tagged", 'P', NULL },
-	{ "", KEYC_NONE, NULL },
-	{ "Tag", 't', NULL },
-	{ "Tag All", '\024', NULL },
-	{ "Tag None", 'T', NULL },
-	{ "", KEYC_NONE, NULL },
-	{ "Delete", 'd', NULL },
-	{ "Delete Tagged", 'D', NULL },
-	{ "", KEYC_NONE, NULL },
-	{ "Cancel", 'q', NULL },
+    {"Paste", 'p', NULL},	  {"Paste Tagged", 'P', NULL},
+    {"", KEYC_NONE, NULL},	  {"Tag", 't', NULL},
+    {"Tag All", '\024', NULL},	  {"Tag None", 'T', NULL},
+    {"", KEYC_NONE, NULL},	  {"Delete", 'd', NULL},
+    {"Delete Tagged", 'D', NULL}, {"", KEYC_NONE, NULL},
+    {"Cancel", 'q', NULL},
 
-	{ NULL, KEYC_NONE, NULL }
-};
+    {NULL, KEYC_NONE, NULL}};
 
 const struct window_mode window_buffer_mode = {
-	.name = "buffer-mode",
-	.default_format = WINDOW_BUFFER_DEFAULT_FORMAT,
+    .name = "buffer-mode",
+    .default_format = WINDOW_BUFFER_DEFAULT_FORMAT,
 
-	.init = window_buffer_init,
-	.free = window_buffer_free,
-	.resize = window_buffer_resize,
-	.update = window_buffer_update,
-	.key = window_buffer_key,
+    .init = window_buffer_init,
+    .free = window_buffer_free,
+    .resize = window_buffer_resize,
+    .update = window_buffer_update,
+    .key = window_buffer_key,
 };
 
 struct window_buffer_itemdata {
-	const char	*name;
-	u_int		 order;
-	size_t		 size;
+	const char *name;
+	u_int	    order;
+	size_t	    size;
 };
 
 struct window_buffer_modedata {
-	struct window_pane		 *wp;
-	struct cmd_find_state		  fs;
+	struct window_pane   *wp;
+	struct cmd_find_state fs;
 
-	struct mode_tree_data		 *data;
-	struct spawn_editor_state	 *editor;
-	struct window_buffer_editdata	 *edit;
-	char				 *command;
-	char				 *format;
-	char				 *key_format;
+	struct mode_tree_data	      *data;
+	struct spawn_editor_state     *editor;
+	struct window_buffer_editdata *edit;
+	char			      *command;
+	char			      *format;
+	char			      *key_format;
 
-	struct window_buffer_itemdata	**item_list;
-	u_int				  item_size;
+	struct window_buffer_itemdata **item_list;
+	u_int				item_size;
 };
 
 struct window_buffer_editdata {
-	u_int			 wp_id;
-	char			*name;
-	struct paste_buffer	*pb;
+	u_int			   wp_id;
+	char			  *name;
+	struct paste_buffer	  *pb;
 	struct spawn_editor_state *editor;
 };
 
-static void	window_buffer_finish_edit(struct window_buffer_editdata *);
-static void	window_buffer_draw_waiting(struct window_buffer_modedata *);
+static void window_buffer_finish_edit(struct window_buffer_editdata *);
+static void window_buffer_draw_waiting(struct window_buffer_modedata *);
 
 static enum sort_order window_buffer_order_seq[] = {
-	SORT_CREATION,
-	SORT_NAME,
-	SORT_SIZE,
-	SORT_END,
+    SORT_CREATION,
+    SORT_NAME,
+    SORT_SIZE,
+    SORT_END,
 };
 
 static struct window_buffer_itemdata *
 window_buffer_add_item(struct window_buffer_modedata *data)
 {
-	struct window_buffer_itemdata	*item;
+	struct window_buffer_itemdata *item;
 
 	data->item_list = xreallocarray(data->item_list, data->item_size + 1,
-	    sizeof *data->item_list);
+					sizeof *data->item_list);
 	item = data->item_list[data->item_size++] = xcalloc(1, sizeof *item);
 	return (item);
 }
@@ -135,17 +129,17 @@ window_buffer_free_item(struct window_buffer_itemdata *item)
 
 static void
 window_buffer_build(void *modedata, struct sort_criteria *sort_crit,
-    __unused uint64_t *tag, const char *filter)
+		    __unused uint64_t *tag, const char *filter)
 {
-	struct window_buffer_modedata	*data = modedata;
-	struct window_buffer_itemdata	*item;
-	u_int				 i, n;
-	struct paste_buffer		*pb, **l;
-	char				*text, *cp;
-	struct format_tree		*ft;
-	struct session			*s = NULL;
-	struct winlink			*wl = NULL;
-	struct window_pane		*wp = NULL;
+	struct window_buffer_modedata *data = modedata;
+	struct window_buffer_itemdata *item;
+	u_int			       i, n;
+	struct paste_buffer	      *pb, **l;
+	char			      *text, *cp;
+	struct format_tree	      *ft;
+	struct session		      *s = NULL;
+	struct winlink		      *wl = NULL;
+	struct window_pane	      *wp = NULL;
 
 	for (i = 0; i < data->item_size; i++)
 		window_buffer_free_item(data->item_list[i]);
@@ -190,7 +184,7 @@ window_buffer_build(void *modedata, struct sort_criteria *sort_crit,
 
 		text = format_expand(ft, data->format);
 		mode_tree_add(data->data, NULL, item, item->order, item->name,
-		    text, -1);
+			      text, -1);
 		free(text);
 
 		format_free(ft);
@@ -199,14 +193,14 @@ window_buffer_build(void *modedata, struct sort_criteria *sort_crit,
 
 static void
 window_buffer_draw(__unused void *modedata, void *itemdata,
-    struct screen_write_ctx *ctx, u_int sx, u_int sy)
+		   struct screen_write_ctx *ctx, u_int sx, u_int sy)
 {
-	struct window_buffer_itemdata	*item = itemdata;
-	struct paste_buffer		*pb;
-	const char			*pdata, *start, *end;
-	char				*buf = NULL;
-	size_t				 psize;
-	u_int				 i, cx = ctx->s->cx, cy = ctx->s->cy;
+	struct window_buffer_itemdata *item = itemdata;
+	struct paste_buffer	      *pb;
+	const char		      *pdata, *start, *end;
+	char			      *buf = NULL;
+	size_t			       psize;
+	u_int			       i, cx = ctx->s->cx, cy = ctx->s->cy;
 
 	pb = paste_get_name(item->name);
 	if (pb == NULL)
@@ -219,11 +213,11 @@ window_buffer_draw(__unused void *modedata, void *itemdata,
 			end++;
 		buf = xreallocarray(buf, 4, end - start + 1);
 		utf8_strvis(buf, start, end - start,
-		    VIS_OCTAL|VIS_CSTYLE|VIS_TAB);
+			    VIS_OCTAL | VIS_CSTYLE | VIS_TAB);
 		if (*buf != '\0') {
 			screen_write_cursormove(ctx, cx, cy + i, 0);
 			screen_write_nputs(ctx, sx, &grid_default_cell, "%s",
-			    buf);
+					   buf);
 		}
 
 		if (end == pdata + psize)
@@ -235,10 +229,10 @@ window_buffer_draw(__unused void *modedata, void *itemdata,
 
 static int
 window_buffer_find(const void *data, size_t datalen, const void *find,
-    size_t findlen, int icase)
+		   size_t findlen, int icase)
 {
-	const u_char	*udata = data, *ufind = find;
-	size_t	 	 i, j;
+	const u_char *udata = data, *ufind = find;
+	size_t	      i, j;
 
 	if (findlen == 0 || datalen < findlen)
 		return (0);
@@ -257,12 +251,12 @@ window_buffer_find(const void *data, size_t datalen, const void *find,
 
 static int
 window_buffer_search(__unused void *modedata, void *itemdata, const char *ss,
-    int icase)
+		     int icase)
 {
-	struct window_buffer_itemdata	*item = itemdata;
-	struct paste_buffer		*pb;
-	const char			*bufdata;
-	size_t				 bufsize;
+	struct window_buffer_itemdata *item = itemdata;
+	struct paste_buffer	      *pb;
+	const char		      *bufdata;
+	size_t			       bufsize;
 
 	if ((pb = paste_get_name(item->name)) == NULL)
 		return (0);
@@ -271,22 +265,22 @@ window_buffer_search(__unused void *modedata, void *itemdata, const char *ss,
 			return (1);
 		bufdata = paste_buffer_data(pb, &bufsize);
 		return (window_buffer_find(bufdata, bufsize, ss, strlen(ss),
-		    icase));
+					   icase));
 	} else {
 		if (strstr(item->name, ss) != NULL)
 			return (1);
 		bufdata = paste_buffer_data(pb, &bufsize);
 		return (window_buffer_find(bufdata, bufsize, ss, strlen(ss),
-		    icase));
+					   icase));
 	}
 }
 
 static void
 window_buffer_menu(void *modedata, struct client *c, key_code key)
 {
-	struct window_buffer_modedata	*data = modedata;
-	struct window_pane		*wp = data->wp;
-	struct window_mode_entry	*wme;
+	struct window_buffer_modedata *data = modedata;
+	struct window_pane	      *wp = data->wp;
+	struct window_mode_entry      *wme;
 
 	wme = TAILQ_FIRST(&wp->modes);
 	if (wme == NULL || wme->data != modedata)
@@ -297,15 +291,15 @@ window_buffer_menu(void *modedata, struct client *c, key_code key)
 static key_code
 window_buffer_get_key(void *modedata, void *itemdata, u_int line)
 {
-	struct window_buffer_modedata	*data = modedata;
-	struct window_buffer_itemdata	*item = itemdata;
-	struct format_tree		*ft;
-	struct session			*s = NULL;
-	struct winlink			*wl = NULL;
-	struct window_pane		*wp = NULL;
-	struct paste_buffer		*pb;
-	char				*expanded;
-	key_code			 key;
+	struct window_buffer_modedata *data = modedata;
+	struct window_buffer_itemdata *item = itemdata;
+	struct format_tree	      *ft;
+	struct session		      *s = NULL;
+	struct winlink		      *wl = NULL;
+	struct window_pane	      *wp = NULL;
+	struct paste_buffer	      *pb;
+	char			      *expanded;
+	key_code		       key;
 
 	if (cmd_find_valid_state(&data->fs)) {
 		s = data->fs.s;
@@ -337,25 +331,24 @@ window_buffer_sort(struct sort_criteria *sort_crit)
 		sort_crit->order = sort_crit->order_seq[0];
 }
 
-static const char* window_buffer_help_lines[] = {
-	"#[fg=themelightgrey]"
-	"      Enter #[#{E:tree-mode-border-style},acs]x#[default] Paste selected %1",
-	"#[fg=themelightgrey]"
-	"          p #[#{E:tree-mode-border-style},acs]x#[default] Paste selected %1",
-	"#[fg=themelightgrey]"
-	"          P #[#{E:tree-mode-border-style},acs]x#[default] Paste tagged %1s",
-	"#[fg=themelightgrey]"
-	"          d #[#{E:tree-mode-border-style},acs]x#[default] Delete selected %1",
-	"#[fg=themelightgrey]"
-	"          D #[#{E:tree-mode-border-style},acs]x#[default] Delete tagged %1s",
-	"#[fg=themelightgrey]"
-	"          e #[#{E:tree-mode-border-style},acs]x#[default] Open %1 in editor",
-	"#[fg=themelightgrey]"
-	"          f #[#{E:tree-mode-border-style},acs]x#[default] Enter a filter",
-	NULL
-};
+static const char *window_buffer_help_lines[] = {
+    "#[fg=themelightgrey]"
+    "      Enter #[#{E:tree-mode-border-style},acs]x#[default] Paste selected %1",
+    "#[fg=themelightgrey]"
+    "          p #[#{E:tree-mode-border-style},acs]x#[default] Paste selected %1",
+    "#[fg=themelightgrey]"
+    "          P #[#{E:tree-mode-border-style},acs]x#[default] Paste tagged %1s",
+    "#[fg=themelightgrey]"
+    "          d #[#{E:tree-mode-border-style},acs]x#[default] Delete selected %1",
+    "#[fg=themelightgrey]"
+    "          D #[#{E:tree-mode-border-style},acs]x#[default] Delete tagged %1s",
+    "#[fg=themelightgrey]"
+    "          e #[#{E:tree-mode-border-style},acs]x#[default] Open %1 in editor",
+    "#[fg=themelightgrey]"
+    "          f #[#{E:tree-mode-border-style},acs]x#[default] Enter a filter",
+    NULL};
 
-static const char**
+static const char **
 window_buffer_help(u_int *width, const char **item)
 {
 	*width = 0;
@@ -364,13 +357,13 @@ window_buffer_help(u_int *width, const char **item)
 }
 
 static struct screen *
-window_buffer_init(struct window_mode_entry *wme,
-    __unused struct cmdq_item *item, struct cmd_find_state *fs,
-    struct args *args)
+window_buffer_init(struct window_mode_entry  *wme,
+		   __unused struct cmdq_item *item, struct cmd_find_state *fs,
+		   struct args *args)
 {
-	struct window_pane		*wp = wme->wp;
-	struct window_buffer_modedata	*data;
-	struct screen			*s;
+	struct window_pane	      *wp = wme->wp;
+	struct window_buffer_modedata *data;
+	struct screen		      *s;
 
 	wme->data = data = xcalloc(1, sizeof *data);
 	data->wp = wp;
@@ -389,8 +382,9 @@ window_buffer_init(struct window_mode_entry *wme,
 	else
 		data->command = xstrdup(args_string(args, 0));
 
-	data->data = mode_tree_start(wp, args, window_buffer_build,
-	    window_buffer_draw, window_buffer_search, window_buffer_menu, NULL,
+	data->data = mode_tree_start(
+	    wp, args, window_buffer_build, window_buffer_draw,
+	    window_buffer_search, window_buffer_menu, NULL,
 	    window_buffer_get_key, NULL, window_buffer_sort, window_buffer_help,
 	    data, window_buffer_menu_items, &s);
 	mode_tree_zoom(data->data, args);
@@ -404,8 +398,8 @@ window_buffer_init(struct window_mode_entry *wme,
 static void
 window_buffer_free(struct window_mode_entry *wme)
 {
-	struct window_buffer_modedata	*data = wme->data;
-	u_int				 i;
+	struct window_buffer_modedata *data = wme->data;
+	u_int			       i;
 
 	if (data == NULL)
 		return;
@@ -431,7 +425,7 @@ window_buffer_free(struct window_mode_entry *wme)
 static void
 window_buffer_resize(struct window_mode_entry *wme, u_int sx, u_int sy)
 {
-	struct window_buffer_modedata	*data = wme->data;
+	struct window_buffer_modedata *data = wme->data;
 
 	mode_tree_resize(data->data, sx, sy);
 }
@@ -439,7 +433,7 @@ window_buffer_resize(struct window_mode_entry *wme, u_int sx, u_int sy)
 static void
 window_buffer_update(struct window_mode_entry *wme)
 {
-	struct window_buffer_modedata	*data = wme->data;
+	struct window_buffer_modedata *data = wme->data;
 
 	mode_tree_build(data->data);
 	mode_tree_draw(data->data);
@@ -449,11 +443,11 @@ window_buffer_update(struct window_mode_entry *wme)
 
 static void
 window_buffer_do_delete(void *modedata, void *itemdata,
-    __unused struct client *c, __unused key_code key)
+			__unused struct client *c, __unused key_code key)
 {
-	struct window_buffer_modedata	*data = modedata;
-	struct window_buffer_itemdata	*item = itemdata;
-	struct paste_buffer		*pb;
+	struct window_buffer_modedata *data = modedata;
+	struct window_buffer_itemdata *item = itemdata;
+	struct paste_buffer	      *pb;
 
 	if (item == mode_tree_get_current(data->data) &&
 	    !mode_tree_down(data->data, 0)) {
@@ -472,10 +466,10 @@ window_buffer_do_delete(void *modedata, void *itemdata,
 
 static void
 window_buffer_do_paste(void *modedata, void *itemdata, struct client *c,
-    __unused key_code key)
+		       __unused key_code key)
 {
-	struct window_buffer_modedata	*data = modedata;
-	struct window_buffer_itemdata	*item = itemdata;
+	struct window_buffer_modedata *data = modedata;
+	struct window_buffer_itemdata *item = itemdata;
 
 	if (paste_get_name(item->name) != NULL)
 		mode_tree_run_command(c, NULL, data->command, item->name, NULL);
@@ -491,13 +485,13 @@ window_buffer_finish_edit(struct window_buffer_editdata *ed)
 static void
 window_buffer_draw_waiting(struct window_buffer_modedata *data)
 {
-	struct screen_write_ctx	 ctx;
-	struct screen		*s = data->wp->screen;
-	struct grid_cell	 gc;
-	char			 text[128];
-	u_int			 sx, sy, box_w, box_h, x, y, text_x;
-	size_t			 textlen;
-	pid_t			 pid;
+	struct screen_write_ctx ctx;
+	struct screen	       *s = data->wp->screen;
+	struct grid_cell	gc;
+	char			text[128];
+	u_int			sx, sy, box_w, box_h, x, y, text_x;
+	size_t			textlen;
+	pid_t			pid;
 
 	if (data->editor == NULL)
 		return;
@@ -511,7 +505,7 @@ window_buffer_draw_waiting(struct window_buffer_modedata *data)
 		xsnprintf(text, sizeof text, "WAITING FOR EDITOR");
 	else
 		xsnprintf(text, sizeof text, "WAITING FOR EDITOR (PID %ld)",
-		    (long)pid);
+			  (long)pid);
 
 	textlen = strlen(text);
 	box_w = textlen + 4;
@@ -536,13 +530,13 @@ window_buffer_draw_waiting(struct window_buffer_modedata *data)
 static void
 window_buffer_edit_close_cb(char *buf, size_t len, void *arg)
 {
-	struct window_buffer_editdata	*ed = arg;
-	size_t				 oldlen;
-	const char			*oldbuf;
-	struct paste_buffer		*pb;
-	struct window_pane		*wp;
-	struct window_buffer_modedata	*data;
-	struct window_mode_entry	*wme;
+	struct window_buffer_editdata *ed = arg;
+	size_t			       oldlen;
+	const char		      *oldbuf;
+	struct paste_buffer	      *pb;
+	struct window_pane	      *wp;
+	struct window_buffer_modedata *data;
+	struct window_mode_entry      *wme;
 
 	wp = window_pane_find_by_id(ed->wp_id);
 	if (wp != NULL) {
@@ -589,12 +583,12 @@ window_buffer_edit_close_cb(char *buf, size_t len, void *arg)
 
 static void
 window_buffer_start_edit(struct window_buffer_modedata *data,
-    struct window_buffer_itemdata *item, struct client *c)
+			 struct window_buffer_itemdata *item, struct client *c)
 {
-	struct paste_buffer		*pb;
-	const char			*buf;
-	size_t				 len;
-	struct window_buffer_editdata	*ed;
+	struct paste_buffer	      *pb;
+	const char		      *buf;
+	size_t			       len;
+	struct window_buffer_editdata *ed;
 
 	if (data->editor != NULL)
 		return;
@@ -607,8 +601,8 @@ window_buffer_start_edit(struct window_buffer_modedata *data,
 	ed->name = xstrdup(paste_buffer_name(pb));
 	ed->pb = pb;
 
-	ed->editor = spawn_editor(c, buf, len, NULL,
-	    window_buffer_edit_close_cb, ed);
+	ed->editor =
+	    spawn_editor(c, buf, len, NULL, window_buffer_edit_close_cb, ed);
 	if (ed->editor == NULL)
 		window_buffer_finish_edit(ed);
 	else {
@@ -619,14 +613,14 @@ window_buffer_start_edit(struct window_buffer_modedata *data,
 
 static void
 window_buffer_key(struct window_mode_entry *wme, struct client *c,
-    __unused struct session *s, __unused struct winlink *wl, key_code key,
-    struct mouse_event *m)
+		  __unused struct session *s, __unused struct winlink *wl,
+		  key_code key, struct mouse_event *m)
 {
-	struct window_pane		*wp = wme->wp;
-	struct window_buffer_modedata	*data = wme->data;
-	struct mode_tree_data		*mtd = data->data;
-	struct window_buffer_itemdata	*item;
-	int				 finished;
+	struct window_pane	      *wp = wme->wp;
+	struct window_buffer_modedata *data = wme->data;
+	struct mode_tree_data	      *mtd = data->data;
+	struct window_buffer_itemdata *item;
+	int			       finished;
 
 	if (paste_is_empty()) {
 		finished = 1;

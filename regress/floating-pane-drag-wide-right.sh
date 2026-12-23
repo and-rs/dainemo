@@ -37,30 +37,26 @@ CAPTURE=$DIR/capture
 FLOAT=
 PANEWIDTH=12
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	[ -s "$CAPTURE" ] && cat "$CAPTURE" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$OUTER kill-server 2>/dev/null
 	$INNER kill-server 2>/dev/null
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
 
-wait_outer_has()
-{
+wait_outer_has() {
 	wait_until capture_has_text "$1" "$CAPTURE" \
-	    $OUTER capture-pane -p -t outer:0.0 ||
+		$OUTER capture-pane -p -t outer:0.0 ||
 		fail "outer client did not show $1"
 }
 
-slice_columns()
-{
+slice_columns() {
 	# Extract terminal columns [COL1, COL2) from lines [ROW1, ROW2] of
 	# $1, decoding UTF-8 - the pane's own new position (well clear of
 	# this range) must not affect the comparison, so this only looks at
@@ -82,8 +78,7 @@ slice_columns()
 	' "$ROW1" "$ROW2" "$COL1" "$COL2" "$1"
 }
 
-wait_old_rows_restored()
-{
+wait_old_rows_restored() {
 	i=0
 	while [ "$i" -lt 50 ]; do
 		$OUTER capture-pane -p -t outer:0.0 >"$CAPTURE" 2>/dev/null || true
@@ -96,8 +91,7 @@ wait_old_rows_restored()
 	fail "wide characters under the floating pane's vacated right edge were not restored"
 }
 
-mouse()
-{
+mouse() {
 	sequence=$(printf '\033[<%s;%s;%s%s' "$1" "$2" "$3" "$4")
 	$OUTER send-keys -t outer:0.0 -l "$sequence" || exit 1
 	sleep 0.1
@@ -126,8 +120,8 @@ $OUTER set-option -g status off || exit 1
 $OUTER set-option -g window-size manual || exit 1
 $OUTER set-option -g default-terminal screen-256color || exit 1
 $OUTER respawn-pane -k -t outer:0.0 \
-    "$TEST_TMUX -Lwidecharr-inner-$$ -f/dev/null attach-session -t inner" ||
-    exit 1
+	"$TEST_TMUX -Lwidecharr-inner-$$ -f/dev/null attach-session -t inner" ||
+	exit 1
 
 wait_for_clients 1 $INNER || fail "inner client did not attach"
 wait_outer_has '界界界'
@@ -143,8 +137,8 @@ tries=0
 while [ "$tries" -lt 2 ]; do
 	[ -n "$FLOAT" ] && $INNER kill-pane -t "$FLOAT" 2>/dev/null
 	FLOAT=$($INNER new-pane -d -PF '#{pane_id}' -x "$PANEWIDTH" -y 3 \
-	    -X "$startx" -Y 5 \
-	    'sh -c "printf FLOATMARK; exec sleep 100"') || exit 1
+		-X "$startx" -Y 5 \
+		'sh -c "printf FLOATMARK; exec sleep 100"') || exit 1
 	sleep 0.2
 	XOFF=$($INNER display-message -p -t "$FLOAT" '#{pane_left}')
 	YOFF=$($INNER display-message -p -t "$FLOAT" '#{pane_top}')

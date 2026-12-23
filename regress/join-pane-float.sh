@@ -13,33 +13,28 @@ export PATH TERM
 DIR=$(test_tmpdir) || exit 1
 TMUX="$TEST_TMUX -S$DIR/socket -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	$TMUX kill-server 2>/dev/null
 	rm -rf "$DIR"
 }
 trap cleanup 0
 trap 'exit 1' 1 2 15
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-run()
-{
+run() {
 	$TMUX "$@" || fail "command failed: $*"
 }
 
-check()
-{
+check() {
 	got=$(run display-message -p -t "$1" "$2") || exit 1
 	[ "$got" = "$3" ] || fail "$1 $2: got '$got', expected '$3'"
 }
 
-check_fail()
-{
+check_fail() {
 	expected=$1
 	shift
 	out=$($TMUX "$@" 2>&1) && fail "unexpected success: $*"
@@ -56,7 +51,7 @@ right=$(run split-window -h -dPF '#{pane_id}' -t "$left" 'exec cat') || exit 1
 
 # Watch for temporary resizes as well as changes to the final geometry.
 winch_pane=$(run split-window -v -dPF '#{pane_id}' -t "$right" -c "$DIR" \
-    sh -c '
+	sh -c '
 	trap "echo winch >winch" WINCH
 	: >ready
 	while ! IFS= read -r line; do :; done
@@ -86,7 +81,7 @@ for cmd in join-pane move-pane; do
 
 	# The emptied stash window and session must have been destroyed.
 	$TMUX has-session -t stash 2>/dev/null &&
-	    fail "stash session still exists after $cmd -W"
+		fail "stash session still exists after $cmd -W"
 
 	# Round-trip the floating pane out to a stash session and back.
 	run new-session -d -s stash -x 80 -y 24 'exec cat'
@@ -112,7 +107,7 @@ small_p=$(run display-message -p -t "$small_w" '#{pane_id}') || exit 1
 run new-session -d -s stash -x 40 -y 12 'exec cat'
 stash_p=$(run display-message -p -t stash:0 '#{pane_id}') || exit 1
 check_fail "no space for a new pane" \
-    join-pane -s "$stash_p" -t "$small_p"
+	join-pane -s "$stash_p" -t "$small_p"
 run join-pane -W -s "$stash_p" -t "$small_p" -x 3 -y 3 -X 0 -Y 0
 check "$stash_p" '#{window_id}:#{pane_floating_flag}' "$small_w:1"
 check "$small_p" '#{pane_width}:#{pane_height}' '2:2'
@@ -173,7 +168,7 @@ check "$other_p2" '#{window_index}:#{pane_floating_flag}:#{pane_active}' '0:1:0'
 # Moving an already-floating pane from one window to another with move-pane -W.
 run move-pane -W -s "$other_p2" -t "$other_p" -x 26 -y 8 -X 10 -Y 4
 check "$other_p2" '#{window_id}:#{pane_floating_flag}:#{pane_active}' \
-    "$other_w:1:1"
+	"$other_w:1:1"
 check "$other_p2" "$geometry" '24:6:11:5'
 
 # Without -W, move-pane -X and -Y move the pane within its window.
@@ -183,7 +178,7 @@ check "$other_p2" "$geometry" '24:6:16:7'
 
 # Pane-local pane-border-lines none is honoured on move-pane -W.
 noborder=$(run new-pane -dPF '#{pane_id}' -t "$other_p" -B none \
-    -x 20 -y 6 -X 4 -Y 2 'exec cat') || exit 1
+	-x 20 -y 6 -X 4 -Y 2 'exec cat') || exit 1
 run move-pane -W -d -s "$noborder" -t "$left" -x 20 -y 6 -X 8 -Y 3
 check "$noborder" "#{window_index}:$geometry" '0:20:6:8:3'
 run kill-pane -t "$noborder"
@@ -192,7 +187,7 @@ run kill-pane -t "$noborder"
 run set-option -w -t "$other_w" pane-scrollbars on
 run set-option -w -t "$other_w" pane-scrollbars-style 'width=3,pad=0'
 sb_pane=$(run new-pane -dPF '#{pane_id}' -t "$left" -x 20 -y 6 -X 4 -Y 2 \
-    'exec cat') || exit 1
+	'exec cat') || exit 1
 check "$sb_pane" '#{pane_width}' '18'
 run move-pane -W -d -s "$sb_pane" -t "$other_p" -x 20 -y 6 -X 4 -Y 2
 check "$sb_pane" '#{pane_width}' '15'
@@ -202,18 +197,18 @@ run set-option -wu -t "$other_w" pane-scrollbars
 
 # Error cases: same pane, invalid geometry, modal source/target.
 check_fail "same source and target pane" \
-    join-pane -W -s "$left" -t "$left"
+	join-pane -W -s "$left" -t "$left"
 check_fail "pane is already floating" \
-    join-pane -W -s "$other_p2" -t "$other_p2"
+	join-pane -W -s "$other_p2" -t "$other_p2"
 check_fail "same source and target pane" \
-    move-pane -W -s "$left" -t "$left"
+	move-pane -W -s "$left" -t "$left"
 check_fail "pane is already floating" \
-    move-pane -W -s "$other_p2" -t "$other_p2"
+	move-pane -W -s "$other_p2" -t "$other_p2"
 
 run select-pane -t "$left"
 run resize-pane -Z -t "$left"
 check_fail "invalid width" \
-    join-pane -W -A -s "$other_p2" -t "$left" -x 0 -y 6
+	join-pane -W -A -s "$other_p2" -t "$left" -x 0 -y 6
 check "$left" '#{window_zoomed_flag}:#{pane_zoomed_flag}' '1:1'
 check "$other_p2" '#{window_id}' "$other_w"
 run resize-pane -Z -t "$left"

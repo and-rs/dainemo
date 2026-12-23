@@ -31,37 +31,36 @@
  * Loads a paste buffer from a file.
  */
 
-static enum cmd_retval	cmd_load_buffer_exec(struct cmd *, struct cmdq_item *);
+static enum cmd_retval cmd_load_buffer_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_load_buffer_entry = {
-	.name = "load-buffer",
-	.description = "Load a file into a paste buffer.",
-	.alias = "loadb",
+    .name = "load-buffer",
+    .description = "Load a file into a paste buffer.",
+    .alias = "loadb",
 
-	.args = { "b:t:w", 1, 1, NULL },
-	.usage = "[-w] " CMD_BUFFER_USAGE " " CMD_TARGET_CLIENT_USAGE " path",
+    .args = {"b:t:w", 1, 1, NULL},
+    .usage = "[-w] " CMD_BUFFER_USAGE " " CMD_TARGET_CLIENT_USAGE " path",
 
-	.flags = CMD_AFTERHOOK|CMD_CLIENT_TFLAG|CMD_CLIENT_CANFAIL,
-	.exec = cmd_load_buffer_exec
-};
+    .flags = CMD_AFTERHOOK | CMD_CLIENT_TFLAG | CMD_CLIENT_CANFAIL,
+    .exec = cmd_load_buffer_exec};
 
 struct cmd_load_buffer_data {
-	struct client		*client;
-	struct cmdq_item	*item;
-	char			*name;
+	struct client	 *client;
+	struct cmdq_item *item;
+	char		 *name;
 };
 
 static void
 cmd_load_buffer_done(__unused struct client *c, const char *path, int error,
-    int closed, struct evbuffer *buffer, void *data)
+		     int closed, struct evbuffer *buffer, void *data)
 {
-	struct cmd_load_buffer_data	*cdata = data;
-	struct client			*tc = cdata->client;
-	struct cmdq_item		*item = cdata->item;
-	void				*bdata = EVBUFFER_DATA(buffer);
-	size_t				 bsize = EVBUFFER_LENGTH(buffer);
-	void				*copy;
-	char				*cause;
+	struct cmd_load_buffer_data *cdata = data;
+	struct client		    *tc = cdata->client;
+	struct cmdq_item	    *item = cdata->item;
+	void			    *bdata = EVBUFFER_DATA(buffer);
+	size_t			     bsize = EVBUFFER_LENGTH(buffer);
+	void			    *copy;
+	char			    *cause;
 
 	if (!closed)
 		return;
@@ -75,9 +74,8 @@ cmd_load_buffer_done(__unused struct client *c, const char *path, int error,
 			cmdq_error(item, "%s", cause);
 			free(cause);
 			free(copy);
-		} else if (tc != NULL &&
-		    tc->session != NULL &&
-		    (~tc->flags & CLIENT_DEAD))
+		} else if (tc != NULL && tc->session != NULL &&
+			   (~tc->flags & CLIENT_DEAD))
 			tty_set_selection(&tc->tty, "", copy, bsize);
 	}
 	if (tc != NULL)
@@ -91,11 +89,11 @@ cmd_load_buffer_done(__unused struct client *c, const char *path, int error,
 static enum cmd_retval
 cmd_load_buffer_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args			*args = cmd_get_args(self);
-	struct client			*tc = cmdq_get_target_client(item);
-	struct cmd_load_buffer_data	*cdata;
-	const char			*bufname = args_get(args, 'b');
-	char				*path;
+	struct args		    *args = cmd_get_args(self);
+	struct client		    *tc = cmdq_get_target_client(item);
+	struct cmd_load_buffer_data *cdata;
+	const char		    *bufname = args_get(args, 'b');
+	char			    *path;
 
 	cdata = xcalloc(1, sizeof *cdata);
 	cdata->item = item;

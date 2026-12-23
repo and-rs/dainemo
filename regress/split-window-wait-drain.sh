@@ -29,8 +29,8 @@ $TMUX set -g remain-on-exit on || exit 1
 i=0
 while [ "$i" -lt 30 ]; do
 	out=$($TMUX splitw -W -t s0 "cat '$TMP'; exit 7" \; \
-	    display -p 'dead=#{pane_dead} status=#{pane_dead_status}' \; \
-	    capture-pane -p -S -)
+		display -p 'dead=#{pane_dead} status=#{pane_dead_status}' \; \
+		capture-pane -p -S -)
 	rc=$?
 	if [ "$rc" != 7 ]; then
 		echo "remain-on-exit on iter $i: expected exit 7, got $rc" >&2
@@ -62,8 +62,8 @@ done
 i=0
 while [ "$i" -lt 10 ]; do
 	out=$($TMUX splitw -W -t s0 "printf 'MARKER_OK\\n'; exit 7" \; \
-	    display -p 'dead=#{pane_dead} status=#{pane_dead_status}' \; \
-	    capture-pane -p -S -)
+		display -p 'dead=#{pane_dead} status=#{pane_dead_status}' \; \
+		capture-pane -p -S -)
 	rc=$?
 	if [ "$rc" != 7 ]; then
 		echo "short output iter $i: expected exit 7, got $rc" >&2
@@ -104,7 +104,7 @@ $TMUX set -g remain-on-exit off || exit 1
 i=0
 while [ "$i" -lt 30 ]; do
 	panes=$($TMUX splitw -W -t s0 "cat '$TMP'" \; \
-	    list-panes -t s0 -F '#{pane_id}') || exit 1
+		list-panes -t s0 -F '#{pane_id}') || exit 1
 	count=$(printf '%s\n' "$panes" | awk 'NF { n++ } END { print n + 0 }')
 	if [ "$count" != 1 ]; then
 		echo "remain-on-exit off iter $i: expected 1 pane, got $count" >&2

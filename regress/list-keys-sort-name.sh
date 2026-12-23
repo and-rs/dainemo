@@ -28,7 +28,7 @@ cmp -s $TMP.exp $TMP.out || exit 1
 # Reversed is the exact reverse.
 $TMUX list-keys -O name -r -F "$F" |
 	awk '{ l[NR] = $0 } END { for (i = NR; i > 0; i--) print l[i] }' \
-	>$TMP.out
+		>$TMP.out
 cmp -s $TMP.exp $TMP.out || exit 1
 
 exit 0

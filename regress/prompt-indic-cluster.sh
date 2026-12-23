@@ -18,13 +18,11 @@ TA='\340\244\244'
 AA='\340\244\276'
 WIDTHS='U+0915=1,U+0924=1,U+094D=0,U+093E=0'
 
-prompt_line()
-{
+prompt_line() {
 	$OUT capture-pane -p -S0 -E0 | sed 's/ *$//'
 }
 
-start()
-{
+start() {
 	mode=$1
 
 	$IN new -d -x40 -y4 'exec sleep 1000' || exit 1
@@ -43,16 +41,15 @@ start()
 	wait_for_text '>' prompt_line || exit 1
 }
 
-stop()
-{
+stop() {
 	stop_server $OUT || exit 1
 	stop_server $IN || exit 1
 }
 
 # Type text and check the cursor and the line.
-check()
-{
-	text=$(printf "$2"); cursor=$3
+check() {
+	text=$(printf "$2")
+	cursor=$3
 
 	start "$1"
 	$OUT send-keys -l "$text" || exit 1
@@ -63,9 +60,9 @@ check()
 
 # Start with text which runs past the right edge, go to the start and check
 # the line.
-edge()
-{
-	text=$(printf "$2"); want=$(printf "$3")
+edge() {
+	text=$(printf "$2")
+	want=$(printf "$3")
 
 	start "$1" "$text"
 	$OUT send-keys C-a || exit 1
@@ -74,15 +71,16 @@ edge()
 }
 
 # Type text, click a column of the prompt, type Z and check the result.
-click()
-{
-	text=$(printf "$2"); column=$(($3 + 1)); want=$(printf "$4")
+click() {
+	text=$(printf "$2")
+	column=$(($3 + 1))
+	want=$(printf "$4")
 
 	start "$1"
 	$OUT send-keys -l "$text" || exit 1
 	wait_for_output "> $text" prompt_line || exit 1
 	$OUT send-keys -l "$(printf '\033[<0;%d;1M\033[<0;%d;1m' \
-	    $column $column)" || exit 1
+		$column $column)" || exit 1
 	wait_for_output "$3" $OUT display -p '#{cursor_x}' || exit 1
 	$OUT send-keys Z Enter || exit 1
 	wait_for_output "$want" $IN show -gqv @result || exit 1
@@ -116,7 +114,7 @@ for mode in 1 2; do
 	wait_for_output 3 $OUT display -p '#{cursor_x}' || exit 1
 	$OUT send-keys '!' Enter || exit 1
 	wait_for_output "$(printf "$KA$VIRAMA!$TA")" $IN show -gqv @result ||
-	    exit 1
+		exit 1
 	stop
 done
 

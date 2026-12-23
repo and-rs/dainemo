@@ -11,15 +11,13 @@ OUT=/tmp/tmux-output-commands-$$
 EXP=/tmp/tmux-output-commands-expected-$$
 EXPECTED=$(printf 'one\ntwo')
 
-cleanup()
-{
+cleanup() {
 	$TMUX kill-server 2>/dev/null
 	rm -f "$OUT" "$EXP"
 }
 trap cleanup EXIT HUP INT TERM
 
-check_pipe()
-{
+check_pipe() {
 	wait_until cmp -s "$OUT" "$EXP" || {
 		cmp "$OUT" "$EXP"
 		exit 1
@@ -135,7 +133,7 @@ $TMUX send-keys -t :plain.0 -X copy-output || exit 1
 [ "$($TMUX show-buffer)" = sentinel ] || exit 1
 $TMUX send-keys -t :plain.0 -X select-output || exit 1
 [ "$($TMUX display-message -p -t :plain.0 '#{selection_present}')" = 0 ] ||
-    exit 1
+	exit 1
 
 # Whole-buffer pipes also work without OSC 133 markers.
 printf 'alpha\nbeta\n' >"$EXP"
@@ -161,15 +159,14 @@ prompt='\033]133;A\007p\$ \033]133;B\007'
 start='\033]133;C\007'
 end='\033]133;D;0\007'
 
-new_output_window()
-{
+new_output_window() {
 	$TMUX new-window -d -n "$1" \
-	    "printf '$2\\033]2;ready\\007'; exec sleep 100" || exit 1
+		"printf '$2\\033]2;ready\\007'; exec sleep 100" || exit 1
 	wait_for_output ready $TMUX display -pt ":$1" '#{pane_title}' || exit 1
 }
 
 new_output_window empty \
-    "${prompt}echo${start}one\n$end${prompt}true\n$start$end"
+	"${prompt}echo${start}one\n$end${prompt}true\n$start$end"
 $TMUX copy-mode -t :empty || exit 1
 $TMUX set-buffer sentinel || exit 1
 $TMUX send-keys -t :empty.0 -X copy-output || exit 1
@@ -179,7 +176,7 @@ $TMUX send-keys -t :empty.0 -X select-output || exit 1
 $TMUX send-keys -t :empty.0 -X cancel || exit 1
 
 new_output_window emptyprompt \
-    "${prompt}echo${start}one\n$end${prompt}true\n$start$end$prompt"
+	"${prompt}echo${start}one\n$end${prompt}true\n$start$end$prompt"
 $TMUX copy-mode -t :emptyprompt || exit 1
 $TMUX set-buffer sentinel || exit 1
 $TMUX send-keys -t :emptyprompt.0 -X copy-output || exit 1
@@ -219,8 +216,7 @@ $TMUX send-keys -t :same.0 -X copy-selection || exit 1
 $TMUX send-keys -t :same.0 -X cancel || exit 1
 
 new_output_window clear \
-    "old1\nold2\nold3\nold4\nold5\nold6\n${prompt}echo 1; clear; ps\n"\
-"${start}1\n\033[H\033[2JPID TTY\n1 pts/0\n${end}separator\n$prompt"
+	"old1\nold2\nold3\nold4\nold5\nold6\n${prompt}echo 1; clear; ps\n""${start}1\n\033[H\033[2JPID TTY\n1 pts/0\n${end}separator\n$prompt"
 $TMUX copy-mode -t :clear || exit 1
 $TMUX send-keys -t :clear.0 C-o || exit 1
 $TMUX set-buffer sentinel || exit 1

@@ -17,16 +17,16 @@ wait_for_output ready $TMUX display -p '#{pane_title}' || exit 1
 $TMUX set -g window-size manual || exit 1
 
 $TMUX display -pF '#{cursor_x} #{cursor_y} #{cursor_character}' >>$TMP
-$TMUX capturep -p|awk '{print NR-1,$0}' >>$TMP
+$TMUX capturep -p | awk '{print NR-1,$0}' >>$TMP
 $TMUX resizew -x20 || exit 1
 $TMUX display -pF '#{cursor_x} #{cursor_y} #{cursor_character}' >>$TMP
-$TMUX capturep -p|awk '{print NR-1,$0}' >>$TMP
+$TMUX capturep -p | awk '{print NR-1,$0}' >>$TMP
 $TMUX resizew -x3 || exit 1
 $TMUX display -pF '#{cursor_x} #{cursor_y} #{cursor_character}' >>$TMP
-$TMUX capturep -p|awk '{print NR-1,$0}' >>$TMP
+$TMUX capturep -p | awk '{print NR-1,$0}' >>$TMP
 $TMUX resizew -x10 || exit 1
 $TMUX display -pF '#{cursor_x} #{cursor_y} #{cursor_character}' >>$TMP
-$TMUX capturep -p|awk '{print NR-1,$0}' >>$TMP
+$TMUX capturep -p | awk '{print NR-1,$0}' >>$TMP
 
 cmp -s $TMP cursor-test4.result || exit 1
 

@@ -34,33 +34,33 @@ TAILQ_HEAD(args_values, args_value);
 
 /* Single arguments flag. */
 struct args_entry {
-	u_char			 flag;
-	struct args_values	 values;
-	u_int			 count;
+	u_char		   flag;
+	struct args_values values;
+	u_int		   count;
 
-	int			 flags;
+	int flags;
 #define ARGS_ENTRY_OPTIONAL_VALUE 0x1
 
-	RB_ENTRY(args_entry)	 entry;
+	RB_ENTRY(args_entry) entry;
 };
 
 /* Parsed argument flags and values. */
 struct args {
-	struct args_tree	 tree;
-	u_int			 count;
-	struct args_value	*values;
+	struct args_tree   tree;
+	u_int		   count;
+	struct args_value *values;
 };
 
 /* Prepared command state. */
 struct args_command_state {
-	struct cmd_list		*cmdlist;
-	char			*cmd;
-	struct cmd_parse_input	 pi;
+	struct cmd_list	      *cmdlist;
+	char		      *cmd;
+	struct cmd_parse_input pi;
 };
 
-static struct args_entry	*args_find(struct args *, u_char);
+static struct args_entry *args_find(struct args *, u_char);
 
-static int	args_cmp(struct args_entry *, struct args_entry *);
+static int args_cmp(struct args_entry *, struct args_entry *);
 RB_GENERATE_STATIC(args_tree, args_entry, entry, args_cmp);
 
 /* Arguments tree comparison function. */
@@ -74,7 +74,7 @@ args_cmp(struct args_entry *a1, struct args_entry *a2)
 static struct args_entry *
 args_find(struct args *args, u_char flag)
 {
-	struct args_entry	entry;
+	struct args_entry entry;
 
 	entry.flag = flag;
 	return (RB_FIND(args_tree, &args->tree, &entry));
@@ -100,10 +100,9 @@ args_copy_value(struct args_value *to, struct args_value *from)
 
 /* Type to string. */
 static const char *
-args_type_to_string (enum args_type type)
+args_type_to_string(enum args_type type)
 {
-	switch (type)
-	{
+	switch (type) {
 	case ARGS_NONE:
 		return "NONE";
 	case ARGS_STRING:
@@ -135,7 +134,7 @@ args_value_as_string(struct args_value *value)
 struct args *
 args_create(void)
 {
-	struct args	 *args;
+	struct args *args;
 
 	args = xcalloc(1, sizeof *args);
 	RB_INIT(&args->tree);
@@ -145,11 +144,11 @@ args_create(void)
 /* Parse a single flag. */
 static int
 args_parse_flag_argument(struct args_value *values, u_int count, char **cause,
-    struct args *args, u_int *i, const char *string, int flag,
-    int optional_argument)
+			 struct args *args, u_int *i, const char *string,
+			 int flag, int optional_argument)
 {
-	struct args_value	*argument, *new;
-	const char		*s, *as;
+	struct args_value *argument, *new;
+	const char	  *s, *as;
 
 	new = xcalloc(1, sizeof *new);
 	if (*string != '\0') {
@@ -205,12 +204,12 @@ out:
 /* Parse flags argument. */
 static int
 args_parse_flags(const struct args_parse *parse, struct args_value *values,
-    u_int count, char **cause, struct args *args, u_int *i)
+		 u_int count, char **cause, struct args *args, u_int *i)
 {
-	struct args_value	*value;
-	u_char			 flag;
-	const char		*found, *string;
-	int			 optional_argument;
+	struct args_value *value;
+	u_char		   flag;
+	const char	  *found, *string;
+	int		   optional_argument;
 
 	value = &values[*i];
 	if (value->type != ARGS_STRING)
@@ -247,21 +246,22 @@ args_parse_flags(const struct args_parse *parse, struct args_value *values,
 		}
 		optional_argument = (found[2] == ':');
 		return (args_parse_flag_argument(values, count, cause, args, i,
-		    string, flag, optional_argument));
+						 string, flag,
+						 optional_argument));
 	}
 }
 
 /* Parse arguments into a new argument set. */
 struct args *
 args_parse(const struct args_parse *parse, struct args_value *values,
-    u_int count, char **cause)
+	   u_int count, char **cause)
 {
-	struct args		*args;
-	u_int			 i;
-	enum args_parse_type	 type;
-	struct args_value	*value, *new;
-	const char		*s;
-	int			 stop;
+	struct args	    *args;
+	u_int		     i;
+	enum args_parse_type type;
+	struct args_value   *value, *new;
+	const char	    *s;
+	int		     stop;
 
 	if (count == 0)
 		return (args_create());
@@ -283,7 +283,7 @@ args_parse(const struct args_parse *parse, struct args_value *values,
 
 			s = args_value_as_string(value);
 			log_debug("%s: %u = %s (type %s)", __func__, i, s,
-			    args_type_to_string (value->type));
+				  args_type_to_string(value->type));
 
 			if (parse->cb != NULL) {
 				type = parse->cb(args, args->count, cause);
@@ -294,8 +294,9 @@ args_parse(const struct args_parse *parse, struct args_value *values,
 			} else
 				type = ARGS_PARSE_STRING;
 
-			args->values = xrecallocarray(args->values,
-			    args->count, args->count + 1, sizeof *args->values);
+			args->values = xrecallocarray(args->values, args->count,
+						      args->count + 1,
+						      sizeof *args->values);
 			new = &args->values[args->count++];
 
 			switch (type) {
@@ -303,7 +304,8 @@ args_parse(const struct args_parse *parse, struct args_value *values,
 				fatalx("unexpected argument type");
 			case ARGS_PARSE_STRING:
 				if (value->type != ARGS_STRING) {
-					xasprintf(cause,
+					xasprintf(
+					    cause,
 					    "argument %u must be \"string\"",
 					    args->count);
 					args_free(args);
@@ -316,7 +318,8 @@ args_parse(const struct args_parse *parse, struct args_value *values,
 				break;
 			case ARGS_PARSE_COMMANDS:
 				if (value->type != ARGS_COMMANDS) {
-					xasprintf(cause,
+					xasprintf(
+					    cause,
 					    "argument %u must be { commands }",
 					    args->count);
 					args_free(args);
@@ -329,16 +332,14 @@ args_parse(const struct args_parse *parse, struct args_value *values,
 	}
 
 	if (parse->lower != -1 && args->count < (u_int)parse->lower) {
-		xasprintf(cause,
-		    "too few arguments (need at least %u)",
-		    parse->lower);
+		xasprintf(cause, "too few arguments (need at least %u)",
+			  parse->lower);
 		args_free(args);
 		return (NULL);
 	}
 	if (parse->upper != -1 && args->count > (u_int)parse->upper) {
-		xasprintf(cause,
-		    "too many arguments (need at most %u)",
-		    parse->upper);
+		xasprintf(cause, "too many arguments (need at most %u)",
+			  parse->upper);
 		args_free(args);
 		return (NULL);
 	}
@@ -348,10 +349,10 @@ args_parse(const struct args_parse *parse, struct args_value *values,
 /* Copy and expand a value. */
 static void
 args_copy_copy_value(struct args_value *to, struct args_value *from, int argc,
-    char **argv)
+		     char **argv)
 {
-	char	*s, *expanded;
-	int	 i;
+	char *s, *expanded;
+	int   i;
 
 	to->type = from->type;
 	switch (from->type) {
@@ -376,21 +377,23 @@ args_copy_copy_value(struct args_value *to, struct args_value *from, int argc,
 struct args *
 args_copy(struct args *args, int argc, char **argv)
 {
-	struct args		*new_args;
-	struct args_entry	*entry;
-	struct args_value	*value, *new_value;
-	u_int			 i;
+	struct args	  *new_args;
+	struct args_entry *entry;
+	struct args_value *value, *new_value;
+	u_int		   i;
 
 	cmd_log_argv(argc, argv, "%s", __func__);
 
 	new_args = args_create();
-	RB_FOREACH(entry, args_tree, &args->tree) {
+	RB_FOREACH(entry, args_tree, &args->tree)
+	{
 		if (TAILQ_EMPTY(&entry->values)) {
 			for (i = 0; i < entry->count; i++)
 				args_set(new_args, entry->flag, NULL, 0);
 			continue;
 		}
-		TAILQ_FOREACH(value, &entry->values, entry) {
+		TAILQ_FOREACH(value, &entry->values, entry)
+		{
 			new_value = xcalloc(1, sizeof *new_value);
 			args_copy_copy_value(new_value, value, argc, argv);
 			args_set(new_args, entry->flag, new_value, 0);
@@ -428,7 +431,7 @@ args_free_value(struct args_value *value)
 void
 args_free_values(struct args_value *values, u_int count)
 {
-	u_int	i;
+	u_int i;
 
 	for (i = 0; i < count; i++)
 		args_free_value(&values[i]);
@@ -438,17 +441,19 @@ args_free_values(struct args_value *values, u_int count)
 void
 args_free(struct args *args)
 {
-	struct args_entry	*entry;
-	struct args_entry	*entry1;
-	struct args_value	*value;
-	struct args_value	*value1;
+	struct args_entry *entry;
+	struct args_entry *entry1;
+	struct args_value *value;
+	struct args_value *value1;
 
 	args_free_values(args->values, args->count);
 	free(args->values);
 
-	RB_FOREACH_SAFE(entry, args_tree, &args->tree, entry1) {
+	RB_FOREACH_SAFE(entry, args_tree, &args->tree, entry1)
+	{
 		RB_REMOVE(args_tree, &args->tree, entry);
-		TAILQ_FOREACH_SAFE(value, &entry->values, entry, value1) {
+		TAILQ_FOREACH_SAFE(value, &entry->values, entry, value1)
+		{
 			TAILQ_REMOVE(&entry->values, value, entry);
 			args_free_value(value);
 			free(value);
@@ -463,8 +468,8 @@ args_free(struct args *args)
 void
 args_to_vector(struct args *args, int *argc, char ***argv)
 {
-	char	*s;
-	u_int	 i;
+	char *s;
+	u_int i;
 
 	*argc = 0;
 	*argv = NULL;
@@ -489,8 +494,8 @@ args_to_vector(struct args *args, int *argc, char ***argv)
 struct args_value *
 args_from_vector(int argc, char **argv)
 {
-	struct args_value	*values;
-	int			 i;
+	struct args_value *values;
+	int		   i;
 
 	values = xcalloc(argc, sizeof *values);
 	for (i = 0; i < argc; i++) {
@@ -502,11 +507,11 @@ args_from_vector(int argc, char **argv)
 
 /* Add to string. */
 static void printflike(3, 4)
-args_print_add(char **buf, size_t *len, const char *fmt, ...)
+    args_print_add(char **buf, size_t *len, const char *fmt, ...)
 {
-	va_list	 ap;
-	char	*s;
-	size_t	 slen;
+	va_list ap;
+	char   *s;
+	size_t	slen;
 
 	va_start(ap, fmt);
 	slen = xvasprintf(&s, fmt, ap);
@@ -523,7 +528,7 @@ args_print_add(char **buf, size_t *len, const char *fmt, ...)
 static void
 args_print_add_value(char **buf, size_t *len, struct args_value *value)
 {
-	char	*expanded = NULL;
+	char *expanded = NULL;
 
 	if (**buf != '\0')
 		args_print_add(buf, len, " ");
@@ -547,18 +552,19 @@ args_print_add_value(char **buf, size_t *len, struct args_value *value)
 char *
 args_print(struct args *args)
 {
-	size_t			 len;
-	char			*buf;
-	u_int			 i, j;
-	struct args_entry	*entry;
-	struct args_entry	*last = NULL;
-	struct args_value	*value;
+	size_t		   len;
+	char		  *buf;
+	u_int		   i, j;
+	struct args_entry *entry;
+	struct args_entry *last = NULL;
+	struct args_value *value;
 
 	len = 1;
 	buf = xcalloc(1, len);
 
 	/* Process the flags first. */
-	RB_FOREACH(entry, args_tree, &args->tree) {
+	RB_FOREACH(entry, args_tree, &args->tree)
+	{
 		if (entry->flags & ARGS_ENTRY_OPTIONAL_VALUE)
 			continue;
 		if (!TAILQ_EMPTY(&entry->values))
@@ -571,7 +577,8 @@ args_print(struct args *args)
 	}
 
 	/* Then the flags with arguments. */
-	RB_FOREACH(entry, args_tree, &args->tree) {
+	RB_FOREACH(entry, args_tree, &args->tree)
+	{
 		if (entry->flags & ARGS_ENTRY_OPTIONAL_VALUE) {
 			if (*buf != '\0')
 				args_print_add(&buf, &len, " -%c", entry->flag);
@@ -582,7 +589,8 @@ args_print(struct args *args)
 		}
 		if (TAILQ_EMPTY(&entry->values))
 			continue;
-		TAILQ_FOREACH(value, &entry->values, entry) {
+		TAILQ_FOREACH(value, &entry->values, entry)
+		{
 			if (*buf != '\0')
 				args_print_add(&buf, &len, " -%c", entry->flag);
 			else
@@ -605,10 +613,10 @@ args_print(struct args *args)
 char *
 args_escape(const char *s)
 {
-	static const char	 dquoted[] = " #';${}%";
-	static const char	 squoted[] = " \"";
-	char			*escaped, *result;
-	int			 flags, quotes = 0;
+	static const char dquoted[] = " #';${}%";
+	static const char squoted[] = " \"";
+	char		 *escaped, *result;
+	int		  flags, quotes = 0;
 
 	if (*s == '\0') {
 		xasprintf(&result, "''");
@@ -619,14 +627,12 @@ args_escape(const char *s)
 	else if (s[strcspn(s, squoted)] != '\0')
 		quotes = '\'';
 
-	if (s[0] != ' ' &&
-	    s[1] == '\0' &&
-	    (quotes != 0 || s[0] == '~')) {
+	if (s[0] != ' ' && s[1] == '\0' && (quotes != 0 || s[0] == '~')) {
 		xasprintf(&escaped, "\\%c", s[0]);
 		return (escaped);
 	}
 
-	flags = VIS_OCTAL|VIS_CSTYLE|VIS_TAB|VIS_NL;
+	flags = VIS_OCTAL | VIS_CSTYLE | VIS_TAB | VIS_NL;
 	if (quotes == '"')
 		flags |= VIS_DQ;
 	utf8_stravis(&escaped, s, flags);
@@ -652,7 +658,7 @@ args_escape(const char *s)
 int
 args_has(struct args *args, u_char flag)
 {
-	struct args_entry	*entry;
+	struct args_entry *entry;
 
 	entry = args_find(args, flag);
 	if (entry == NULL)
@@ -664,7 +670,7 @@ args_has(struct args *args, u_char flag)
 void
 args_set(struct args *args, u_char flag, struct args_value *value, int flags)
 {
-	struct args_entry	*entry;
+	struct args_entry *entry;
 
 	entry = args_find(args, flag);
 	if (entry == NULL) {
@@ -686,7 +692,7 @@ args_set(struct args *args, u_char flag, struct args_value *value, int flags)
 const char *
 args_get(struct args *args, u_char flag)
 {
-	struct args_entry	*entry;
+	struct args_entry *entry;
 
 	if ((entry = args_find(args, flag)) == NULL)
 		return (NULL);
@@ -750,11 +756,11 @@ args_string(struct args *args, u_int idx)
 /* Make a command now. */
 struct cmd_list *
 args_make_commands_now(struct cmd *self, struct cmdq_item *item, u_int idx,
-    int expand)
+		       int expand)
 {
-	struct args_command_state	*state;
-	char				*error;
-	struct cmd_list			*cmdlist;
+	struct args_command_state *state;
+	char			  *error;
+	struct cmd_list		  *cmdlist;
 
 	state = args_make_commands_prepare(self, item, idx, NULL, 0, expand);
 	cmdlist = args_make_commands(state, 0, NULL, &error);
@@ -769,15 +775,15 @@ args_make_commands_now(struct cmd *self, struct cmdq_item *item, u_int idx,
 /* Save bits to make a command later. */
 struct args_command_state *
 args_make_commands_prepare(struct cmd *self, struct cmdq_item *item, u_int idx,
-    const char *default_command, int wait, int expand)
+			   const char *default_command, int wait, int expand)
 {
-	struct args			*args = cmd_get_args(self);
-	struct cmd_find_state		*target = cmdq_get_target(item);
-	struct client			*tc = cmdq_get_target_client(item);
-	struct args_value		*value;
-	struct args_command_state	*state;
-	const char			*cmd;
-	const char			*file;
+	struct args		  *args = cmd_get_args(self);
+	struct cmd_find_state	  *target = cmdq_get_target(item);
+	struct client		  *tc = cmdq_get_target_client(item);
+	struct args_value	  *value;
+	struct args_command_state *state;
+	const char		  *cmd;
+	const char		  *file;
 
 	state = xcalloc(1, sizeof *state);
 
@@ -794,7 +800,6 @@ args_make_commands_prepare(struct cmd *self, struct cmdq_item *item, u_int idx,
 			fatalx("argument out of range");
 		cmd = default_command;
 	}
-
 
 	if (expand)
 		state->cmd = format_single_from_target(item, cmd);
@@ -818,9 +823,9 @@ args_make_commands_prepare(struct cmd *self, struct cmdq_item *item, u_int idx,
 /* Return argument as command. */
 struct cmd_list *
 args_make_commands(struct args_command_state *state, int argc, char **argv,
-    char **error)
+		   char **error)
 {
-	struct cmd_parse_result	*pr;
+	struct cmd_parse_result *pr;
 	char			*cmd, *new_cmd;
 	int			 i;
 
@@ -872,9 +877,9 @@ args_make_commands_free(struct args_command_state *state)
 char *
 args_make_commands_get_command(struct args_command_state *state)
 {
-	struct cmd	*first;
-	int		 n;
-	char		*s;
+	struct cmd *first;
+	int	    n;
+	char	   *s;
 
 	if (state->cmdlist != NULL) {
 		first = cmd_list_first(state->cmdlist);
@@ -891,7 +896,7 @@ args_make_commands_get_command(struct args_command_state *state)
 struct args_value *
 args_first_value(struct args *args, u_char flag)
 {
-	struct args_entry	*entry;
+	struct args_entry *entry;
 
 	if ((entry = args_find(args, flag)) == NULL)
 		return (NULL);
@@ -908,20 +913,19 @@ args_next_value(struct args_value *value)
 /* Convert an argument value to a number. */
 long long
 args_strtonum(struct args *args, u_char flag, long long minval,
-    long long maxval, char **cause)
+	      long long maxval, char **cause)
 {
-	const char		*errstr;
-	long long		 ll;
-	struct args_entry	*entry;
-	struct args_value	*value;
+	const char	  *errstr;
+	long long	   ll;
+	struct args_entry *entry;
+	struct args_value *value;
 
 	if ((entry = args_find(args, flag)) == NULL) {
 		*cause = xstrdup("missing");
 		return (0);
 	}
 	value = TAILQ_LAST(&entry->values, args_values);
-	if (value == NULL ||
-	    value->type != ARGS_STRING ||
+	if (value == NULL || value->type != ARGS_STRING ||
 	    value->string == NULL) {
 		*cause = xstrdup("missing");
 		return (0);
@@ -940,21 +944,20 @@ args_strtonum(struct args *args, u_char flag, long long minval,
 /* Convert an argument value to a number, and expand formats. */
 long long
 args_strtonum_and_expand(struct args *args, u_char flag, long long minval,
-    long long maxval, struct cmdq_item *item, char **cause)
+			 long long maxval, struct cmdq_item *item, char **cause)
 {
-	const char		*errstr;
-	char			*formatted;
-	long long		 ll;
-	struct args_entry	*entry;
-	struct args_value	*value;
+	const char	  *errstr;
+	char		  *formatted;
+	long long	   ll;
+	struct args_entry *entry;
+	struct args_value *value;
 
 	if ((entry = args_find(args, flag)) == NULL) {
 		*cause = xstrdup("missing");
 		return (0);
 	}
 	value = TAILQ_LAST(&entry->values, args_values);
-	if (value == NULL ||
-	    value->type != ARGS_STRING ||
+	if (value == NULL || value->type != ARGS_STRING ||
 	    value->string == NULL) {
 		*cause = xstrdup("missing");
 		return (0);
@@ -975,10 +978,10 @@ args_strtonum_and_expand(struct args *args, u_char flag, long long minval,
 /* Convert an argument to a number which may be a percentage. */
 long long
 args_percentage(struct args *args, u_char flag, long long minval,
-    long long maxval, long long curval, char **cause)
+		long long maxval, long long curval, char **cause)
 {
-	const char		*value;
-	struct args_entry	*entry;
+	const char	  *value;
+	struct args_entry *entry;
 
 	if ((entry = args_find(args, flag)) == NULL) {
 		*cause = xstrdup("missing");
@@ -995,12 +998,12 @@ args_percentage(struct args *args, u_char flag, long long minval,
 /* Convert a string to a number which may be a percentage. */
 long long
 args_string_percentage(const char *value, long long minval, long long maxval,
-    long long curval, char **cause)
+		       long long curval, char **cause)
 {
-	const char	*errstr;
-	long long	 ll;
-	size_t		 valuelen = strlen(value);
-	char		*copy;
+	const char *errstr;
+	long long   ll;
+	size_t	    valuelen = strlen(value);
+	char	   *copy;
 
 	if (valuelen == 0) {
 		*cause = xstrdup("empty");
@@ -1043,10 +1046,11 @@ args_string_percentage(const char *value, long long minval, long long maxval,
  */
 long long
 args_percentage_and_expand(struct args *args, u_char flag, long long minval,
-    long long maxval, long long curval, struct cmdq_item *item, char **cause)
+			   long long maxval, long long curval,
+			   struct cmdq_item *item, char **cause)
 {
-	const char		*value;
-	struct args_entry	*entry;
+	const char	  *value;
+	struct args_entry *entry;
 
 	if ((entry = args_find(args, flag)) == NULL) {
 		*cause = xstrdup("missing");
@@ -1058,7 +1062,7 @@ args_percentage_and_expand(struct args *args, u_char flag, long long minval,
 	}
 	value = TAILQ_LAST(&entry->values, args_values)->string;
 	return (args_string_percentage_and_expand(value, minval, maxval, curval,
-		    item, cause));
+						  item, cause));
 }
 
 /*
@@ -1066,12 +1070,13 @@ args_percentage_and_expand(struct args *args, u_char flag, long long minval,
  */
 long long
 args_string_percentage_and_expand(const char *value, long long minval,
-    long long maxval, long long curval, struct cmdq_item *item, char **cause)
+				  long long maxval, long long curval,
+				  struct cmdq_item *item, char **cause)
 {
-	const char	*errstr;
-	long long	 ll;
-	size_t		 valuelen = strlen(value);
-	char		*copy, *f;
+	const char *errstr;
+	long long   ll;
+	size_t	    valuelen = strlen(value);
+	char	   *copy, *f;
 
 	if (valuelen == 0) {
 		*cause = xstrdup("empty");

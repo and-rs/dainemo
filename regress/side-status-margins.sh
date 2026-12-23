@@ -17,8 +17,7 @@ DIR=$(mktemp -d) || exit 1
 TRIGGER=$DIR/trigger
 OUT=$DIR/out
 
-cleanup()
-{
+cleanup() {
 	stop_server $TMUX2 || exit 1
 	stop_server $TMUX || exit 1
 	rm -f "$TRIGGER" "$OUT"
@@ -26,16 +25,14 @@ cleanup()
 }
 trap cleanup 0 1 15
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
 # Scroll a full width pane with the side status line on side $1 and check the
 # margins sent are $2.
-check()
-{
+check() {
 	TMUX="$TEST_TMUX -LtestA$1$$ -f/dev/null"
 	TMUX2="$TEST_TMUX -LtestB$1$$ -f/dev/null"
 	rm -f "$TRIGGER" "$OUT"
@@ -58,7 +55,7 @@ check()
 	sleep 1
 
 	got=$(tr '\033' E <"$OUT" | grep -o 'E\[[0-9]*;[0-9]*s' | sort -u |
-	    tr -d 'E[s' | tr '\n' ' ')
+		tr -d 'E[s' | tr '\n' ' ')
 	[ "$got" = "$2 " ] || fail "side-status $1: margins '$got', expected '$2'"
 
 	stop_server $TMUX2 || exit 1

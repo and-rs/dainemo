@@ -22,26 +22,25 @@
 
 #include "tmux.h"
 
-static int	alerts_fired;
+static int alerts_fired;
 
-static void	alerts_timer(int, short, void *);
-static int	alerts_enabled(struct window *, int);
-static void	alerts_callback(int, short, void *);
+static void alerts_timer(int, short, void *);
+static int  alerts_enabled(struct window *, int);
+static void alerts_callback(int, short, void *);
 
-static int	alerts_action_applies(struct winlink *, const char *);
-static int	alerts_check_all(struct window *);
-static int	alerts_check_bell(struct window *);
-static int	alerts_check_activity(struct window *);
-static int	alerts_check_silence(struct window *);
-static void	alerts_set_message(struct winlink *, const char *,
-		    const char *);
+static int  alerts_action_applies(struct winlink *, const char *);
+static int  alerts_check_all(struct window *);
+static int  alerts_check_bell(struct window *);
+static int  alerts_check_activity(struct window *);
+static int  alerts_check_silence(struct window *);
+static void alerts_set_message(struct winlink *, const char *, const char *);
 
 static TAILQ_HEAD(, window) alerts_list = TAILQ_HEAD_INITIALIZER(alerts_list);
 
 static void
 alerts_timer(__unused int fd, __unused short events, void *arg)
 {
-	struct window	*w = arg;
+	struct window *w = arg;
 
 	log_debug("@%u alerts timer expired", w->id);
 	alerts_queue(w, WINDOW_SILENCE);
@@ -50,10 +49,11 @@ alerts_timer(__unused int fd, __unused short events, void *arg)
 static void
 alerts_callback(__unused int fd, __unused short events, __unused void *arg)
 {
-	struct window	*w, *w1;
-	int		 alerts;
+	struct window *w, *w1;
+	int	       alerts;
 
-	TAILQ_FOREACH_SAFE(w, &alerts_list, alerts_entry, w1) {
+	TAILQ_FOREACH_SAFE(w, &alerts_list, alerts_entry, w1)
+	{
 		alerts = alerts_check_all(w);
 		log_debug("@%u alerts check, alerts %#x", w->id, alerts);
 
@@ -69,7 +69,7 @@ alerts_callback(__unused int fd, __unused short events, __unused void *arg)
 static int
 alerts_action_applies(struct winlink *wl, const char *name)
 {
-	int	action;
+	int action;
 
 	/*
 	 * {bell,activity,silence}-action determines when to alert: none means
@@ -90,9 +90,9 @@ alerts_action_applies(struct winlink *wl, const char *name)
 static int
 alerts_check_all(struct window *w)
 {
-	int	alerts;
+	int alerts;
 
-	alerts	= alerts_check_bell(w);
+	alerts = alerts_check_bell(w);
 	alerts |= alerts_check_activity(w);
 	alerts |= alerts_check_silence(w);
 	return (alerts);
@@ -101,10 +101,10 @@ alerts_check_all(struct window *w)
 void
 alerts_check_session(struct session *s)
 {
-	struct winlink	*wl;
+	struct winlink *wl;
 
 	RB_FOREACH(wl, winlinks, &s->windows)
-		alerts_check_all(wl->window);
+	alerts_check_all(wl->window);
 }
 
 static int
@@ -128,7 +128,7 @@ alerts_enabled(struct window *w, int flags)
 void
 alerts_reset(struct window *w)
 {
-	struct timeval	tv;
+	struct timeval tv;
 
 	if (!event_initialized(&w->alerts_timer))
 		evtimer_set(&w->alerts_timer, alerts_timer, w);
@@ -172,8 +172,8 @@ alerts_queue(struct window *w, int flags)
 static int
 alerts_check_bell(struct window *w)
 {
-	struct winlink	*wl;
-	struct session	*s;
+	struct winlink *wl;
+	struct session *s;
 
 	if (~w->flags & WINDOW_BELL)
 		return (0);
@@ -181,9 +181,10 @@ alerts_check_bell(struct window *w)
 		return (0);
 
 	TAILQ_FOREACH(wl, &w->winlinks, wentry)
-		wl->session->flags &= ~SESSION_ALERTED;
+	wl->session->flags &= ~SESSION_ALERTED;
 
-	TAILQ_FOREACH(wl, &w->winlinks, wentry) {
+	TAILQ_FOREACH(wl, &w->winlinks, wentry)
+	{
 		/*
 		 * Bells are allowed even if there is an existing bell (so do
 		 * not check WINLINK_BELL).
@@ -210,8 +211,8 @@ alerts_check_bell(struct window *w)
 static int
 alerts_check_activity(struct window *w)
 {
-	struct winlink	*wl;
-	struct session	*s;
+	struct winlink *wl;
+	struct session *s;
 
 	if (~w->flags & WINDOW_ACTIVITY)
 		return (0);
@@ -219,9 +220,10 @@ alerts_check_activity(struct window *w)
 		return (0);
 
 	TAILQ_FOREACH(wl, &w->winlinks, wentry)
-		wl->session->flags &= ~SESSION_ALERTED;
+	wl->session->flags &= ~SESSION_ALERTED;
 
-	TAILQ_FOREACH(wl, &w->winlinks, wentry) {
+	TAILQ_FOREACH(wl, &w->winlinks, wentry)
+	{
 		if (wl->flags & WINLINK_ACTIVITY)
 			continue;
 		s = wl->session;
@@ -246,8 +248,8 @@ alerts_check_activity(struct window *w)
 static int
 alerts_check_silence(struct window *w)
 {
-	struct winlink	*wl;
-	struct session	*s;
+	struct winlink *wl;
+	struct session *s;
 
 	if (~w->flags & WINDOW_SILENCE)
 		return (0);
@@ -255,9 +257,10 @@ alerts_check_silence(struct window *w)
 		return (0);
 
 	TAILQ_FOREACH(wl, &w->winlinks, wentry)
-		wl->session->flags &= ~SESSION_ALERTED;
+	wl->session->flags &= ~SESSION_ALERTED;
 
-	TAILQ_FOREACH(wl, &w->winlinks, wentry) {
+	TAILQ_FOREACH(wl, &w->winlinks, wentry)
+	{
 		if (wl->flags & WINLINK_SILENCE)
 			continue;
 		s = wl->session;
@@ -282,8 +285,8 @@ alerts_check_silence(struct window *w)
 static void
 alerts_set_message(struct winlink *wl, const char *type, const char *option)
 {
-	struct client	*c;
-	int		 visual;
+	struct client *c;
+	int	       visual;
 
 	/*
 	 * We have found an alert (bell, activity or silence), so we need to
@@ -296,7 +299,8 @@ alerts_set_message(struct winlink *wl, const char *type, const char *option)
 	 */
 
 	visual = options_get_number(wl->session->options, option);
-	TAILQ_FOREACH(c, &clients, entry) {
+	TAILQ_FOREACH(c, &clients, entry)
+	{
 		if (c->session != wl->session || c->flags & CLIENT_CONTROL)
 			continue;
 
@@ -306,10 +310,10 @@ alerts_set_message(struct winlink *wl, const char *type, const char *option)
 			continue;
 		if (c->session->curw == wl) {
 			status_message_set(c, -1, 1, 0, 0,
-			    "%s in current window", type);
+					   "%s in current window", type);
 		} else {
-			status_message_set(c, -1, 1, 0, 0,
-			    "%s in window %d", type, wl->idx);
+			status_message_set(c, -1, 1, 0, 0, "%s in window %d",
+					   type, wl->idx);
 		}
 	}
 }

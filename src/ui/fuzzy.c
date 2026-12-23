@@ -64,35 +64,35 @@
 
 /* State for matching. */
 struct fuzzy_state {
-	uint64_t		 end_time;
-	u_int			 check;
-	int			 stopped;
-	struct fuzzy_char	*cs;
-	u_int			 ncs;
-	u_int			 alloc;
-	u_int			 widths[STYLE_ALIGN_ABSOLUTE_CENTRE + 1];
-	struct utf8_data	*tok;
-	u_int			 toklen;
-	int			 fold;
-	char			*matched;
+	uint64_t	   end_time;
+	u_int		   check;
+	int		   stopped;
+	struct fuzzy_char *cs;
+	u_int		   ncs;
+	u_int		   alloc;
+	u_int		   widths[STYLE_ALIGN_ABSOLUTE_CENTRE + 1];
+	struct utf8_data  *tok;
+	u_int		   toklen;
+	int		   fold;
+	char		  *matched;
 };
 
 /* A single visible character of the text. */
 struct fuzzy_char {
-	enum style_align	 align;
-	struct utf8_data	 ud;		/* original UTF-8 data */
-	u_int			 width;		/* display width */
-	u_int			 offset;	/* within its alignment */
+	enum style_align align;
+	struct utf8_data ud;	 /* original UTF-8 data */
+	u_int		 width;	 /* display width */
+	u_int		 offset; /* within its alignment */
 };
 
 /* One parsed query term. */
 struct fuzzy_term {
-	int			 inverse;
-	int			 exact;
-	int			 prefix;
-	int			 suffix;
-	const char		*text;
-	size_t			 len;
+	int	    inverse;
+	int	    exact;
+	int	    prefix;
+	int	    suffix;
+	const char *text;
+	size_t	    len;
 };
 
 /* Check whether a match has taken too long. */
@@ -111,7 +111,7 @@ fuzzy_check_time(struct fuzzy_state *fs)
 static int
 fuzzy_is_boundary(struct utf8_data *ud)
 {
-	static const char	*boundary = " -_/.:";
+	static const char *boundary = " -_/.:";
 
 	if (ud->size != 1)
 		return (0);
@@ -125,10 +125,7 @@ fuzzy_is_boundary(struct utf8_data *ud)
 static int
 fuzzy_char_equal(struct utf8_data *a, struct utf8_data *b, int fold)
 {
-	if (fold &&
-	    a->size == 1 &&
-	    b->size == 1 &&
-	    a->data[0] < 0x80 &&
+	if (fold && a->size == 1 && b->size == 1 && a->data[0] < 0x80 &&
 	    b->data[0] < 0x80)
 		return (tolower(a->data[0]) == tolower(b->data[0]));
 	return (a->size == b->size && memcmp(a->data, b->data, a->size) == 0);
@@ -147,7 +144,7 @@ fuzzy_align(enum style_align align)
 static void
 fuzzy_add(struct fuzzy_state *fs, enum style_align a, struct utf8_data *ud)
 {
-	struct fuzzy_char	*fc;
+	struct fuzzy_char *fc;
 
 	if (fs->ncs == fs->alloc) {
 		fs->alloc = (fs->alloc == 0) ? 64 : fs->alloc * 2;
@@ -165,8 +162,8 @@ fuzzy_add(struct fuzzy_state *fs, enum style_align a, struct utf8_data *ud)
 static const char *
 fuzzy_decode_one(const char *cp, const char *end, struct utf8_data *ud)
 {
-	enum utf8_state	 more;
-	const char	*start = cp;
+	enum utf8_state more;
+	const char     *start = cp;
 
 	if ((more = utf8_open(ud, (u_char)*cp)) == UTF8_MORE) {
 		while (++cp != end && more == UTF8_MORE)
@@ -187,13 +184,13 @@ fuzzy_decode_one(const char *cp, const char *end, struct utf8_data *ud)
 static void
 fuzzy_scan(struct fuzzy_state *fs, const char *text)
 {
-	u_int			 n, leading, i;
-	enum style_align	 current = STYLE_ALIGN_LEFT;
-	struct style		 sy;
-	const char		*cp = text, *textend = text + strlen(text);
-	const char		*end;
-	struct utf8_data	 ud, hash, bracket;
-	char			*tmp;
+	u_int		 n, leading, i;
+	enum style_align current = STYLE_ALIGN_LEFT;
+	struct style	 sy;
+	const char	*cp = text, *textend = text + strlen(text);
+	const char	*end;
+	struct utf8_data ud, hash, bracket;
+	char		*tmp;
 
 	style_set(&sy, &grid_default_cell);
 	utf8_set(&hash, '#');
@@ -265,9 +262,9 @@ fuzzy_scan(struct fuzzy_state *fs, const char *text)
  */
 static int
 fuzzy_column(struct fuzzy_char *fc, u_int *start, u_int *src, u_int *vis,
-    u_int *column)
+	     u_int *column)
 {
-	enum style_align	a = fc->align;
+	enum style_align a = fc->align;
 
 	if (fc->offset < src[a] || fc->offset >= src[a] + vis[a])
 		return (-1);
@@ -279,7 +276,7 @@ fuzzy_column(struct fuzzy_char *fc, u_int *start, u_int *src, u_int *vis,
 static int
 fuzzy_decode(struct fuzzy_state *fs, const char *tok, size_t len)
 {
-	const char	*cp = tok, *end = tok + len;
+	const char *cp = tok, *end = tok + len;
 
 	fs->toklen = 0;
 	while (cp != end) {
@@ -294,8 +291,8 @@ fuzzy_decode(struct fuzzy_state *fs, const char *tok, size_t len)
 static int
 fuzzy_score_positions(struct fuzzy_state *fs, u_int *pos)
 {
-	u_int	i, gap, span;
-	int	score = 0;
+	u_int i, gap, span;
+	int   score = 0;
 
 	if (fs->toklen == 0)
 		return (0);
@@ -307,8 +304,8 @@ fuzzy_score_positions(struct fuzzy_state *fs, u_int *pos)
 		if (pos[0] < FUZZY_PENALTY_LEADING_MAX)
 			score -= pos[0] * FUZZY_PENALTY_LEADING;
 		else {
-			score -= FUZZY_PENALTY_LEADING_MAX *
-			    FUZZY_PENALTY_LEADING;
+			score -=
+			    FUZZY_PENALTY_LEADING_MAX * FUZZY_PENALTY_LEADING;
 		}
 	}
 	for (i = 1; i < fs->toklen; i++) {
@@ -330,8 +327,8 @@ fuzzy_score_positions(struct fuzzy_state *fs, u_int *pos)
 static int
 fuzzy_match_fuzzy(struct fuzzy_state *fs, int *score)
 {
-	u_int	pi, ci, *pos;
-	int	found, value;
+	u_int pi, ci, *pos;
+	int   found, value;
 
 	if (fs->toklen == 0 || fs->ncs == 0)
 		return (0);
@@ -340,7 +337,8 @@ fuzzy_match_fuzzy(struct fuzzy_state *fs, int *score)
 	/* First find a subsequence from the start. */
 	ci = 0;
 	for (pi = 0; pi < fs->toklen; pi++) {
-		while (ci != fs->ncs &&
+		while (
+		    ci != fs->ncs &&
 		    !fuzzy_char_equal(&fs->tok[pi], &fs->cs[ci].ud, fs->fold)) {
 			if (!fuzzy_check_time(fs)) {
 				free(pos);
@@ -365,7 +363,7 @@ fuzzy_match_fuzzy(struct fuzzy_state *fs, int *score)
 				return (0);
 			}
 			if (fuzzy_char_equal(&fs->tok[pi - 1], &fs->cs[ci].ud,
-			    fs->fold)) {
+					     fs->fold)) {
 				pos[pi - 1] = ci;
 				found = 1;
 				break;
@@ -394,7 +392,7 @@ fuzzy_match_fuzzy(struct fuzzy_state *fs, int *score)
 static int
 fuzzy_score_exact(struct fuzzy_state *fs, struct fuzzy_term *term, u_int start)
 {
-	int	score;
+	int score;
 
 	score = FUZZY_BONUS_EXACT + fs->toklen * FUZZY_BONUS_CONSECUTIVE;
 	if (term->prefix)
@@ -418,8 +416,8 @@ fuzzy_score_exact(struct fuzzy_state *fs, struct fuzzy_term *term, u_int start)
 static int
 fuzzy_match_exact(struct fuzzy_state *fs, struct fuzzy_term *term, int *score)
 {
-	u_int	start, end, i, j, best = 0;
-	int	ok, found = 0, value, bestscore = 0;
+	u_int start, end, i, j, best = 0;
+	int   ok, found = 0, value, bestscore = 0;
 
 	if (fs->toklen == 0 || fs->toklen > fs->ncs)
 		return (0);
@@ -446,7 +444,7 @@ fuzzy_match_exact(struct fuzzy_state *fs, struct fuzzy_term *term, int *score)
 			if (!fuzzy_check_time(fs))
 				return (0);
 			if (!fuzzy_char_equal(&fs->tok[j], &fs->cs[i + j].ud,
-			    fs->fold)) {
+					      fs->fold)) {
 				ok = 0;
 				break;
 			}
@@ -512,7 +510,7 @@ fuzzy_parse_term(const char *start, const char *end, struct fuzzy_term *term)
 static int
 fuzzy_match_term(struct fuzzy_state *fs, struct fuzzy_term *term, int *score)
 {
-	int	value = 0, matched_term;
+	int value = 0, matched_term;
 
 	if (fuzzy_decode(fs, term->text, term->len) != 0)
 		return (term->inverse);
@@ -534,11 +532,11 @@ fuzzy_match_term(struct fuzzy_state *fs, struct fuzzy_term *term, int *score)
 /* Match one AND group of terms. */
 static int
 fuzzy_match_group(struct fuzzy_state *fs, const char *start, const char *end,
-    int *score)
+		  int *score)
 {
-	const char		*cp = start, *sp;
-	struct fuzzy_term	 term;
-	int			 any = 0;
+	const char	 *cp = start, *sp;
+	struct fuzzy_term term;
+	int		  any = 0;
 
 	*score = 0;
 	while (cp != end) {
@@ -567,17 +565,17 @@ fuzzy_match_group(struct fuzzy_state *fs, const char *start, const char *end,
 bitstr_t *
 fuzzy_match(const char *pattern, const char *text, u_int width, u_int *score)
 {
-	struct fuzzy_state	 fs;
-	char			*best = NULL;
-	bitstr_t		*mask = NULL;
-	u_int			 i, j, column;
-	u_int			 start[STYLE_ALIGN_ABSOLUTE_CENTRE + 1];
-	u_int			 src[STYLE_ALIGN_ABSOLUTE_CENTRE + 1];
-	u_int			 vis[STYLE_ALIGN_ABSOLUTE_CENTRE + 1];
-	u_int			 wl, wc, wr, wa;
-	size_t			 toksize, size;
-	const char		*cp, *sp;
-	int			 bestscore = 0, groupscore, found = 0;
+	struct fuzzy_state fs;
+	char		  *best = NULL;
+	bitstr_t	  *mask = NULL;
+	u_int		   i, j, column;
+	u_int		   start[STYLE_ALIGN_ABSOLUTE_CENTRE + 1];
+	u_int		   src[STYLE_ALIGN_ABSOLUTE_CENTRE + 1];
+	u_int		   vis[STYLE_ALIGN_ABSOLUTE_CENTRE + 1];
+	u_int		   wl, wc, wr, wa;
+	size_t		   toksize, size;
+	const char	  *cp, *sp;
+	int		   bestscore = 0, groupscore, found = 0;
 
 	memset(&fs, 0, sizeof fs);
 	fs.end_time = get_timer() + FUZZY_TIME_LIMIT;
@@ -615,7 +613,8 @@ fuzzy_match(const char *pattern, const char *text, u_int width, u_int *score)
 	toksize = strlen(pattern);
 	if (toksize > fs.ncs)
 		toksize = fs.ncs;
-	fs.tok = xreallocarray(NULL, toksize == 0 ? 1 : toksize, sizeof *fs.tok);
+	fs.tok =
+	    xreallocarray(NULL, toksize == 0 ? 1 : toksize, sizeof *fs.tok);
 
 	/* Match each |-separated group and keep the best-scoring one. */
 	cp = pattern;
@@ -670,8 +669,7 @@ fuzzy_match(const char *pattern, const char *text, u_int width, u_int *score)
 	src[STYLE_ALIGN_RIGHT] = fs.widths[STYLE_ALIGN_RIGHT] - wr;
 	vis[STYLE_ALIGN_RIGHT] = wr;
 
-	start[STYLE_ALIGN_CENTRE] =
-	    wl + ((width - wr) - wl) / 2 - wc / 2;
+	start[STYLE_ALIGN_CENTRE] = wl + ((width - wr) - wl) / 2 - wc / 2;
 	src[STYLE_ALIGN_CENTRE] = fs.widths[STYLE_ALIGN_CENTRE] / 2 - wc / 2;
 	vis[STYLE_ALIGN_CENTRE] = wc;
 

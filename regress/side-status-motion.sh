@@ -13,35 +13,32 @@ export PATH TERM
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	stop_server $TMUX2 || exit 1
 	stop_server $TMUX || exit 1
 }
 trap cleanup 0
 trap 'exit 1' 1 2 15
 
-fail()
-{
+fail() {
 	echo "$side/$protocol/$key: $*" >&2
 	exit 1
 }
 
 # Follow the report with z so its binding proves the report was processed.
-move()
-{
+move() {
 	if [ "$protocol" = sgr ]; then
 		seq=$(printf '\033[<35;%s;%sM' "$column" "$row")
 		$TMUX2 send-keys -t outer:0.0 -l "$seq" z || exit 1
 	else
 		bytes=$(printf '1b 5b 4d 43 %02x %02x 7a' \
-		    "$((column + 32))" "$((row + 32))")
+			"$((column + 32))" "$((row + 32))")
 		$TMUX2 send-keys -t outer:0.0 -H $bytes || exit 1
 	fi
 }
 
 $TMUX new-session -d -s inner -x 80 -y 20 \
-    "stty raw -echo; printf '\033[?1003h\033[?1006h'; exec cat" || exit 1
+	"stty raw -echo; printf '\033[?1003h\033[?1006h'; exec cat" || exit 1
 $TMUX set -g mouse on || exit 1
 $TMUX set -g status off || exit 1
 $TMUX set -g side-status-width 14 || exit 1
@@ -51,7 +48,7 @@ $TMUX bind -T prefix Any set -g @move any || exit 1
 $TMUX bind -n z set -g @table root || exit 1
 $TMUX bind -T prefix z set -g @table prefix || exit 1
 $TMUX2 new-session -d -s outer -x 80 -y 20 \
-    "$TMUX attach -t inner" || exit 1
+	"$TMUX attach -t inner" || exit 1
 $TMUX2 set -g status off || exit 1
 wait_for_clients 1 $TMUX || exit 1
 
@@ -59,8 +56,8 @@ serial=0
 for side in left right; do
 	$TMUX set -g side-status "$side" || exit 1
 	for suffix in '' Left Right Default Border \
-	    Control0 Control1 Control2 Control3 Control4 \
-	    Control5 Control6 Control7 Control8 Control9; do
+		Control0 Control1 Control2 Control3 Control4 \
+		Control5 Control6 Control7 Control8 Control9; do
 		key=MouseMoveSideStatus$suffix
 		serial=$((serial + 1))
 		text=motion$serial
@@ -72,9 +69,14 @@ for side in left right; do
 		Left) range=left ;;
 		Right) range=right ;;
 		Control*) range="control|${suffix#Control}" ;;
-		Default) range=; row=3 ;;
+		Default)
+			range=
+			row=3
+			;;
 		Border)
-			range=; row=3; column=14
+			range=
+			row=3
+			column=14
 			[ "$side" = right ] && column=67
 			;;
 		esac
@@ -89,9 +91,9 @@ for side in left right; do
 			$TMUX set -g @table pending || exit 1
 			move
 			wait_for_output root $TMUX show -gv @table ||
-			    fail 'input did not reach the root binding'
+				fail 'input did not reach the root binding'
 			[ "$($TMUX show -gv @move)" = "$key" ] ||
-			    fail 'named motion binding did not fire'
+				fail 'named motion binding did not fire'
 
 			$TMUX unbind -n "$key" || exit 1
 			$TMUX set -g @move pending || exit 1
@@ -99,9 +101,9 @@ for side in left right; do
 			$TMUX switch-client -T prefix || exit 1
 			move
 			wait_for_output prefix $TMUX show -gv @table ||
-			    fail 'unbound motion left the prefix table'
+				fail 'unbound motion left the prefix table'
 			[ "$($TMUX show -gv @move)" = pending ] ||
-			    fail 'unbound motion triggered Any'
+				fail 'unbound motion triggered Any'
 		done
 	done
 done

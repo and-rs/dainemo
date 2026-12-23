@@ -16,21 +16,18 @@ export PATH TERM LC_ALL
 INNER="$TEST_TMUX -LtestI$$ -f/dev/null"
 OUTER="$TEST_TMUX -LtestO$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$OUTER kill-server 2>/dev/null
 	$INNER kill-server 2>/dev/null
 }
 trap cleanup 0 1 15
 
-wait_for_option()
-{
+wait_for_option() {
 	wait_for_output "$2" $INNER show-option -gv "$1" ||
 		fail "expected $1 to be '$2'"
 }

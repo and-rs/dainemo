@@ -26,40 +26,37 @@
  * Swap one window with another.
  */
 
-static enum cmd_retval	cmd_swap_window_exec(struct cmd *, struct cmdq_item *);
+static enum cmd_retval cmd_swap_window_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_swap_window_entry = {
-	.name = "swap-window",
-	.description = "Swap two windows.",
-	.alias = "swapw",
+    .name = "swap-window",
+    .description = "Swap two windows.",
+    .alias = "swapw",
 
-	.args = { "ds:t:", 0, 0, NULL },
-	.usage = "[-d] " CMD_SRCDST_WINDOW_USAGE,
+    .args = {"ds:t:", 0, 0, NULL},
+    .usage = "[-d] " CMD_SRCDST_WINDOW_USAGE,
 
-	.source = { 's', CMD_FIND_WINDOW, CMD_FIND_DEFAULT_MARKED },
-	.target = { 't', CMD_FIND_WINDOW, 0 },
+    .source = {'s', CMD_FIND_WINDOW, CMD_FIND_DEFAULT_MARKED},
+    .target = {'t', CMD_FIND_WINDOW, 0},
 
-	.flags = CMD_AFTERHOOK,
-	.exec = cmd_swap_window_exec
-};
+    .flags = CMD_AFTERHOOK,
+    .exec = cmd_swap_window_exec};
 
 static enum cmd_retval
 cmd_swap_window_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		*args = cmd_get_args(self);
-	struct cmd_find_state	*source = cmdq_get_source(item);
-	struct cmd_find_state	*target = cmdq_get_target(item);
-	struct session		*src = source->s, *dst = target->s;
-	struct session_group	*sg_src, *sg_dst;
-	struct winlink		*wl_src = source->wl, *wl_dst = target->wl;
-	struct window		*w_src, *w_dst;
+	struct args	      *args = cmd_get_args(self);
+	struct cmd_find_state *source = cmdq_get_source(item);
+	struct cmd_find_state *target = cmdq_get_target(item);
+	struct session	      *src = source->s, *dst = target->s;
+	struct session_group  *sg_src, *sg_dst;
+	struct winlink	      *wl_src = source->wl, *wl_dst = target->wl;
+	struct window	      *w_src, *w_dst;
 
 	sg_src = session_group_contains(src);
 	sg_dst = session_group_contains(dst);
 
-	if (src != dst &&
-	    sg_src != NULL &&
-	    sg_dst != NULL &&
+	if (src != dst && sg_src != NULL && sg_dst != NULL &&
 	    sg_src == sg_dst) {
 		cmdq_error(item, "can't move window, sessions are grouped");
 		return (CMD_RETURN_ERROR);

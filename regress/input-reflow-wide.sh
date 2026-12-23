@@ -4,11 +4,10 @@
 
 . ./input-common.inc
 
-check_reflow()
-{
+check_reflow() {
 	# Resizing can move the first physical line into history.
 	$TMUX capture-pane -pN"$2" -t "$1:" -S - -E - |
-	    normalize_capture >"$TMP"
+		normalize_capture >"$TMP"
 	printf '%s\n' "${3:-$text}" >"$EXP"
 	cmp "$TMP" "$EXP" || fail "$1 reflow (width $width, flags -pN$2)"
 }
@@ -26,7 +25,7 @@ for padding in compact extended; do
 	check_reflow "wide-$padding" ''
 	for width in 47 96 47 96; do
 		$TMUX resize-window -t "wide-$padding:" -x "$width" -y 18 ||
-		    exit 1
+			exit 1
 		check_reflow "wide-$padding" J
 		if [ "$width" = 96 ]; then
 			check_reflow "wide-$padding" ''

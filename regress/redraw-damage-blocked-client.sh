@@ -15,8 +15,7 @@ INNER="$TEST_TMUX -Lblocked-inner-$$ -f/dev/null"
 FAST="$TEST_TMUX -Lblocked-fast-$$ -f/dev/null"
 SLOW="$TEST_TMUX -Lblocked-slow-$$ -f/dev/null"
 STOPPED=
-cleanup()
-{
+cleanup() {
 	[ -n "$STOPPED" ] && kill -CONT "$STOPPED" 2>/dev/null
 	$FAST kill-server 2>/dev/null
 	$SLOW kill-server 2>/dev/null
@@ -24,18 +23,15 @@ cleanup()
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
-wait_marker()
-{
+wait_marker() {
 	wait_for_text "$2" $1 capture-pane -p ||
 		fail "client did not receive $2"
 }
-mouse()
-{
+mouse() {
 	sequence=$(printf '\033[<%s;%s;%s%s' "$1" "$2" "$3" "$4")
 	$FAST send-keys -l "$sequence" || exit 1
 	sleep 0.2
@@ -65,7 +61,7 @@ print "\e[20;1HDONE";
 sleep 100;
 PERL
 $INNER new-session -d -s inner -x 240 -y 120 \
-    "TRIGGER='$DIR/trigger' perl '$DIR/emitter.pl'" || exit 1
+	"TRIGGER='$DIR/trigger' perl '$DIR/emitter.pl'" || exit 1
 $INNER set -g status off || exit 1
 $INNER set -g window-size manual || exit 1
 $INNER set -g automatic-rename off || exit 1
@@ -73,7 +69,7 @@ $INNER set -g status-interval 0 || exit 1
 $INNER set -g mouse on || exit 1
 $INNER set -g pane-border-lines simple || exit 1
 FLOAT=$($INNER new-pane -PF '#{pane_id}' -x 16 -y 5 -X 5 -Y 5 \
-    'printf FLOAT; exec sleep 100') || exit 1
+	'printf FLOAT; exec sleep 100') || exit 1
 for terminal in "$FAST" "$SLOW"; do
 	$terminal new-session -d -x 240 -y 120 'sleep 100' || exit 1
 	$terminal set -g status off || exit 1
@@ -101,7 +97,7 @@ while :; do
 	# More than a PTY can buffer has been queued for the stopped terminal,
 	# while the other terminal is still receiving the same output.
 	[ "$written" -gt "$((slowbefore + 65536))" ] &&
-	    [ "$fastwritten" -gt "$((before + 65536))" ] && break
+		[ "$fastwritten" -gt "$((before + 65536))" ] && break
 	[ "$i" -lt 100 ] || fail "slow client did not become blocked"
 	sleep 0.1
 	i=$((i + 1))
@@ -109,7 +105,7 @@ done
 : >"$DIR/trigger-stop"
 wait_marker "$FAST" DONE
 [ "$($INNER display -p -c "$FASTCLIENT" '#{client_discarded}')" -eq 0 ] ||
-    fail "fast client also became blocked"
+	fail "fast client also became blocked"
 mouse 0 12 6 M
 mouse 32 42 6 M
 mouse 0 42 6 m
@@ -117,14 +113,14 @@ mouse 0 42 6 m
 $FAST capture-pane -p >"$DIR/fast-before" || exit 1
 # Ensure the fast client already restored the vacated frame.
 sed -n '6p' "$DIR/fast-before" | grep -q '^FINAL06-0123456789' ||
-    fail "fast client did not restore old footprint"
+	fail "fast client did not restore old footprint"
 kill -CONT "$SLOWPID" || exit 1
 STOPPED=
 wait_marker "$SLOW" DONE
 # Allow queued terminal output and deferred redraws to drain.
 sleep 0.5
 [ "$($INNER display -p -c "$SLOWCLIENT" '#{client_discarded}')" -eq 0 ] ||
-    fail "discard recovery could mask lost deferred damage"
+	fail "discard recovery could mask lost deferred damage"
 $SLOW capture-pane -p >"$DIR/slow-before" || exit 1
 diff -u "$DIR/fast-before" "$DIR/slow-before" || fail "slow client did not catch up"
 $INNER refresh-client -t "$FASTCLIENT" || exit 1

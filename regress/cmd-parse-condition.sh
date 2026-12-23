@@ -12,11 +12,10 @@ trap '$TMUX kill-server 2>/dev/null; rm -f "$CONF"' 0
 trap 'exit 1' 1 2 15
 $TMUX new-session -d || exit 1
 
-branch()
-{
+branch() {
 	printf '%%%s %s%s' "$1" "$2" "$sep"
 	printf '%sPARSE_BRANCH=%s%sset -g @branch %s%s' \
-	    "$prefix" "$3" "$sep" "$3" "$sep"
+		"$prefix" "$3" "$sep" "$3" "$sep"
 }
 
 # Cover no, one and two elif branches, with and without else, all condition
@@ -35,7 +34,7 @@ for mode in normal hidden inline; do
 					expected=unchanged
 					{
 						printf '%s\n' 'PARSE_BRANCH=unchanged' \
-						    'set -g @branch unchanged'
+							'set -g @branch unchanged'
 						printf '%%if %s\n' "$outer"
 						n=0
 						while [ "$n" -le "$elifs" ]; do
@@ -44,7 +43,7 @@ for mode in normal hidden inline; do
 							[ "$n" -eq 0 ] && directive=if
 							branch "$directive" "$condition" "$n"
 							if [ "$condition" -eq 1 ] &&
-							    [ "$expected" = unchanged ]; then
+								[ "$expected" = unchanged ]; then
 								expected=$n
 							fi
 							n=$((n + 1))
@@ -54,7 +53,7 @@ for mode in normal hidden inline; do
 							[ "$expected" = unchanged ] && expected=else
 						fi
 						printf '%s\n' '%endif' '%endif' \
-						    'set -g @value "$PARSE_BRANCH"'
+							'set -g @value "$PARSE_BRANCH"'
 					} >"$CONF"
 					[ "$outer" -eq 0 ] && expected=unchanged
 					$TMUX source-file "$CONF" || exit 1

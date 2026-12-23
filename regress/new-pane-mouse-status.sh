@@ -12,27 +12,24 @@ export PATH TERM
 TMUX="$TEST_TMUX -Lmouse-status-inner-$$ -f/dev/null"
 TMUX2="$TEST_TMUX -Lmouse-status-outer-$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	$TMUX2 kill-server >/dev/null 2>&1
 	$TMUX kill-server >/dev/null 2>&1
 }
 trap cleanup 0 1 15
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-wait_status()
-{
+wait_status() {
 	i=0
 	while [ "$i" -lt 100 ]; do
 		screen=$($TMUX2 capture-pane -p -t outer:0.0) || exit 1
 		if printf '%s\n' "$screen" | grep -q 'WINDOW WINDOW WINDOW' &&
-		    printf '%s\n' "$screen" | grep -q 'PANE PANE PANE PANE' &&
-		    printf '%s\n' "$screen" | grep -q 'CONTROL CONTROL CONTROL'; then
+			printf '%s\n' "$screen" | grep -q 'PANE PANE PANE PANE' &&
+			printf '%s\n' "$screen" | grep -q 'CONTROL CONTROL CONTROL'; then
 			return
 		fi
 		sleep 0.05
@@ -41,15 +38,13 @@ wait_status()
 	fail "status lines were not redrawn"
 }
 
-mouse()
-{
+mouse() {
 	seq=$(printf '\033[<%s;%s;%s%s' "$1" "$2" "$3" "$4")
 	$TMUX2 send-keys -t outer:0.0 -l "$seq" || fail "send mouse failed"
 	sleep 0.2
 }
 
-check_drag()
-{
+check_drag() {
 	start=$1
 	end=$2
 	sync=$3

@@ -4,11 +4,20 @@ Enter the locked Nix environment, then use Just to build and test:
 
 ~~~sh
 nix develop
+lefthook install
 just build
 just test
 just check
 just flash-test
 ~~~
+
+Run `nix fmt` to format C, C3, Nix, Python, shell, and Zig sources. The
+pre-commit hook checks the staged files without rewriting your working tree.
+If it fails, run `nix fmt` and stage the intended formatting changes.
+The yacc grammar, standalone Perl and awk tools, and regression fixtures
+without source extensions are outside treefmt's coverage.
+Nix supplies `c3ls` on x86-64 and ARM64 Linux and ARM64 macOS. On other
+systems, install `c3ls` separately to format C3 files.
 
 `just flash-test` runs the Flash snapshot suite against the local Dainemo binary;
 pass the Flash checkout path if it is not next to this repository.

@@ -12,8 +12,7 @@ TMUX="$TEST_TMUX -S$TMPDIR/tmux.sock"
 CONF="$TMPDIR/tmux.conf"
 READY="$TMPDIR/ready"
 
-cleanup()
-{
+cleanup() {
 	stop_server $TMUX || exit 1
 	rm -rf "$TMPDIR"
 }

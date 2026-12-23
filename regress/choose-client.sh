@@ -24,34 +24,29 @@ export TMUX_TMPDIR
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	stop_server $TMUX || exit 1
 	stop_server $TMUX2 || exit 1
 	rm -rf "$TMP"
 }
 trap cleanup EXIT
 
-fail()
-{
+fail() {
 	echo "$1" >&2
 	exit 1
 }
 
 # Capture the screen shown by the inner client. attached to aaa
-capture()
-{
+capture() {
 	$TMUX2 capture-pane -p -t out:0 2>/dev/null
 }
 
-wait_gone()
-{
+wait_gone() {
 	wait_until capture_has_count "$1" 0 "$TMP/capture" capture ||
 		fail "timed out waiting for '$1' to disappear"
 }
 
-wait_count()
-{
+wait_count() {
 	wait_until capture_has_count "$1" "$2" "$TMP/capture" capture ||
 		fail "timed out waiting for $2 lines of '$1'"
 }
@@ -59,15 +54,13 @@ wait_count()
 # wait_mode $target $state
 #
 # Wait (up to ~10s) until a pane enters or leaves mode.
-wait_mode()
-{
+wait_mode() {
 	wait_for_output "$2" $TMUX display-message -p -t "$1" \
-	    '#{pane_in_mode}' ||
+		'#{pane_in_mode}' ||
 		fail "expected pane $1 mode state to be $2"
 }
 
-exit_mode()
-{
+exit_mode() {
 	marker=$1
 	shift
 
@@ -90,11 +83,11 @@ wait_for_clients 2 $TMUX || fail "expected two clients attached to test server"
 $TMUX choose-client -t aaa:0 -F 'C1=#{client_session}' \
 	-f '#{==:#{client_session},aaa}' || exit 1
 wait_count 'C1=' 1
-grep -F -q 'C1=aaa' "$TMP/capture" || \
+grep -F -q 'C1=aaa' "$TMP/capture" ||
 	fail "aaa client missing when it matches"
-grep -F -q 'C1=bbb' "$TMP/capture" && \
+grep -F -q 'C1=bbb' "$TMP/capture" &&
 	fail "bbb client shown but does not match"
-[ "$(grep -F -c 'C1=' "$TMP/capture")" -eq 1 ] || \
+[ "$(grep -F -c 'C1=' "$TMP/capture")" -eq 1 ] ||
 	fail "expected 1 client"
 exit_mode 'C1=' q
 
@@ -102,22 +95,22 @@ exit_mode 'C1=' q
 $TMUX choose-client -t aaa:0 -F 'C2=#{client_session}' \
 	-f '#{==:#{client_session},bbb}' || exit 1
 wait_count 'C2=' 1
-grep -F -q 'C2=bbb' "$TMP/capture" || \
+grep -F -q 'C2=bbb' "$TMP/capture" ||
 	fail "bbb client missing when it matches"
-grep -F -q 'C2=aaa' "$TMP/capture" && \
+grep -F -q 'C2=aaa' "$TMP/capture" &&
 	fail "aaa client shown but does not match"
-[ "$(grep -F -c 'C2=' "$TMP/capture")" -eq 1 ] || \
+[ "$(grep -F -c 'C2=' "$TMP/capture")" -eq 1 ] ||
 	fail "expected 1 client"
 exit_mode 'C2=' q
 
 # --- no filter shows both clients -------------------------------------------
 $TMUX choose-client -t aaa:0 -F 'C3=#{client_session}' || exit 1
 wait_count 'C3=' 2
-grep -F -q 'C3=aaa' "$TMP/capture" || \
+grep -F -q 'C3=aaa' "$TMP/capture" ||
 	fail "aaa client missing with no filter"
-grep -F -q 'C3=bbb' "$TMP/capture" || \
+grep -F -q 'C3=bbb' "$TMP/capture" ||
 	fail "bbb client missing with no filter"
-[ "$(grep -F -c 'C3=' "$TMP/capture")" -eq 2 ] || \
+[ "$(grep -F -c 'C3=' "$TMP/capture")" -eq 2 ] ||
 	fail "expected 2 clients"
 exit_mode 'C3=' q
 
@@ -127,11 +120,11 @@ exit_mode 'C3=' q
 $TMUX choose-client -t aaa:0 -F 'C4=#{client_session}' \
 	-f '#{==:#{client_session},nosuch}' || exit 1
 wait_count 'C4=' 2
-grep -F -q 'C4=aaa' "$TMP/capture" || \
+grep -F -q 'C4=aaa' "$TMP/capture" ||
 	fail "aaa client missing with no-match filter"
-grep -F -q 'C4=bbb' "$TMP/capture" || \
+grep -F -q 'C4=bbb' "$TMP/capture" ||
 	fail "bbb client missing with no-match filter"
-grep -F -q 'no matches' "$TMP/capture" || \
+grep -F -q 'no matches' "$TMP/capture" ||
 	fail "no matches indicator missing"
 exit_mode 'C4=' q
 
@@ -146,7 +139,7 @@ $TMUX send-keys -t aaa:0 Enter || fail "send-keys Enter failed"
 wait_for_clients 1 $TMUX || fail "bbb client did not detach"
 wait_mode aaa:0 0
 wait_gone 'G1='
-[ "$($TMUX list-clients -F '#{client_session}')" = "aaa" ] || \
+[ "$($TMUX list-clients -F '#{client_session}')" = "aaa" ] ||
 	fail "wrong client detached"
 
 exit 0

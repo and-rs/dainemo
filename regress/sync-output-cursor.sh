@@ -21,8 +21,10 @@ if [ "$#" -eq 0 ]; then
 	exit 0
 fi
 case $1 in
-pane|prompt|nosync) MODE=$1 ;;
-*) echo "usage: $0 [pane|prompt|nosync]" >&2; exit 1 ;;
+pane | prompt | nosync) MODE=$1 ;;
+*)
+	echo "usage: $0 [pane|prompt|nosync]" >&2; exit 1
+	;;
 esac
 
 DIR=$(test_tmpdir) || exit 1
@@ -37,22 +39,19 @@ EMITTER=$DIR/emitter.pl
 ASSERT=$DIR/assert-cursor.pl
 ASSERT_NOSYNC=$DIR/assert-nosync.pl
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	stop_server $OUTER || exit 1
 	stop_server $INNER || exit 1
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
 
-client_has_feature()
-{
+client_has_feature() {
 	$INNER list-clients -F '#{client_termfeatures}' | grep -q "$1"
 }
 
@@ -176,7 +175,7 @@ die "no update was drawn\n" if $drawn == 0 || $shows == 0;
 PERL
 
 $INNER new-session -d -s inner -x 80 -y 24 \
-    "CONTROL='$CONTROL' perl '$EMITTER'" || exit 1
+	"CONTROL='$CONTROL' perl '$EMITTER'" || exit 1
 $INNER set-option -g status off || exit 1
 $INNER set-option -g window-size manual || exit 1
 if [ "$MODE" = nosync ]; then
@@ -186,7 +185,7 @@ else
 fi
 
 $OUTER new-session -d -s outer -x 80 -y 24 \
-    "$TEST_TMUX -Li$$ -f/dev/null attach-session -t inner" || exit 1
+	"$TEST_TMUX -Li$$ -f/dev/null attach-session -t inner" || exit 1
 $OUTER set-option -g status off || exit 1
 $OUTER set-option -g window-size manual || exit 1
 if [ "$MODE" = nosync ]; then

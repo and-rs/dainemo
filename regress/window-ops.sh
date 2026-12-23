@@ -37,8 +37,7 @@ $TMUX kill-server 2>/dev/null
 # check_ok $cmd...
 #
 # Run a command and require that it succeeds.
-check_ok()
-{
+check_ok() {
 	if ! $TMUX "$@"; then
 		echo "Command failed (expected success): $*"
 		exit 1
@@ -48,8 +47,7 @@ check_ok()
 # check_fail $expected_error $cmd...
 #
 # Run a command and require that it fails with the given error message.
-check_fail()
-{
+check_fail() {
 	exp="$1"
 	shift
 	out=$($TMUX "$@" 2>&1)
@@ -69,10 +67,9 @@ check_fail()
 #
 # Compare the window list of a session (as "index:name index:name ...", in
 # index order) with $expected.
-check_windows()
-{
+check_windows() {
 	out=$(echo $($TMUX list-windows -t "$1" -F \
-	    '#{window_index}:#{window_name}'))
+		'#{window_index}:#{window_name}'))
 	if [ "$out" != "$2" ]; then
 		echo "Window list of '$1' wrong."
 		echo "Expected: '$2'"
@@ -84,8 +81,7 @@ check_windows()
 # check_fmt $target $format $expected
 #
 # Expand a format in a target's context and compare with $expected.
-check_fmt()
-{
+check_fmt() {
 	out=$($TMUX display-message -p -t "$1" "$2" 2>&1)
 	if [ "$out" != "$3" ]; then
 		echo "Format '$2' for '$1' wrong."
@@ -95,8 +91,7 @@ check_fmt()
 	fi
 }
 
-assert_alive()
-{
+assert_alive() {
 	if [ "$($TMUX display-message -p alive 2>&1)" != "alive" ]; then
 		echo "Server died: $1"
 		exit 1
@@ -311,10 +306,9 @@ p2=$($TMUX display-message -p -t R:0.2 '#{pane_id}')
 # check_panes $target $expected
 #
 # Compare the pane list of a window (as "index:id ...") with $expected.
-check_panes()
-{
+check_panes() {
 	out=$(echo $($TMUX list-panes -t "$1" -F \
-	    '#{pane_index}:#{pane_id}'))
+		'#{pane_index}:#{pane_id}'))
 	if [ "$out" != "$2" ]; then
 		echo "Pane list of '$1' wrong."
 		echo "Expected: '$2'"

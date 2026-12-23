@@ -15,8 +15,7 @@ export TMUX_TMPDIR
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	stop_server $TMUX || exit 1
 	stop_server $TMUX2 || exit 1
@@ -24,16 +23,14 @@ fail()
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	stop_server $TMUX || exit 1
 	stop_server $TMUX2 || exit 1
 	rm -rf "$OUT"
 }
 trap cleanup EXIT
 
-wait_for()
-{
+wait_for() {
 	wait_for_output "$2" $TMUX show -gqv "$1" ||
 		fail "expected $1 to be '$2'"
 }

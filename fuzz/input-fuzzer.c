@@ -29,9 +29,9 @@ struct event_base *libevent;
 int
 LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 {
-	struct window		*w;
-	struct window_pane 	*wp;
-	int			 error;
+	struct window	   *w;
+	struct window_pane *wp;
+	int		    error;
 
 	/*
 	 * Since AFL doesn't support -max_len parameter we have to
@@ -66,7 +66,7 @@ LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 int
 LLVMFuzzerInitialize(__unused int *argc, __unused char ***argv)
 {
-	const struct options_table_entry	*oe;
+	const struct options_table_entry *oe;
 
 	global_environ = environ_create();
 	global_options = options_create(NULL);

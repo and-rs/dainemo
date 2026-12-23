@@ -31,43 +31,42 @@
 static enum cmd_retval cmd_wait_for_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_wait_for_entry = {
-	.name = "wait-for",
-	.description = "Wait for or signal named channels and events.",
-	.alias = "wait",
+    .name = "wait-for",
+    .description = "Wait for or signal named channels and events.",
+    .alias = "wait",
 
-	.args = { "EF:LSUlvw:", 1, 1, NULL },
-	.usage = "[-ELSUlv] [-F format] [-w waiter] name",
+    .args = {"EF:LSUlvw:", 1, 1, NULL},
+    .usage = "[-ELSUlv] [-F format] [-w waiter] name",
 
-	.flags = 0,
-	.exec = cmd_wait_for_exec
-};
+    .flags = 0,
+    .exec = cmd_wait_for_exec};
 
 struct wait_item {
-	struct cmdq_item	*item;
-	TAILQ_ENTRY(wait_item)	 entry;
+	struct cmdq_item *item;
+	TAILQ_ENTRY(wait_item) entry;
 };
 
 struct wait_event_item {
-	struct cmdq_item		*item;
-	struct events_sink		*sink;
-	char				*name;
-	char				*filter;
-	int				 verbose;
-	int				 firing;
-	TAILQ_ENTRY(wait_event_item)	 entry;
+	struct cmdq_item   *item;
+	struct events_sink *sink;
+	char		   *name;
+	char		   *filter;
+	int		    verbose;
+	int		    firing;
+	TAILQ_ENTRY(wait_event_item) entry;
 };
-static TAILQ_HEAD(, wait_event_item) wait_event_items =
-    TAILQ_HEAD_INITIALIZER(wait_event_items);
+static TAILQ_HEAD(, wait_event_item)
+    wait_event_items = TAILQ_HEAD_INITIALIZER(wait_event_items);
 
 struct wait_channel {
-	const char	       *name;
-	int			locked;
-	int			woken;
+	const char *name;
+	int	    locked;
+	int	    woken;
 
-	TAILQ_HEAD(, wait_item)	waiters;
-	TAILQ_HEAD(, wait_item)	lockers;
+	TAILQ_HEAD(, wait_item) waiters;
+	TAILQ_HEAD(, wait_item) lockers;
 
-	RB_ENTRY(wait_channel)	entry;
+	RB_ENTRY(wait_channel) entry;
 };
 RB_HEAD(wait_channels, wait_channel);
 static struct wait_channels wait_channels = RB_INITIALIZER(wait_channels);
@@ -81,36 +80,32 @@ wait_channel_cmp(struct wait_channel *wc1, struct wait_channel *wc2)
 	return (strcmp(wc1->name, wc2->name));
 }
 
-static enum cmd_retval	cmd_wait_for_signal(struct cmdq_item *, const char *,
-			    struct wait_channel *);
-static enum cmd_retval	cmd_wait_for_wait(struct cmdq_item *, const char *,
-			    struct wait_channel *);
-static enum cmd_retval	cmd_wait_for_lock(struct cmdq_item *, const char *,
-			    struct wait_channel *);
-static enum cmd_retval	cmd_wait_for_unlock(struct cmdq_item *, const char *,
-			    struct wait_channel *);
-static enum cmd_retval	cmd_wait_for_event(struct cmdq_item *, const char *,
-			    struct args *);
-static void		cmd_wait_for_event_cb(const char *,
-			    struct event_payload *, void *);
-static void		cmd_wait_for_event_free(struct wait_event_item *);
-static enum cmd_retval	cmd_wait_for_event_list(struct cmdq_item *,
-			    const char *);
-static enum cmd_retval	cmd_wait_for_event_wake(struct cmdq_item *,
-			    const char *, struct args *);
-static enum cmd_retval	cmd_wait_for_list(struct cmdq_item *,
-			    struct wait_channel *);
-static enum cmd_retval	cmd_wait_for_wake(struct cmdq_item *, const char *,
-			    struct args *, struct wait_channel *);
+static enum cmd_retval cmd_wait_for_signal(struct cmdq_item *, const char *,
+					   struct wait_channel *);
+static enum cmd_retval cmd_wait_for_wait(struct cmdq_item *, const char *,
+					 struct wait_channel *);
+static enum cmd_retval cmd_wait_for_lock(struct cmdq_item *, const char *,
+					 struct wait_channel *);
+static enum cmd_retval cmd_wait_for_unlock(struct cmdq_item *, const char *,
+					   struct wait_channel *);
+static enum cmd_retval cmd_wait_for_event(struct cmdq_item *, const char *,
+					  struct args *);
+static void cmd_wait_for_event_cb(const char *, struct event_payload *, void *);
+static void cmd_wait_for_event_free(struct wait_event_item *);
+static enum cmd_retval cmd_wait_for_event_list(struct cmdq_item *,
+					       const char *);
+static enum cmd_retval cmd_wait_for_event_wake(struct cmdq_item *, const char *,
+					       struct args *);
+static enum cmd_retval cmd_wait_for_list(struct cmdq_item *,
+					 struct wait_channel *);
+static enum cmd_retval cmd_wait_for_wake(struct cmdq_item *, const char *,
+					 struct args *, struct wait_channel *);
 
-static struct wait_channel	*cmd_wait_for_add(const char *);
-static void			 cmd_wait_for_remove(struct wait_channel *);
-static void			 cmd_wait_for_remove_empty(
-				    struct wait_channel *);
-static const char		*cmd_wait_for_item_client_name(
-				    struct cmdq_item *);
-static const char		*cmd_wait_for_client_name(
-				    struct wait_event_item *);
+static struct wait_channel *cmd_wait_for_add(const char *);
+static void		    cmd_wait_for_remove(struct wait_channel *);
+static void		    cmd_wait_for_remove_empty(struct wait_channel *);
+static const char	   *cmd_wait_for_item_client_name(struct cmdq_item *);
+static const char	   *cmd_wait_for_client_name(struct wait_event_item *);
 
 static struct wait_channel *
 cmd_wait_for_add(const char *name)
@@ -168,7 +163,7 @@ cmd_wait_for_remove_empty(struct wait_channel *wc)
 static const char *
 cmd_wait_for_item_client_name(struct cmdq_item *item)
 {
-	struct client	*c = cmdq_get_client(item);
+	struct client *c = cmdq_get_client(item);
 
 	if (c == NULL || c->name == NULL)
 		return ("");
@@ -184,9 +179,9 @@ cmd_wait_for_client_name(struct wait_event_item *wei)
 static enum cmd_retval
 cmd_wait_for_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		*args = cmd_get_args(self);
-	const char		*name = args_string(args, 0);
-	struct wait_channel	*wc, find = { .name = name };
+	struct args	    *args = cmd_get_args(self);
+	const char	    *name = args_string(args, 0);
+	struct wait_channel *wc, find = {.name = name};
 
 	if (args_has(args, 'E'))
 		return (cmd_wait_for_event(item, name, args));
@@ -208,9 +203,9 @@ cmd_wait_for_exec(struct cmd *self, struct cmdq_item *item)
 static void
 cmd_wait_for_event_print(struct wait_event_item *wei, struct event_payload *ep)
 {
-	struct event_payload_item	*epi;
-	const char			*key;
-	char				*value;
+	struct event_payload_item *epi;
+	const char		  *key;
+	char			  *value;
 
 	epi = event_payload_first(ep);
 	while (epi != NULL) {
@@ -226,12 +221,12 @@ cmd_wait_for_event_print(struct wait_event_item *wei, struct event_payload *ep)
 
 static void
 cmd_wait_for_event_cb(__unused const char *name, struct event_payload *ep,
-    void *item_data)
+		      void *item_data)
 {
-	struct wait_event_item	*wei = item_data;
-	struct format_tree	*ft;
-	char			*expanded;
-	int			 flag;
+	struct wait_event_item *wei = item_data;
+	struct format_tree     *ft;
+	char		       *expanded;
+	int			flag;
 
 	if (wei->firing)
 		return;
@@ -243,7 +238,7 @@ cmd_wait_for_event_cb(__unused const char *name, struct event_payload *ep,
 
 	if (wei->filter != NULL) {
 		ft = format_create(cmdq_get_client(wei->item), wei->item,
-		    FORMAT_NONE, FORMAT_NOJOBS);
+				   FORMAT_NONE, FORMAT_NOJOBS);
 		event_payload_add_formats(ep, ft, NULL);
 		expanded = format_expand(ft, wei->filter);
 		flag = format_true(expanded);
@@ -271,8 +266,8 @@ cmd_wait_for_event_free(struct wait_event_item *wei)
 static enum cmd_retval
 cmd_wait_for_event(struct cmdq_item *item, const char *name, struct args *args)
 {
-	struct wait_event_item	*wei;
-	const char		*filter = args_get(args, 'F');
+	struct wait_event_item *wei;
+	const char	       *filter = args_get(args, 'F');
 
 	if (!hooks_valid_event_name(name)) {
 		cmdq_error(item, "invalid event: %s", name);
@@ -302,11 +297,12 @@ cmd_wait_for_event(struct cmdq_item *item, const char *name, struct args *args)
 static enum cmd_retval
 cmd_wait_for_event_list(struct cmdq_item *item, const char *name)
 {
-	struct wait_event_item	*wei;
-	char		       **names = NULL;
-	int			 count = 0, i;
+	struct wait_event_item *wei;
+	char		      **names = NULL;
+	int			count = 0, i;
 
-	TAILQ_FOREACH(wei, &wait_event_items, entry) {
+	TAILQ_FOREACH(wei, &wait_event_items, entry)
+	{
 		if (strcmp(wei->name, name) != 0)
 			continue;
 		cmd_append_argv(&count, &names, cmd_wait_for_client_name(wei));
@@ -320,12 +316,13 @@ cmd_wait_for_event_list(struct cmdq_item *item, const char *name)
 
 static enum cmd_retval
 cmd_wait_for_event_wake(struct cmdq_item *item, const char *name,
-    struct args *args)
+			struct args *args)
 {
-	struct wait_event_item	*wei, *wei1;
-	const char		*client_name = args_get(args, 'w');
+	struct wait_event_item *wei, *wei1;
+	const char	       *client_name = args_get(args, 'w');
 
-	TAILQ_FOREACH_SAFE(wei, &wait_event_items, entry, wei1) {
+	TAILQ_FOREACH_SAFE(wei, &wait_event_items, entry, wei1)
+	{
 		if (strcmp(wei->name, name) != 0)
 			continue;
 		if (strcmp(cmd_wait_for_client_name(wei), client_name) != 0)
@@ -344,30 +341,31 @@ cmd_wait_for_event_wake(struct cmdq_item *item, const char *name,
 static enum cmd_retval
 cmd_wait_for_list(struct cmdq_item *item, struct wait_channel *wc)
 {
-	struct wait_item	*wi;
+	struct wait_item *wi;
 
 	if (wc == NULL)
 		return (CMD_RETURN_NORMAL);
 
 	TAILQ_FOREACH(wi, &wc->waiters, entry)
-		cmdq_print(item, "%s", cmd_wait_for_item_client_name(wi->item));
+	cmdq_print(item, "%s", cmd_wait_for_item_client_name(wi->item));
 	TAILQ_FOREACH(wi, &wc->lockers, entry)
-		cmdq_print(item, "%s", cmd_wait_for_item_client_name(wi->item));
+	cmdq_print(item, "%s", cmd_wait_for_item_client_name(wi->item));
 
 	return (CMD_RETURN_NORMAL);
 }
 
 static enum cmd_retval
 cmd_wait_for_wake(__unused struct cmdq_item *item, const char *name,
-    struct args *args, struct wait_channel *wc)
+		  struct args *args, struct wait_channel *wc)
 {
-	struct wait_item	*wi, *wi1;
-	const char		*client_name = args_get(args, 'w');
+	struct wait_item *wi, *wi1;
+	const char	 *client_name = args_get(args, 'w');
 
 	if (wc == NULL)
 		return (CMD_RETURN_NORMAL);
 
-	TAILQ_FOREACH_SAFE(wi, &wc->waiters, entry, wi1) {
+	TAILQ_FOREACH_SAFE(wi, &wc->waiters, entry, wi1)
+	{
 		name = cmd_wait_for_item_client_name(wi->item);
 		if (strcmp(name, client_name) != 0)
 			continue;
@@ -377,7 +375,8 @@ cmd_wait_for_wake(__unused struct cmdq_item *item, const char *name,
 		cmd_wait_for_remove_empty(wc);
 		return (CMD_RETURN_NORMAL);
 	}
-	TAILQ_FOREACH_SAFE(wi, &wc->lockers, entry, wi1) {
+	TAILQ_FOREACH_SAFE(wi, &wc->lockers, entry, wi1)
+	{
 		name = cmd_wait_for_item_client_name(wi->item);
 		if (strcmp(name, client_name) != 0)
 			continue;
@@ -393,9 +392,9 @@ cmd_wait_for_wake(__unused struct cmdq_item *item, const char *name,
 
 static enum cmd_retval
 cmd_wait_for_signal(__unused struct cmdq_item *item, const char *name,
-    struct wait_channel *wc)
+		    struct wait_channel *wc)
 {
-	struct wait_item	*wi, *wi1;
+	struct wait_item *wi, *wi1;
 
 	if (wc == NULL)
 		wc = cmd_wait_for_add(name);
@@ -407,7 +406,8 @@ cmd_wait_for_signal(__unused struct cmdq_item *item, const char *name,
 	}
 	log_debug("signal wait channel %s, with waiters", wc->name);
 
-	TAILQ_FOREACH_SAFE(wi, &wc->waiters, entry, wi1) {
+	TAILQ_FOREACH_SAFE(wi, &wc->waiters, entry, wi1)
+	{
 		cmdq_continue(wi->item);
 
 		TAILQ_REMOVE(&wc->waiters, wi, entry);
@@ -420,10 +420,10 @@ cmd_wait_for_signal(__unused struct cmdq_item *item, const char *name,
 
 static enum cmd_retval
 cmd_wait_for_wait(struct cmdq_item *item, const char *name,
-    struct wait_channel *wc)
+		  struct wait_channel *wc)
 {
-	struct client		*c = cmdq_get_client(item);
-	struct wait_item	*wi;
+	struct client	 *c = cmdq_get_client(item);
+	struct wait_item *wi;
 
 	if (c == NULL) {
 		cmdq_error(item, "not able to wait");
@@ -449,9 +449,9 @@ cmd_wait_for_wait(struct cmdq_item *item, const char *name,
 
 static enum cmd_retval
 cmd_wait_for_lock(struct cmdq_item *item, const char *name,
-    struct wait_channel *wc)
+		  struct wait_channel *wc)
 {
-	struct wait_item	*wi;
+	struct wait_item *wi;
 
 	if (cmdq_get_client(item) == NULL) {
 		cmdq_error(item, "not able to lock");
@@ -474,9 +474,9 @@ cmd_wait_for_lock(struct cmdq_item *item, const char *name,
 
 static enum cmd_retval
 cmd_wait_for_unlock(struct cmdq_item *item, const char *name,
-    struct wait_channel *wc)
+		    struct wait_channel *wc)
 {
-	struct wait_item	*wi;
+	struct wait_item *wi;
 
 	if (wc == NULL || !wc->locked) {
 		cmdq_error(item, "channel %s not locked", name);
@@ -498,11 +498,12 @@ cmd_wait_for_unlock(struct cmdq_item *item, const char *name,
 void
 cmd_wait_for_client_lost(struct client *c)
 {
-	struct wait_channel	*wc, *wc1;
-	struct wait_item	*wi, *wi1;
-	struct wait_event_item	*wei, *wei1;
+	struct wait_channel    *wc, *wc1;
+	struct wait_item       *wi, *wi1;
+	struct wait_event_item *wei, *wei1;
 
-	TAILQ_FOREACH_SAFE(wei, &wait_event_items, entry, wei1) {
+	TAILQ_FOREACH_SAFE(wei, &wait_event_items, entry, wei1)
+	{
 		if (cmdq_get_client(wei->item) == c) {
 			TAILQ_REMOVE(&wait_event_items, wei, entry);
 			cmdq_continue(wei->item);
@@ -510,15 +511,18 @@ cmd_wait_for_client_lost(struct client *c)
 		}
 	}
 
-	RB_FOREACH_SAFE(wc, wait_channels, &wait_channels, wc1) {
-		TAILQ_FOREACH_SAFE(wi, &wc->waiters, entry, wi1) {
+	RB_FOREACH_SAFE(wc, wait_channels, &wait_channels, wc1)
+	{
+		TAILQ_FOREACH_SAFE(wi, &wc->waiters, entry, wi1)
+		{
 			if (cmdq_get_client(wi->item) == c) {
 				cmdq_continue(wi->item);
 				TAILQ_REMOVE(&wc->waiters, wi, entry);
 				free(wi);
 			}
 		}
-		TAILQ_FOREACH_SAFE(wi, &wc->lockers, entry, wi1) {
+		TAILQ_FOREACH_SAFE(wi, &wc->lockers, entry, wi1)
+		{
 			if (cmdq_get_client(wi->item) == c) {
 				cmdq_continue(wi->item);
 				TAILQ_REMOVE(&wc->lockers, wi, entry);
@@ -532,24 +536,28 @@ cmd_wait_for_client_lost(struct client *c)
 void
 cmd_wait_for_flush(void)
 {
-	struct wait_channel	*wc, *wc1;
-	struct wait_item	*wi, *wi1;
-	struct wait_event_item	*wei, *wei1;
+	struct wait_channel    *wc, *wc1;
+	struct wait_item       *wi, *wi1;
+	struct wait_event_item *wei, *wei1;
 
-	TAILQ_FOREACH_SAFE(wei, &wait_event_items, entry, wei1) {
+	TAILQ_FOREACH_SAFE(wei, &wait_event_items, entry, wei1)
+	{
 		TAILQ_REMOVE(&wait_event_items, wei, entry);
 		cmdq_continue(wei->item);
 		cmd_wait_for_event_free(wei);
 	}
 
-	RB_FOREACH_SAFE(wc, wait_channels, &wait_channels, wc1) {
-		TAILQ_FOREACH_SAFE(wi, &wc->waiters, entry, wi1) {
+	RB_FOREACH_SAFE(wc, wait_channels, &wait_channels, wc1)
+	{
+		TAILQ_FOREACH_SAFE(wi, &wc->waiters, entry, wi1)
+		{
 			cmdq_continue(wi->item);
 			TAILQ_REMOVE(&wc->waiters, wi, entry);
 			free(wi);
 		}
 		wc->woken = 1;
-		TAILQ_FOREACH_SAFE(wi, &wc->lockers, entry, wi1) {
+		TAILQ_FOREACH_SAFE(wi, &wc->lockers, entry, wi1)
+		{
 			cmdq_continue(wi->item);
 			TAILQ_REMOVE(&wc->lockers, wi, entry);
 			free(wi);

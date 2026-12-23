@@ -84,13 +84,14 @@ cmp_procs(struct kinfo_proc *p1, struct kinfo_proc *p2)
 char *
 osdep_get_name(int fd, char *tty)
 {
-	int		 mib[6] = { CTL_KERN, KERN_PROC, KERN_PROC_PGRP, 0,
-				    sizeof(struct kinfo_proc), 0 };
-	struct stat	 sb;
-	size_t		 len;
+	int mib[6] = {
+	    CTL_KERN, KERN_PROC, KERN_PROC_PGRP, 0, sizeof(struct kinfo_proc),
+	    0};
+	struct stat	   sb;
+	size_t		   len;
 	struct kinfo_proc *buf, *newbuf, *bestp;
-	u_int		 i;
-	char		*name;
+	u_int		   i;
+	char		  *name;
 
 	buf = NULL;
 
@@ -116,7 +117,7 @@ retry:
 	}
 
 	bestp = NULL;
-	for (i = 0; i < len / sizeof (struct kinfo_proc); i++) {
+	for (i = 0; i < len / sizeof(struct kinfo_proc); i++) {
 		if ((dev_t)buf[i].p_tdev != sb.st_rdev)
 			continue;
 		if (bestp == NULL)
@@ -140,9 +141,9 @@ error:
 char *
 osdep_get_cwd(int fd)
 {
-	int		name[] = { CTL_KERN, KERN_PROC_CWD, 0 };
-	static char	path[PATH_MAX];
-	size_t		pathlen = sizeof path;
+	int	    name[] = {CTL_KERN, KERN_PROC_CWD, 0};
+	static char path[PATH_MAX];
+	size_t	    pathlen = sizeof path;
 
 	if ((name[2] = tcgetpgrp(fd)) == -1)
 		return (NULL);

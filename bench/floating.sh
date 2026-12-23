@@ -10,12 +10,12 @@ for recording in vim emacs top; do
 	bench_recordings 8 "$recording-60x60" >"$DIR/input-$recording-floating"
 done
 dainemo new-session -d -P -F '#{pane_id} 0' -s bench -x 241 -y 163 \
-    /bin/sh "$BENCH_DIR/pane.inc" "$TEST_TMUX" "$SOCKET" 0 "$DIR" 1 >"$DIR/panes"
+	/bin/sh "$BENCH_DIR/pane.inc" "$TEST_TMUX" "$SOCKET" 0 "$DIR" 1 >"$DIR/panes"
 dainemo set-option -t bench:0 tiled-layout-max-columns 2
 pane=1
 while [ "$pane" -lt 8 ]; do
 	dainemo split-window -d -P -F "#{pane_id} $pane" -t bench:0 \
-	    /bin/sh "$BENCH_DIR/pane.inc" "$TEST_TMUX" "$SOCKET" "$pane" "$DIR" 1 >>"$DIR/panes"
+		/bin/sh "$BENCH_DIR/pane.inc" "$TEST_TMUX" "$SOCKET" "$pane" "$DIR" 1 >>"$DIR/panes"
 	dainemo select-layout -t bench:0 tiled
 	pane=$((pane + 1))
 done
@@ -25,8 +25,8 @@ while [ "$pane" -lt 16 ]; do
 	x=$((12 + 51 * column))
 	y=$((12 + 75 * row + 8 * (column % 2)))
 	dainemo new-pane -d -P -F "#{pane_id} $pane" -t bench:0 \
-	    -x 62 -y 62 -X "$x" -Y "$y" \
-	    /bin/sh "$BENCH_DIR/pane.inc" "$TEST_TMUX" "$SOCKET" "$pane" "$DIR" 1 >>"$DIR/panes"
+		-x 62 -y 62 -X "$x" -Y "$y" \
+		/bin/sh "$BENCH_DIR/pane.inc" "$TEST_TMUX" "$SOCKET" "$pane" "$DIR" 1 >>"$DIR/panes"
 	pane=$((pane + 1))
 done
 while read -r target pane; do

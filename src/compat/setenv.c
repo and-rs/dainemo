@@ -25,7 +25,7 @@
 int
 setenv(const char *name, const char *value, __unused int overwrite)
 {
-	char	*newval;
+	char *newval;
 
 	xasprintf(&newval, "%s=%s", name, value);
 	return (putenv(newval));
@@ -34,8 +34,8 @@ setenv(const char *name, const char *value, __unused int overwrite)
 int
 unsetenv(const char *name)
 {
-	char  **envptr;
-	int	namelen;
+	char **envptr;
+	int    namelen;
 
 	namelen = strlen(name);
 	for (envptr = environ; *envptr != NULL; envptr++) {

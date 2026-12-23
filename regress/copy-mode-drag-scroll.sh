@@ -12,30 +12,26 @@ export PATH TERM
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	$TMUX2 kill-server >/dev/null 2>&1
 	$TMUX kill-server >/dev/null 2>&1
 }
 trap cleanup 0
 trap 'exit 1' 1 2 15
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
 # Wait for a mouse update to reach the copy cursor before sampling scrolling.
-wait_cursor()
-{
+wait_cursor() {
 	wait_for_output "$1" $TMUX display-message -p \
-	    '#{copy_cursor_x},#{copy_cursor_y},#{selection_active}' ||
+		'#{copy_cursor_x},#{copy_cursor_y},#{selection_active}' ||
 		fail "expected copy cursor '$1'"
 }
 
-wait_scroll()
-{
+wait_scroll() {
 	start=$($TMUX display-message -p '#{scroll_position}')
 	i=0
 	while [ "$i" -lt 100 ]; do
@@ -48,7 +44,7 @@ wait_scroll()
 }
 
 $TMUX new-session -d -s inner -x80 -y24 \
-    'i=0; while [ "$i" -lt 1200 ]; do printf "%04d xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n" "$i"; i=$((i + 1)); done; printf "ready\n"; exec sleep 60' || exit 1
+	'i=0; while [ "$i" -lt 1200 ]; do printf "%04d xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n" "$i"; i=$((i + 1)); done; printf "ready\n"; exec sleep 60' || exit 1
 $TMUX set -g status off || exit 1
 $TMUX set -g mouse on || exit 1
 $TMUX set -w mode-keys vi || exit 1
@@ -61,7 +57,7 @@ $TMUX2 respawn-pane -k "$TMUX attach -t inner" || exit 1
 
 i=0
 while [ -z "$($TMUX list-clients -F '#{client_name}')" ] ||
-    ! $TMUX capture-pane -p | grep -q '^ready$'; do
+	! $TMUX capture-pane -p | grep -q '^ready$'; do
 	[ "$i" -lt 100 ] || fail 'client or history did not become ready'
 	sleep 0.05
 	i=$((i + 1))

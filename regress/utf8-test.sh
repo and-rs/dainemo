@@ -10,9 +10,9 @@ trap "rm -f $TMP" 0 1 15
 $TMUX kill-server 2>/dev/null
 
 $TMUX -f/dev/null \
-	  set -g remain-on-exit on \; \
-	  set -g remain-on-exit-format '' \; \
-      new -d -- cat UTF-8-test.txt
+	set -g remain-on-exit on \; \
+	set -g remain-on-exit-format '' \; \
+	new -d -- cat UTF-8-test.txt
 sleep 1
 $TMUX capturep -pCeJS- >$TMP
 $TMUX kill-server

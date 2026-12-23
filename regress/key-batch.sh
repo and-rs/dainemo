@@ -26,32 +26,27 @@ export TMUX_TMPDIR
 INNER="$TEST_TMUX -LtestI$$ -f/dev/null"
 OUTER="$TEST_TMUX -LtestO$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	stop_server $OUTER || exit 1
 	stop_server $INNER || exit 1
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
 
-window_name()
-{
+window_name() {
 	$INNER display-message -p '#{window_name}'
 }
 
-pane_line()
-{
+pane_line() {
 	$INNER capture-pane -p -S 0 -E 0 -t inner
 }
 
-expect_name()
-{
+expect_name() {
 	wait_until output_is "$1" window_name ||
 		fail "window name is '$(window_name)', expected '$1'"
 }
@@ -183,8 +178,7 @@ $OUTER send-keys -l "$(printf '\033[<0;10;5M')" || exit 1
 # A server which is stuck does not answer and the client then waits forever, so
 # bound each check with timeout(1) where it exists: wait_until cannot do this,
 # because the command it runs is the one which blocks.
-alive()
-(
+alive() (
 	if command -v timeout >/dev/null 2>&1; then
 		[ "$(timeout 1 $INNER display-message -p ok 2>/dev/null)" = ok ]
 	else

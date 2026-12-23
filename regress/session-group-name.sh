@@ -38,6 +38,6 @@ $TMUX new -d -t c -s d || exit 1
 $TMUX new -d -t a-1 -s e || exit 1
 [ "$($TMUX display -p -t e: '#{session_group}')" = a-1 ] || exit 1
 [ "$($TMUX display -p -t e: '#{window_id}')" = \
-    "$($TMUX display -p -t other: '#{window_id}')" ] || exit 1
+	"$($TMUX display -p -t other: '#{window_id}')" ] || exit 1
 
 exit 0

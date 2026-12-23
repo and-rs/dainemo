@@ -16,24 +16,21 @@ IN="$TMPDIR/in"
 OUT="$TMPDIR/out"
 PID=
 
-cleanup()
-{
+cleanup() {
 	[ -n "$PID" ] && kill "$PID" 2>/dev/null
 	$TMUX kill-server 2>/dev/null
 	rm -rf "$TMPDIR"
 }
 trap cleanup EXIT
 
-wait_for()
-{
+wait_for() {
 	wait_until grep -Fq -- "$1" "$OUT" || {
 		cat "$OUT"
 		return 1
 	}
 }
 
-wait_for_count()
-{
+wait_for_count() {
 	pattern=$1
 	expected=$2
 	timeout=${3:-6}
@@ -52,8 +49,7 @@ wait_for_count()
 	return 1
 }
 
-send()
-{
+send() {
 	printf '%s\n' "$*" >&3
 }
 
@@ -83,7 +79,7 @@ wait_for "%window-pane-changed $wid $pane" || exit 1
 send 'copy-mode -t:.0'
 wait_for "%pane-mode-changed $pane" || exit 1
 
-sessions_changed=$(grep -F -- '%sessions-changed' "$OUT" 2>/dev/null | \
+sessions_changed=$(grep -F -- '%sessions-changed' "$OUT" 2>/dev/null |
 	wc -l)
 send 'new-session -d -s notify-extra'
 wait_for_count '%sessions-changed' $((sessions_changed + 1)) || exit 1

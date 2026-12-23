@@ -11,14 +11,12 @@ export PATH TERM
 TMUX="$TEST_TMUX -Lfloating-resize-$$ -f/dev/null"
 trap '$TMUX kill-server 2>/dev/null' 0 1 15
 
-fail()
-{
+fail() {
 	echo "$type/$lines/$status: $*" >&2
 	exit 1
 }
 
-check_size()
-{
+check_size() {
 	got=$($TMUX display -p -t "$id" '#{pane_width}x#{pane_height}')
 	[ "$got" = "$1" ] || fail "size $got, expected $1"
 }
@@ -35,7 +33,7 @@ for type in joined separate separate-active; do
 		for status in off top bottom top-floating bottom-floating; do
 			$TMUX set -w pane-border-status "$status" || exit 1
 			id=$($TMUX new-pane -dPF '#{pane_id}' -B "$lines" \
-			    -x 20 -y 6 -X 0 -Y 0 'cat') || exit 1
+				-x 20 -y 6 -X 0 -Y 0 'cat') || exit 1
 
 			# Starting at the top edge used to add an unwanted row.
 			$TMUX resize-pane -t "$id" -x 100% -y 100% || exit 1
@@ -71,7 +69,7 @@ for lines in single none; do
 			$TMUX set -w pane-scrollbars-position "$position" || exit 1
 			for style in 'width=1,pad=0' 'width=3,pad=2'; do
 				id=$($TMUX new-pane -dPF '#{pane_id}' -B "$lines" \
-				    -x 20 -y 6 -X 0 -Y 0 'cat') || exit 1
+					-x 20 -y 6 -X 0 -Y 0 'cat') || exit 1
 				$TMUX set -p -t "$id" pane-scrollbars-style "$style" || exit 1
 				reserved=0
 				if [ "$mode" = on ]; then
@@ -85,7 +83,7 @@ for lines in single none; do
 				[ "$position" = left ] && left=$((left + reserved))
 				got=$($TMUX display -p -t "$id" '#{pane_left}')
 				[ "$got" = "$left" ] ||
-				    fail "$mode/$position/$style: left $got != $left"
+					fail "$mode/$position/$style: left $got != $left"
 				$TMUX kill-pane -t "$id" || exit 1
 			done
 		done

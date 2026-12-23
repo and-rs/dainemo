@@ -13,39 +13,34 @@ export PATH TERM
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	$TMUX2 kill-server >/dev/null 2>&1
 	$TMUX kill-server >/dev/null 2>&1
 }
 trap cleanup 0 1 15
 
-fail()
-{
+fail() {
 	echo "$side/$status: $*" >&2
 	exit 1
 }
 
 # Send window coordinates as one-based terminal coordinates.
-mouse()
-{
+mouse() {
 	seq=$(printf '\033[<%s;%s;%s%s' "$1" \
-	    "$(( $2 + xoff + 1 ))" "$(( $3 + yoff + 1 ))" "$4")
+		"$(($2 + xoff + 1))" "$(($3 + yoff + 1))" "$4")
 	$TMUX2 send-keys -t outer:0.0 -l "$seq" || fail "send mouse failed"
 	sleep 0.2
 }
 
-drag()
-{
+drag() {
 	mouse "$1" "$2" "$3" M
-	mouse "$(( $1 + 32 ))" "$4" "$5" M
+	mouse "$(($1 + 32))" "$4" "$5" M
 	mouse "$1" "$4" "$5" m
 }
 
-check()
-{
+check() {
 	wait_for_output "$2" $TMUX display -p -t "$1" \
-	    '#{pane_left},#{pane_top},#{pane_width},#{pane_height}' ||
+		'#{pane_left},#{pane_top},#{pane_width},#{pane_height}' ||
 		fail "pane $1: expected '$2'"
 }
 
@@ -77,14 +72,14 @@ for side in left right; do
 		# Ctrl-drag creates a floating pane inside the rectangle.
 		drag 16 2 1 10 5
 		id=$($TMUX list-panes -F \
-		    '#{?pane_floating_flag,#{pane_id},}' | tail -1)
+			'#{?pane_floating_flag,#{pane_id},}' | tail -1)
 		[ -n "$id" ] || fail "drag did not create a floating pane"
 		check "$id" '3,2,7,3'
 		$TMUX kill-pane -t "$id" || exit 1
 
 		# Alt-drag moves a floating pane without changing its size.
 		id=$($TMUX new-pane -dPF '#{pane_id}' \
-		    -x 14 -y 7 -X 5 -Y 3 'sleep 100') || exit 1
+			-x 14 -y 7 -X 5 -Y 3 'sleep 100') || exit 1
 		check "$id" '6,4,12,5'
 		drag 8 8 5 12 7
 		check "$id" '10,6,12,5'
@@ -96,12 +91,12 @@ for side in left right; do
 
 		# The same terminal offsets apply to tiled pane borders.
 		id=$($TMUX split-window -dhPF '#{pane_id}' \
-		    -t "$BASE" 'sleep 100') || exit 1
+			-t "$BASE" 'sleep 100') || exit 1
 		width=$($TMUX display -p -t "$BASE" '#{pane_width}')
 		drag 0 "$width" 5 "$((width + 4))" 5
 		got=$($TMUX display -p -t "$BASE" '#{pane_width}')
 		[ "$got" = "$((width + 4))" ] ||
-		    fail "tiled width: got '$got', expected '$((width + 4))'"
+			fail "tiled width: got '$got', expected '$((width + 4))'"
 		$TMUX kill-pane -t "$id" || exit 1
 	done
 done

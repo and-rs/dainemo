@@ -18,27 +18,23 @@ export TMUX_TMPDIR
 INNER="$TEST_TMUX -LtestI$$ -f/dev/null"
 OUTER="$TEST_TMUX -LtestO$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	stop_server $OUTER
 	stop_server $INNER
 	rm -rf "$OUT"
 }
 trap cleanup EXIT
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-option_is()
-{
+option_is() {
 	[ "$($INNER show-option -gqv "$1" 2>/dev/null)" = "$2" ]
 }
 
-expect()
-{
+expect() {
 	wait_until option_is "$1" "$2" ||
 		fail "$1 is '$($INNER show-option -gqv "$1")', expected '$2'"
 }

@@ -19,13 +19,11 @@ TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 # stand-in image whose retransmission (or lack of it) is being checked for.
 SIXEL_HEADER='\033Pq"1;1;26;26#0;2;100;100;100#0!26~-!26~-!26~-!26~-!26B\033\\'
 
-cleanup()
-{
+cleanup() {
 	stop_server $TMUX || exit 1
 	stop_server $TMUX2 || exit 1
 }
-fail()
-{
+fail() {
 	echo "$*" >&2
 	cleanup
 	exit 1
@@ -42,8 +40,7 @@ trap "cleanup; rm -f $TMP" 0 1 15
 # the attach as the outer pane's initial command would mean pipe-pane only
 # starts after the attach-driven initial redraw (which sends the image) has
 # already happened, missing it.
-start_capture()
-{
+start_capture() {
 	sx=$1
 	sy=$2
 
@@ -58,17 +55,15 @@ start_capture()
 }
 
 # Sanity check: the image reached the client at all.
-assert_image_reached()
-{
+assert_image_reached() {
 	wait_until grep -qa '"1;1;26;26' "$TMP" ||
-	    fail "sanity: image never reached the client"
+		fail "sanity: image never reached the client"
 }
 
 # assert_no_retransmit CONTEXT - no DCS sequence should have been sent since
 # $TMP was last cleared. Expected to fail before the fix each test guards -
 # see that test's header comment.
-assert_no_retransmit()
-{
+assert_no_retransmit() {
 	[ -s "$TMP" ] || fail "no client output $1"
 	if grep -aqE "$(printf '\033P')[0-9;]*q" "$TMP"; then
 		fail "image was retransmitted $1"

@@ -11,8 +11,7 @@ export TERM
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 
 TMP=$(mktemp -d) || exit 1
-cleanup()
-{
+cleanup() {
 	$TMUX kill-server 2>/dev/null
 	rm -rf "$TMP"
 }

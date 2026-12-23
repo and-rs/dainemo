@@ -13,14 +13,12 @@ export PATH TERM LC_ALL
 INNER="$TEST_TMUX -LtestI$$ -f/dev/null"
 OUTER="$TEST_TMUX -LtestO$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	stop_server $OUTER
 	stop_server $INNER
 }
@@ -28,7 +26,7 @@ trap cleanup 0
 trap 'exit 1' 1 2 15
 
 $INNER new-session -d -s inner -x80 -y10 \
-    "stty raw -echo; printf '\033[?2004h'; exec cat -v" || exit 1
+	"stty raw -echo; printf '\033[?2004h'; exec cat -v" || exit 1
 $INNER set-option -g status off || exit 1
 $INNER set-option -g assume-paste-time 0 || exit 1
 $INNER set-option -s escape-time 20 || exit 1
@@ -42,28 +40,24 @@ $OUTER set-option -g assume-paste-time 0 || exit 1
 
 wait_for_clients 1 $INNER || fail 'client did not attach'
 wait_for_output 1 $INNER display-message -p '#{bracket_paste_flag}' ||
-    fail 'pane did not enable bracketed paste'
+	fail 'pane did not enable bracketed paste'
 client=$($INNER list-clients -F '#{client_name}')
 
-send_raw()
-{
+send_raw() {
 	bytes=$(printf '%s' "$1" | od -An -v -tx1)
 	$OUTER send-keys -H $bytes || exit 1
 }
 
-capture()
-{
+capture() {
 	$INNER capture-pane -p -t "$1" | tr -d '\n'
 }
 
-assert_output()
-{
+assert_output() {
 	wait_for_output "$2" capture "$1" ||
-	    fail "got '$(capture "$1")', expected '$2'"
+		fail "got '$(capture "$1")', expected '$2'"
 }
 
-no_message()
-{
+no_message() {
 	! output_has message $OUTER capture-pane -p
 }
 
@@ -81,18 +75,18 @@ assert_output inner "$expected"
 # Block the queue between two pastes and split the second across reads.
 send_raw "$(printf '\033[?997;1n')"
 wait_for_output dark $INNER list-clients -F '#{client_theme}' ||
-    fail 'client did not switch to dark'
+	fail 'client did not switch to dark'
 send_raw "$(printf '\033[200~one\033[201~y\033[200~two')"
 expected=$expected'^[[200~one^[[201~'
 assert_output inner "$expected"
 wait_for_output "$client" $INNER wait-for -l blocked ||
-    fail 'y did not block the queue'
+	fail 'y did not block the queue'
 
 # Theme reports are handled immediately. Wait for the client to read the
 # rest of the paste before unblocking the queue.
 send_raw "$(printf 'three\033[201~x\033[?997;2n')"
 wait_for_output light $INNER list-clients -F '#{client_theme}' ||
-    fail 'client did not read the rest of the paste'
+	fail 'client did not read the rest of the paste'
 $INNER wait-for -S blocked || exit 1
 expected=$expected'^[[200~twothree^[[201~*'
 assert_output inner "$expected"
@@ -111,16 +105,16 @@ send_raw "$(printf '\033[200~\033[?997;1n\033[201~')"
 expected=$expected'^[[200~^[[?997;1n^[[201~'
 assert_output inner "$expected"
 output_is light $INNER list-clients -F '#{client_theme}' ||
-    fail 'pasted theme report was used'
+	fail 'pasted theme report was used'
 
 # With synchronized panes, only panes that enabled bracketed paste get the
 # markers, whichever pane is active.
 $INNER new-window -n sync \
-    "stty raw -echo; printf '\033[?2004h'; exec cat -v" || exit 1
+	"stty raw -echo; printf '\033[?2004h'; exec cat -v" || exit 1
 $INNER split-window -t sync "stty raw -echo; exec cat -v" || exit 1
 $INNER set-option -w -t sync synchronize-panes on || exit 1
 wait_for_output 1 $INNER display-message -p -t sync.0 \
-    '#{bracket_paste_flag}' || fail 'pane did not enable bracketed paste'
+	'#{bracket_paste_flag}' || fail 'pane did not enable bracketed paste'
 send_raw "$(printf '\033[200~d\033[201~')"
 assert_output sync.1 d
 $INNER select-pane -t sync.0 || exit 1

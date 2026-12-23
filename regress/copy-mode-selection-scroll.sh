@@ -9,26 +9,22 @@ TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 $TMUX kill-server 2>/dev/null
 $TMUX2 kill-server 2>/dev/null
 
-cleanup()
-{
+cleanup() {
 	$TMUX kill-server 2>/dev/null
 	$TMUX2 kill-server 2>/dev/null
 }
-fail()
-{
+fail() {
 	echo "$1"
 	cleanup
 	exit 1
 }
-expect_buffer()
-{
+expect_buffer() {
 	expected=$1
 	actual=$($TMUX show-buffer)
 	[ "$actual" = "$expected" ] ||
 		fail "unexpected buffer: expected [$expected], got [$actual]"
 }
-wheel()
-{
+wheel() {
 	button=$1
 	col=$2
 	row=$3
@@ -113,8 +109,7 @@ expect_buffer "$extended_start"
 # Perform a mouse drag across a sequence of col,row coordinates (1-based).
 # SGR mouse format: \033[<btn;col;rowM (btn 0=press, 32=drag) and
 # \033[<0;col;rowm (release).
-drag()
-{
+drag() {
 	# Mouse button 1 down (press) at the starting coordinate.
 	col=${1%,*}
 	row=${1#*,}

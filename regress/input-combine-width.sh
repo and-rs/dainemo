@@ -23,20 +23,20 @@ for kind in variation modifier flag; do
 	check_capture "$kind-overwrite" "${text}XBC"
 	check_cursor "$kind-overwrite" '3,0'
 	check_raw_matches "$kind-overwrite" \
-	    "C 0,0 data=\(2,[0-9]+,$text\) flags=NONE\[0\]" \
-	    'C 0,1 .*flags=PADDING\[[0-9a-f]+\]' \
-	    'C 0,2 data=\(1,1,X\) flags=NONE\[0\]'
+		"C 0,0 data=\(2,[0-9]+,$text\) flags=NONE\[0\]" \
+		'C 0,1 .*flags=PADDING\[[0-9a-f]+\]' \
+		'C 0,2 data=\(1,1,X\) flags=NONE\[0\]'
 
 	start_pane "$kind-edge" 5 3 "abcd${combine_seq}X"
 	check_capture "$kind-edge" "abcd
 ${text}X"
 	check_cursor "$kind-edge" '3,1'
 	check_raw_matches "$kind-edge" \
-	    'L 0 \(0\) flags=.*WRAPPED' \
-	    'C 0,4 data=\(1,1, \)' \
-	    "C 1,0 data=\(2,[0-9]+,$text\) flags=NONE\[0\]" \
-	    'C 1,1 .*flags=PADDING\[[0-9a-f]+\]' \
-	    'C 1,2 data=\(1,1,X\) flags=NONE\[0\]'
+		'L 0 \(0\) flags=.*WRAPPED' \
+		'C 0,4 data=\(1,1, \)' \
+		"C 1,0 data=\(2,[0-9]+,$text\) flags=NONE\[0\]" \
+		'C 1,1 .*flags=PADDING\[[0-9a-f]+\]' \
+		'C 1,2 data=\(1,1,X\) flags=NONE\[0\]'
 
 	start_pane "$kind-fit" 5 3 "abc${combine_seq}X"
 	check_capture "$kind-fit" "abc${text}
@@ -49,7 +49,7 @@ ${text}X"
 	check_cursor "$kind-scroll" '3,1'
 
 	start_pane "$kind-region" 5 4 \
-	    "top\033[2;1Hold\033[4;1Hend\033[2;3r\033[3;1Habcd${combine_seq}X"
+		"top\033[2;1Hold\033[4;1Hend\033[2;3r\033[3;1Habcd${combine_seq}X"
 	check_capture "$kind-region" "top
 abcd
 ${text}X
@@ -61,7 +61,7 @@ end"
 	check_cursor "$kind-insert" '3,0'
 
 	start_pane "$kind-insert-edge" 5 3 \
-	    "\033[2;1HABCDE\033[1;1Habcd\033[4h${combine_seq}X"
+		"\033[2;1HABCDE\033[1;1Habcd\033[4h${combine_seq}X"
 	check_capture "$kind-insert-edge" "abcd
 ${text}XAB"
 	check_cursor "$kind-insert-edge" '3,1'
@@ -70,8 +70,8 @@ ${text}XAB"
 	check_capture "$kind-nowrap" "abc${text}"
 	check_cursor "$kind-nowrap" '4,0'
 	check_raw_matches "$kind-nowrap" \
-	    "C 0,3 data=\(2,[0-9]+,$text\) flags=NONE\[0\]" \
-	    'C 0,4 .*flags=PADDING\[[0-9a-f]+\]'
+		"C 0,3 data=\(2,[0-9]+,$text\) flags=NONE\[0\]" \
+		'C 0,4 .*flags=PADDING\[[0-9a-f]+\]'
 done
 
 # A two-column cluster cannot fit in a one-column pane. Keep its narrow base.

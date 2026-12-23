@@ -19,8 +19,7 @@ $TMUX2 set -g status off || exit 1
 wait_for_clients 1 $TMUX || exit 1
 
 # Open the prompt with a word ready for completion.
-open_prompt()
-{
+open_prompt() {
 	$TMUX command-prompt -b -p cmd -I "$1" 'set -g @result "%%"'
 }
 

@@ -12,8 +12,7 @@ TERM=screen
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 trap 'stop_server $TMUX || exit 1' 0
 
-check_missing()
-{
+check_missing() {
 	$TMUX "$@" has -tfoo </dev/null 2>/dev/null
 	[ "$?" -eq 1 ] || exit 1
 }

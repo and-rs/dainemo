@@ -251,8 +251,7 @@ wrap_flag
 #
 # Expand a single #{name} and compare against $expected.  Any extra arguments
 # are passed straight to display-message (e.g. -c or -t).
-test_var()
-{
+test_var() {
 	name="$1"
 	exp="$2"
 	shift 2
@@ -266,8 +265,7 @@ test_var()
 	fi
 }
 
-assert_alive()
-{
+assert_alive() {
 	if [ "$($TMUX display-message -p alive)" != "alive" ]; then
 		echo "Server did not survive: $1"
 		exit 1
@@ -278,16 +276,14 @@ FIFO="${TMPDIR:-/tmp}/fmt-vars-$$"
 HOLD=""
 CC=""
 
-cleanup()
-{
+cleanup() {
 	[ -n "$HOLD" ] && kill $HOLD 2>/dev/null
 	[ -n "$CC" ] && kill $CC 2>/dev/null
 	rm -f "$FIFO"
 	$TMUX kill-server 2>/dev/null
 	$TMUX2 kill-server 2>/dev/null
 }
-fail()
-{
+fail() {
 	echo "$1"
 	cleanup
 	exit 1
@@ -335,10 +331,10 @@ wait_for_clients 2 $TMUX || exit 1
 
 # The real (terminal) client, identified by not being in control mode.
 RC=$($TMUX list-clients -F '#{client_control_mode} #{client_name}' |
-    awk '$1==0 { print $2; exit }')
+	awk '$1==0 { print $2; exit }')
 # The control client.
 CLIENT=$($TMUX list-clients -F '#{client_control_mode} #{client_name}' |
-    awk '$1==1 { print $2; exit }')
+	awk '$1==1 { print $2; exit }')
 [ -n "$RC" ] || fail "No real client attached."
 [ -n "$CLIENT" ] || fail "No control client attached."
 
@@ -382,13 +378,13 @@ out=$($TMUX list-windows -t cov -O index -r -F '#{line}:#{window_name}')
 [ "$out" = '0:win1
 1:win0' ] || fail "Unexpected list-windows lines: $out"
 out=$($TMUX list-panes -t cov:win0 -O index -r -f '#{==:#{line},1}' \
-    -F '#{line}:#{pane_index}')
+	-F '#{line}:#{pane_index}')
 [ "$out" = '1:0' ] || fail "Unexpected list-panes line: $out"
 
 # list-buffers -F formats each paste buffer (this fills in the paste-buffer
 # format defaults).
 if [ "$($TMUX list-buffers -F '#{buffer_name}=#{buffer_sample}')" != \
-    "buf0=somebuffer" ]; then
+	"buf0=somebuffer" ]; then
 	fail "Unexpected list-buffers format output."
 fi
 
@@ -403,23 +399,23 @@ test_var client_control_mode "0" -c "$RC"
 test_var socket_path "$($TMUX display-message -p '#{socket_path}')" -c "$CLIENT"
 # The real client has a terminal, so termcap/feature/environ queries work.
 test_var "I/e:TERM" "$($TMUX display-message -c "$RC" -p '#{client_termname}')" \
-    -c "$RC"
+	-c "$RC"
 # Termcap and feature queries against a real terminal return a boolean.
 case "$($TMUX display-message -c "$RC" -p '#{I/c:colors}')" in
-0|1) ;;
+0 | 1) ;;
 *) fail "Unexpected #{I/c:colors} for real client." ;;
 esac
 case "$($TMUX display-message -c "$RC" -p '#{I/f:256}')" in
-0|1) ;;
+0 | 1) ;;
 *) fail "Unexpected #{I/f:256} for real client." ;;
 esac
 
 # Time variables through the pretty and relative modifiers: start_time is the
 # recent server start, exercising the "last 24 hours" and "just now" paths.
 [ -n "$($TMUX display-message -p '#{t/p:start_time}')" ] ||
-    fail "Empty #{t/p:start_time}."
+	fail "Empty #{t/p:start_time}."
 [ -n "$($TMUX display-message -p '#{t/r:start_time}')" ] ||
-    fail "Empty #{t/r:start_time}."
+	fail "Empty #{t/r:start_time}."
 
 # pane_start_command_list quotes each argv word for sh, so evaluating the
 # expansion reconstructs the original argv exactly - including words with
@@ -428,7 +424,7 @@ esac
 # the server sanitizing the newline away when printing to a non-UTF-8
 # client (the test runs without a locale in the environment).
 $TMUX new-session -d -s quot -x 80 -y 24 -- sh -c 'sleep 100' arg0 \
-    "it's a 'test'" 'two words' '' 'new
+	"it's a 'test'" 'two words' '' 'new
 line' || fail "Failed to create quoting test session."
 LIST=$($TMUX -u display-message -t 'quot:0.0' -p '#{pane_start_command_list}')
 eval "set -- $LIST"

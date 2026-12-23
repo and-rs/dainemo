@@ -14,16 +14,14 @@ export TMUX_TMPDIR
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 OUT="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	stop_server $OUT || exit 1
 	stop_server $TMUX || exit 1
 	rm -rf "$DIR"
 }
 trap cleanup EXIT HUP INT TERM
 
-wait_editor()
-{
+wait_editor() {
 	i=0
 	while [ "$i" -lt 50 ]; do
 		modal=$($TMUX display-message -p -t edit:0 '#{window_modal_pane}')
@@ -58,7 +56,7 @@ $TMUX set-option -g @output_editor "sh $DIR/editor.sh override" || exit 1
 $TMUX set-buffer sentinel || exit 1
 $TMUX capture-pane -p -t edit:0 >"$DIR/capture" || exit 1
 awk 'NR > 1 { printf "\n" } { printf "%s", $0 }' \
-    "$DIR/capture" >"$DIR/all-expected"
+	"$DIR/capture" >"$DIR/all-expected"
 $TMUX copy-mode -t edit:0 || exit 1
 
 $TMUX send-keys -t edit:0 -X open-output || exit 1
@@ -104,7 +102,7 @@ for keys in emacs vi; do
 			$TMUX send-keys -t edit:0 -X stop-selection || exit 1
 		fi
 		[ "$($TMUX display-message -p -t edit:0 \
-		    '#{selection_present}')" = 1 ] || exit 1
+			'#{selection_present}')" = 1 ] || exit 1
 		$TMUX send-keys -t edit:0 "$binding" || exit 1
 		wait_editor "$name"
 		cmp "$DIR/expected" "$DIR/$name" || exit 1
@@ -121,7 +119,7 @@ $TMUX copy-mode -t edit:0 || exit 1
 $TMUX send-keys -t edit:0 -X search-backward one || exit 1
 $TMUX send-keys -t edit:0 -X begin-selection || exit 1
 [ "$($TMUX display-message -p -t edit:0 '#{selection_present}')" = 0 ] ||
-    exit 1
+	exit 1
 $TMUX send-keys -t edit:0 e || exit 1
 wait_editor empty
 cmp "$DIR/expected" "$DIR/empty" || exit 1

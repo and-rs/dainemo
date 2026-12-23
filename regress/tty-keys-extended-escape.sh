@@ -14,14 +14,12 @@ export PATH TERM
 INNER="$TEST_TMUX -LtestI$$ -f/dev/null"
 OUTER="$TEST_TMUX -LtestO$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$OUTER kill-server 2>/dev/null
 	$INNER kill-server 2>/dev/null
 }
@@ -29,7 +27,7 @@ trap cleanup 0
 trap 'exit 1' 1 2 15
 
 $INNER new-session -d -s inner -x80 -y10 "stty raw -echo; exec cat -v" ||
-    exit 1
+	exit 1
 $INNER set-option -g status off || exit 1
 $INNER set-option -g assume-paste-time 0 || exit 1
 $INNER set-option -s escape-time 1000 || exit 1
@@ -40,8 +38,7 @@ $OUTER set-option -g assume-paste-time 0 || exit 1
 
 wait_for_clients 1 $INNER || fail 'inner client did not attach'
 
-bind_key()
-{
+bind_key() {
 	$INNER bind-key -n "$1" send-keys -l "$2" || exit 1
 }
 bind_key Escape E
@@ -53,20 +50,17 @@ bind_key M-DC D
 
 expected_output=
 
-send_raw()
-{
+send_raw() {
 	# Hex arguments avoid command separators in a partial sequence.
 	bytes=$(printf '%s' "$1" | od -An -v -tx1)
 	$OUTER send-keys -H $bytes || exit 1
 }
 
-capture()
-{
+capture() {
 	$INNER capture-pane -p | tr -d '\n'
 }
 
-assert_events()
-{
+assert_events() {
 	name=$1
 	expected_output=$expected_output$2
 	send_raw "$3"

@@ -17,11 +17,14 @@ colour_case=0
 do_test() {
 	colour_case=$((colour_case + 1))
 	# Reset the previous case and append a unique parser completion marker.
-	wire=$(printf '\033]111\007'; printf "$1";
-	    printf '\033]2;colour-%s\007' "$colour_case")
+	wire=$(
+		printf '\033]111\007'
+		printf "$1"
+		printf '\033]2;colour-%s\007' "$colour_case"
+	)
 	$TMUX send-keys -l "$wire" || return 1
 	wait_for_output "colour-$colour_case:$2" $TMUX display -p \
-	    '#{pane_title}:#{pane_bg}'
+		'#{pane_title}:#{pane_bg}'
 }
 
 do_test '\033]11;rgb:ff/ff/ff\007' '#ffffff' || exit 1

@@ -48,7 +48,6 @@ getdelim(char **buf, size_t *bufsiz, int delimiter, FILE *fp)
 {
 	char *ptr, *eptr;
 
-
 	if (*buf == NULL || *bufsiz == 0) {
 		if ((*buf = malloc(BUFSIZ)) == NULL)
 			return -1;
@@ -73,8 +72,8 @@ getdelim(char **buf, size_t *bufsiz, int delimiter, FILE *fp)
 			return ptr - *buf;
 		}
 		if (ptr + 2 >= eptr) {
-			char *nbuf;
-			size_t nbufsiz;
+			char   *nbuf;
+			size_t	nbufsiz;
 			ssize_t d = ptr - *buf;
 
 			if (*bufsiz > SIZE_MAX / 2) {

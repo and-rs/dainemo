@@ -46,7 +46,7 @@ $TMUX setw -g automatic-rename off || exit 1
 # Attach a control client: output to the fifo, stdin held open by sleep so it
 # stays attached while we drive the session from outside. Open the read end
 # after the client has opened the write end.
-( sleep 30 ) | $TMUX -f/dev/null -C attach -t rt >"$FIFO" 2>&1 &
+(sleep 30) | $TMUX -f/dev/null -C attach -t rt >"$FIFO" 2>&1 &
 exec 8<"$FIFO"
 
 n=0
@@ -56,15 +56,17 @@ while [ $n -lt 50 ]; do
 	n=$((n + 1))
 done
 $TMUX lsc -F '#{client_name}' 2>/dev/null | grep -q . ||
-	{ echo "control client did not attach"; exit 1; }
+	{
+		echo "control client did not attach"; exit 1
+	}
 
 # Drain the control stream slowly (~2.5KB/s). The pane floods far faster, so a
 # backlog stays stuck in the server and the fifo stays full, which is what
 # keeps the exit handshake from completing below.
-( while :; do
+(while :; do
 	dd bs=256 count=1 <&8 >>"$OUT" 2>/dev/null || exit 0
 	sleep 0.1
-done ) &
+done) &
 READER=$!
 
 # Wait until the client is demonstrably backed up: the output only keeps
@@ -75,7 +77,9 @@ while [ $n -lt 100 ]; do
 	sleep 0.1
 	n=$((n + 1))
 done
-[ "$(wc -c <"$OUT")" -ge 8000 ] || { echo "client output did not back up"; exit 1; }
+[ "$(wc -c <"$OUT")" -ge 8000 ] || {
+	echo "client output did not back up"; exit 1
+}
 
 # Detach the control client: this sets CLIENT_EXIT immediately. The stuck
 # backlog holds the window between CLIENT_EXIT and the exit handshake open.
@@ -94,9 +98,12 @@ sleep 0.5
 # reaches OUT. A watchdog keeps this from blocking.
 kill "$READER" 2>/dev/null
 READER=
-( dd bs=4096 count=128 <&8 >>"$OUT" 2>/dev/null ) &
+(dd bs=4096 count=128 <&8 >>"$OUT" 2>/dev/null) &
 DRAIN=$!
-( sleep 3; kill "$DRAIN" 2>/dev/null ) &
+(
+	sleep 3
+	kill "$DRAIN" 2>/dev/null
+) &
 WATCHDOG=$!
 wait "$DRAIN" 2>/dev/null
 kill "$WATCHDOG" 2>/dev/null

@@ -24,49 +24,47 @@
  * Enter copy or clock mode.
  */
 
-static enum cmd_retval	cmd_copy_mode_exec(struct cmd *, struct cmdq_item *);
+static enum cmd_retval cmd_copy_mode_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_copy_mode_entry = {
-	.name = "copy-mode",
-	.description = "Enter copy mode.",
-	.alias = NULL,
+    .name = "copy-mode",
+    .description = "Enter copy mode.",
+    .alias = NULL,
 
-	.args = { "dekHMqSs:t:u", 0, 0, NULL },
-	.usage = "[-dekHMqSu] [-s src-pane] " CMD_TARGET_PANE_USAGE,
+    .args = {"dekHMqSs:t:u", 0, 0, NULL},
+    .usage = "[-dekHMqSu] [-s src-pane] " CMD_TARGET_PANE_USAGE,
 
-	.source =  { 's', CMD_FIND_PANE, 0 },
-	.target = { 't', CMD_FIND_PANE, 0 },
+    .source = {'s', CMD_FIND_PANE, 0},
+    .target = {'t', CMD_FIND_PANE, 0},
 
-	.flags = CMD_AFTERHOOK|CMD_READONLY,
-	.exec = cmd_copy_mode_exec
-};
+    .flags = CMD_AFTERHOOK | CMD_READONLY,
+    .exec = cmd_copy_mode_exec};
 
 const struct cmd_entry cmd_clock_mode_entry = {
-	.name = "clock-mode",
-	.description = "Show a large clock in a pane.",
-	.alias = NULL,
+    .name = "clock-mode",
+    .description = "Show a large clock in a pane.",
+    .alias = NULL,
 
-	.args = { "t:", 0, 0, NULL },
-	.usage = CMD_TARGET_PANE_USAGE,
+    .args = {"t:", 0, 0, NULL},
+    .usage = CMD_TARGET_PANE_USAGE,
 
-	.target = { 't', CMD_FIND_PANE, 0 },
+    .target = {'t', CMD_FIND_PANE, 0},
 
-	.flags = CMD_AFTERHOOK,
-	.exec = cmd_copy_mode_exec
-};
+    .flags = CMD_AFTERHOOK,
+    .exec = cmd_copy_mode_exec};
 
 static enum cmd_retval
 cmd_copy_mode_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		*args = cmd_get_args(self);
-	struct key_event	*event = cmdq_get_event(item);
-	struct cmd_find_state	*source = cmdq_get_source(item);
-	struct cmd_find_state	*target = cmdq_get_target(item);
-	struct client		*c = cmdq_get_client(item);
-	struct session		*s;
-	struct window_pane	*wp = target->wp, *swp;
-	u_int			 tty_ox, tty_oy, tty_sx, tty_sy;
-	int			 line_numbers, r;
+	struct args	      *args = cmd_get_args(self);
+	struct key_event      *event = cmdq_get_event(item);
+	struct cmd_find_state *source = cmdq_get_source(item);
+	struct cmd_find_state *target = cmdq_get_target(item);
+	struct client	      *c = cmdq_get_client(item);
+	struct session	      *s;
+	struct window_pane    *wp = target->wp, *swp;
+	u_int		       tty_ox, tty_oy, tty_sx, tty_sy;
+	int		       line_numbers, r;
 
 	if (args_has(args, 'q')) {
 		window_pane_reset_mode_all(wp);
@@ -82,7 +80,7 @@ cmd_copy_mode_exec(struct cmd *self, struct cmdq_item *item)
 
 	if (cmd_get_entry(self) == &cmd_clock_mode_entry) {
 		window_pane_set_mode(wp, NULL, &window_clock_mode, item, NULL,
-		    NULL);
+				     NULL);
 		return (CMD_RETURN_NORMAL);
 	}
 
@@ -108,7 +106,7 @@ cmd_copy_mode_exec(struct cmd *self, struct cmdq_item *item)
 			return (CMD_RETURN_NORMAL);
 		tty_window_offset(&c->tty, &tty_ox, &tty_oy, &tty_sx, &tty_sy);
 		window_copy_scroll(wp, c->tty.mouse_slider_mpos, event->m.y,
-		    tty_oy, args_has(args, 'e'));
+				   tty_oy, args_has(args, 'e'));
 		return (CMD_RETURN_NORMAL);
 	}
 

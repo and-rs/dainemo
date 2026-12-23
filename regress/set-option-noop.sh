@@ -19,14 +19,12 @@ OUTER="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX="$TEST_TMUX -LtestB$$ -f/dev/null"
 TTYLOG="$OUT/tty.out"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	stop_server $OUTER || exit 1
 	stop_server $TMUX || exit 1
 	rm -rf "$OUT"
@@ -45,31 +43,27 @@ $OUTER new-session -d -s outer -x 80 -y 24 "exec $TMUX attach -t main" ||
 wait_for_clients 1 $TMUX || fail "inner client did not attach"
 $OUTER pipe-pane -O "cat >>$TTYLOG" || fail "pipe-pane failed"
 
-tty_bytes()
-{
+tty_bytes() {
 	if [ -f "$TTYLOG" ]; then
-		wc -c < "$TTYLOG" | tr -d ' '
+		wc -c <"$TTYLOG" | tr -d ' '
 	else
 		echo 0
 	fi
 }
 
-tty_quiet()
-{
+tty_quiet() {
 	cur=$(tty_bytes)
 	[ "$cur" = "$prev" ] && return 0
 	prev=$cur
 	return 1
 }
 
-settle_tty()
-{
+settle_tty() {
 	prev=-1
 	wait_until tty_quiet || fail "terminal output did not settle"
 }
 
-tty_grew()
-{
+tty_grew() {
 	[ "$(tty_bytes)" -gt "$1" ]
 }
 
@@ -78,8 +72,7 @@ $TMUX refresh-client || fail "initial refresh failed"
 wait_until test -s "$TTYLOG" || fail "initial redraw produced no output"
 settle_tty
 
-assert_redraw()
-{
+assert_redraw() {
 	desc=$1
 	shift
 	before=$(tty_bytes)
@@ -89,8 +82,7 @@ assert_redraw()
 	settle_tty
 }
 
-assert_no_redraw()
-{
+assert_no_redraw() {
 	desc=$1
 	shift
 	before=$(tty_bytes)
@@ -155,8 +147,7 @@ assert_redraw "set w1 monitor-silence 2" \
 assert_no_redraw "repeat w1 monitor-silence 2" \
 	set-option -w -t main:w1 monitor-silence 2
 
-check_silence()
-{
+check_silence() {
 	$TMUX set-option -w -t main:w1 monitor-silence 2 ||
 		fail "repeat w1 monitor-silence 2 failed"
 	output_is 1 $TMUX display-message -pt main:w1 '#{window_silence_flag}'

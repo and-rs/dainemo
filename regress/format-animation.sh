@@ -70,7 +70,7 @@ while [ $i -lt 4 ]; do
 	[ $i -eq 0 ] || sleep 1
 	frame=$(capture)
 	case "$frame" in
-	AAAA|BBBB|CCCC) ;;
+	AAAA | BBBB | CCCC) ;;
 	*) fail "status line is '$frame', not a frame" ;;
 	esac
 	case " $seen " in
@@ -93,7 +93,7 @@ $TMUX2 set -g status-format[0] '#(echo "[#{A:ZZZZ,YYYY}]")' || exit 1
 sleep 1
 out=$(capture)
 case "$out" in
-*ZZZZ*|*YYYY*) fail "job command saw a frame: '$out'" ;;
+*ZZZZ* | *YYYY*) fail "job command saw a frame: '$out'" ;;
 *"[]"*) ;;
 *) fail "job output is '$out', want []" ;;
 esac

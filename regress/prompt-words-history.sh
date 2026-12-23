@@ -17,40 +17,34 @@ export TMUX_TMPDIR
 INNER="$TEST_TMUX -LtestI$$ -f/dev/null"
 OUTER="$TEST_TMUX -LtestO$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	stop_server $OUTER || exit 1
 	stop_server $INNER || exit 1
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
 
-capture()
-{
+capture() {
 	$OUTER capture-pane -p -t outer:0.0 2>/dev/null
 }
 
-wait_result()
-{
+wait_result() {
 	wait_for_output "$1" $INNER show-option -gqv @result ||
 		fail "expected prompt result '$1'"
 }
 
-bind_prompt()
-{
+bind_prompt() {
 	initial=$1
 	$INNER bind-key -n M-r command-prompt -I "$initial" -p '(word)' \
 		"set-option -g @result '%%'" || exit 1
 }
 
-run_prompt()
-{
+run_prompt() {
 	want=$1
 	shift
 	$INNER set-option -g @result sentinel || exit 1
@@ -61,8 +55,7 @@ run_prompt()
 	wait_result "$want"
 }
 
-run_vi_prompt()
-{
+run_vi_prompt() {
 	want=$1
 	shift
 	$INNER set-option -g @result sentinel || exit 1

@@ -34,12 +34,12 @@ check_line() {
 	shift 2
 	row=$((line - 1))
 	wait_for_output "$want" $TMUX capturep -p -S"$row" -E"$row" "$@" ||
-	    fail "line $line: expected '$want'"
+		fail "line $line: expected '$want'"
 }
 
 wait_width() {
 	wait_for_output "$1" $TMUX2 display -p '#{client_width}' ||
-	    fail "inner client width did not reach $1"
+		fail "inner client width did not reach $1"
 }
 
 $TMUX kill-server 2>/dev/null
@@ -103,7 +103,7 @@ $TMUX2 new-pane -d -B none -X7 -Y0 -x7 -y2 \
 	"printf 'F\nF'; exec sleep 100" || exit 1
 wait_for_output 'L      F       R' $TMUX capturep -pS1 -E1 || exit 1
 want=$($TMUX capturep -peS1 -E1) || exit 1
-wait_for_output "$want" $TMUX capturep -peS0 -E0 || \
+wait_for_output "$want" $TMUX capturep -peS0 -E0 ||
 	fail "clipped wide characters changed cell styles"
 $TMUX2 killw -t "$WINDOW" || exit 1
 
@@ -133,7 +133,7 @@ grep -q '^RED[	 ]*TAIL$' "$TMP" || fail 'missing RED and TAIL'
 grep -q '^u:e.*:.*:.*:Z$' "$TMP" || fail 'missing Unicode line'
 esc=$(printf '\033')
 wait_for_text "$esc" $TMUX capturep -pe ||
-    fail "styled redraw did not preserve attributes"
+	fail "styled redraw did not preserve attributes"
 
 # Wide character clipping and padding after resize.
 $TMUX2 selectw -t:2 || exit 1
@@ -181,7 +181,7 @@ $TMUX resizew -x11 -y6 || exit 1
 $TMUX2 respawnp -k \
 	"printf 'L\033[4m%16s\033[0mR\r\033[3g\033[18G\033H\033[2G\t\r'; \
 	exec sleep 100" || exit 1
-wait_for_text "$(printf '\t')" $TMUX2 capturep -pNS0 -E0 || \
+wait_for_text "$(printf '\t')" $TMUX2 capturep -pNS0 -E0 ||
 	fail "expected a tab in the pane"
 $TMUX2 refresh -t"$CLIENT" -c || exit 1
 want=$(printf 'L\033[4m%10s' '')
@@ -220,7 +220,7 @@ $TMUX2 send -X -N 2 cursor-right || exit 1
 $TMUX2 send -X begin-selection || exit 1
 $TMUX2 send -X -N 3 cursor-right || exit 1
 wait_for_text "$esc" $TMUX capturep -peS0 -E0 ||
-    fail "selected spaces did not draw attributes"
+	fail "selected spaces did not draw attributes"
 check_line 1 "AA    BB"
 
 # Selection on a short line should still draw attributes correctly. This line
@@ -249,7 +249,7 @@ $TMUX2 resizew -t:12 -x1100 -y6 || exit 1
 $TMUX2 selectw -t:12 || exit 1
 want=$(printf '%1100s' '' | tr ' ' a)
 wait_for_output "$want" $TMUX capturep -pS0 -E0 ||
-    fail "long same-style line was truncated"
+	fail "long same-style line was truncated"
 
 # Runs crossing the buffer boundary must preserve later styles and spaces.
 $TMUX2 resizew -t:14 -x1100 -y6 || exit 1
@@ -272,7 +272,7 @@ wait_for_output "$want" $TMUX capturep -peS0 -E0 ||
 $TMUX resizew -x20 -y6 || exit 1
 timed $TMUX2 selectw -t:13 || fail "zero-width overflow select hung"
 wait_until capture_has_text u "$TMP" timed $TMUX capturep -p ||
-    fail "zero-width overflow redraw failed"
+	fail "zero-width overflow redraw failed"
 grep -q '^u' "$TMP" || fail "missing leading u"
 
 exit 0

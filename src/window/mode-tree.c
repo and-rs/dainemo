@@ -58,47 +58,47 @@ struct mode_tree_prompt;
 TAILQ_HEAD(mode_tree_list, mode_tree_item);
 
 struct mode_tree_data {
-	int			  dead;
-	u_int			  references;
-	int			  zoomed;
+	int   dead;
+	u_int references;
+	int   zoomed;
 
-	struct window_pane	 *wp;
-	void			 *modedata;
-	const struct menu_item	 *menu;
+	struct window_pane     *wp;
+	void		       *modedata;
+	const struct menu_item *menu;
 
-	struct sort_criteria	  sort_crit;
-	const char		 *view_name;
+	struct sort_criteria sort_crit;
+	const char	    *view_name;
 
-	mode_tree_build_cb	  buildcb;
-	mode_tree_draw_cb	  drawcb;
-	mode_tree_search_cb	  searchcb;
-	mode_tree_menu_cb	  menucb;
-	mode_tree_height_cb	  heightcb;
-	mode_tree_key_cb	  keycb;
-	mode_tree_swap_cb	  swapcb;
-	mode_tree_sort_cb	  sortcb;
-	mode_tree_help_cb	  helpcb;
+	mode_tree_build_cb  buildcb;
+	mode_tree_draw_cb   drawcb;
+	mode_tree_search_cb searchcb;
+	mode_tree_menu_cb   menucb;
+	mode_tree_height_cb heightcb;
+	mode_tree_key_cb    keycb;
+	mode_tree_swap_cb   swapcb;
+	mode_tree_sort_cb   sortcb;
+	mode_tree_help_cb   helpcb;
 
-	struct mode_tree_list	  children;
-	struct mode_tree_list	  saved;
+	struct mode_tree_list children;
+	struct mode_tree_list saved;
 
-	struct mode_tree_line	 *line_list;
-	u_int			  line_size;
+	struct mode_tree_line *line_list;
+	u_int		       line_size;
 
-	u_int			  depth;
-	u_int			  maxdepth;
+	u_int depth;
+	u_int maxdepth;
 
-	u_int			  width;
-	u_int			  height;
+	u_int width;
+	u_int height;
 
-	u_int			  offset;
-	u_int			  current;
+	u_int offset;
+	u_int current;
 
-	struct screen		  screen;
-	struct prompt		 *prompt;
-	struct mode_tree_prompt	 *prompt_data;
-	u_int			  prompt_cx;
-	int			  prompt_top;
+	struct screen		 screen;
+	struct prompt		*prompt;
+	struct mode_tree_prompt *prompt_data;
+	u_int			 prompt_cx;
+	int			 prompt_top;
 
 	int			  preview;
 	char			 *search;
@@ -110,40 +110,40 @@ struct mode_tree_data {
 };
 
 struct mode_tree_item {
-	struct mode_tree_item		*parent;
-	void				*itemdata;
-	u_int				 line;
+	struct mode_tree_item *parent;
+	void		      *itemdata;
+	u_int		       line;
 
-	key_code			 key;
-	const char			*keystr;
-	size_t				 keylen;
+	key_code    key;
+	const char *keystr;
+	size_t	    keylen;
 
-	uint64_t			 tag;
-	const char			*name;
-	const char			*text;
+	uint64_t    tag;
+	const char *name;
+	const char *text;
 
-	int				 expanded;
-	int				 tagged;
+	int expanded;
+	int tagged;
 
-	int				 draw_as_parent;
-	int				 no_tag;
-	int				 align;
+	int draw_as_parent;
+	int no_tag;
+	int align;
 
-	struct mode_tree_list		 children;
-	TAILQ_ENTRY(mode_tree_item)	 entry;
+	struct mode_tree_list children;
+	TAILQ_ENTRY(mode_tree_item) entry;
 };
 
 struct mode_tree_line {
-	struct mode_tree_item		*item;
-	u_int				 depth;
-	int				 last;
-	int				 flat;
+	struct mode_tree_item *item;
+	u_int		       depth;
+	int		       last;
+	int		       flat;
 };
 
 struct mode_tree_menu {
-	struct mode_tree_data		*data;
-	struct client			*c;
-	u_int				 line;
+	struct mode_tree_data *data;
+	struct client	      *c;
+	u_int		       line;
 };
 
 /*
@@ -152,77 +152,74 @@ struct mode_tree_menu {
  * callbacks and drop that reference when the prompt is freed.
  */
 struct mode_tree_prompt {
-	struct mode_tree_data		*mtd;
-	struct client			*c;
-	mode_tree_prompt_input_cb	 inputcb;
-	prompt_free_cb			 freecb;
-	void				*data;
+	struct mode_tree_data	 *mtd;
+	struct client		 *c;
+	mode_tree_prompt_input_cb inputcb;
+	prompt_free_cb		  freecb;
+	void			 *data;
 };
 
-static void	mode_tree_free_items(struct mode_tree_list *);
-static void	mode_tree_draw_help(struct mode_tree_data *,
-		    struct screen_write_ctx *);
-static void	mode_tree_draw_prompt(struct mode_tree_data *,
-		    struct screen_write_ctx *);
+static void	       mode_tree_free_items(struct mode_tree_list *);
+static void	       mode_tree_draw_help(struct mode_tree_data *,
+					   struct screen_write_ctx *);
+static void	       mode_tree_draw_prompt(struct mode_tree_data *,
+					     struct screen_write_ctx *);
 static enum cmd_retval mode_tree_prompt_accept(struct cmdq_item *, void *);
 
 static const struct menu_item mode_tree_menu_items[] = {
-	{ "Scroll Left", '<', NULL },
-	{ "Scroll Right", '>', NULL },
-	{ "", KEYC_NONE, NULL },
-	{ "Cancel", 'q', NULL },
+    {"Scroll Left", '<', NULL},
+    {"Scroll Right", '>', NULL},
+    {"", KEYC_NONE, NULL},
+    {"Cancel", 'q', NULL},
 
-	{ NULL, KEYC_NONE, NULL }
-};
+    {NULL, KEYC_NONE, NULL}};
 
-static const char* mode_tree_help_start[] = {
-	"#[fg=themelightgrey]"
-	"      Up, k #[#{E:tree-mode-border-style},acs]x#[default] Move cursor up",
-	"#[fg=themelightgrey]"
-	"    Down, j #[#{E:tree-mode-border-style},acs]x#[default] Move cursor down",
-	"#[fg=themelightgrey]"
-	"          g #[#{E:tree-mode-border-style},acs]x#[default] Go to top",
-	"#[fg=themelightgrey]"
-	"          G #[#{E:tree-mode-border-style},acs]x#[default] Go to bottom",
-	"#[fg=themelightgrey]"
-	" PPage, C-b #[#{E:tree-mode-border-style},acs]x#[default] Page up",
-	"#[fg=themelightgrey]"
-	" NPage, C-f #[#{E:tree-mode-border-style},acs]x#[default] Page down",
-	"#[fg=themelightgrey]"
-	"    Left, h #[#{E:tree-mode-border-style},acs]x#[default] Collapse %1",
-	"#[fg=themelightgrey]"
-	"   Right, l #[#{E:tree-mode-border-style},acs]x#[default] Expand %1",
-	"#[fg=themelightgrey]"
-	"        M-- #[#{E:tree-mode-border-style},acs]x#[default] Collapse all %1s",
-	"#[fg=themelightgrey]"
-	"        M-+ #[#{E:tree-mode-border-style},acs]x#[default] Expand all %1s",
-	"#[fg=themelightgrey]"
-	"          t #[#{E:tree-mode-border-style},acs]x#[default] Toggle %1 tag",
-	"#[fg=themelightgrey]"
-	"          T #[#{E:tree-mode-border-style},acs]x#[default] Untag all %1s",
-	"#[fg=themelightgrey]"
-	"        C-t #[#{E:tree-mode-border-style},acs]x#[default] Tag all %1s",
-	"#[fg=themelightgrey]"
-	"        C-s #[#{E:tree-mode-border-style},acs]x#[default] Search forward",
-	"#[fg=themelightgrey]"
-	"          n #[#{E:tree-mode-border-style},acs]x#[default] Repeat search forward",
-	"#[fg=themelightgrey]"
-	"          N #[#{E:tree-mode-border-style},acs]x#[default] Repeat search backward",
-	"#[fg=themelightgrey]"
-	"          f #[#{E:tree-mode-border-style},acs]x#[default] Filter %1s",
-	"#[fg=themelightgrey]"
-	"          O #[#{E:tree-mode-border-style},acs]x#[default] Change sort order",
-	"#[fg=themelightgrey]"
-	"          r #[#{E:tree-mode-border-style},acs]x#[default] Reverse sort order",
-	"#[fg=themelightgrey]"
-	"          v #[#{E:tree-mode-border-style},acs]x#[default] Toggle preview",
-	NULL
-};
-static const char* mode_tree_help_end[] = {
-	"#[fg=themelightgrey]"
-	"  q, Escape #[#{E:tree-mode-border-style},acs]x#[default] Exit mode",
-	NULL
-};
+static const char *mode_tree_help_start[] = {
+    "#[fg=themelightgrey]"
+    "      Up, k #[#{E:tree-mode-border-style},acs]x#[default] Move cursor up",
+    "#[fg=themelightgrey]"
+    "    Down, j #[#{E:tree-mode-border-style},acs]x#[default] Move cursor down",
+    "#[fg=themelightgrey]"
+    "          g #[#{E:tree-mode-border-style},acs]x#[default] Go to top",
+    "#[fg=themelightgrey]"
+    "          G #[#{E:tree-mode-border-style},acs]x#[default] Go to bottom",
+    "#[fg=themelightgrey]"
+    " PPage, C-b #[#{E:tree-mode-border-style},acs]x#[default] Page up",
+    "#[fg=themelightgrey]"
+    " NPage, C-f #[#{E:tree-mode-border-style},acs]x#[default] Page down",
+    "#[fg=themelightgrey]"
+    "    Left, h #[#{E:tree-mode-border-style},acs]x#[default] Collapse %1",
+    "#[fg=themelightgrey]"
+    "   Right, l #[#{E:tree-mode-border-style},acs]x#[default] Expand %1",
+    "#[fg=themelightgrey]"
+    "        M-- #[#{E:tree-mode-border-style},acs]x#[default] Collapse all %1s",
+    "#[fg=themelightgrey]"
+    "        M-+ #[#{E:tree-mode-border-style},acs]x#[default] Expand all %1s",
+    "#[fg=themelightgrey]"
+    "          t #[#{E:tree-mode-border-style},acs]x#[default] Toggle %1 tag",
+    "#[fg=themelightgrey]"
+    "          T #[#{E:tree-mode-border-style},acs]x#[default] Untag all %1s",
+    "#[fg=themelightgrey]"
+    "        C-t #[#{E:tree-mode-border-style},acs]x#[default] Tag all %1s",
+    "#[fg=themelightgrey]"
+    "        C-s #[#{E:tree-mode-border-style},acs]x#[default] Search forward",
+    "#[fg=themelightgrey]"
+    "          n #[#{E:tree-mode-border-style},acs]x#[default] Repeat search forward",
+    "#[fg=themelightgrey]"
+    "          N #[#{E:tree-mode-border-style},acs]x#[default] Repeat search backward",
+    "#[fg=themelightgrey]"
+    "          f #[#{E:tree-mode-border-style},acs]x#[default] Filter %1s",
+    "#[fg=themelightgrey]"
+    "          O #[#{E:tree-mode-border-style},acs]x#[default] Change sort order",
+    "#[fg=themelightgrey]"
+    "          r #[#{E:tree-mode-border-style},acs]x#[default] Reverse sort order",
+    "#[fg=themelightgrey]"
+    "          v #[#{E:tree-mode-border-style},acs]x#[default] Toggle preview",
+    NULL};
+static const char *mode_tree_help_end[] = {
+    "#[fg=themelightgrey]"
+    "  q, Escape #[#{E:tree-mode-border-style},acs]x#[default] Exit mode",
+    NULL};
 #define MODE_TREE_HELP_DEFAULT_WIDTH 39
 
 static int
@@ -239,9 +236,10 @@ mode_tree_is_lowercase(const char *ptr)
 static struct mode_tree_item *
 mode_tree_find_item(struct mode_tree_list *mtl, uint64_t tag)
 {
-	struct mode_tree_item	*mti, *child;
+	struct mode_tree_item *mti, *child;
 
-	TAILQ_FOREACH(mti, mtl, entry) {
+	TAILQ_FOREACH(mti, mtl, entry)
+	{
 		if (mti->tag == tag)
 			return (mti);
 		child = mode_tree_find_item(&mti->children, tag);
@@ -266,9 +264,10 @@ mode_tree_free_item(struct mode_tree_item *mti)
 static void
 mode_tree_free_items(struct mode_tree_list *mtl)
 {
-	struct mode_tree_item	*mti, *mti1;
+	struct mode_tree_item *mti, *mti1;
 
-	TAILQ_FOREACH_SAFE(mti, mtl, entry, mti1) {
+	TAILQ_FOREACH_SAFE(mti, mtl, entry, mti1)
+	{
 		TAILQ_REMOVE(mtl, mti, entry);
 		mode_tree_free_item(mti);
 	}
@@ -305,20 +304,21 @@ mode_tree_clear_lines(struct mode_tree_data *mtd)
 }
 
 static void
-mode_tree_build_lines(struct mode_tree_data *mtd,
-    struct mode_tree_list *mtl, u_int depth)
+mode_tree_build_lines(struct mode_tree_data *mtd, struct mode_tree_list *mtl,
+		      u_int depth)
 {
-	struct mode_tree_item	*mti;
-	struct mode_tree_line	*line;
-	u_int			 i;
-	int			 flat = 1;
+	struct mode_tree_item *mti;
+	struct mode_tree_line *line;
+	u_int		       i;
+	int		       flat = 1;
 
 	mtd->depth = depth;
 	if (depth > mtd->maxdepth)
 		mtd->maxdepth = depth;
-	TAILQ_FOREACH(mti, mtl, entry) {
-		mtd->line_list = xreallocarray(mtd->line_list,
-		    mtd->line_size + 1, sizeof *mtd->line_list);
+	TAILQ_FOREACH(mti, mtl, entry)
+	{
+		mtd->line_list = xreallocarray(
+		    mtd->line_list, mtd->line_size + 1, sizeof *mtd->line_list);
 
 		line = &mtd->line_list[mtd->line_size++];
 		line->item = mti;
@@ -332,26 +332,27 @@ mode_tree_build_lines(struct mode_tree_data *mtd,
 			mode_tree_build_lines(mtd, &mti->children, depth + 1);
 
 		if (mtd->keycb != NULL) {
-			mti->key = mtd->keycb(mtd->modedata, mti->itemdata,
-			    mti->line);
+			mti->key =
+			    mtd->keycb(mtd->modedata, mti->itemdata, mti->line);
 			if (mti->key == KEYC_UNKNOWN)
 				mti->key = KEYC_NONE;
 		} else if (mti->line < 10)
 			mti->key = '0' + mti->line;
 		else if (mti->line < 36)
-			mti->key = KEYC_META|('a' + mti->line - 10);
+			mti->key = KEYC_META | ('a' + mti->line - 10);
 		else
 			mti->key = KEYC_NONE;
 		if (mti->key != KEYC_NONE) {
-			mti->keystr = xstrdup(key_string_lookup_key(mti->key,
-			    0));
+			mti->keystr =
+			    xstrdup(key_string_lookup_key(mti->key, 0));
 			mti->keylen = strlen(mti->keystr);
 		} else {
 			mti->keystr = NULL;
 			mti->keylen = 0;
 		}
 	}
-	TAILQ_FOREACH(mti, mtl, entry) {
+	TAILQ_FOREACH(mti, mtl, entry)
+	{
 		for (i = 0; i < mtd->line_size; i++) {
 			line = &mtd->line_list[i];
 			if (line->item == mti)
@@ -363,9 +364,10 @@ mode_tree_build_lines(struct mode_tree_data *mtd,
 static void
 mode_tree_clear_tagged(struct mode_tree_list *mtl)
 {
-	struct mode_tree_item	*mti;
+	struct mode_tree_item *mti;
 
-	TAILQ_FOREACH(mti, mtl, entry) {
+	TAILQ_FOREACH(mti, mtl, entry)
+	{
 		mti->tagged = 0;
 		mode_tree_clear_tagged(&mti->children);
 	}
@@ -411,8 +413,8 @@ mode_tree_down(struct mode_tree_data *mtd, int wrap)
 static void
 mode_tree_swap(struct mode_tree_data *mtd, int direction)
 {
-	u_int	current_depth = mtd->line_list[mtd->current].depth;
-	u_int	swap_with, swap_with_depth;
+	u_int current_depth = mtd->line_list[mtd->current].depth;
+	u_int swap_with, swap_with_depth;
 
 	if (mtd->swapcb == NULL)
 		return;
@@ -431,7 +433,8 @@ mode_tree_swap(struct mode_tree_data *mtd, int direction)
 		return;
 
 	if (mtd->swapcb(mtd->line_list[mtd->current].item->itemdata,
-	    mtd->line_list[swap_with].item->itemdata, &mtd->sort_crit)) {
+			mtd->line_list[swap_with].item->itemdata,
+			&mtd->sort_crit)) {
 		mtd->current = swap_with;
 		mode_tree_build(mtd);
 	}
@@ -479,7 +482,7 @@ mode_tree_collapse_current(struct mode_tree_data *mtd)
 static int
 mode_tree_get_tag(struct mode_tree_data *mtd, uint64_t tag, u_int *found)
 {
-	u_int	i;
+	u_int i;
 
 	for (i = 0; i < mtd->line_size; i++) {
 		if (mtd->line_list[i].item->tag == tag)
@@ -495,7 +498,7 @@ mode_tree_get_tag(struct mode_tree_data *mtd, uint64_t tag, u_int *found)
 void
 mode_tree_expand(struct mode_tree_data *mtd, uint64_t tag)
 {
-	u_int	found;
+	u_int found;
 
 	if (!mode_tree_get_tag(mtd, tag, &found))
 		return;
@@ -508,7 +511,7 @@ mode_tree_expand(struct mode_tree_data *mtd, uint64_t tag)
 int
 mode_tree_set_current(struct mode_tree_data *mtd, uint64_t tag)
 {
-	u_int	found;
+	u_int found;
 
 	if (mode_tree_get_tag(mtd, tag, &found)) {
 		mtd->current = found;
@@ -527,8 +530,8 @@ mode_tree_set_current(struct mode_tree_data *mtd, uint64_t tag)
 u_int
 mode_tree_count_tagged(struct mode_tree_data *mtd)
 {
-	struct mode_tree_item	*mti;
-	u_int			 i, tagged;
+	struct mode_tree_item *mti;
+	u_int		       i, tagged;
 
 	tagged = 0;
 	for (i = 0; i < mtd->line_size; i++) {
@@ -541,11 +544,11 @@ mode_tree_count_tagged(struct mode_tree_data *mtd)
 
 void
 mode_tree_each_tagged(struct mode_tree_data *mtd, mode_tree_each_cb cb,
-    struct client *c, key_code key, int current)
+		      struct client *c, key_code key, int current)
 {
-	struct mode_tree_item	*mti;
-	u_int			 i;
-	int			 fired;
+	struct mode_tree_item *mti;
+	u_int		       i;
+	int		       fired;
 
 	fired = 0;
 	for (i = 0; i < mtd->line_size; i++) {
@@ -563,14 +566,14 @@ mode_tree_each_tagged(struct mode_tree_data *mtd, mode_tree_each_cb cb,
 
 struct mode_tree_data *
 mode_tree_start(struct window_pane *wp, struct args *args,
-    mode_tree_build_cb buildcb, mode_tree_draw_cb drawcb,
-    mode_tree_search_cb searchcb, mode_tree_menu_cb menucb,
-    mode_tree_height_cb heightcb, mode_tree_key_cb keycb,
-    mode_tree_swap_cb swapcb, mode_tree_sort_cb sortcb,
-    mode_tree_help_cb helpcb, void *modedata, const struct menu_item *menu,
-    struct screen **s)
+		mode_tree_build_cb buildcb, mode_tree_draw_cb drawcb,
+		mode_tree_search_cb searchcb, mode_tree_menu_cb menucb,
+		mode_tree_height_cb heightcb, mode_tree_key_cb keycb,
+		mode_tree_swap_cb swapcb, mode_tree_sort_cb sortcb,
+		mode_tree_help_cb helpcb, void *modedata,
+		const struct menu_item *menu, struct screen **s)
 {
-	struct mode_tree_data	*mtd;
+	struct mode_tree_data *mtd;
 
 	mtd = xcalloc(1, sizeof *mtd);
 	mtd->references = 1;
@@ -618,7 +621,7 @@ mode_tree_start(struct window_pane *wp, struct args *args,
 void
 mode_tree_zoom(struct mode_tree_data *mtd, struct args *args)
 {
-	struct window_pane	*wp = mtd->wp;
+	struct window_pane *wp = mtd->wp;
 
 	if (args_has(args, 'Z')) {
 		mtd->zoomed = (wp->window->flags & WINDOW_ZOOMED);
@@ -631,13 +634,13 @@ mode_tree_zoom(struct mode_tree_data *mtd, struct args *args)
 static void
 mode_tree_set_height(struct mode_tree_data *mtd)
 {
-	struct screen	*s = &mtd->screen;
-	u_int		 height;
+	struct screen *s = &mtd->screen;
+	u_int	       height;
 
 	if (mtd->heightcb != NULL) {
 		height = mtd->heightcb(mtd, screen_size_y(s));
 		if (height < screen_size_y(s))
-		    mtd->height = screen_size_y(s) - height;
+			mtd->height = screen_size_y(s) - height;
 	} else {
 		if (mtd->preview == MODE_TREE_PREVIEW_NORMAL) {
 			mtd->height = (screen_size_y(s) / 3) * 2;
@@ -661,8 +664,8 @@ mode_tree_set_height(struct mode_tree_data *mtd)
 void
 mode_tree_build(struct mode_tree_data *mtd)
 {
-	struct screen	*s = &mtd->screen;
-	uint64_t	 tag;
+	struct screen *s = &mtd->screen;
+	uint64_t       tag;
 
 	if (mtd->line_list != NULL)
 		tag = mtd->line_list[mtd->current].item->tag;
@@ -717,7 +720,7 @@ mode_tree_remove_ref(struct mode_tree_data *mtd)
 void
 mode_tree_free(struct mode_tree_data *mtd)
 {
-	struct window_pane	*wp = mtd->wp;
+	struct window_pane *wp = mtd->wp;
 
 	if (mtd->zoomed == 0)
 		server_unzoom_window(wp->window);
@@ -729,7 +732,7 @@ mode_tree_free(struct mode_tree_data *mtd)
 void
 mode_tree_resize(struct mode_tree_data *mtd, u_int sx, u_int sy)
 {
-	struct screen	*s = &mtd->screen;
+	struct screen *s = &mtd->screen;
 
 	screen_resize(s, sx, sy, 0);
 
@@ -741,13 +744,13 @@ mode_tree_resize(struct mode_tree_data *mtd, u_int sx, u_int sy)
 
 struct mode_tree_item *
 mode_tree_add(struct mode_tree_data *mtd, struct mode_tree_item *parent,
-    void *itemdata, uint64_t tag, const char *name, const char *text,
-    int expanded)
+	      void *itemdata, uint64_t tag, const char *name, const char *text,
+	      int expanded)
 {
-	struct mode_tree_item	*mti, *saved;
+	struct mode_tree_item *mti, *saved;
 
-	log_debug("%s: %llu, %s %s", __func__, (unsigned long long)tag,
-	    name, (text == NULL ? "" : text));
+	log_debug("%s: %llu, %s %s", __func__, (unsigned long long)tag, name,
+		  (text == NULL ? "" : text));
 
 	mti = xcalloc(1, sizeof *mti);
 	mti->parent = parent;
@@ -809,7 +812,7 @@ mode_tree_align(struct mode_tree_item *mti, int align)
 void
 mode_tree_remove(struct mode_tree_data *mtd, struct mode_tree_item *mti)
 {
-	struct mode_tree_item	*parent = mti->parent;
+	struct mode_tree_item *parent = mti->parent;
 
 	if (parent != NULL)
 		TAILQ_REMOVE(&parent->children, mti, entry);
@@ -821,21 +824,21 @@ mode_tree_remove(struct mode_tree_data *mtd, struct mode_tree_item *mti)
 void
 mode_tree_draw(struct mode_tree_data *mtd)
 {
-	struct window_pane	*wp = mtd->wp;
-	struct screen		*s = &mtd->screen;
-	struct mode_tree_line	*line;
-	struct mode_tree_item	*mti;
-	struct options		*oo = wp->window->options;
-	struct screen_write_ctx	 ctx;
-	struct format_tree	*ft;
-	struct grid_cell	 gc0, gc, box_gc;
-	u_int			 w, h, i, sy, box_x, box_y;
-	u_int			 width, text_width, prefix_width, left;
-	char			*text, *prefix;
-	const char		*tag, *separator;
-	size_t			 n;
-	int			 keylen, alignlen[mtd->maxdepth + 1];
-	int			 dfg, dfg0;
+	struct window_pane     *wp = mtd->wp;
+	struct screen	       *s = &mtd->screen;
+	struct mode_tree_line  *line;
+	struct mode_tree_item  *mti;
+	struct options	       *oo = wp->window->options;
+	struct screen_write_ctx ctx;
+	struct format_tree     *ft;
+	struct grid_cell	gc0, gc, box_gc;
+	u_int			w, h, i, sy, box_x, box_y;
+	u_int			width, text_width, prefix_width, left;
+	char		       *text, *prefix;
+	const char	       *tag, *separator;
+	size_t			n;
+	int			keylen, alignlen[mtd->maxdepth + 1];
+	int			dfg, dfg0;
 
 	if (mtd->line_size == 0)
 		return;
@@ -899,7 +902,7 @@ mode_tree_draw(struct mode_tree_data *mtd)
 			format_add(ft, "mode_tree_parent_last", "0");
 		} else {
 			format_add(ft, "mode_tree_repeat", "%u",
-			    line->depth - 1);
+				   line->depth - 1);
 			format_add(ft, "mode_tree_branch", "1");
 			if (mti->parent != NULL &&
 			    mtd->line_list[mti->parent->line].last)
@@ -927,8 +930,8 @@ mode_tree_draw(struct mode_tree_data *mtd)
 			separator = "#[fg=themelightgrey]: #[default]";
 		else
 			separator = "";
-		xasprintf(&text, "%*s%s%s",
-		    mti->align * alignlen[line->depth], mti->name, tag, separator);
+		xasprintf(&text, "%*s%s%s", mti->align * alignlen[line->depth],
+			  mti->name, tag, separator);
 		text_width = format_width(text);
 		left = (prefix_width < w) ? (w - prefix_width) : 0;
 		if (text_width > left)
@@ -936,40 +939,40 @@ mode_tree_draw(struct mode_tree_data *mtd)
 		width = prefix_width + text_width;
 
 		if (mti->tagged) {
-			gc.fg = COLOUR_THEME_CYAN|COLOUR_FLAG_THEME;
-			gc0.fg = COLOUR_THEME_CYAN|COLOUR_FLAG_THEME;
+			gc.fg = COLOUR_THEME_CYAN | COLOUR_FLAG_THEME;
+			gc0.fg = COLOUR_THEME_CYAN | COLOUR_FLAG_THEME;
 		}
 
 		if (i != mtd->current) {
 			screen_write_clearendofline(&ctx, 8);
 			format_draw(&ctx, &grid_default_cell, prefix_width,
-			    prefix, NULL, 0);
+				    prefix, NULL, 0);
 			if (left != 0) {
 				screen_write_cursormove(&ctx, prefix_width,
-				    i - mtd->offset, 0);
+							i - mtd->offset, 0);
 				format_draw(&ctx, &gc0, left, text, NULL, 0);
 				if (mti->text != NULL && width < w) {
-					screen_write_cursormove(&ctx, width,
-					    i - mtd->offset, 0);
+					screen_write_cursormove(
+					    &ctx, width, i - mtd->offset, 0);
 					format_draw(&ctx, &gc0, w - width,
-					    mti->text, NULL, 0);
+						    mti->text, NULL, 0);
 				}
 			}
 		} else {
 			screen_write_clearendofline(&ctx, gc.bg);
 			format_draw(&ctx, &gc, prefix_width, prefix, NULL,
-			    FORMAT_DRAW_DEFAULT_COLOURS);
+				    FORMAT_DRAW_DEFAULT_COLOURS);
 			if (left != 0) {
 				screen_write_cursormove(&ctx, prefix_width,
-				    i - mtd->offset, 0);
+							i - mtd->offset, 0);
 				format_draw(&ctx, &gc, left, text, NULL,
-				    FORMAT_DRAW_DEFAULT_COLOURS);
-				if (mti->text != NULL && width < w) {
-					screen_write_cursormove(&ctx, width,
-					    i - mtd->offset, 0);
-					format_draw(&ctx, &gc, w - width,
-					    mti->text, NULL,
 					    FORMAT_DRAW_DEFAULT_COLOURS);
+				if (mti->text != NULL && width < w) {
+					screen_write_cursormove(
+					    &ctx, width, i - mtd->offset, 0);
+					format_draw(
+					    &ctx, &gc, w - width, mti->text,
+					    NULL, FORMAT_DRAW_DEFAULT_COLOURS);
 				}
 			}
 		}
@@ -1000,11 +1003,11 @@ mode_tree_draw(struct mode_tree_data *mtd)
 
 	if (mtd->sort_crit.order_seq != NULL) {
 		xasprintf(&text, " %s (sort: %s%s)%s%s%s", mti->name,
-		    sort_order_to_string(mtd->sort_crit.order),
-		    mtd->sort_crit.reversed ? ", reversed" : "",
-		    mtd->view_name == NULL ? "" : " (view: ",
-		    mtd->view_name == NULL ? "" : mtd->view_name,
-		    mtd->view_name == NULL ? "" : ")");
+			  sort_order_to_string(mtd->sort_crit.order),
+			  mtd->sort_crit.reversed ? ", reversed" : "",
+			  mtd->view_name == NULL ? "" : " (view: ",
+			  mtd->view_name == NULL ? "" : mtd->view_name,
+			  mtd->view_name == NULL ? "" : ")");
 	} else
 		xasprintf(&text, " %s", mti->name);
 	if (w - 2 >= strlen(text)) {
@@ -1050,10 +1053,10 @@ done:
 static void
 mode_tree_draw_prompt(struct mode_tree_data *mtd, struct screen_write_ctx *ctx)
 {
-	struct screen		*s = &mtd->screen;
-	struct prompt_draw_data	 pdd;
-	u_int			 sx = screen_size_x(s), sy = screen_size_y(s);
-	u_int			 py;
+	struct screen	       *s = &mtd->screen;
+	struct prompt_draw_data pdd;
+	u_int			sx = screen_size_x(s), sy = screen_size_y(s);
+	u_int			py;
 
 	if (sx == 0 || sy == 0)
 		return;
@@ -1077,7 +1080,7 @@ mode_tree_draw_prompt(struct mode_tree_data *mtd, struct screen_write_ctx *ctx)
 void
 mode_tree_clear_prompt(struct mode_tree_data *mtd)
 {
-	struct prompt	*prompt = mtd->prompt;
+	struct prompt *prompt = mtd->prompt;
 
 	if (mtd->prompt != NULL) {
 		mtd->prompt = NULL;
@@ -1095,9 +1098,9 @@ mode_tree_has_prompt(struct mode_tree_data *mtd)
 static enum cmd_retval
 mode_tree_prompt_accept(struct cmdq_item *item, void *data)
 {
-	struct mode_tree_data	*mtd = data;
-	struct client		*c = cmdq_get_client(item);
-	key_code		 key = 'y';
+	struct mode_tree_data *mtd = data;
+	struct client	      *c = cmdq_get_client(item);
+	key_code	       key = 'y';
 
 	if (!mtd->dead && mtd->prompt != NULL && c != NULL)
 		mode_tree_key(mtd, c, &key, NULL, NULL, NULL);
@@ -1108,9 +1111,9 @@ mode_tree_prompt_accept(struct cmdq_item *item, void *data)
 
 static enum prompt_result
 mode_tree_prompt_input_callback(void *data, const char *s,
-    enum prompt_key_result key)
+				enum prompt_key_result key)
 {
-	struct mode_tree_prompt	*mtp = data;
+	struct mode_tree_prompt *mtp = data;
 
 	if (mtp->inputcb != NULL)
 		return (mtp->inputcb(mtp->c, mtp->data, s, key));
@@ -1120,7 +1123,7 @@ mode_tree_prompt_input_callback(void *data, const char *s,
 static void
 mode_tree_prompt_free_callback(void *data)
 {
-	struct mode_tree_prompt	*mtp = data;
+	struct mode_tree_prompt *mtp = data;
 
 	if (mtp->mtd->prompt_data == mtp)
 		mtp->mtd->prompt_data = NULL;
@@ -1131,13 +1134,15 @@ mode_tree_prompt_free_callback(void *data)
 
 void
 mode_tree_set_prompt(struct mode_tree_data *mtd, struct client *c,
-    const char *prompt, const char *input, enum prompt_type type, int flags,
-    mode_tree_prompt_input_cb inputcb, prompt_free_cb freecb, void *data)
+		     const char *prompt, const char *input,
+		     enum prompt_type type, int flags,
+		     mode_tree_prompt_input_cb inputcb, prompt_free_cb freecb,
+		     void *data)
 {
-	struct session			*s;
-	struct options			*oo;
-	struct prompt_create_data	 pd;
-	struct mode_tree_prompt		*mtp;
+	struct session		 *s;
+	struct options		 *oo;
+	struct prompt_create_data pd;
+	struct mode_tree_prompt	 *mtp;
 
 	if (c != NULL && c->session != NULL) {
 		s = c->session;
@@ -1162,7 +1167,7 @@ mode_tree_set_prompt(struct mode_tree_data *mtd, struct client *c,
 	pd.prompt = prompt;
 	pd.input = input;
 	pd.type = type;
-	pd.flags = flags|PROMPT_ISMODE;
+	pd.flags = flags | PROMPT_ISMODE;
 	pd.inputcb = mode_tree_prompt_input_callback;
 	pd.freecb = mode_tree_prompt_free_callback;
 	pd.data = mtp;
@@ -1181,8 +1186,8 @@ mode_tree_set_prompt(struct mode_tree_data *mtd, struct client *c,
 static struct mode_tree_item *
 mode_tree_search_backward(struct mode_tree_data *mtd)
 {
-	struct mode_tree_item	*mti, *last, *prev;
-	int			 icase = mtd->search_icase;
+	struct mode_tree_item *mti, *last, *prev;
+	int		       icase = mtd->search_icase;
 
 	if (mtd->search == NULL)
 		return (NULL);
@@ -1192,8 +1197,8 @@ mode_tree_search_backward(struct mode_tree_data *mtd)
 		if ((prev = TAILQ_PREV(mti, mode_tree_list, entry)) != NULL) {
 			/* Point to the last child in the previous subtree. */
 			while (!TAILQ_EMPTY(&prev->children)) {
-				prev = TAILQ_LAST(&prev->children,
-				    mode_tree_list);
+				prev =
+				    TAILQ_LAST(&prev->children, mode_tree_list);
 			}
 			mti = prev;
 		} else {
@@ -1205,8 +1210,8 @@ mode_tree_search_backward(struct mode_tree_data *mtd)
 			/* Point to the last child in the last root subtree. */
 			prev = TAILQ_LAST(&mtd->children, mode_tree_list);
 			while (!TAILQ_EMPTY(&prev->children)) {
-				prev = TAILQ_LAST(&prev->children,
-				    mode_tree_list);
+				prev =
+				    TAILQ_LAST(&prev->children, mode_tree_list);
 			}
 			mti = prev;
 		}
@@ -1221,7 +1226,7 @@ mode_tree_search_backward(struct mode_tree_data *mtd)
 			continue;
 		}
 		if (mtd->searchcb(mtd->modedata, mti->itemdata, mtd->search,
-		    icase))
+				  icase))
 			return (mti);
 	}
 	return (NULL);
@@ -1230,8 +1235,8 @@ mode_tree_search_backward(struct mode_tree_data *mtd)
 static struct mode_tree_item *
 mode_tree_search_forward(struct mode_tree_data *mtd)
 {
-	struct mode_tree_item	*mti, *last, *next;
-	int			 icase = mtd->search_icase;
+	struct mode_tree_item *mti, *last, *next;
+	int		       icase = mtd->search_icase;
 
 	if (mtd->search == NULL)
 		return (NULL);
@@ -1266,7 +1271,7 @@ mode_tree_search_forward(struct mode_tree_data *mtd)
 			continue;
 		}
 		if (mtd->searchcb(mtd->modedata, mti->itemdata, mtd->search,
-		    icase))
+				  icase))
 			return (mti);
 	}
 	return (NULL);
@@ -1275,8 +1280,8 @@ mode_tree_search_forward(struct mode_tree_data *mtd)
 static void
 mode_tree_search_set(struct mode_tree_data *mtd)
 {
-	struct mode_tree_item	*mti, *loop;
-	uint64_t		 tag;
+	struct mode_tree_item *mti, *loop;
+	uint64_t	       tag;
 
 	if (mtd->search_dir == MODE_TREE_SEARCH_FORWARD)
 		mti = mode_tree_search_forward(mtd);
@@ -1300,9 +1305,9 @@ mode_tree_search_set(struct mode_tree_data *mtd)
 
 static enum prompt_result
 mode_tree_search_callback(__unused struct client *c, void *data, const char *s,
-    enum prompt_key_result key)
+			  enum prompt_key_result key)
 {
-	struct mode_tree_data	*mtd = data;
+	struct mode_tree_data *mtd = data;
 
 	if (mtd->dead)
 		return (PROMPT_CLOSE);
@@ -1323,9 +1328,9 @@ mode_tree_search_callback(__unused struct client *c, void *data, const char *s,
 
 static enum prompt_result
 mode_tree_filter_callback(__unused struct client *c, void *data, const char *s,
-    enum prompt_key_result key)
+			  enum prompt_key_result key)
 {
-	struct mode_tree_data	*mtd = data;
+	struct mode_tree_data *mtd = data;
 
 	if (mtd->dead)
 		return (PROMPT_CLOSE);
@@ -1359,10 +1364,10 @@ mode_tree_clear_filter(struct mode_tree_data *mtd)
 
 static void
 mode_tree_menu_callback(__unused struct menu *menu, __unused u_int idx,
-    key_code key, void *data)
+			key_code key, void *data)
 {
-	struct mode_tree_menu	*mtm = data;
-	struct mode_tree_data	*mtd = mtm->data;
+	struct mode_tree_menu *mtm = data;
+	struct mode_tree_data *mtd = mtm->data;
 
 	if (mtd->dead || (mtm->c->flags & CLIENT_DEAD) || key == KEYC_NONE)
 		goto out;
@@ -1380,16 +1385,16 @@ out:
 
 static void
 mode_tree_display_menu(struct mode_tree_data *mtd, struct client *c, u_int x,
-    u_int y, int outside)
+		       u_int y, int outside)
 {
-	struct window		*w = mtd->wp->window;
-	struct mode_tree_item	*mti;
-	struct menu		*menu;
-	const struct menu_item	*items;
-	struct mode_tree_menu	*mtm;
-	char			*title;
-	enum box_lines		 lines;
-	u_int			 line, sx, sy;
+	struct window	       *w = mtd->wp->window;
+	struct mode_tree_item  *mti;
+	struct menu	       *menu;
+	const struct menu_item *items;
+	struct mode_tree_menu  *mtm;
+	char		       *title;
+	enum box_lines		lines;
+	u_int			line, sx, sy;
 
 	if (mtd->offset + y > mtd->line_size - 1)
 		line = mtd->current;
@@ -1425,7 +1430,7 @@ mode_tree_display_menu(struct mode_tree_data *mtd, struct client *c, u_int x,
 	y += mtd->wp->yoff;
 
 	if (menu_display(menu, 0, 0, NULL, x, y, c, lines, NULL, NULL, NULL,
-	    NULL, mode_tree_menu_callback, mtm) != 0) {
+			 NULL, mode_tree_menu_callback, mtm) != 0) {
 		server_client_unref(mtm->c);
 		mode_tree_remove_ref(mtd);
 		free(mtm);
@@ -1435,10 +1440,11 @@ mode_tree_display_menu(struct mode_tree_data *mtd, struct client *c, u_int x,
 
 static void
 mode_tree_draw_help_line(struct screen_write_ctx *ctx,
-    const struct grid_cell *gc, struct format_tree *ft, const char *line,
-    const char *item, u_int x, u_int y, u_int w)
+			 const struct grid_cell *gc, struct format_tree *ft,
+			 const char *line, const char *item, u_int x, u_int y,
+			 u_int w)
 {
-	char	*expanded, *replaced;
+	char *expanded, *replaced;
 
 	replaced = cmd_template_replace(line, item, 1);
 	expanded = format_expand(ft, replaced);
@@ -1453,13 +1459,13 @@ mode_tree_draw_help_line(struct screen_write_ctx *ctx,
 static void
 mode_tree_draw_help(struct mode_tree_data *mtd, struct screen_write_ctx *ctx)
 {
-	struct screen		 *s = &mtd->screen;
-	struct options		 *oo = mtd->wp->window->options;
-	struct grid_cell	  box_gc, gc;
-	struct format_tree	 *ft;
-	const char		**line, **lines = NULL, *item = "item";
-	u_int			  sx = screen_size_x(s), sy = screen_size_y(s);
-	u_int			  x, y, w, h = 0, box_w, box_h;
+	struct screen	   *s = &mtd->screen;
+	struct options	   *oo = mtd->wp->window->options;
+	struct grid_cell    box_gc, gc;
+	struct format_tree *ft;
+	const char	  **line, **lines = NULL, *item = "item";
+	u_int		    sx = screen_size_x(s), sy = screen_size_y(s);
+	u_int		    x, y, w, h = 0, box_w, box_h;
 
 	if (mtd->helpcb == NULL)
 		w = MODE_TREE_HELP_DEFAULT_WIDTH;
@@ -1509,7 +1515,7 @@ mode_tree_display_help(struct mode_tree_data *mtd)
 
 int
 mode_tree_key(struct mode_tree_data *mtd, struct client *c, key_code *key,
-    struct mouse_event *m, u_int *xp, u_int *yp)
+	      struct mouse_event *m, u_int *xp, u_int *yp)
 {
 	struct mode_tree_line	*line;
 	struct mode_tree_item	*current, *parent, *mti;
@@ -1518,7 +1524,7 @@ mode_tree_key(struct mode_tree_data *mtd, struct client *c, key_code *key,
 	enum prompt_key_result	 result;
 	int			 redraw;
 	struct prompt		*prompt;
-	struct mode_tree_prompt	*mtp;
+	struct mode_tree_prompt *mtp;
 
 	if (mtd->line_size == 0) {
 		*key = KEYC_NONE;
@@ -1547,7 +1553,7 @@ mode_tree_key(struct mode_tree_data *mtd, struct client *c, key_code *key,
 					py = screen_size_y(&mtd->screen) - 1;
 				if (y == py) {
 					result = prompt_mouse(prompt, x, 0, sx,
-					    &redraw);
+							      &redraw);
 				} else
 					result = PROMPT_KEY_NOT_HANDLED;
 			}
@@ -1655,35 +1661,35 @@ mode_tree_key(struct mode_tree_data *mtd, struct client *c, key_code *key,
 	switch (*key) {
 	case 'q':
 	case '\033': /* Escape */
-	case '['|KEYC_CTRL:
-	case 'g'|KEYC_CTRL:
+	case '[' | KEYC_CTRL:
+	case 'g' | KEYC_CTRL:
 		return (1);
 	case KEYC_F1:
-	case 'h'|KEYC_CTRL:
+	case 'h' | KEYC_CTRL:
 		mode_tree_display_help(mtd);
 		break;
 	case KEYC_UP:
 	case 'k':
 	case KEYC_WHEELUP_PANE:
-	case 'p'|KEYC_CTRL:
+	case 'p' | KEYC_CTRL:
 		mode_tree_up(mtd, 1);
 		break;
 	case KEYC_DOWN:
 	case 'j':
 	case KEYC_WHEELDOWN_PANE:
-	case 'n'|KEYC_CTRL:
+	case 'n' | KEYC_CTRL:
 		mode_tree_down(mtd, 1);
 		break;
-	case KEYC_UP|KEYC_SHIFT:
+	case KEYC_UP | KEYC_SHIFT:
 	case 'K':
 		mode_tree_swap(mtd, -1);
 		break;
-	case KEYC_DOWN|KEYC_SHIFT:
+	case KEYC_DOWN | KEYC_SHIFT:
 	case 'J':
 		mode_tree_swap(mtd, 1);
 		break;
 	case KEYC_PPAGE:
-	case 'b'|KEYC_CTRL:
+	case 'b' | KEYC_CTRL:
 		for (i = 0; i < mtd->height; i++) {
 			if (mtd->current == 0)
 				break;
@@ -1691,7 +1697,7 @@ mode_tree_key(struct mode_tree_data *mtd, struct client *c, key_code *key,
 		}
 		break;
 	case KEYC_NPAGE:
-	case 'f'|KEYC_CTRL:
+	case 'f' | KEYC_CTRL:
 		for (i = 0; i < mtd->height; i++) {
 			if (mtd->current == mtd->line_size - 1)
 				break;
@@ -1735,12 +1741,12 @@ mode_tree_key(struct mode_tree_data *mtd, struct client *c, key_code *key,
 		for (i = 0; i < mtd->line_size; i++)
 			mtd->line_list[i].item->tagged = 0;
 		break;
-	case 't'|KEYC_CTRL:
+	case 't' | KEYC_CTRL:
 		for (i = 0; i < mtd->line_size; i++) {
 			if ((mtd->line_list[i].item->parent == NULL &&
-			    !mtd->line_list[i].item->no_tag) ||
+			     !mtd->line_list[i].item->no_tag) ||
 			    (mtd->line_list[i].item->parent != NULL &&
-			    mtd->line_list[i].item->parent->no_tag))
+			     mtd->line_list[i].item->parent->no_tag))
 				mtd->line_list[i].item->tagged = 1;
 			else
 				mtd->line_list[i].item->tagged = 0;
@@ -1777,23 +1783,23 @@ mode_tree_key(struct mode_tree_data *mtd, struct client *c, key_code *key,
 			mode_tree_build(mtd);
 		}
 		break;
-	case '-'|KEYC_META:
+	case '-' | KEYC_META:
 		TAILQ_FOREACH(mti, &mtd->children, entry)
-			mti->expanded = 0;
+		mti->expanded = 0;
 		mode_tree_build(mtd);
 		break;
-	case '+'|KEYC_META:
+	case '+' | KEYC_META:
 		TAILQ_FOREACH(mti, &mtd->children, entry)
-			mti->expanded = 1;
+		mti->expanded = 1;
 		mode_tree_build(mtd);
 		break;
 	case '?':
 	case '/':
-	case 's'|KEYC_CTRL:
+	case 's' | KEYC_CTRL:
 		mtd->search_dir = MODE_TREE_SEARCH_FORWARD;
 		mode_tree_set_prompt(mtd, c, "(search) ", "",
-		    PROMPT_TYPE_SEARCH, PROMPT_NOFORMAT,
-		    mode_tree_search_callback, NULL, mtd);
+				     PROMPT_TYPE_SEARCH, PROMPT_NOFORMAT,
+				     mode_tree_search_callback, NULL, mtd);
 		break;
 	case 'n':
 		mtd->search_dir = MODE_TREE_SEARCH_FORWARD;
@@ -1805,8 +1811,8 @@ mode_tree_key(struct mode_tree_data *mtd, struct client *c, key_code *key,
 		break;
 	case 'f':
 		mode_tree_set_prompt(mtd, c, "(filter) ", mtd->filter,
-		    PROMPT_TYPE_SEARCH, PROMPT_NOFORMAT,
-		    mode_tree_filter_callback, NULL, mtd);
+				     PROMPT_TYPE_SEARCH, PROMPT_NOFORMAT,
+				     mode_tree_filter_callback, NULL, mtd);
 		break;
 	case 'c':
 		mode_tree_clear_prompt(mtd);
@@ -1834,11 +1840,12 @@ mode_tree_key(struct mode_tree_data *mtd, struct client *c, key_code *key,
 
 struct cmdq_item *
 mode_tree_run_command(struct client *c, struct cmd_find_state *fs,
-    const char *template, const char *name, struct cmdq_item *after)
+		      const char *template, const char *name,
+		      struct cmdq_item *after)
 {
-	struct cmdq_state	*state;
-	struct cmdq_item	*item;
-	char			*cmd, *error;
+	struct cmdq_state *state;
+	struct cmdq_item  *item;
+	char		  *cmd, *error;
 
 	if (name == NULL)
 		return (NULL);

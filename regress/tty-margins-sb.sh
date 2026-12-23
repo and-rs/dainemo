@@ -12,14 +12,12 @@ export PATH TERM LC_ALL
 
 DIR=$(mktemp -d) || exit 1
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$OUTER kill-server 2>/dev/null
 	$INNER kill-server 2>/dev/null
 	rm -rf "$DIR"
@@ -44,7 +42,7 @@ for margins in on off; do
 	OUTER="$TEST_TMUX -LB$j$$ -f/dev/null"
 
 	$INNER new-session -d -s inner -x 40 -y 6 \
-	    "TRIGGER='$DIR/trigger-$margins' perl '$DIR/emitter.pl'" || exit 1
+		"TRIGGER='$DIR/trigger-$margins' perl '$DIR/emitter.pl'" || exit 1
 	$INNER set -g status off || exit 1
 	$INNER set -g status-interval 0 || exit 1
 	$INNER set -g automatic-rename off || exit 1
@@ -83,11 +81,11 @@ for margins in on off; do
 		fi
 	else
 		grep -aq KEEP02 "$DIR/scroll-$margins" ||
-		    fail "scroll without margins did not exercise the redraw fallback"
+			fail "scroll without margins did not exercise the redraw fallback"
 	fi
 	printf 'KEEP02\nKEEP03\nKEEP04\nKEEP05\nKEEP06\nNEWROW\n' >"$DIR/expected"
 	cmp -s "$DIR/expected" "$DIR/screen-$margins" ||
-	    fail "$margins: terminal did not contain the expected scrolled rows"
+		fail "$margins: terminal did not contain the expected scrolled rows"
 	$OUTER kill-server 2>/dev/null
 	$INNER kill-server 2>/dev/null
 	j=$((j + 1))

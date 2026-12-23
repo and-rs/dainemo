@@ -41,7 +41,7 @@ $TMUX -f/dev/null new -x24 -y4 -d "$TMUX2 attach" || exit 1
 
 printf '      alpha: one,\nab    X\nab      X\n' >"$EXP"
 if ! wait_until capture_matches_file "$EXP" "$TMP" \
-    $TMUX capturep -p -S0 -E2; then
+	$TMUX capturep -p -S0 -E2; then
 	diff -u "$EXP" "$TMP"
 	exit 1
 fi

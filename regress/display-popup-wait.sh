@@ -15,45 +15,38 @@ GATE=$TESTDIR/gate
 READY=$TESTDIR/ready
 OUT=$TESTDIR/status
 
-stop()
-{
+stop() {
 	stop_servers
 }
 
-cleanup()
-{
+cleanup() {
 	stop
 	rm -f "$GATE" "$READY" "$OUT"
 	rmdir "$TESTDIR"
 }
 trap cleanup 0 1 15
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-wait_for()
-{
+wait_for() {
 	wait_until "$@" || exit 1
 }
 
-option_is()
-{
+option_is() {
 	[ "$($TMUX show -gqv "$1")" = "$2" ]
 }
 
-pane_contains()
-{
+pane_contains() {
 	case "$($TMUX capture-pane -p -t "$1")" in
 	*"$2"*) return 0 ;;
 	esac
 	return 1
 }
 
-setup()
-{
+setup() {
 	stop
 	rm -f "$GATE" "$READY" "$OUT"
 	$TMUX new-session -d -s s -x 80 -y 24 'cat' || exit 1
@@ -70,8 +63,7 @@ setup()
 	PROGRAM="printf POPUP-HERE; touch '$READY'; while [ ! -e '$GATE' ]; do sleep 0.1; done"
 }
 
-leave()
-{
+leave() {
 	case "$1" in
 	window) $TMUX select-window -t s:1 ;;
 	session) $TMUX switch-client -c "$CLIENT" -t other ;;
@@ -86,13 +78,22 @@ for kind in popup modal plain; do
 		setup
 		case "$kind" in
 		popup)
-			($TMUX display-popup -c "$CLIENT" -E "$PROGRAM; exit 7"; echo $? >"$OUT") &
+			(
+				$TMUX display-popup -c "$CLIENT" -E "$PROGRAM; exit 7"
+				echo $? >"$OUT"
+			) &
 			;;
 		modal)
-			($TMUX new-pane -O -W -t s:0 "$PROGRAM; exit 7"; echo $? >"$OUT") &
+			(
+				$TMUX new-pane -O -W -t s:0 "$PROGRAM; exit 7"
+				echo $? >"$OUT"
+			) &
 			;;
 		plain)
-			($TMUX new-pane -W -t s:0 "$PROGRAM; exit 7"; echo $? >"$OUT") &
+			(
+				$TMUX new-pane -W -t s:0 "$PROGRAM; exit 7"
+				echo $? >"$OUT"
+			) &
 			;;
 		esac
 		waiter=$!
@@ -115,8 +116,8 @@ for kind in binding script; do
 			$TMUX bind P display-popup -E "$PROGRAM" '\;' set -g @after yes
 		else
 			$TMUX bind P run-shell \
-			    "$TMUX display-popup -E \"$PROGRAM; exit 7\"; echo \$? >'$OUT'; exit 0" \
-			    '\;' set -g @after yes
+				"$TMUX display-popup -E \"$PROGRAM; exit 7\"; echo \$? >'$OUT'; exit 0" \
+				'\;' set -g @after yes
 		fi
 		$TMUX2 send-keys -t "$OUTER" C-b P
 		wait_for test -f "$READY"
@@ -147,7 +148,7 @@ done
 # wait is nested inside if-shell and must hold the rest of the binding.
 setup
 $TMUX bind -n F2 if-shell -F 1 'new-pane -W "read line"' '\;' \
-    set -ag @finished x
+	set -ag @finished x
 $TMUX2 send-keys -t "$OUTER" F2
 wait_for_output 2 $TMUX display -p -t s:0 '#{window_panes}' || exit 1
 $TMUX2 send-keys -t "$OUTER" F2
@@ -161,7 +162,7 @@ wait_for option_is @finished xx
 # A second binding can run while if-shell waits. The selected branch must
 # still run before the next command in the first binding.
 $TMUX bind -n F2 if-shell "$TMUX wait-for condition" 'set -ag @order B' '\;' \
-    set -ag @order C
+	set -ag @order C
 $TMUX bind -n F3 set -ag @order A
 $TMUX2 send-keys -t "$OUTER" F2 F3
 wait_for option_is @order A
@@ -183,8 +184,8 @@ wait_for option_is @resumed yes
 # An error in the older invocation must leave the newer one runnable.
 $TMUX set-hook -g command-error 'set -g @failed yes'
 $TMUX bind -n F2 run-shell \
-    "touch '$READY'; while [ ! -f '#{@gate}' ]; do sleep 0.1; done" \
-    '\;' show -gv @permit '\;' set -g @survived yes
+	"touch '$READY'; while [ ! -f '#{@gate}' ]; do sleep 0.1; done" \
+	'\;' show -gv @permit '\;' set -g @survived yes
 $TMUX set -g @gate "$GATE"
 $TMUX2 send-keys -t "$OUTER" F2
 wait_for test -f "$READY"

@@ -13,8 +13,7 @@ trap '$TMUX kill-server 2>/dev/null; rm -rf "$TMP"' 0 1 15
 TMP=$(cd "$TMP" && pwd -P)
 mkdir "$TMP/first" "$TMP/second dir" || exit 1
 
-check_directory()
-{
+check_directory() {
 	actual=$(cat "$TMP/out")
 	if [ "$actual" != "$1" ]; then
 		echo "Expected directory '$1', got '$actual'"
@@ -25,7 +24,7 @@ check_directory()
 # The start path is available immediately, before the child is scheduled.
 # Use it to test the format context in the same command queue as creation.
 $TMUX new-session -d -s test -c "$TMP/first" 'sleep 60' \; \
-	 run-shell -c '#{pane_start_path}' "pwd >'$TMP/out'" || exit 1
+	run-shell -c '#{pane_start_path}' "pwd >'$TMP/out'" || exit 1
 check_directory "$TMP/first"
 
 # An explicit target must supply the format context, including with a delay.
@@ -34,7 +33,7 @@ pane=$($TMUX new-window -d -P -F '#{pane_id}' -t test \
 # The current path depends on the operating system finding the child process.
 i=0
 while [ "$($TMUX display-message -p -t "$pane" '#{pane_current_path}')" != \
-    "$TMP/second dir" ]; do
+	"$TMP/second dir" ]; do
 	if [ "$i" -ge 100 ]; then
 		echo "Timed out waiting for pane current directory"
 		exit 1

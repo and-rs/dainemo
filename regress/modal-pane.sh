@@ -11,33 +11,28 @@ TERM=screen
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	$TMUX kill-server >/dev/null 2>&1
 	$TMUX2 kill-server >/dev/null 2>&1
 }
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	cleanup
 	exit 1
 }
 
-must_equal()
-{
+must_equal() {
 	got=$1
 	want=$2
 	[ "$got" = "$want" ] || fail "got '$got', expected '$want'"
 }
 
-check_ok()
-{
+check_ok() {
 	$TMUX "$@" || fail "command failed: $*"
 }
 
-check_fail()
-{
+check_fail() {
 	exp="$1"
 	shift
 	out=$($TMUX "$@" 2>&1)
@@ -47,42 +42,36 @@ check_fail()
 	must_equal "$out" "$exp"
 }
 
-fmt()
-{
+fmt() {
 	$TMUX display-message -p -t "$1" "$2"
 }
 
-modal_pane()
-{
+modal_pane() {
 	id=$(fmt modal:0 '#{window_modal_pane}') || return 1
 	[ -n "$id" ] || return 1
 	echo "$id"
 }
 
-wait_for_close()
-{
+wait_for_close() {
 	wait_for_output '' fmt modal:0 '#{window_modal_pane}' ||
 		fail "modal pane did not close"
 }
 
-wait_for_dead()
-{
+wait_for_dead() {
 	wait_for_output 1 fmt "$1" '#{pane_dead}' ||
 		fail "pane $1 did not exit"
 }
 
-click()
-{
+click() {
 	col="$1"
 	row="$2"
 	seq=$(printf '\033[<0;%s;%sM\033[<0;%s;%sm' \
-	    "$col" "$row" "$col" "$row")
+		"$col" "$row" "$col" "$row")
 	$TMUX2 send-keys -t "$OUTER" -l "$seq" 2>/dev/null
 	sleep 1
 }
 
-move_mouse()
-{
+move_mouse() {
 	col="$1"
 	row="$2"
 	seq=$(printf '\033[<35;%s;%sM' "$col" "$row")
@@ -90,8 +79,7 @@ move_mouse()
 	sleep 1
 }
 
-ctrl_drag()
-{
+ctrl_drag() {
 	scol="$1"
 	srow="$2"
 	ecol="$3"
@@ -108,8 +96,7 @@ ctrl_drag()
 	sleep 1
 }
 
-drag()
-{
+drag() {
 	scol="$1"
 	srow="$2"
 	ecol="$3"
@@ -126,8 +113,7 @@ drag()
 	sleep 1
 }
 
-meta_drag()
-{
+meta_drag() {
 	scol="$1"
 	srow="$2"
 	ecol="$3"
@@ -156,7 +142,7 @@ check_ok resize-pane -Z -t "$p0"
 must_equal "$(fmt modal:0 '#{window_zoomed_flag}')" 1
 
 modal=$($TMUX new-pane -OPF '#{pane_id}' -t "$p1" \
-    -x 20 -y 5 -X 20 -Y 10 'cat') ||
+	-x 20 -y 5 -X 20 -Y 10 'cat') ||
 	fail "new-pane -O failed"
 must_equal "$(fmt "$modal" '#{pane_floating_flag}:#{pane_modal_flag}:#{pane_active}')" 1:1:1
 case "$(fmt "$modal" '#{pane_flags}')" in
@@ -224,7 +210,7 @@ $TMUX set -g mouse on
 $TMUX set -g focus-follows-mouse on
 $TMUX set -g @modal-mouse ''
 $TMUX bind -n MouseDown1Pane run-shell \
-    "$TMUX set -g @modal-mouse '#{mouse_pane}'"
+	"$TMUX set -g @modal-mouse '#{mouse_pane}'"
 $TMUX bind x set -g @modal-prefix yes
 
 $TMUX2 new-session -d -x 80 -y 24 "$TMUX attach -t modal" ||
@@ -300,7 +286,7 @@ check_ok resize-pane -Z -t "$p0"
 must_equal "$(fmt modal:0 '#{window_zoomed_flag}')" 0
 
 detached=$($TMUX new-pane -OdPF '#{pane_id}' -x 20 -y 5 -X 20 -Y 10 \
-    'cat') || fail "new detached modal failed"
+	'cat') || fail "new detached modal failed"
 must_equal "$(fmt "$detached" '#{pane_modal_flag}:#{pane_active}')" 1:1
 must_equal "$(fmt modal:0 '#{window_modal_pane}')" "$detached"
 check_ok kill-pane -t "$detached"
@@ -345,7 +331,7 @@ $TMUX set -g @modal-root no
 $TMUX bind -n z set -g @modal-root yes
 
 modal=$($TMUX new-pane -ODKPF '#{pane_id}' -t "$p0" \
-    -x 20 -y 5 -X 20 -Y 10 'cat') ||
+	-x 20 -y 5 -X 20 -Y 10 'cat') ||
 	fail "new-pane -ODK failed"
 $TMUX2 send-keys -t "$OUTER" C-b x z Enter
 wait_for_text xz $TMUX capture-pane -pt "$modal" ||
@@ -363,7 +349,7 @@ $TMUX2 send-keys -t "$OUTER" Escape
 wait_for_close
 
 modal=$($TMUX new-pane -ODKPF '#{pane_id}' -t "$p0" \
-    -x 20 -y 5 -X 20 -Y 10 'trap "" INT; printf ready; exec cat') ||
+	-x 20 -y 5 -X 20 -Y 10 'trap "" INT; printf ready; exec cat') ||
 	fail "new-pane -ODK failed"
 wait_for_text ready $TMUX capture-pane -pt "$modal" ||
 	fail "modal pane did not start"
@@ -373,7 +359,7 @@ wait_for_close
 # Release each command with Enter once remain-on-exit is set.
 # A dead modal does not close on Escape or C-c without -D.
 modal=$($TMUX new-pane -OPF '#{pane_id}' -t "$p0" \
-    -x 20 -y 5 -X 20 -Y 10 'read line') ||
+	-x 20 -y 5 -X 20 -Y 10 'read line') ||
 	fail "new-pane -O failed"
 check_ok set-option -p -t "$modal" remain-on-exit on
 check_ok send-keys -t "$modal" Enter
@@ -386,14 +372,14 @@ check_ok kill-pane -t "$modal"
 
 # failed-key closes successful panes and retains failed panes until a key.
 modal=$($TMUX new-pane -OPF '#{pane_id}' -t "$p0" \
-    -x 20 -y 5 -X 20 -Y 10 'read line') ||
+	-x 20 -y 5 -X 20 -Y 10 'read line') ||
 	fail "new-pane -O failed"
 check_ok set-option -p -t "$modal" remain-on-exit failed-key
 check_ok send-keys -t "$modal" Enter
 wait_for_close
 
 modal=$($TMUX new-pane -OPF '#{pane_id}' -t "$p0" \
-    -x 20 -y 5 -X 20 -Y 10 'read line; exit 1') ||
+	-x 20 -y 5 -X 20 -Y 10 'read line; exit 1') ||
 	fail "new-pane -O failed"
 check_ok set-option -p -t "$modal" remain-on-exit failed-key
 check_ok send-keys -t "$modal" Enter

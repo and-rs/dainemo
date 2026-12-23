@@ -22,16 +22,14 @@ trap 'stop_servers; rm -rf "$DIR"' 0
 
 # The fixture is taller than the floating pane. Check that it scrolled
 # this pane and reached the client before inspecting the border titles.
-image_drawn()
-{
+image_drawn() {
 	lines=$($TMUX display -p '#{history_size}') || return 1
 	[ "$lines" -gt 0 ] || return 1
 	esc=$(printf '\033')
 	grep -aEq "${esc}P[0-9;]*q[^${esc}]*${esc}" "$DIR/output"
 }
 
-check_titles()
-{
+check_titles() {
 	wait_until image_drawn || exit 1
 	$TMUX2 capture-pane -p >"$DIR/screen" || exit 1
 	for title in "$@"; do

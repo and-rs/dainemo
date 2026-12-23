@@ -36,11 +36,12 @@ sort_number_cmp(unsigned long long a, unsigned long long b)
 }
 
 static void
-sort_qsort(void *l, u_int len, u_int size, int (*cmp)(const void *,
-    const void *), struct sort_criteria *sort_crit)
+sort_qsort(void *l, u_int len, u_int size,
+	   int (*cmp)(const void *, const void *),
+	   struct sort_criteria *sort_crit)
 {
-	u_int	 i;
-	void	*tmp, **ll;
+	u_int i;
+	void *tmp, **ll;
 
 	if (len < 2 || sort_crit->order == SORT_END)
 		return;
@@ -63,12 +64,12 @@ sort_qsort(void *l, u_int len, u_int size, int (*cmp)(const void *,
 static int
 sort_buffer_cmp(const void *a0, const void *b0)
 {
-	struct sort_criteria			*sort_crit = sort_criteria;
-	const struct paste_buffer *const	*a = a0;
-	const struct paste_buffer *const	*b = b0;
-	const struct paste_buffer		*pa = *a;
-	const struct paste_buffer		*pb = *b;
-	int					 result = 0;
+	struct sort_criteria		 *sort_crit = sort_criteria;
+	const struct paste_buffer *const *a = a0;
+	const struct paste_buffer *const *b = b0;
+	const struct paste_buffer	 *pa = *a;
+	const struct paste_buffer	 *pb = *b;
+	int				  result = 0;
 
 	switch (sort_crit->order) {
 	case SORT_NAME:
@@ -105,12 +106,12 @@ sort_buffer_cmp(const void *a0, const void *b0)
 static int
 sort_client_cmp(const void *a0, const void *b0)
 {
-	struct sort_criteria		*sort_crit = sort_criteria;
-	const struct client *const	*a = a0;
-	const struct client *const	*b = b0;
-	const struct client		*ca = *a;
-	const struct client		*cb = *b;
-	int				 result = 0;
+	struct sort_criteria	   *sort_crit = sort_criteria;
+	const struct client *const *a = a0;
+	const struct client *const *b = b0;
+	const struct client	   *ca = *a;
+	const struct client	   *cb = *b;
+	int			    result = 0;
 
 	switch (sort_crit->order) {
 	case SORT_NAME:
@@ -152,12 +153,12 @@ sort_client_cmp(const void *a0, const void *b0)
 static int
 sort_session_cmp(const void *a0, const void *b0)
 {
-	struct sort_criteria		*sort_crit = sort_criteria;
-	const struct session *const	*a = a0;
-	const struct session *const	*b = b0;
-	const struct session		*sa = *a;
-	const struct session		*sb = *b;
-	int				 result = 0;
+	struct sort_criteria	    *sort_crit = sort_criteria;
+	const struct session *const *a = a0;
+	const struct session *const *b = b0;
+	const struct session	    *sa = *a;
+	const struct session	    *sb = *b;
+	int			     result = 0;
 
 	switch (sort_crit->order) {
 	case SORT_INDEX:
@@ -205,11 +206,11 @@ sort_session_cmp(const void *a0, const void *b0)
 static int
 sort_pane_cmp(const void *a0, const void *b0)
 {
-	struct sort_criteria	*sort_crit = sort_criteria;
-	struct window_pane	*a = *(struct window_pane **)a0;
-	struct window_pane	*b = *(struct window_pane **)b0;
-	int			 result = 0;
-	u_int			 ai, bi;
+	struct sort_criteria *sort_crit = sort_criteria;
+	struct window_pane   *a = *(struct window_pane **)a0;
+	struct window_pane   *b = *(struct window_pane **)b0;
+	int		      result = 0;
+	u_int		      ai, bi;
 
 	switch (sort_crit->order) {
 	case SORT_ACTIVITY:
@@ -251,14 +252,14 @@ sort_pane_cmp(const void *a0, const void *b0)
 static int
 sort_winlink_cmp(const void *a0, const void *b0)
 {
-	struct sort_criteria		*sort_crit = sort_criteria;
-	const struct winlink *const	*a = a0;
-	const struct winlink *const	*b = b0;
-	const struct winlink		*wla = *a;
-	const struct winlink		*wlb = *b;
-	struct window			*wa = wla->window;
-	struct window			*wb = wlb->window;
-	int				 result = 0;
+	struct sort_criteria	    *sort_crit = sort_criteria;
+	const struct winlink *const *a = a0;
+	const struct winlink *const *b = b0;
+	const struct winlink	    *wla = *a;
+	const struct winlink	    *wlb = *b;
+	struct window		    *wa = wla->window;
+	struct window		    *wb = wlb->window;
+	int			     result = 0;
 
 	switch (sort_crit->order) {
 	case SORT_INDEX:
@@ -308,11 +309,11 @@ sort_winlink_cmp(const void *a0, const void *b0)
 static int
 sort_key_binding_cmp(const void *a0, const void *b0)
 {
-	struct sort_criteria		*sort_crit = sort_criteria;
-	const struct key_binding	*a = *(struct key_binding **)a0;
-	const struct key_binding	*b = *(struct key_binding **)b0;
-	int				 result = 0;
-	key_code			 ak, bk;
+	struct sort_criteria	 *sort_crit = sort_criteria;
+	const struct key_binding *a = *(struct key_binding **)a0;
+	const struct key_binding *b = *(struct key_binding **)b0;
+	int			  result = 0;
+	key_code		  ak, bk;
 
 	switch (sort_crit->order) {
 	case SORT_INDEX:
@@ -348,7 +349,7 @@ sort_key_binding_cmp(const void *a0, const void *b0)
 void
 sort_next_order(struct sort_criteria *sort_crit)
 {
-	u_int	i;
+	u_int i;
 
 	if (sort_crit->order_seq == NULL)
 		return;
@@ -368,7 +369,7 @@ sort_next_order(struct sort_criteria *sort_crit)
 }
 
 enum sort_order
-sort_order_from_string(const char* order)
+sort_order_from_string(const char *order)
 {
 	if (order != NULL) {
 		if (strcasecmp(order, "activity") == 0)
@@ -417,7 +418,7 @@ sort_order_to_string(enum sort_order order)
 
 int
 sort_would_window_tree_swap(struct sort_criteria *sort_crit,
-    struct winlink *wla, struct winlink *wlb)
+			    struct winlink *wla, struct winlink *wlb)
 {
 	if (sort_crit->order == SORT_INDEX)
 		return (0);
@@ -428,10 +429,10 @@ sort_would_window_tree_swap(struct sort_criteria *sort_crit,
 struct paste_buffer **
 sort_get_buffers(u_int *n, struct sort_criteria *sort_crit)
 {
-	struct paste_buffer		 *pb = NULL;
-	u_int				  i;
-	struct paste_buffer		**l = NULL;
-	u_int				  lsz = 0;
+	struct paste_buffer  *pb = NULL;
+	u_int		      i;
+	struct paste_buffer **l = NULL;
+	u_int		      lsz = 0;
 
 	i = 0;
 	while ((pb = paste_walk(pb)) != NULL) {
@@ -451,13 +452,14 @@ sort_get_buffers(u_int *n, struct sort_criteria *sort_crit)
 struct client **
 sort_get_clients(u_int *n, struct sort_criteria *sort_crit)
 {
-	struct client		 *c;
-	u_int			  i;
-	struct client		**l = NULL;
-	u_int			  lsz = 0;
+	struct client  *c;
+	u_int		i;
+	struct client **l = NULL;
+	u_int		lsz = 0;
 
 	i = 0;
-	TAILQ_FOREACH(c, &clients, entry) {
+	TAILQ_FOREACH(c, &clients, entry)
+	{
 		if (c->flags & CLIENT_UNATTACHEDFLAGS)
 			continue;
 		if (~c->flags & CLIENT_ATTACHED)
@@ -478,13 +480,14 @@ sort_get_clients(u_int *n, struct sort_criteria *sort_crit)
 struct session **
 sort_get_sessions(u_int *n, struct sort_criteria *sort_crit)
 {
-	struct session		 *s;
-	u_int			  i;
-	struct session		**l = NULL;
-	u_int			  lsz = 0;
+	struct session	*s;
+	u_int		 i;
+	struct session **l = NULL;
+	u_int		 lsz = 0;
 
 	i = 0;
-	RB_FOREACH(s, sessions, &sessions) {
+	RB_FOREACH(s, sessions, &sessions)
+	{
 		if (lsz <= i) {
 			lsz += 100;
 			l = xreallocarray(l, lsz, sizeof *l);
@@ -501,19 +504,22 @@ sort_get_sessions(u_int *n, struct sort_criteria *sort_crit)
 struct window_pane **
 sort_get_panes(u_int *n, struct sort_criteria *sort_crit)
 {
-	struct session			 *s;
-	struct winlink			 *wl;
-	struct window			 *w;
-	struct window_pane		 *wp;
-	u_int				  i;
-	struct window_pane		**l = NULL;
-	u_int				  lsz = 0;
+	struct session	    *s;
+	struct winlink	    *wl;
+	struct window	    *w;
+	struct window_pane  *wp;
+	u_int		     i;
+	struct window_pane **l = NULL;
+	u_int		     lsz = 0;
 
 	i = 0;
-	RB_FOREACH(s, sessions, &sessions) {
-		RB_FOREACH(wl, winlinks, &s->windows)  {
+	RB_FOREACH(s, sessions, &sessions)
+	{
+		RB_FOREACH(wl, winlinks, &s->windows)
+		{
 			w = wl->window;
-			TAILQ_FOREACH(wp, &w->panes, entry) {
+			TAILQ_FOREACH(wp, &w->panes, entry)
+			{
 				if (lsz <= i) {
 					lsz += 100;
 					l = xreallocarray(l, lsz, sizeof *l);
@@ -531,19 +537,21 @@ sort_get_panes(u_int *n, struct sort_criteria *sort_crit)
 
 struct window_pane **
 sort_get_panes_session(struct session *s, u_int *n,
-    struct sort_criteria *sort_crit)
+		       struct sort_criteria *sort_crit)
 {
-	struct winlink			 *wl = NULL;
-	struct window			 *w = NULL;
-	struct window_pane		 *wp = NULL;
-	u_int				  i;
-	struct window_pane		**l = NULL;
-	u_int				  lsz = 0;
+	struct winlink	    *wl = NULL;
+	struct window	    *w = NULL;
+	struct window_pane  *wp = NULL;
+	u_int		     i;
+	struct window_pane **l = NULL;
+	u_int		     lsz = 0;
 
 	i = 0;
-	RB_FOREACH(wl, winlinks, &s->windows)  {
+	RB_FOREACH(wl, winlinks, &s->windows)
+	{
 		w = wl->window;
-		TAILQ_FOREACH(wp, &w->panes, entry) {
+		TAILQ_FOREACH(wp, &w->panes, entry)
+		{
 			if (lsz <= i) {
 				lsz += 100;
 				l = xreallocarray(l, lsz, sizeof *l);
@@ -560,15 +568,16 @@ sort_get_panes_session(struct session *s, u_int *n,
 
 struct window_pane **
 sort_get_panes_window(struct window *w, u_int *n,
-    struct sort_criteria *sort_crit)
+		      struct sort_criteria *sort_crit)
 {
-	struct window_pane		 *wp;
-	u_int				  i;
-	struct window_pane		**l = NULL;
-	u_int				  lsz = 0;
+	struct window_pane  *wp;
+	u_int		     i;
+	struct window_pane **l = NULL;
+	u_int		     lsz = 0;
 
 	i = 0;
-	TAILQ_FOREACH(wp, &w->panes, entry) {
+	TAILQ_FOREACH(wp, &w->panes, entry)
+	{
 		if (lsz <= i) {
 			lsz += 100;
 			l = xreallocarray(l, lsz, sizeof *l);
@@ -585,15 +594,17 @@ sort_get_panes_window(struct window *w, u_int *n,
 struct winlink **
 sort_get_winlinks(u_int *n, struct sort_criteria *sort_crit)
 {
-	struct session		 *s;
-	struct winlink		 *wl;
-	u_int			  i;
-	struct winlink		**l = NULL;
-	u_int			  lsz = 0;
+	struct session	*s;
+	struct winlink	*wl;
+	u_int		 i;
+	struct winlink **l = NULL;
+	u_int		 lsz = 0;
 
 	i = 0;
-	RB_FOREACH(s, sessions, &sessions) {
-		RB_FOREACH(wl, winlinks, &s->windows) {
+	RB_FOREACH(s, sessions, &sessions)
+	{
+		RB_FOREACH(wl, winlinks, &s->windows)
+		{
 			if (lsz <= i) {
 				lsz += 100;
 				l = xreallocarray(l, lsz, sizeof *l);
@@ -610,15 +621,16 @@ sort_get_winlinks(u_int *n, struct sort_criteria *sort_crit)
 
 struct winlink **
 sort_get_winlinks_session(struct session *s, u_int *n,
-    struct sort_criteria *sort_crit)
+			  struct sort_criteria *sort_crit)
 {
-	struct winlink		 *wl;
-	u_int			  i;
-	struct winlink		**l = NULL;
-	u_int			  lsz = 0;
+	struct winlink	*wl;
+	u_int		 i;
+	struct winlink **l = NULL;
+	u_int		 lsz = 0;
 
 	i = 0;
-	RB_FOREACH(wl, winlinks, &s->windows) {
+	RB_FOREACH(wl, winlinks, &s->windows)
+	{
 		if (lsz <= i) {
 			lsz += 100;
 			l = xreallocarray(l, lsz, sizeof *l);
@@ -635,11 +647,11 @@ sort_get_winlinks_session(struct session *s, u_int *n,
 struct key_binding **
 sort_get_key_bindings(u_int *n, struct sort_criteria *sort_crit)
 {
-	struct key_table		 *table;
-	struct key_binding		 *bd;
-	u_int				  i = 0;
-	struct key_binding		**l = NULL;
-	u_int				  lsz = 0;
+	struct key_table    *table;
+	struct key_binding  *bd;
+	u_int		     i = 0;
+	struct key_binding **l = NULL;
+	u_int		     lsz = 0;
 
 	table = key_bindings_first_table();
 	while (table != NULL) {
@@ -663,12 +675,12 @@ sort_get_key_bindings(u_int *n, struct sort_criteria *sort_crit)
 
 struct key_binding **
 sort_get_key_bindings_table(struct key_table *table, u_int *n,
-    struct sort_criteria *sort_crit)
+			    struct sort_criteria *sort_crit)
 {
-	struct key_binding		 *bd;
-	u_int				  i = 0;
-	struct key_binding		**l = NULL;
-	u_int				  lsz = 0;
+	struct key_binding  *bd;
+	u_int		     i = 0;
+	struct key_binding **l = NULL;
+	u_int		     lsz = 0;
 
 	bd = key_bindings_first(table);
 	while (bd != NULL) {

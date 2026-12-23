@@ -15,22 +15,19 @@ export TMUX_TMPDIR
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	stop_server $TMUX2 || exit 1
 	stop_server $TMUX || exit 1
 	rm -rf "$OUT"
 }
 trap cleanup EXIT
 
-wait_channel()
-{
+wait_channel() {
 	channel=$1
 
 	if command -v timeout >/dev/null 2>&1; then
@@ -48,8 +45,7 @@ wait_channel()
 	wait "$pid" || fail "wait-for $channel failed"
 }
 
-assert_unchanged()
-{
+assert_unchanged() {
 	option=$1
 	expected=$2
 	count=${3:-15}
@@ -64,8 +60,7 @@ assert_unchanged()
 	done
 }
 
-wait_list()
-{
+wait_list() {
 	event=$1
 	name=$2
 	i=0
@@ -86,8 +81,7 @@ wait_list()
 	fail "wait-for -l $name found no waiters"
 }
 
-listed_names()
-{
+listed_names() {
 	$TMUX2 capture-pane -p -t outer | awk '/^client-[0-9]+/ { print $1 }'
 }
 

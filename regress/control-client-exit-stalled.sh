@@ -41,7 +41,7 @@ SERVER=$($TMUX display -pt rt '#{pid}')
 # Attach a control client with output down the fifo; stdin held open by sleep
 # so it stays attached. The fifo fills and is never read, so a backlog forms
 # in the server that can never be delivered.
-( sleep 60 ) | $TMUX -f/dev/null -C attach -t rt >"$FIFO" 2>&1 &
+(sleep 60) | $TMUX -f/dev/null -C attach -t rt >"$FIFO" 2>&1 &
 exec 8<"$FIFO"
 
 n=0
@@ -51,7 +51,9 @@ while [ $n -lt 50 ]; do
 	n=$((n + 1))
 done
 $TMUX lsc -F '#{client_name}' 2>/dev/null | grep -q . ||
-	{ echo "control client did not attach"; exit 1; }
+	{
+		echo "control client did not attach"; exit 1
+	}
 
 # Let the pane flood fill the fifo so the client's output is stuck.
 sleep 2

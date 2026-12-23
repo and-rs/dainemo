@@ -14,15 +14,13 @@ export TERM LC_ALL
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	$TMUX kill-server >/dev/null 2>&1
 	$TMUX2 kill-server >/dev/null 2>&1
 }
 trap cleanup 0 1 15
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
@@ -53,13 +51,13 @@ for name in short aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; 
 			column=31
 		fi
 		text=$($TMUX2 capture-pane -p | awk -v row="$row" \
-		    -v column="$column" 'NR == row {
+			-v column="$column" 'NR == row {
 			# Keep byte offsets equal to columns with non-Unicode awk.
 			gsub(/│/, "|")
 			print substr($0, column, 7)
 		    }')
-		[ "$text" = 'Select ' ] || \
-		    fail "$lines menu for $name: expected Select at ($column, $row), got '$text'"
+		[ "$text" = 'Select ' ] ||
+			fail "$lines menu for $name: expected Select at ($column, $row), got '$text'"
 
 		# Close the menu, release the button, then leave the chooser.
 		$TMUX2 send-keys Escape || exit 1

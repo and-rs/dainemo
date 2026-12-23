@@ -33,8 +33,7 @@ $TMUX kill-server 2>/dev/null
 # check $target $expected [format]
 #
 # The default format is the pane id.
-check()
-{
+check() {
 	fmt=${3:-'#{pane_id}'}
 	out=$($TMUX display-message -p -t "$1" "$fmt" 2>&1)
 	if [ "$out" != "$2" ]; then
@@ -45,16 +44,14 @@ check()
 	fi
 }
 
-check_ok()
-{
+check_ok() {
 	if ! $TMUX "$@"; then
 		echo "Command failed (expected success): $*"
 		exit 1
 	fi
 }
 
-check_fail()
-{
+check_fail() {
 	out=$($TMUX has-session -t "$2" 2>&1)
 	if [ $? -eq 0 ]; then
 		echo "target '$2' resolved (expected failure)."
@@ -68,8 +65,7 @@ check_fail()
 	fi
 }
 
-assert_alive()
-{
+assert_alive() {
 	if [ "$($TMUX display-message -p alive 2>&1)" != "alive" ]; then
 		echo "Server died: $1"
 		exit 1
@@ -78,16 +74,16 @@ assert_alive()
 
 # --- fixture: a 2x2 split plus a single-pane window -----------------------
 check_ok new-session -d -s p -x 80 -y 24
-check_ok split-window -h -t p:0		# %0 left,  %1 right
-check_ok split-window -v -t p:0.%0	# split left:  %0 top,  %2 bottom
-check_ok split-window -v -t p:0.%1	# split right: %1 top,  %3 bottom
-check_ok new-window -d -t p: -n solo	# a second, single-pane window
+check_ok split-window -h -t p:0      # %0 left,  %1 right
+check_ok split-window -v -t p:0.%0   # split left:  %0 top,  %2 bottom
+check_ok split-window -v -t p:0.%1   # split right: %1 top,  %3 bottom
+check_ok new-window -d -t p: -n solo # a second, single-pane window
 
 # --- pane ids, index, offsets ---------------------------------------------
-check "p:0.%3" "%3"			# exact pane id
-check "p:0.3" "%3"			# pane by index
-check "p:0.%1" "%1"			# sess:win.pane form
-check ".%1" "%1"			# .pane form (current window)
+check "p:0.%3" "%3" # exact pane id
+check "p:0.3" "%3"  # pane by index
+check "p:0.%1" "%1" # sess:win.pane form
+check ".%1" "%1"    # .pane form (current window)
 # "sess:.pane" (empty window part) resolves the pane in the session's current
 # window.  Make window 0 current first.
 check_ok select-window -t p:0
@@ -95,8 +91,8 @@ check "p:.%1" "%1"
 check "p:.{top-left}" "%0"
 # Offsets are relative to the active pane; make %0 active first.
 check_ok select-pane -t p:0.%0
-check "p:0.+" "1" '#{pane_index}'	# next pane
-check "p:0.-" "3" '#{pane_index}'	# previous pane (wraps)
+check "p:0.+" "1" '#{pane_index}' # next pane
+check "p:0.-" "3" '#{pane_index}' # previous pane (wraps)
 check_fail "can't find pane: +0" "p:0.+0"
 check_fail "can't find pane: +foo" "p:0.+foo"
 check_fail "can't find pane: -0" "p:0.-0"
@@ -104,7 +100,7 @@ check_fail "can't find pane: -foo" "p:0.-foo"
 
 # --- last pane (!) --------------------------------------------------------
 check_ok select-pane -t p:0.%2
-check_ok select-pane -t p:0.%0		# now the last pane is %2
+check_ok select-pane -t p:0.%0 # now the last pane is %2
 check "p:0.!" "%2"
 
 # --- positional tokens (absolute geometry) --------------------------------
@@ -112,10 +108,10 @@ check "p:0.{top-left}" "%0"
 check "p:0.{top-right}" "%1"
 check "p:0.{bottom-left}" "%2"
 check "p:0.{bottom-right}" "%3"
-check "p:0.{top}" "%0"			# leftmost of the top row
-check "p:0.{bottom}" "%2"		# leftmost of the bottom row
-check "p:0.{left}" "%0"			# top of the left column
-check "p:0.{right}" "%1"		# top of the right column
+check "p:0.{top}" "%0"    # leftmost of the top row
+check "p:0.{bottom}" "%2" # leftmost of the bottom row
+check "p:0.{left}" "%0"   # top of the left column
+check "p:0.{right}" "%1"  # top of the right column
 
 # --- directional tokens (relative to the active pane) ---------------------
 #
@@ -129,14 +125,14 @@ check "p:0.{up-of}" "%1"
 check "p:0.{left-of}" "%2"
 
 # --- pane error paths -----------------------------------------------------
-check_fail "can't find pane: %0" "p:solo.%0"		# pane id, wrong window
-check_fail "can't find pane: {up-of}" "p:solo.{up-of}"	# no neighbour
-check_fail "can't find pane: 9" "p:0.9"			# no such index
+check_fail "can't find pane: %0" "p:solo.%0"           # pane id, wrong window
+check_fail "can't find pane: {up-of}" "p:solo.{up-of}" # no neighbour
+check_fail "can't find pane: 9" "p:0.9"                # no such index
 
 # --- marked pane ----------------------------------------------------------
 #
 # ~ / {marked} resolve to the marked pane from anywhere; -M clears it.
-check_fail "no marked target" "~"		# nothing marked yet
+check_fail "no marked target" "~" # nothing marked yet
 check_ok select-pane -m -t p:0.%1
 check "~" "%1"
 check "{marked}" "%1"
@@ -144,7 +140,7 @@ check "{marked}" "%1"
 check_ok select-window -t p:solo
 check "~" "%1"
 check_ok select-window -t p:0
-check_ok select-pane -M				# clear the mark
+check_ok select-pane -M # clear the mark
 check_fail "no marked target" "~"
 check_fail "no marked target" "{marked}"
 

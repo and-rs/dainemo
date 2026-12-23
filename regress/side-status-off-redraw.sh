@@ -14,23 +14,20 @@ export PATH TERM LC_ALL
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	$TMUX2 kill-server >/dev/null 2>&1
 	$TMUX kill-server >/dev/null 2>&1
 }
 trap cleanup 0 1 15
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-check()
-{
+check() {
 	wait_for_output "$2" $TMUX2 capture-pane -p -t outer:0.0 -S0 -E0 ||
-	    fail "$1: expected top row '$2'"
+		fail "$1: expected top row '$2'"
 }
 
 $TMUX new-session -d -s inner -x 40 -y 10 'sleep 100' || exit 1
@@ -49,7 +46,7 @@ check attach "$SPLIT"
 
 $TMUX select-window -t:1 || exit 1
 wait_for_text '── 0 ────────────────────' $TMUX2 capture-pane -p -S0 -E0 ||
-    fail "single-pane window did not appear"
+	fail "single-pane window did not appear"
 $TMUX select-window -t:0 || exit 1
 check "after select-window" "$SPLIT"
 

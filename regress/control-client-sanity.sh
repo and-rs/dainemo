@@ -13,7 +13,7 @@ trap "rm -f $TMP" 0 1 15
 $TMUX -f/dev/null new -d -x200 -y200 || exit 1
 $TMUX -f/dev/null splitw || exit 1
 sleep 1
-cat <<EOF|$TMUX -C a >$TMP
+cat <<EOF | $TMUX -C a >$TMP
 refresh-client -C 200x200
 selectp -t%0
 splitw
@@ -34,7 +34,7 @@ $TMUX has || exit 1
 # from the control protocol output.
 $TMUX -C lsp -aF '#{pane_id} #{window_layout}' |
 	grep '^%[0-9]' >$TMP || exit 1
-cat <<EOF|cmp $TMP - || exit 1
+cat <<EOF | cmp $TMP - || exit 1
 %0 f5ab,200x200,0,0[200x50,0,0,0,200x149,0,51,3]
 %3 f5ab,200x200,0,0[200x50,0,0,0,200x149,0,51,3]
 %2 dcbd,200x200,0,0[200x100,0,0,2,200x99,0,101,4]

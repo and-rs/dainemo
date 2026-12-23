@@ -20,8 +20,8 @@ int
 LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 {
 	struct sixel_image *image;
-	u_int width, height;
-	char *payload;
+	u_int		    width, height;
+	char		   *payload;
 
 	if (size < 2 || size > SIXEL_FUZZER_MAXLEN || data[0] != 'q')
 		return (0);

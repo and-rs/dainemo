@@ -25,112 +25,112 @@
 #include "tmux.h"
 
 static struct screen *window_clock_init(struct window_mode_entry *,
-		     struct cmdq_item *, struct cmd_find_state *,
-		     struct args *);
-static void	window_clock_free(struct window_mode_entry *);
-static void	window_clock_resize(struct window_mode_entry *, u_int, u_int);
-static void	window_clock_key(struct window_mode_entry *, struct client *,
-		     struct session *, struct winlink *, key_code,
-		     struct mouse_event *);
+					struct cmdq_item *,
+					struct cmd_find_state *, struct args *);
+static void	      window_clock_free(struct window_mode_entry *);
+static void window_clock_resize(struct window_mode_entry *, u_int, u_int);
+static void window_clock_key(struct window_mode_entry *, struct client *,
+			     struct session *, struct winlink *, key_code,
+			     struct mouse_event *);
 
-static void	window_clock_timer_callback(int, short, void *);
-static void	window_clock_draw_screen(struct window_mode_entry *);
+static void window_clock_timer_callback(int, short, void *);
+static void window_clock_draw_screen(struct window_mode_entry *);
 
 const struct window_mode window_clock_mode = {
-	.name = "clock-mode",
+    .name = "clock-mode",
 
-	.init = window_clock_init,
-	.free = window_clock_free,
-	.resize = window_clock_resize,
-	.key = window_clock_key,
+    .init = window_clock_init,
+    .free = window_clock_free,
+    .resize = window_clock_resize,
+    .key = window_clock_key,
 };
 
 struct window_clock_mode_data {
-	struct screen		screen;
-	time_t			tim;
-	struct event		timer;
+	struct screen screen;
+	time_t	      tim;
+	struct event  timer;
 };
 
 const char window_clock_table[14][5][5] = {
-	{ { 1,1,1,1,1 }, /* 0 */
-	  { 1,0,0,0,1 },
-	  { 1,0,0,0,1 },
-	  { 1,0,0,0,1 },
-	  { 1,1,1,1,1 } },
-	{ { 0,0,0,0,1 }, /* 1 */
-	  { 0,0,0,0,1 },
-	  { 0,0,0,0,1 },
-	  { 0,0,0,0,1 },
-	  { 0,0,0,0,1 } },
-	{ { 1,1,1,1,1 }, /* 2 */
-	  { 0,0,0,0,1 },
-	  { 1,1,1,1,1 },
-	  { 1,0,0,0,0 },
-	  { 1,1,1,1,1 } },
-	{ { 1,1,1,1,1 }, /* 3 */
-	  { 0,0,0,0,1 },
-	  { 1,1,1,1,1 },
-	  { 0,0,0,0,1 },
-	  { 1,1,1,1,1 } },
-	{ { 1,0,0,0,1 }, /* 4 */
-	  { 1,0,0,0,1 },
-	  { 1,1,1,1,1 },
-	  { 0,0,0,0,1 },
-	  { 0,0,0,0,1 } },
-	{ { 1,1,1,1,1 }, /* 5 */
-	  { 1,0,0,0,0 },
-	  { 1,1,1,1,1 },
-	  { 0,0,0,0,1 },
-	  { 1,1,1,1,1 } },
-	{ { 1,1,1,1,1 }, /* 6 */
-	  { 1,0,0,0,0 },
-	  { 1,1,1,1,1 },
-	  { 1,0,0,0,1 },
-	  { 1,1,1,1,1 } },
-	{ { 1,1,1,1,1 }, /* 7 */
-	  { 0,0,0,0,1 },
-	  { 0,0,0,0,1 },
-	  { 0,0,0,0,1 },
-	  { 0,0,0,0,1 } },
-	{ { 1,1,1,1,1 }, /* 8 */
-	  { 1,0,0,0,1 },
-	  { 1,1,1,1,1 },
-	  { 1,0,0,0,1 },
-	  { 1,1,1,1,1 } },
-	{ { 1,1,1,1,1 }, /* 9 */
-	  { 1,0,0,0,1 },
-	  { 1,1,1,1,1 },
-	  { 0,0,0,0,1 },
-	  { 1,1,1,1,1 } },
-	{ { 0,0,0,0,0 }, /* : */
-	  { 0,0,1,0,0 },
-	  { 0,0,0,0,0 },
-	  { 0,0,1,0,0 },
-	  { 0,0,0,0,0 } },
-	{ { 1,1,1,1,1 }, /* A */
-	  { 1,0,0,0,1 },
-	  { 1,1,1,1,1 },
-	  { 1,0,0,0,1 },
-	  { 1,0,0,0,1 } },
-	{ { 1,1,1,1,1 }, /* P */
-	  { 1,0,0,0,1 },
-	  { 1,1,1,1,1 },
-	  { 1,0,0,0,0 },
-	  { 1,0,0,0,0 } },
-	{ { 1,0,0,0,1 }, /* M */
-	  { 1,1,0,1,1 },
-	  { 1,0,1,0,1 },
-	  { 1,0,0,0,1 },
-	  { 1,0,0,0,1 } },
+    {{1, 1, 1, 1, 1}, /* 0 */
+     {1, 0, 0, 0, 1},
+     {1, 0, 0, 0, 1},
+     {1, 0, 0, 0, 1},
+     {1, 1, 1, 1, 1}},
+    {{0, 0, 0, 0, 1}, /* 1 */
+     {0, 0, 0, 0, 1},
+     {0, 0, 0, 0, 1},
+     {0, 0, 0, 0, 1},
+     {0, 0, 0, 0, 1}},
+    {{1, 1, 1, 1, 1}, /* 2 */
+     {0, 0, 0, 0, 1},
+     {1, 1, 1, 1, 1},
+     {1, 0, 0, 0, 0},
+     {1, 1, 1, 1, 1}},
+    {{1, 1, 1, 1, 1}, /* 3 */
+     {0, 0, 0, 0, 1},
+     {1, 1, 1, 1, 1},
+     {0, 0, 0, 0, 1},
+     {1, 1, 1, 1, 1}},
+    {{1, 0, 0, 0, 1}, /* 4 */
+     {1, 0, 0, 0, 1},
+     {1, 1, 1, 1, 1},
+     {0, 0, 0, 0, 1},
+     {0, 0, 0, 0, 1}},
+    {{1, 1, 1, 1, 1}, /* 5 */
+     {1, 0, 0, 0, 0},
+     {1, 1, 1, 1, 1},
+     {0, 0, 0, 0, 1},
+     {1, 1, 1, 1, 1}},
+    {{1, 1, 1, 1, 1}, /* 6 */
+     {1, 0, 0, 0, 0},
+     {1, 1, 1, 1, 1},
+     {1, 0, 0, 0, 1},
+     {1, 1, 1, 1, 1}},
+    {{1, 1, 1, 1, 1}, /* 7 */
+     {0, 0, 0, 0, 1},
+     {0, 0, 0, 0, 1},
+     {0, 0, 0, 0, 1},
+     {0, 0, 0, 0, 1}},
+    {{1, 1, 1, 1, 1}, /* 8 */
+     {1, 0, 0, 0, 1},
+     {1, 1, 1, 1, 1},
+     {1, 0, 0, 0, 1},
+     {1, 1, 1, 1, 1}},
+    {{1, 1, 1, 1, 1}, /* 9 */
+     {1, 0, 0, 0, 1},
+     {1, 1, 1, 1, 1},
+     {0, 0, 0, 0, 1},
+     {1, 1, 1, 1, 1}},
+    {{0, 0, 0, 0, 0}, /* : */
+     {0, 0, 1, 0, 0},
+     {0, 0, 0, 0, 0},
+     {0, 0, 1, 0, 0},
+     {0, 0, 0, 0, 0}},
+    {{1, 1, 1, 1, 1}, /* A */
+     {1, 0, 0, 0, 1},
+     {1, 1, 1, 1, 1},
+     {1, 0, 0, 0, 1},
+     {1, 0, 0, 0, 1}},
+    {{1, 1, 1, 1, 1}, /* P */
+     {1, 0, 0, 0, 1},
+     {1, 1, 1, 1, 1},
+     {1, 0, 0, 0, 0},
+     {1, 0, 0, 0, 0}},
+    {{1, 0, 0, 0, 1}, /* M */
+     {1, 1, 0, 1, 1},
+     {1, 0, 1, 0, 1},
+     {1, 0, 0, 0, 1},
+     {1, 0, 0, 0, 1}},
 };
 
 static void
 window_clock_start_timer(struct window_mode_entry *wme)
 {
-	struct window_clock_mode_data	*data = wme->data;
-	struct timeval			 tv;
-	struct timespec			 ts;
-	long				 delay;
+	struct window_clock_mode_data *data = wme->data;
+	struct timeval		       tv;
+	struct timespec		       ts;
+	long			       delay;
 
 	clock_gettime(CLOCK_REALTIME, &ts);
 	delay = 1000000 - (ts.tv_nsec / 1000);
@@ -147,11 +147,11 @@ window_clock_start_timer(struct window_mode_entry *wme)
 static void
 window_clock_timer_callback(__unused int fd, __unused short events, void *arg)
 {
-	struct window_mode_entry	*wme = arg;
-	struct window_pane		*wp = wme->wp;
-	struct window_clock_mode_data	*data = wme->data;
-	struct tm			 now, then;
-	time_t				 t;
+	struct window_mode_entry      *wme = arg;
+	struct window_pane	      *wp = wme->wp;
+	struct window_clock_mode_data *data = wme->data;
+	struct tm		       now, then;
+	time_t			       t;
 
 	evtimer_del(&data->timer);
 
@@ -169,13 +169,14 @@ window_clock_timer_callback(__unused int fd, __unused short events, void *arg)
 }
 
 static struct screen *
-window_clock_init(struct window_mode_entry *wme,
-    __unused struct cmdq_item *item, __unused struct cmd_find_state *fs,
-    __unused struct args *args)
+window_clock_init(struct window_mode_entry	 *wme,
+		  __unused struct cmdq_item	 *item,
+		  __unused struct cmd_find_state *fs,
+		  __unused struct args		 *args)
 {
-	struct window_pane		*wp = wme->wp;
-	struct window_clock_mode_data	*data;
-	struct screen			*s;
+	struct window_pane	      *wp = wme->wp;
+	struct window_clock_mode_data *data;
+	struct screen		      *s;
 
 	wme->data = data = xcalloc(1, sizeof *data);
 	data->tim = time(NULL);
@@ -195,7 +196,7 @@ window_clock_init(struct window_mode_entry *wme,
 static void
 window_clock_free(struct window_mode_entry *wme)
 {
-	struct window_clock_mode_data	*data = wme->data;
+	struct window_clock_mode_data *data = wme->data;
 
 	evtimer_del(&data->timer);
 	screen_free(&data->screen);
@@ -205,8 +206,8 @@ window_clock_free(struct window_mode_entry *wme)
 static void
 window_clock_resize(struct window_mode_entry *wme, u_int sx, u_int sy)
 {
-	struct window_clock_mode_data	*data = wme->data;
-	struct screen			*s = &data->screen;
+	struct window_clock_mode_data *data = wme->data;
+	struct screen		      *s = &data->screen;
 
 	screen_resize(s, sx, sy, 0);
 	window_clock_draw_screen(wme);
@@ -214,8 +215,8 @@ window_clock_resize(struct window_mode_entry *wme, u_int sx, u_int sy)
 
 static void
 window_clock_key(struct window_mode_entry *wme, __unused struct client *c,
-    __unused struct session *s, __unused struct winlink *wl,
-    __unused key_code key, __unused struct mouse_event *m)
+		 __unused struct session *s, __unused struct winlink *wl,
+		 __unused key_code key, __unused struct mouse_event *m)
 {
 	window_pane_reset_mode(wme->wp);
 }
@@ -223,18 +224,18 @@ window_clock_key(struct window_mode_entry *wme, __unused struct client *c,
 static void
 window_clock_draw_screen(struct window_mode_entry *wme)
 {
-	struct window_pane		*wp = wme->wp;
-	struct window			*w = wp->window;
-	struct window_clock_mode_data	*data = wme->data;
-	struct screen_write_ctx		 ctx;
-	int				 colour, style;
-	struct screen			*s = &data->screen;
-	struct grid_cell		 gc;
-	struct format_tree		*ft;
-	char				 tim[64], *ptr;
-	time_t				 t;
-	struct tm			*tm;
-	u_int				 i, j, x, y, idx;
+	struct window_pane	      *wp = wme->wp;
+	struct window		      *w = wp->window;
+	struct window_clock_mode_data *data = wme->data;
+	struct screen_write_ctx	       ctx;
+	int			       colour, style;
+	struct screen		      *s = &data->screen;
+	struct grid_cell	       gc;
+	struct format_tree	      *ft;
+	char			       tim[64], *ptr;
+	time_t			       t;
+	struct tm		      *tm;
+	u_int			       i, j, x, y, idx;
 
 	ft = format_create_defaults(NULL, NULL, NULL, NULL, wp);
 	style_apply(&gc, w->options, "clock-mode-colour", ft);

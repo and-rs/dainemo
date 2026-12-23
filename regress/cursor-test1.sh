@@ -13,18 +13,18 @@ TMP=$(mktemp)
 trap "rm -f $TMP" 0 1 15
 
 $TMUX -f/dev/null new -d -x40 -y10 \
-      "cat cursor-test.txt; printf '\e[9;15H\033]2;ready\007'; cat" || exit 1
+	"cat cursor-test.txt; printf '\e[9;15H\033]2;ready\007'; cat" || exit 1
 wait_for_output ready $TMUX display -p '#{pane_title}' || exit 1
 $TMUX set -g window-size manual || exit 1
 
 $TMUX display -pF '#{cursor_x} #{cursor_y} #{cursor_character}' >>$TMP
-$TMUX capturep -p|awk '{print NR-1,$0}' >>$TMP
+$TMUX capturep -p | awk '{print NR-1,$0}' >>$TMP
 $TMUX resizew -x10 || exit 1
 $TMUX display -pF '#{cursor_x} #{cursor_y} #{cursor_character}' >>$TMP
-$TMUX capturep -p|awk '{print NR-1,$0}' >>$TMP
+$TMUX capturep -p | awk '{print NR-1,$0}' >>$TMP
 $TMUX resizew -x50 || exit 1
 $TMUX display -pF '#{cursor_x} #{cursor_y} #{cursor_character}' >>$TMP
-$TMUX capturep -p|awk '{print NR-1,$0}' >>$TMP
+$TMUX capturep -p | awk '{print NR-1,$0}' >>$TMP
 
 cmp -s $TMP cursor-test1.result || exit 1
 

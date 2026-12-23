@@ -11,31 +11,26 @@ export PATH TERM LC_ALL
 [ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dainemo)
 TMUX="$TEST_TMUX -Lkeep-column-$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$mode: $*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$TMUX kill-server 2>/dev/null
 }
 trap cleanup 0 1 15
 
-x()
-{
+x() {
 	$TMUX send-keys -X "$@" || fail "copy command failed: $*"
 }
 
-check_cursor()
-{
+check_cursor() {
 	actual=$($TMUX display-message -p '#{copy_cursor_x},#{copy_cursor_y}')
 	[ "$actual" = "$1" ] || fail "expected cursor $1, got $actual"
 }
 
-enter_with_default()
-{
+enter_with_default() {
 	default_keep_column=$1
 	shift
 	$TMUX set-window-option -g copy-mode-keep-column "$default_keep_column" ||
@@ -43,19 +38,18 @@ enter_with_default()
 	$TMUX copy-mode "$@" || fail "copy-mode failed"
 }
 
-wait_cursor()
-{
+wait_cursor() {
 	wait_for_output "$1" $TMUX display-message -p \
-	    '#{cursor_x},#{cursor_y}' ||
+		'#{cursor_x},#{cursor_y}' ||
 		fail "pane cursor did not reach $1"
 }
 
 mode=emacs
 $TMUX new-session -d -x40 -y10 \
-    "printf '%s\r\n' ABCDEFGHIJKLMNOPQRST abc ABCDEFGHIJKLMNOPQRST \
+	"printf '%s\r\n' ABCDEFGHIJKLMNOPQRST abc ABCDEFGHIJKLMNOPQRST \
 	abcdefgh ABCDEFGHIJKLMNOP ab 01234567890123456789; \
 	printf '\033[4;9H'; exec cat" ||
-    fail "new-session failed"
+	fail "new-session failed"
 $TMUX set-option -g status off || fail "set status failed"
 $TMUX set-option -g window-size manual || fail "set window-size failed"
 wait_cursor 8,3
@@ -64,7 +58,7 @@ wait_cursor 8,3
 
 for mode in emacs vi; do
 	$TMUX set-window-option -g mode-keys "$mode" ||
-	    fail "set mode-keys failed"
+		fail "set mode-keys failed"
 
 	# The default follows line ends. Turning it on preserves the entry column.
 	for direction in up down; do
@@ -130,7 +124,7 @@ for mode in emacs vi; do
 		for direction in up down; do
 			enter_with_default on
 			$TMUX send-keys -N2 -X cursor-left ||
-			    fail "cursor-left failed"
+				fail "cursor-left failed"
 			x cursor-up
 			check_cursor 6,2
 			x cursor-down
@@ -139,7 +133,7 @@ for mode in emacs vi; do
 				x "$command"
 			else
 				$TMUX send-keys -N"$steps" -X "$command" ||
-				    fail "$command failed"
+					fail "$command failed"
 			fi
 			check_cursor "$end,3"
 			x "cursor-$direction"
@@ -183,7 +177,7 @@ done
 # Commands change the current visit, not the configured default.
 for mode in emacs vi; do
 	$TMUX set-window-option -g mode-keys "$mode" ||
-	    fail "set mode-keys failed"
+		fail "set mode-keys failed"
 	if [ "$mode" = emacs ]; then
 		end=20
 		expected=DEFGH
@@ -242,7 +236,7 @@ for mode in emacs vi; do
 	# Option changes apply only to the next visit, even after copy-mode again.
 	enter_with_default off
 	$TMUX set-window-option -g copy-mode-keep-column on ||
-	    fail "set copy-mode-keep-column failed"
+		fail "set copy-mode-keep-column failed"
 	$TMUX copy-mode || fail "copy-mode failed"
 	x cursor-up
 	check_cursor "$end,2"
@@ -299,14 +293,14 @@ x cancel
 # Trailing blanks must not replace the initial preference on the first move.
 for entry_line in 'prompt> ' '        '; do
 	$TMUX respawn-pane -k \
-	    "printf '\033[H\033[2J'; \
+		"printf '\033[H\033[2J'; \
 		printf '%s\r\n' ABCDEFGHIJKLMNOPQRST abc ABCDEFGHIJKLMNOPQRST \
 		    '$entry_line' ABCDEFGHIJKLMNOP ab 01234567890123456789; \
 		printf '\033[4;9H'; exec cat" || fail "respawn-pane failed"
 	wait_cursor 8,3
 	for mode in emacs vi; do
 		$TMUX set-window-option -g mode-keys "$mode" ||
-		    fail "set mode-keys failed"
+			fail "set mode-keys failed"
 		for direction in up down; do
 			if [ "$direction" = up ]; then
 				row=2
@@ -357,12 +351,12 @@ done
 
 # An empty entry line starts at column zero with column preservation on.
 $TMUX respawn-pane -k \
-    "printf '\033[H\033[2JABCDEFGHIJKLMNOPQRST\033[2;1H'; exec cat" ||
-    fail "respawn-pane failed"
+	"printf '\033[H\033[2JABCDEFGHIJKLMNOPQRST\033[2;1H'; exec cat" ||
+	fail "respawn-pane failed"
 wait_cursor 0,1
 for mode in emacs vi; do
 	$TMUX set-window-option -g mode-keys "$mode" ||
-	    fail "set mode-keys failed"
+		fail "set mode-keys failed"
 	enter_with_default on
 	check_cursor 0,1
 	x cursor-up
@@ -372,14 +366,14 @@ done
 
 # The initial preference counts terminal columns, not characters.
 $TMUX respawn-pane -k \
-    "printf '\033[H\033[2J'; \
+	"printf '\033[H\033[2J'; \
 	printf '%s\r\n' ABCDEFGHIJKLMNOPQRST ABCDEFGHIJKLMNOPQRST; \
 	printf 'abc中def'; exec cat" ||
-    fail "respawn-pane failed"
+	fail "respawn-pane failed"
 wait_cursor 8,2
 for mode in emacs vi; do
 	$TMUX set-window-option -g mode-keys "$mode" ||
-	    fail "set mode-keys failed"
+		fail "set mode-keys failed"
 	enter_with_default on
 	check_cursor 8,2
 	x cursor-up
@@ -389,14 +383,14 @@ done
 
 # Initialize before the optional entry-time page movement.
 $TMUX respawn-pane -k \
-    "printf '\033[H\033[2JABCDEFGHIJKLMNOPQRST'; \
+	"printf '\033[H\033[2JABCDEFGHIJKLMNOPQRST'; \
 	printf '\033[9;1Hprompt> \033[10;1HABCDEFGHIJKLMNOP\033[9;9H'; \
 	exec cat" ||
-    fail "respawn-pane failed"
+	fail "respawn-pane failed"
 wait_cursor 8,8
 for mode in emacs vi; do
 	$TMUX set-window-option -g mode-keys "$mode" ||
-	    fail "set mode-keys failed"
+		fail "set mode-keys failed"
 	enter_with_default on -u
 	check_cursor 8,0
 	x cancel
@@ -433,19 +427,19 @@ done
 
 # Right-arrow movement preserves its EOL column on equal-length lines.
 $TMUX respawn-pane -k \
-    "printf '\033[H\033[2J'; \
+	"printf '\033[H\033[2J'; \
 	printf '%s\r\n' ABCDEFGHIJKLMNOPQRST abcdefgh abcdefgh abcdefg \
 	    ABCDEFGHIJKLMNOPQRST; printf '\033[2;4H'; exec cat" ||
-    fail "respawn-pane failed"
+	fail "respawn-pane failed"
 wait_cursor 3,1
 for mode in emacs vi; do
 	$TMUX set-window-option -g mode-keys "$mode" ||
-	    fail "set mode-keys failed"
+		fail "set mode-keys failed"
 	enter_with_default on
 	end=8
 	[ "$mode" = emacs ] || end=7
 	$TMUX send-keys -N"$((end - 4))" -X cursor-right ||
-	    fail "cursor-right failed"
+		fail "cursor-right failed"
 	check_cursor "$((end - 1)),1"
 	x cursor-up
 	x cursor-down
@@ -464,15 +458,15 @@ done
 # Nicm's long prompt must keep column 21 across the short command output.
 $TMUX resize-window -x80 || fail "resize-window failed"
 $TMUX respawn-pane -k \
-    "printf '\033[H\033[2J'; printf '%s\r\n' \
+	"printf '\033[H\033[2J'; printf '%s\r\n' \
 	'01234567890123456789 echo foo; echo foo bar baz' foo 'foo bar baz' \
 	'01234567890123456789 tmux set -g copy-mode-keep-column on'; \
 	printf '01234567890123456789 '; exec cat" ||
-    fail "respawn-pane failed"
+	fail "respawn-pane failed"
 wait_cursor 21,4
 for mode in emacs vi; do
 	$TMUX set-window-option -g mode-keys "$mode" ||
-	    fail "set mode-keys failed"
+		fail "set mode-keys failed"
 	enter_with_default on
 	check_cursor 21,4
 	for row in 3 2 1 0; do
@@ -489,7 +483,7 @@ for mode in emacs vi; do
 	x copy-selection-no-clear
 	expected=$(printf 'echo foo; echo foo bar baz\nfoo\nfoo bar baz')
 	[ "$($TMUX show-buffer)" = "$expected" ] ||
-	    fail "column preservation padded copied text"
+		fail "column preservation padded copied text"
 	for row in 3 4; do
 		x cursor-down
 		check_cursor "21,$row"
@@ -511,12 +505,12 @@ done
 
 # Swapping endpoints beyond EOL must preserve the selection and cursor column.
 $TMUX respawn-pane -k \
-    "printf '\033[H\033[2Jfoo\r\nbar\033[1;9H'; exec cat" ||
-    fail "respawn-pane failed"
+	"printf '\033[H\033[2Jfoo\r\nbar\033[1;9H'; exec cat" ||
+	fail "respawn-pane failed"
 wait_cursor 8,0
 for mode in vi emacs; do
 	$TMUX set-window-option -g mode-keys "$mode" ||
-	    fail "set mode-keys failed"
+		fail "set mode-keys failed"
 	enter_with_default on
 	x begin-selection
 	x cursor-down
@@ -524,12 +518,12 @@ for mode in vi emacs; do
 	expected=$(printf '\nbar')
 	x copy-selection-no-clear
 	[ "$($TMUX show-buffer)" = "$expected" ] ||
-	    fail "selection beyond EOL copied unexpected text"
+		fail "selection beyond EOL copied unexpected text"
 	for row in 0 1 0 1; do
 		x other-end
 		x copy-selection-no-clear
 		[ "$($TMUX show-buffer)" = "$expected" ] ||
-		    fail "other-end changed the copied text"
+			fail "other-end changed the copied text"
 		check_cursor "8,$row"
 	done
 	x cancel
@@ -537,19 +531,19 @@ done
 
 # Cross the top of the viewport into history without losing the column.
 $TMUX respawn-pane -k \
-    "printf '\033[H\033[2J'; i=0; while [ \$i -lt 20 ]; do \
+	"printf '\033[H\033[2J'; i=0; while [ \$i -lt 20 ]; do \
 	printf 'foo\r\n'; i=\$((i + 1)); done; \
 	printf '01234567890123456789 '; exec cat" ||
-    fail "respawn-pane failed"
+	fail "respawn-pane failed"
 wait_cursor 21,9
 for mode in emacs vi; do
 	$TMUX set-window-option -g mode-keys "$mode" ||
-	    fail "set mode-keys failed"
+		fail "set mode-keys failed"
 	enter_with_default on
 	$TMUX send-keys -N15 -X cursor-up || fail "cursor-up failed"
 	check_cursor 21,0
 	[ "$($TMUX display-message -p '#{scroll_position}')" -gt 0 ] ||
-	    fail "cursor did not scroll into history"
+		fail "cursor did not scroll into history"
 	$TMUX send-keys -N15 -X cursor-down || fail "cursor-down failed"
 	check_cursor 21,9
 	x cancel
@@ -558,13 +552,13 @@ done
 # By default a short line moves the cursor left only until the next long line,
 # and vertical movement from the end of a line follows line ends.
 $TMUX respawn-pane -k \
-    "printf '\033[H\033[2J'; printf '%s\r\n' abcdefghijklmnopqrstuvwxyz abc \
+	"printf '\033[H\033[2J'; printf '%s\r\n' abcdefghijklmnopqrstuvwxyz abc \
 	abcdefghij; printf 'abcdefghijklmnopqrstuvwxyz0123456789'; exec cat" ||
-    fail "respawn-pane failed"
+	fail "respawn-pane failed"
 wait_cursor 36,3
 for mode in emacs vi; do
 	$TMUX set-window-option -g mode-keys "$mode" ||
-	    fail "set mode-keys failed"
+		fail "set mode-keys failed"
 	end0=26
 	end1=3
 	end2=10
@@ -658,9 +652,9 @@ done
 # In vi mode, column zero of a one-character line is also its end, so the
 # remembered column is kept across it.
 $TMUX respawn-pane -k \
-    "printf '\033[H\033[2J'; printf '%s\r\n' abcdefgh a; \
+	"printf '\033[H\033[2J'; printf '%s\r\n' abcdefgh a; \
 	printf 'abcdefgh'; exec cat" ||
-    fail "respawn-pane failed"
+	fail "respawn-pane failed"
 wait_cursor 8,2
 mode=vi
 $TMUX set-window-option -g mode-keys "$mode" || fail "set mode-keys failed"

@@ -43,7 +43,7 @@ environ_cmp(struct environ_entry *envent1, struct environ_entry *envent2)
 struct environ *
 environ_create(void)
 {
-	struct environ	*env;
+	struct environ *env;
 
 	env = xcalloc(1, sizeof *env);
 	RB_INIT(env);
@@ -55,12 +55,13 @@ environ_create(void)
 void
 environ_free(struct environ *env)
 {
-	struct environ_entry	*envent, *envent1;
+	struct environ_entry *envent, *envent1;
 
 	if (env == NULL)
 		return;
 
-	RB_FOREACH_SAFE(envent, environ, env, envent1) {
+	RB_FOREACH_SAFE(envent, environ, env, envent1)
+	{
 		RB_REMOVE(environ, env, envent);
 		free(envent->name);
 		free(envent->value);
@@ -85,14 +86,15 @@ environ_next(struct environ_entry *envent)
 void
 environ_copy(struct environ *srcenv, struct environ *dstenv)
 {
-	struct environ_entry	*envent;
+	struct environ_entry *envent;
 
-	RB_FOREACH(envent, environ, srcenv) {
+	RB_FOREACH(envent, environ, srcenv)
+	{
 		if (envent->value == NULL)
 			environ_clear(dstenv, envent->name);
 		else {
-			environ_set(dstenv, envent->name, envent->flags,
-			    "%s", envent->value);
+			environ_set(dstenv, envent->name, envent->flags, "%s",
+				    envent->value);
 		}
 	}
 }
@@ -101,19 +103,19 @@ environ_copy(struct environ *srcenv, struct environ *dstenv)
 struct environ_entry *
 environ_find(struct environ *env, const char *name)
 {
-	struct environ_entry	envent;
+	struct environ_entry envent;
 
-	envent.name = (char *) name;
+	envent.name = (char *)name;
 	return (RB_FIND(environ, env, &envent));
 }
 
 /* Set an environment variable. */
 void
 environ_set(struct environ *env, const char *name, int flags, const char *fmt,
-    ...)
+	    ...)
 {
-	struct environ_entry	*envent;
-	va_list			 ap;
+	struct environ_entry *envent;
+	va_list		      ap;
 
 	va_start(ap, fmt);
 	if ((envent = environ_find(env, name)) != NULL) {
@@ -134,7 +136,7 @@ environ_set(struct environ *env, const char *name, int flags, const char *fmt,
 void
 environ_clear(struct environ *env, const char *name)
 {
-	struct environ_entry	*envent;
+	struct environ_entry *envent;
 
 	if ((envent = environ_find(env, name)) != NULL) {
 		free(envent->value);
@@ -152,8 +154,8 @@ environ_clear(struct environ *env, const char *name)
 void
 environ_put(struct environ *env, const char *var, int flags)
 {
-	char		*name;
-	const char	*value;
+	char	   *name;
+	const char *value;
 
 	value = strchr(var, '=');
 	if (value == NULL)
@@ -171,7 +173,7 @@ environ_put(struct environ *env, const char *var, int flags)
 void
 environ_unset(struct environ *env, const char *name)
 {
-	struct environ_entry	*envent;
+	struct environ_entry *envent;
 
 	if ((envent = environ_find(env, name)) == NULL)
 		return;
@@ -185,12 +187,12 @@ environ_unset(struct environ *env, const char *name)
 void
 environ_update(struct options *oo, struct environ *src, struct environ *dst)
 {
-	struct environ_entry		*envent;
-	struct environ_entry		*envent1;
-	struct options_entry		*o;
-	struct options_array_item	*a;
-	union options_value		*ov;
-	int				 found;
+	struct environ_entry	  *envent;
+	struct environ_entry	  *envent1;
+	struct options_entry	  *o;
+	struct options_array_item *a;
+	union options_value	  *ov;
+	int			   found;
 
 	o = options_get(oo, "update-environment");
 	if (o == NULL)
@@ -199,9 +201,11 @@ environ_update(struct options *oo, struct environ *src, struct environ *dst)
 	while (a != NULL) {
 		ov = options_array_item_value(a);
 		found = 0;
-		RB_FOREACH_SAFE(envent, environ, src, envent1) {
+		RB_FOREACH_SAFE(envent, environ, src, envent1)
+		{
 			if (fnmatch(ov->string, envent->name, 0) == 0) {
-				environ_set(dst, envent->name, 0, "%s", envent->value);
+				environ_set(dst, envent->name, 0, "%s",
+					    envent->value);
 				found = 1;
 			}
 		}
@@ -215,12 +219,12 @@ environ_update(struct options *oo, struct environ *src, struct environ *dst)
 void
 environ_push(struct environ *env)
 {
-	struct environ_entry	*envent;
+	struct environ_entry *envent;
 
 	environ = xcalloc(1, sizeof *environ);
-	RB_FOREACH(envent, environ, env) {
-		if (envent->value != NULL &&
-		    *envent->name != '\0' &&
+	RB_FOREACH(envent, environ, env)
+	{
+		if (envent->value != NULL && *envent->name != '\0' &&
 		    (~envent->flags & ENVIRON_HIDDEN))
 			setenv(envent->name, envent->value, 1);
 	}
@@ -230,18 +234,19 @@ environ_push(struct environ *env)
 void
 environ_log(struct environ *env, const char *fmt, ...)
 {
-	struct environ_entry	*envent;
-	va_list			 ap;
-	char			*prefix;
+	struct environ_entry *envent;
+	va_list		      ap;
+	char		     *prefix;
 
 	va_start(ap, fmt);
 	xvasprintf(&prefix, fmt, ap);
 	va_end(ap);
 
-	RB_FOREACH(envent, environ, env) {
+	RB_FOREACH(envent, environ, env)
+	{
 		if (envent->value != NULL && *envent->name != '\0') {
 			log_debug("%s%s=%s", prefix, envent->name,
-			    envent->value);
+				  envent->value);
 		}
 	}
 
@@ -252,9 +257,9 @@ environ_log(struct environ *env, const char *fmt, ...)
 struct environ *
 environ_for_session(struct session *s, int no_TERM)
 {
-	struct environ	*env;
-	const char	*value;
-	int		 idx;
+	struct environ *env;
+	const char     *value;
+	int		idx;
 
 	env = environ_create();
 	environ_copy(global_environ, env);
@@ -280,7 +285,7 @@ environ_for_session(struct session *s, int no_TERM)
 	else
 		idx = -1;
 	environ_set(env, "TMUX", 0, "%s,%ld,%d", socket_path, (long)getpid(),
-	    idx);
+		    idx);
 
 	return (env);
 }

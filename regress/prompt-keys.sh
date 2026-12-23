@@ -9,8 +9,8 @@ LANG=C.UTF-8
 export TERM LC_ALL LANG
 
 [ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dainemo)
-OUT="$TEST_TMUX -LtestA$$ -f/dev/null"		# outer (host for the client)
-IN="$TEST_TMUX -LtestB$$ -f/dev/null"		# inner (under test)
+OUT="$TEST_TMUX -LtestA$$ -f/dev/null" # outer (host for the client)
+IN="$TEST_TMUX -LtestB$$ -f/dev/null"  # inner (under test)
 
 $OUT kill-server 2>/dev/null
 $IN kill-server 2>/dev/null
@@ -45,8 +45,9 @@ in_tree_mode() {
 
 # The rest of the row can include the border around the preview.
 search_is() {
-	want=$1; msg=$2
-	wait_for_text "(search) $want" search_row || \
+	want=$1
+	msg=$2
+	wait_for_text "(search) $want" search_row ||
 		fail "$msg (wanted '(search) $want', got '$(search_row)')"
 }
 
@@ -83,7 +84,7 @@ in_tree_mode || fail "choose-tree did not enter tree-mode"
 $IN send-keys C-s || exit 1
 wait_for_text '(search)' search_row ||
 	fail "search prompt not drawn in the pane"
-status_line | grep -q '(search)' && \
+status_line | grep -q '(search)' &&
 	fail "search prompt drawn on the status line, not in the pane"
 
 # --- 2. emacs editing: insert and delete at middle, start and end. ---
@@ -145,8 +146,8 @@ search_is "ab" "wide character not deleted as one unit"
 # --- 5. Control character: quote-next inserts it literally, shown as ^G. ---
 $IN send-keys C-u || exit 1
 $IN send-keys -l "a" || exit 1
-$IN send-keys C-v || exit 1		# quote next key
-$IN send-keys C-g || exit 1		# literal BEL -> displayed as ^G
+$IN send-keys C-v || exit 1 # quote next key
+$IN send-keys C-g || exit 1 # literal BEL -> displayed as ^G
 $IN send-keys -l "b" || exit 1
 search_is "a^Gb" "control character not shown as ^G"
 # Deleted as a single unit too.
@@ -160,10 +161,10 @@ search_is "ab" "control character not deleted as one unit"
 # so the result is deterministic.)
 $IN send-keys C-u || exit 1
 $IN send-keys -l "one two" || exit 1
-$IN send-keys C-w || exit 1		# kill "two", buffer "one "
-$IN send-keys C-y || exit 1		# yank it back -> "one two"
+$IN send-keys C-w || exit 1 # kill "two", buffer "one "
+$IN send-keys C-y || exit 1 # yank it back -> "one two"
 search_is "one two" "C-y did not yank the killed text"
-$IN send-keys C-y || exit 1		# yank again at cursor -> "one twotwo"
+$IN send-keys C-y || exit 1 # yank again at cursor -> "one twotwo"
 search_is "one twotwo" "second C-y did not yank again"
 
 # --- 7. History: accept a string, reopen, Up recalls it. ---
@@ -195,27 +196,27 @@ wait_for_text '>' status_line ||
 	fail "status-line prompt not drawn on the status line"
 
 # --- 11. Invalid UTF-8 input must not desynchronize the prompt buffer. ---
-$OUT send-keys -H e6 85 5f || exit 1	# invalid UTF-8, then "_"
-$IN display-message -p '#{version}' >/dev/null 2>&1 || \
+$OUT send-keys -H e6 85 5f || exit 1 # invalid UTF-8, then "_"
+$IN display-message -p '#{version}' >/dev/null 2>&1 ||
 	fail "invalid UTF-8 append killed inner tmux"
-wait_for_text "> _" status_line || \
+wait_for_text "> _" status_line ||
 	fail "invalid UTF-8 append did not keep prompt usable (got '$(status_line)')"
 $OUT send-keys Enter || exit 1
-wait_for_output "_" $IN show -gv @r || \
+wait_for_output "_" $IN show -gv @r ||
 	fail "invalid UTF-8 append recovered '$($IN show -gv @r)', wanted '_'"
 
 $IN set -g @r "SENTINEL" || exit 1
 $OUT send-keys M-r || exit 1
 wait_for_text ">" status_line || fail "prompt did not open"
-$OUT send-keys -H e6 85 04 || exit 1	# invalid UTF-8, then C-d
+$OUT send-keys -H e6 85 04 || exit 1 # invalid UTF-8, then C-d
 sleep 0.5
-$IN display-message -p '#{version}' >/dev/null 2>&1 || \
+$IN display-message -p '#{version}' >/dev/null 2>&1 ||
 	fail "invalid UTF-8 delete killed inner tmux"
-status_line | grep -q '>' || \
+status_line | grep -q '>' ||
 	fail "invalid UTF-8 delete closed the prompt (got '$(status_line)')"
 $OUT send-keys Escape || exit 1
 sleep 0.5
-[ "$($IN show -gv @r)" = "SENTINEL" ] || \
+[ "$($IN show -gv @r)" = "SENTINEL" ] ||
 	fail "invalid UTF-8 delete accepted the prompt"
 
 # --- 12. emacs cursor-marker edit, accept recovers the exact buffer. ---
@@ -225,10 +226,10 @@ wait_for_text ">" status_line || fail "prompt did not open"
 $OUT send-keys -l "abc" || exit 1
 $OUT send-keys Home || exit 1
 $OUT send-keys -l "X" || exit 1
-wait_for_text "> Xabc" status_line || \
+wait_for_text "> Xabc" status_line ||
 	fail "status-line edit wrong (got '$(status_line)')"
 $OUT send-keys Enter || exit 1
-wait_for_output "Xabc" $IN show -gv @r || \
+wait_for_output "Xabc" $IN show -gv @r ||
 	fail "status-line accept recovered '$($IN show -gv @r)', wanted 'Xabc'"
 
 # --- 13. Unicode on the status line: insert, move, delete wide char. ---
@@ -236,7 +237,7 @@ $IN set -g @r "" || exit 1
 $OUT send-keys M-r || exit 1
 wait_for_text ">" status_line || fail "prompt did not open"
 $OUT send-keys -l "a㋡b" || exit 1
-wait_for_text "a㋡b" status_line || \
+wait_for_text "a㋡b" status_line ||
 	fail "status-line wide character not shown (got '$(status_line)')"
 # Home, insert Z (start); End, BSpace (delete b); BSpace (delete wide char).
 $OUT send-keys Home || exit 1
@@ -245,7 +246,7 @@ $OUT send-keys End || exit 1
 $OUT send-keys BSpace || exit 1
 $OUT send-keys BSpace || exit 1
 $OUT send-keys Enter || exit 1
-wait_for_output "Za" $IN show -gv @r || \
+wait_for_output "Za" $IN show -gv @r ||
 	fail "status-line wide edit recovered '$($IN show -gv @r)', wanted 'Za'"
 
 # --- 14. Overflow: more text than fits stays within the line and is kept. ---
@@ -287,7 +288,7 @@ $IN choose-tree || exit 1
 $IN send-keys C-s || exit 1
 $IN send-keys -l "dual" || exit 1
 for w in $($OUT list-windows -F '#{window_index}'); do
-	wait_for_text "(search) dual" $OUT capture-pane -t ":$w" -p || \
+	wait_for_text "(search) dual" $OUT capture-pane -t ":$w" -p ||
 		fail "mode prompt not shown on client in outer window $w"
 done
 $IN send-keys Escape || exit 1

@@ -36,8 +36,7 @@ $TMUX kill-server 2>/dev/null
 #
 # Resolve $target and compare the rendered value.  The default format is the
 # window index; pass a third argument to override.
-check()
-{
+check() {
 	fmt=${3:-'#{window_index}'}
 	out=$($TMUX display-message -p -t "$1" "$fmt" 2>&1)
 	if [ "$out" != "$2" ]; then
@@ -48,8 +47,7 @@ check()
 	fi
 }
 
-check_ok()
-{
+check_ok() {
 	if ! $TMUX "$@"; then
 		echo "Command failed (expected success): $*"
 		exit 1
@@ -59,8 +57,7 @@ check_ok()
 # check_fail $expected_error $target
 #
 # has-session resolves the target strictly and prints the cmd-find error.
-check_fail()
-{
+check_fail() {
 	out=$($TMUX has-session -t "$2" 2>&1)
 	if [ $? -eq 0 ]; then
 		echo "target '$2' resolved (expected failure)."
@@ -74,8 +71,7 @@ check_fail()
 	fi
 }
 
-assert_alive()
-{
+assert_alive() {
 	if [ "$($TMUX display-message -p alive 2>&1)" != "alive" ]; then
 		echo "Server died: $1"
 		exit 1
@@ -104,54 +100,54 @@ check_ok select-window -t alpha:0
 # --- session ids and names ------------------------------------------------
 sid=$($TMUX display-message -p -t alpha: '#{session_id}')
 check "$sid:" "alpha" '#{session_name}'
-check "=alpha:" "alpha" '#{session_name}'	# exact
-check "alpha:" "alpha" '#{session_name}'	# full name
-check "al:" "alpha" '#{session_name}'		# prefix
-check "al*:" "alpha" '#{session_name}'		# fnmatch
+check "=alpha:" "alpha" '#{session_name}' # exact
+check "alpha:" "alpha" '#{session_name}'  # full name
+check "al:" "alpha" '#{session_name}'     # prefix
+check "al*:" "alpha" '#{session_name}'    # fnmatch
 
 # --- session error paths --------------------------------------------------
-check_fail "can't find session: grp" "grp:"	# ambiguous prefix
-check_fail "can't find session: grp*" "grp*:"	# ambiguous fnmatch
-check_fail "can't find session: al" "=al:"	# exact-only, no such session
+check_fail "can't find session: grp" "grp:"   # ambiguous prefix
+check_fail "can't find session: grp*" "grp*:" # ambiguous fnmatch
+check_fail "can't find session: al" "=al:"    # exact-only, no such session
 check_fail "can't find session: nosuch" "nosuch:"
 
 # --- window ids and names -------------------------------------------------
 wid=$($TMUX display-message -p -t alpha:editing '#{window_id}')
 # A bare @id (no session) resolves both window and session.
 check "$wid" "alpha:1" '#{session_name}:#{window_index}'
-check "alpha:shell" "2"			# exact name
-check "alpha:edito" "0"			# prefix
-check "alpha:=editor" "0"		# exact match flag
-check "alpha:sh*" "2"			# fnmatch
-check "alpha:1" "1"			# index
+check "alpha:shell" "2"   # exact name
+check "alpha:edito" "0"   # prefix
+check "alpha:=editor" "0" # exact match flag
+check "alpha:sh*" "2"     # fnmatch
+check "alpha:1" "1"       # index
 
 # A window id qualified by a session resolves within that session; a window id
 # belonging to a different session is rejected.
 w2=$($TMUX display-message -p -t alpha:shell '#{window_id}')
 check "alpha:$w2" "2"
 bw=$($TMUX display-message -p -t beta: '#{window_id}')
-check_fail "can't find window: $bw" "alpha:$bw"		# window id, wrong session
+check_fail "can't find window: $bw" "alpha:$bw" # window id, wrong session
 
 # --- window error paths ---------------------------------------------------
-check_fail "can't find window: edit" "alpha:edit"	# ambiguous prefix
-check_fail "can't find window: e*" "alpha:e*"		# ambiguous fnmatch
-check_fail "can't find window: nope" "alpha:nope"	# missing
-check_fail "can't find window: @999" "@999"		# missing window id
+check_fail "can't find window: edit" "alpha:edit" # ambiguous prefix
+check_fail "can't find window: e*" "alpha:e*"     # ambiguous fnmatch
+check_fail "can't find window: nope" "alpha:nope" # missing
+check_fail "can't find window: @999" "@999"       # missing window id
 
 # --- offset and special window tokens -------------------------------------
 #
 # alpha's current window is 0; offsets wrap around the four windows.
-check "alpha:^" "0"		# start
-check "alpha:\$" "3"		# end
-check "alpha:+" "1"		# next
-check "alpha:-" "3"		# previous (wraps)
+check "alpha:^" "0"  # start
+check "alpha:\$" "3" # end
+check "alpha:+" "1"  # next
+check "alpha:-" "3"  # previous (wraps)
 check "alpha:+2" "2"
-check "alpha:-2" "2"		# wraps
+check "alpha:-2" "2" # wraps
 check "alpha:{start}" "0"
 check "alpha:{end}" "3"
 check "alpha:{next}" "1"
 check "alpha:{previous}" "3"
-check "alpha:!" "2"		# last window
+check "alpha:!" "2" # last window
 check "alpha:{last}" "2"
 
 # Malformed relative offsets must fail rather than silently selecting the
@@ -167,18 +163,18 @@ check_fail "can't find window: -foo" "alpha:-foo"
 # This keeps the test independent of the best-session fallback.
 check_ok select-window -t alpha:0
 pane=$($TMUX display-message -p -t alpha:0 '#{pane_id}')
-TMUX_PANE=$pane check "" "alpha" '#{session_name}'	# empty target is current
+TMUX_PANE=$pane check "" "alpha" '#{session_name}' # empty target is current
 TMUX_PANE=$pane check "" "alpha:0" '#{session_name}:#{window_index}'
 TMUX_PANE=$pane check ":shell" "alpha:2" '#{session_name}:#{window_index}'
 check "alpha:shell.0" "alpha:2" '#{session_name}:#{window_index}'
-TMUX_PANE=$pane check "alpha:.0" "alpha:0" '#{session_name}:#{window_index}'	# empty window part
+TMUX_PANE=$pane check "alpha:.0" "alpha:0" '#{session_name}:#{window_index}' # empty window part
 
 # --- bare-name fallbacks --------------------------------------------------
 #
 # A bare pane target that is not a pane falls back to a window, then to a
 # session, using the current session (alpha).
-TMUX_PANE=$pane check "editor" "0" '#{window_index}'	# bare window name
-check "beta" "beta" '#{session_name}'			# bare session name
+TMUX_PANE=$pane check "editor" "0" '#{window_index}' # bare window name
+check "beta" "beta" '#{session_name}'                # bare session name
 
 # --- whole-target special tokens ------------------------------------------
 #
@@ -223,9 +219,13 @@ unset TMUX_PANE
 
 # --- CMD_FIND_WINDOW_INDEX rejects a pane part ----------------------------
 out=$($TMUX new-window -d -t 'alpha:1.%0' 2>&1)
-[ $? -ne 0 ] || { echo "new-window with pane target succeeded"; exit 1; }
-[ "$out" = "can't specify pane here" ] || \
-	{ echo "wrong pane-here error: '$out'"; exit 1; }
+[ $? -ne 0 ] || {
+	echo "new-window with pane target succeeded"; exit 1
+}
+[ "$out" = "can't specify pane here" ] ||
+	{
+		echo "wrong pane-here error: '$out'"; exit 1
+	}
 
 # --- window index targets: offsets resolve to an index --------------------
 #

@@ -56,7 +56,7 @@
 static void
 imsg_frame_fuzzer_nonblock(int fd)
 {
-	int	flags;
+	int flags;
 
 	flags = fcntl(fd, F_GETFL, 0);
 	if (flags != -1)
@@ -72,7 +72,7 @@ imsg_frame_fuzzer_nonblock(int fd)
 static void
 imsg_frame_fuzzer_flush(struct imsgbuf *writer, struct imsgbuf *reader)
 {
-	size_t	i;
+	size_t i;
 
 	for (i = 0; i < FUZZER_MAXLEN; i++) {
 		if (imsgbuf_queuelen(writer) == 0)
@@ -87,13 +87,13 @@ imsg_frame_fuzzer_flush(struct imsgbuf *writer, struct imsgbuf *reader)
 int
 LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 {
-	struct imsgbuf		 writer, reader;
-	struct imsg		 imsg;
-	struct ibuf		*msg;
-	uint32_t		 maxsize, type, peerid;
-	size_t			 i, j, plen;
-	int			 socks[2];
-	u_char			 op;
+	struct imsgbuf writer, reader;
+	struct imsg    imsg;
+	struct ibuf   *msg;
+	uint32_t       maxsize, type, peerid;
+	size_t	       i, j, plen;
+	int	       socks[2];
+	u_char	       op;
 
 	if (size < 4 || size > FUZZER_MAXLEN)
 		return (0);
@@ -125,8 +125,8 @@ LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 			if (size - i < 6)
 				break;
 			type = data[i] | (uint32_t)data[i + 1] << 8 |
-			    (uint32_t)data[i + 2] << 16 |
-			    (uint32_t)data[i + 3] << 24;
+			       (uint32_t)data[i + 2] << 16 |
+			       (uint32_t)data[i + 3] << 24;
 			plen = (size_t)data[i + 4] << 8 | data[i + 5];
 			i += 6;
 			if (plen > size - i)
@@ -134,10 +134,10 @@ LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 			peerid = (uint32_t)plen << 8 | type; /* fuzzable id */
 			if ((op & 0x07) == 0) {
 				imsg_compose(&writer, type, peerid, -1, -1,
-				    data + i, plen);
+					     data + i, plen);
 			} else {
 				msg = imsg_create(&writer, type, peerid, -1,
-				    plen);
+						  plen);
 				if (msg != NULL) {
 					if (plen != 0)
 						imsg_add(msg, data + i, plen);
@@ -176,7 +176,7 @@ LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 				(void)imsg_get_pid(&imsg);
 				plen = imsg_get_len(&imsg);
 				if (plen != 0 && plen <= 64) {
-					char	 buf[64];
+					char buf[64];
 
 					imsg_get_data(&imsg, buf, plen);
 				}
@@ -194,7 +194,7 @@ LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 	while (imsgbuf_get(&reader, &imsg) == 1) {
 		plen = imsg_get_len(&imsg);
 		if (plen != 0 && plen <= 64) {
-			char	buf[64];
+			char buf[64];
 
 			imsg_get_data(&imsg, buf, plen);
 		}

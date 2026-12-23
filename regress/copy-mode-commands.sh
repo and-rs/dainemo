@@ -16,48 +16,41 @@ TMUX_TMPDIR=$DIR
 export TMUX_TMPDIR
 TMUX="$TEST_TMUX -Ltest$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	stop_server $TMUX || exit 1
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
 
-x()
-{
+x() {
 	$TMUX send-keys -t copy:0 -X "$@" || fail "copy command failed: $*"
 }
 
-wait_mode()
-{
+wait_mode() {
 	wait_for_output "$1" $TMUX display -p -t copy:0 '#{pane_in_mode}' ||
-	    fail "expected pane_in_mode $1"
+		fail "expected pane_in_mode $1"
 }
 
-check_buffer()
-{
+check_buffer() {
 	printf '%s' "$1" >"$DIR/expected"
 	shift
 	$TMUX save-buffer "$@" "$DIR/actual" || exit 1
 	cmp "$DIR/expected" "$DIR/actual" || fail "$command: incorrect buffer"
 }
 
-fresh()
-{
+fresh() {
 	$TMUX copy-mode -t copy:0 || exit 1
 	wait_mode 1
 	x history-top
 	x start-of-line
 }
 
-select_text()
-{
+select_text() {
 	fresh
 	x back-to-indentation
 	x begin-selection
@@ -88,7 +81,7 @@ fresh
 $TMUX send-keys -N 10 -X cursor-right || exit 1
 fmt='#{copy_cursor_word}|#{copy_cursor_line}|#{copy_cursor_hyperlink}'
 output_is "needle|$first|https://example.com/" $TMUX display -p "$fmt" ||
-    fail "incorrect copy-mode cursor formats"
+	fail "incorrect copy-mode cursor formats"
 x start-of-line
 x search-forward needle
 output_is needle $TMUX display -p '#{search_match}' || fail "incorrect match"
@@ -96,9 +89,9 @@ x start-of-line
 
 # Exercise movement commands before marking a position and resizing.
 for command in back-to-indentation bottom-line top-line middle-line \
-    cursor-centre-vertical cursor-centre-horizontal end-of-line history-bottom \
-    history-top halfpage-down halfpage-up page-down page-up next-paragraph \
-    previous-paragraph next-matching-bracket previous-matching-bracket; do
+	cursor-centre-vertical cursor-centre-horizontal end-of-line history-bottom \
+	history-top halfpage-down halfpage-up page-down page-up next-paragraph \
+	previous-paragraph next-matching-bracket previous-matching-bracket; do
 	x "$command"
 done
 x goto-line 15
@@ -109,7 +102,7 @@ x cursor-down
 $TMUX resize-window -t copy:0 -x10 || exit 1
 x jump-to-mark
 mark=$($TMUX display-message -p -t copy:0 \
-    '#{copy_cursor_x}:#{copy_cursor_line}') || exit 1
+	'#{copy_cursor_x}:#{copy_cursor_line}') || exit 1
 [ "$mark" = '2:three' ] || fail "mark after resize: '$mark'"
 $TMUX resize-window -t copy:0 -x40 || exit 1
 
@@ -155,9 +148,9 @@ x search-backward-incremental '-needle'
 
 # Stateful display and behaviour toggles.
 for command in rectangle-on rectangle-off rectangle-toggle \
-    line-numbers-on line-numbers-off line-numbers-toggle \
-    refresh-on refresh-now refresh-off refresh-toggle \
-    scroll-exit-on scroll-exit-off scroll-exit-toggle toggle-position; do
+	line-numbers-on line-numbers-off line-numbers-toggle \
+	refresh-on refresh-now refresh-off refresh-toggle \
+	scroll-exit-on scroll-exit-off scroll-exit-toggle toggle-position; do
 	x "$command"
 done
 wait_mode 1
@@ -166,7 +159,7 @@ wait_mode 0
 
 # Start inside the line to distinguish whole-line and end-of-line copies.
 for command in copy-line copy-end-of-line copy-line-and-cancel \
-    copy-end-of-line-and-cancel copy-selection-and-cancel; do
+	copy-end-of-line-and-cancel copy-selection-and-cancel; do
 	$TMUX set-buffer sentinel || exit 1
 	fresh
 	x back-to-indentation
@@ -208,9 +201,9 @@ done
 
 # Give each pipe job a separate file so earlier output cannot satisfy it.
 for command in copy-pipe-line copy-pipe-line-and-cancel \
-    copy-pipe-end-of-line copy-pipe-end-of-line-and-cancel \
-    copy-pipe-no-clear pipe-no-clear copy-pipe pipe \
-    copy-pipe-and-cancel pipe-and-cancel; do
+	copy-pipe-end-of-line copy-pipe-end-of-line-and-cancel \
+	copy-pipe-no-clear pipe-no-clear copy-pipe pipe \
+	copy-pipe-and-cancel pipe-and-cancel; do
 	$TMUX set-buffer sentinel || exit 1
 	case "$command" in
 	*-line*)
@@ -229,7 +222,7 @@ for command in copy-pipe-line copy-pipe-line-and-cancel \
 	x "$command" "cat >$DIR/$command"
 	printf '%s' "$expected" >"$DIR/expected"
 	wait_until cmp -s "$DIR/expected" "$DIR/$command" ||
-	    fail "$command: incorrect pipe output"
+		fail "$command: incorrect pipe output"
 	case "$command" in
 	copy-*) check_buffer "$expected" ;;
 	*) check_buffer sentinel ;;
@@ -238,7 +231,7 @@ for command in copy-pipe-line copy-pipe-line-and-cancel \
 	*-and-cancel) wait_mode 0 ;;
 	*-no-clear)
 		output_is 1 $TMUX display -p '#{selection_present}' ||
-		    fail "$command cleared selection"
+			fail "$command cleared selection"
 		x cancel
 		;;
 	*) x cancel ;;

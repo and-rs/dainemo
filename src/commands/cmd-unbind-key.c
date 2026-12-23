@@ -26,27 +26,26 @@
  * Unbind key from command.
  */
 
-static enum cmd_retval	cmd_unbind_key_exec(struct cmd *, struct cmdq_item *);
+static enum cmd_retval cmd_unbind_key_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_unbind_key_entry = {
-	.name = "unbind-key",
-	.description = "Remove key bindings.",
-	.alias = "unbind",
+    .name = "unbind-key",
+    .description = "Remove key bindings.",
+    .alias = "unbind",
 
-	.args = { "anqT:", 0, 1, NULL },
-	.usage = "[-anq] [-T key-table] key",
+    .args = {"anqT:", 0, 1, NULL},
+    .usage = "[-anq] [-T key-table] key",
 
-	.flags = CMD_AFTERHOOK,
-	.exec = cmd_unbind_key_exec
-};
+    .flags = CMD_AFTERHOOK,
+    .exec = cmd_unbind_key_exec};
 
 static enum cmd_retval
 cmd_unbind_key_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args	*args = cmd_get_args(self);
-	key_code	 key;
-	const char	*tablename, *keystr = args_string(args, 0);
-	int		 quiet = args_has(args, 'q');
+	struct args *args = cmd_get_args(self);
+	key_code     key;
+	const char  *tablename, *keystr = args_string(args, 0);
+	int	     quiet = args_has(args, 'q');
 
 	if (args_has(args, 'a')) {
 		if (keystr != NULL) {
@@ -64,8 +63,8 @@ cmd_unbind_key_exec(struct cmd *self, struct cmdq_item *item)
 		}
 		if (key_bindings_get_table(tablename, 0) == NULL) {
 			if (!quiet) {
-				cmdq_error(item, "table %s doesn't exist" ,
-				    tablename);
+				cmdq_error(item, "table %s doesn't exist",
+					   tablename);
 			}
 			return (CMD_RETURN_ERROR);
 		}
@@ -91,8 +90,8 @@ cmd_unbind_key_exec(struct cmd *self, struct cmdq_item *item)
 		tablename = args_get(args, 'T');
 		if (key_bindings_get_table(tablename, 0) == NULL) {
 			if (!quiet) {
-				cmdq_error(item, "table %s doesn't exist" ,
-				    tablename);
+				cmdq_error(item, "table %s doesn't exist",
+					   tablename);
 			}
 			return (CMD_RETURN_ERROR);
 		}

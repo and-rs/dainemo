@@ -34,7 +34,7 @@
 #define is_stopped(p) \
 	((p)->p_stat == SSTOP || (p)->p_stat == SZOMB)
 
-struct kinfo_proc2	*cmp_procs(struct kinfo_proc2 *, struct kinfo_proc2 *);
+struct kinfo_proc2 *cmp_procs(struct kinfo_proc2 *, struct kinfo_proc2 *);
 
 struct kinfo_proc2 *
 cmp_procs(struct kinfo_proc2 *p1, struct kinfo_proc2 *p2)
@@ -67,11 +67,11 @@ cmp_procs(struct kinfo_proc2 *p1, struct kinfo_proc2 *p2)
 char *
 osdep_get_name(int fd, __unused char *tty)
 {
-	int		 mib[6];
-	struct stat	 sb;
-	size_t		 len, i;
+	int		    mib[6];
+	struct stat	    sb;
+	size_t		    len, i;
 	struct kinfo_proc2 *buf, *newbuf, *bestp;
-	char		*name;
+	char		   *name;
 
 	if (stat(tty, &sb) == -1)
 		return (NULL);
@@ -128,14 +128,14 @@ error:
 char *
 osdep_get_cwd(int fd)
 {
-	static char	target[PATH_MAX + 1];
-	pid_t		pgrp;
+	static char target[PATH_MAX + 1];
+	pid_t	    pgrp;
 #ifdef KERN_PROC_CWD
-	int		mib[4];
-	size_t		len;
+	int    mib[4];
+	size_t len;
 #else
-	char		*path;
-	ssize_t		n;
+	char   *path;
+	ssize_t n;
 #endif
 
 	if ((pgrp = tcgetpgrp(fd)) == -1)
@@ -150,7 +150,7 @@ osdep_get_cwd(int fd)
 	if (sysctl(mib, __arraycount(mib), target, &len, NULL, 0) == 0)
 		return (target);
 #else
-	xasprintf(&path, "/proc/%lld/cwd", (long long) pgrp);
+	xasprintf(&path, "/proc/%lld/cwd", (long long)pgrp);
 	n = readlink(path, target, sizeof(target) - 1);
 	free(path);
 	if (n > 0) {

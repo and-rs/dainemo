@@ -14,8 +14,7 @@ OUTER="$TEST_TMUX -Lword-outer-$$ -f/dev/null"
 DIR=$(mktemp -d) || exit 1
 exit_status=0
 
-cleanup()
-{
+cleanup() {
 	$OUTER kill-server 2>/dev/null
 	$INNER kill-server 2>/dev/null
 	rm -rf "$DIR"
@@ -23,21 +22,18 @@ cleanup()
 trap cleanup 0
 trap 'exit 1' 1 2 3 15
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-check_buffer()
-{
+check_buffer() {
 	$INNER send-keys -X copy-selection-no-clear || exit 1
 	$INNER save-buffer "$DIR/copied" || exit 1
 	cmp -s "$DIR/expected" "$DIR/copied" || fail 'unexpected copied text'
 }
 
-check_redraw()
-{
+check_redraw() {
 	label=$1
 	sleep 0.2
 	$OUTER capture-pane -ep -t outer:0.0 >"$DIR/before" || exit 1
@@ -67,7 +63,7 @@ sleep 0.5
 # moves onto the exclusive end and extends the selection into the blank row
 # below; start-of-line then removes that row from the selection.
 awk 'BEGIN { print "PREFIX"; for (i = 0; i < 115; i++) printf "a"; print "" }' \
-    >"$DIR/text" || exit 1
+	>"$DIR/text" || exit 1
 $INNER new-window -t inner:1 "cat '$DIR/text'; exec sleep 100" || exit 1
 $INNER resize-window -x20 -y8 || exit 1
 sleep 0.2
@@ -80,21 +76,21 @@ $INNER send-keys -X end-of-line || exit 1
 	fail 'selection did not extend into the blank row'
 check_redraw 'extend onto blank row'
 awk 'BEGIN { for (i = 0; i < 115; i++) printf "a"; print "" }' \
-    >"$DIR/expected" || exit 1
+	>"$DIR/expected" || exit 1
 check_buffer
 $INNER send-keys -X start-of-line || exit 1
 [ "$($INNER display-message -p '#{selection_end_y}')" = 6 ] ||
 	fail 'selection did not shrink away from the blank row'
 check_redraw 'shrink away from blank row'
 awk 'BEGIN { for (i = 0; i < 115; i++) printf "a" }' \
-    >"$DIR/expected" || exit 1
+	>"$DIR/expected" || exit 1
 check_buffer
 
 # The selected next word can itself wrap across several rows even though the
 # cursor only moved within one row. All of those rows must be repainted.
 awk 'BEGIN { print "PREFIX"; print "one";
     for (i = 0; i < 65; i++) printf "b"; print ""; print "END" }' \
-    >"$DIR/text" || exit 1
+	>"$DIR/text" || exit 1
 $INNER new-window -t inner:2 "cat '$DIR/text'; exec sleep 100" || exit 1
 $INNER resize-window -x20 -y8 || exit 1
 sleep 0.2
@@ -107,7 +103,7 @@ $INNER send-keys -X end-of-line || exit 1
 	fail 'selection did not extend over the wrapped next word'
 check_redraw 'extend over a wrapped next word'
 awk 'BEGIN { print "one"; for (i = 0; i < 65; i++) printf "b" }' \
-    >"$DIR/expected" || exit 1
+	>"$DIR/expected" || exit 1
 check_buffer
 $INNER send-keys -X start-of-line || exit 1
 check_redraw 'shrink away from a wrapped next word'
@@ -118,7 +114,7 @@ check_buffer
 # history below the viewport. A redraw must not read the next backing row
 # and paint it onto the last visible row.
 awk 'BEGIN { for (i = 0; i < 30; i++) printf "line%02d abc def\n", i }' \
-    >"$DIR/text" || exit 1
+	>"$DIR/text" || exit 1
 $INNER new-window -t inner:3 "cat '$DIR/text'; exec sleep 100" || exit 1
 $INNER resize-window -x20 -y8 || exit 1
 $INNER set-option -g mouse on || exit 1

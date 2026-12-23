@@ -20,21 +20,18 @@ fi
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 $TMUX kill-server 2>/dev/null
 
-fail()
-{
+fail() {
 	echo "$*"
 	$TMUX kill-server 2>/dev/null
 	exit 1
 }
 
-must_fail()
-{
+must_fail() {
 	"$@" >/dev/null 2>&1 && fail "unexpected success: $*"
 	return 0
 }
 
-must_equal()
-{
+must_equal() {
 	got=$1
 	want=$2
 
@@ -49,13 +46,13 @@ $TMUX set-option -qg automatic-rename off || exit 1
 # Commands allow empty names, ':', '.', '#' and '#('.
 $TMUX rename-session '' || fail "empty session name rejected"
 must_equal "$($TMUX display-message -p '#{session_name}')" ''
-$TMUX rename-session 'session:.##(ok)' || \
+$TMUX rename-session 'session:.##(ok)' ||
 	fail "session name with : . or #( rejected"
 must_equal "$($TMUX display-message -p '#{session_name}')" 'session:.#(ok)'
 
 $TMUX rename-window '' || fail "empty window name rejected"
 must_equal "$($TMUX display-message -p '#{window_name}')" ''
-$TMUX rename-window 'window:.##(ok)' || \
+$TMUX rename-window 'window:.##(ok)' ||
 	fail "window name with : . or #( rejected"
 must_equal "$($TMUX display-message -p '#{window_name}')" 'window:.#(ok)'
 
@@ -68,7 +65,7 @@ $TMUX set-option -q @name 'format:.#(ok)' || exit 1
 pid=$($TMUX display-message -p '#{pid}')
 
 created=$($TMUX new-session -dP -F '#{session_id}:#{window_id}' \
-	-s 'new-session:.##(ok)' -n 'new-window:.##(ok)') || \
+	-s 'new-session:.##(ok)' -n 'new-window:.##(ok)') ||
 	fail "new-session name with : . or #( rejected"
 created_session=${created%:*}
 created_window=${created#*:}
@@ -79,13 +76,13 @@ must_equal "$($TMUX display-message -pt "$created_window" '#{window_name}')" \
 $TMUX kill-session -t "$created_session"
 
 created_window=$($TMUX new-window -dP -F '#{window_id}' \
-	-n 'created-window:.##(ok)') || \
+	-n 'created-window:.##(ok)') ||
 	fail "new-window name with : . or #( rejected"
 must_equal "$($TMUX display-message -pt "$created_window" '#{window_name}')" \
 	'created-window:.#(ok)'
 
 created=$($TMUX new-session -dP -F '#{session_id}:#{window_id}' \
-	-s 'new-session-#{pid}:.##(ok)' -n 'new-window-#{pid}:.##(ok)') || \
+	-s 'new-session-#{pid}:.##(ok)' -n 'new-window-#{pid}:.##(ok)') ||
 	fail "format in new-session name not expanded"
 created_session=${created%:*}
 created_window=${created#*:}
@@ -95,7 +92,7 @@ must_equal "$($TMUX display-message -pt "$created_window" '#{window_name}')" \
 	"new-window-$pid:.#(ok)"
 $TMUX kill-session -t "$created_session"
 
-created_window=$($TMUX new-window -dP -F '#{window_id}' -n '#{@name}') || \
+created_window=$($TMUX new-window -dP -F '#{window_id}' -n '#{@name}') ||
 	fail "format in new-window name not expanded"
 must_equal "$($TMUX display-message -pt "$created_window" '#{window_name}')" \
 	'format:.#(ok)'

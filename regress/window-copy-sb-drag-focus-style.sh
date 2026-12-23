@@ -34,36 +34,31 @@ OUTER="$TEST_TMUX -Lsbfocus-outer-$$ -f/dev/null"
 CAPTURE=$DIR/capture
 ESC=$(printf '\033')
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	[ -s "$CAPTURE" ] && cat -A "$CAPTURE" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$OUTER kill-server 2>/dev/null
 	$INNER kill-server 2>/dev/null
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
 
-get_mark_color()
-{
+get_mark_color() {
 	$OUTER capture-pane -e -p -t outer:0.0 >"$CAPTURE" 2>/dev/null || true
 	LC_ALL=C grep -a "MARK1" "$CAPTURE" |
-	    LC_ALL=C grep -aoE "${ESC}\[4[12]m" | tail -1
+		LC_ALL=C grep -aoE "${ESC}\[4[12]m" | tail -1
 }
 
-wait_mark_color()
-{
+wait_mark_color() {
 	wait_for_output "$1" get_mark_color ||
 		fail "expected MARK1 background '$1', got '$(get_mark_color)'"
 }
 
-mouse()
-{
+mouse() {
 	sequence=$(printf '\033[<%s;%s;%s%s' "$1" "$2" "$3" "$4")
 	$OUTER send-keys -t outer:0.0 -l "$sequence" || exit 1
 	sleep 0.1
@@ -93,8 +88,8 @@ $OUTER set-option -g status off || exit 1
 $OUTER set-option -g window-size manual || exit 1
 $OUTER set-option -g default-terminal screen-256color || exit 1
 $OUTER respawn-pane -k -t outer:0.0 \
-    "$TEST_TMUX -Lsbfocus-inner-$$ -f/dev/null attach-session -t inner" ||
-    exit 1
+	"$TEST_TMUX -Lsbfocus-inner-$$ -f/dev/null attach-session -t inner" ||
+	exit 1
 
 wait_mark_color "${ESC}[42m"
 

@@ -11,7 +11,7 @@ trap '$TMUX kill-server 2>/dev/null' 0
 trap 'exit 1' 1 2 3 15
 
 $TMUX new -d -x80 -y24 \
-    'i=1; while [ $i -le 60 ]; do printf "\033]133;A\007cmd%s\nout\nout\nout\n" "$i"; i=$((i + 1)); done; "$TEST_TMUX" wait-for -S ready; exec cat' || exit 1
+	'i=1; while [ $i -le 60 ]; do printf "\033]133;A\007cmd%s\nout\nout\nout\n" "$i"; i=$((i + 1)); done; "$TEST_TMUX" wait-for -S ready; exec cat' || exit 1
 $TMUX wait-for ready || exit 1
 failed=0
 for keys in vi emacs; do

@@ -23,7 +23,7 @@
 int
 utf8proc_wcwidth(int wc)
 {
-	int	cat;
+	int cat;
 
 	cat = utf8proc_category(wc);
 	if (cat == UTF8PROC_CATEGORY_CO) {
@@ -39,8 +39,8 @@ utf8proc_wcwidth(int wc)
 int
 utf8proc_mbtowc(int *pwc, const char *s, size_t n)
 {
-	utf8proc_ssize_t	slen;
-	utf8proc_int32_t	wc;
+	utf8proc_ssize_t slen;
+	utf8proc_int32_t wc;
 
 	if (s == NULL)
 		return (0);

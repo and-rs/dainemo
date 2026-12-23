@@ -9,25 +9,21 @@ export TERM
 [ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dainemo)
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	$TMUX kill-server >/dev/null 2>&1
 }
 trap cleanup EXIT
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-check_ok()
-{
+check_ok() {
 	$TMUX "$@" || fail "command failed: $*"
 }
 
-check_active()
-{
+check_active() {
 	active=$($TMUX display-message -p -t "$1" '#{pane_id}')
 	[ "$active" = "$2" ] ||
 		fail "active pane is $active, expected $2"
@@ -46,7 +42,7 @@ for command in join-pane move-pane; do
 	for detached in '' -d; do
 		check_ok select-pane -t "$p2"
 		modal=$($TMUX new-pane -OdPF '#{pane_id}' -t "$p0" \
-		    -x 80 -y 10 'cat') || fail "new modal failed"
+			-x 80 -y 10 'cat') || fail "new modal failed"
 		check_active modal:0 "$modal"
 		check_ok "$command" $detached -h -s "$p2" -t "$p0"
 		check_active modal:0 "$modal"
@@ -57,7 +53,7 @@ done
 
 # Moving a different pane must also preserve the return target.
 modal=$($TMUX new-pane -OPF '#{pane_id}' -t "$p0" \
-    -x 80 -y 10 'cat') || fail "new modal failed"
+	-x 80 -y 10 'cat') || fail "new modal failed"
 check_ok join-pane -h -s "$p1" -t "$p0"
 check_active modal:0 "$modal"
 check_ok kill-pane -t "$modal"
@@ -67,13 +63,13 @@ check_active modal:0 "$p2"
 # closing the modal selects a pane remaining in its own window.
 check_ok new-window -d -t modal:1 'cat'
 modal=$($TMUX new-pane -OPF '#{pane_id}' -t "$p0" \
-    -x 80 -y 10 'cat') || fail "new modal failed"
+	-x 80 -y 10 'cat') || fail "new modal failed"
 check_ok join-pane -d -h -s "$p2" -t modal:1
 check_active modal:0 "$modal"
 check_ok kill-pane -t "$modal"
 active=$($TMUX display-message -p -t modal:0 '#{pane_id}')
 case "$active" in
-"$p0"|"$p1") ;;
+"$p0" | "$p1") ;;
 *) fail "modal returned to a pane outside its window: $active" ;;
 esac
 window=$($TMUX display-message -p -t "$p2" '#{window_index}')

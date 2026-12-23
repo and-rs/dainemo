@@ -15,17 +15,15 @@ $TMUX set -as terminal-features ',*:sixel' || exit 1
 start_capture 60 20
 assert_image_reached
 
-mouse()
-{
+mouse() {
 	seq=$(printf '\033[<%s' "$1")
 	$TMUX2 send-keys -t "$OUTER" -l "$seq" || fail "send-keys failed"
 }
 
-check_size()
-{
+check_size() {
 	wait_for_output "1:$1" $TMUX display -p -t inner:.1 \
-	    '#{pane_floating_flag}:#{pane_width}x#{pane_height}' ||
-	    fail "floating pane did not resize to $1"
+		'#{pane_floating_flag}:#{pane_width}x#{pane_height}' ||
+		fail "floating pane did not resize to $1"
 }
 
 # The initial motion creates the floating pane and can redraw the image.

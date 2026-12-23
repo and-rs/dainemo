@@ -15,14 +15,12 @@ export PATH TERM
 INNER="$TEST_TMUX -LtestI$$ -f/dev/null"
 OUTER="$TEST_TMUX -LtestO$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$OUTER kill-server 2>/dev/null
 	$INNER kill-server 2>/dev/null
 }
@@ -30,7 +28,7 @@ trap cleanup 0
 trap 'exit 1' 1 2 15
 
 $INNER new-session -d -s inner -x80 -y10 "stty raw -echo; exec cat -v" ||
-    exit 1
+	exit 1
 $INNER set-option -g status off || exit 1
 $INNER set-option -g assume-paste-time 0 || exit 1
 $INNER set-option -s escape-time 1000 || exit 1
@@ -40,8 +38,7 @@ $OUTER set-option -g assume-paste-time 0 || exit 1
 
 wait_for_clients 1 $INNER || fail 'inner client did not attach'
 
-bind_key()
-{
+bind_key() {
 	$INNER bind-key -n "$1" send-keys -l "$2" || exit 1
 }
 bind_key Escape E
@@ -50,26 +47,22 @@ bind_key M-] B
 bind_key M-O P
 bind_key M-Up U
 
-send_raw()
-{
+send_raw() {
 	# Hex arguments avoid command separators in a partial sequence.
 	bytes=$(printf '%s' "$1" | od -An -v -tx1)
 	$OUTER send-keys -H $bytes || exit 1
 }
 
-capture()
-{
+capture() {
 	$INNER capture-pane -p | tr -d '\n'
 }
 
-theme()
-{
+theme() {
 	$INNER list-clients -F '#{client_theme}'
 }
 
 expected_output=
-assert_keys()
-{
+assert_keys() {
 	name=$1
 	expected=$expected_output$2
 	expected_theme=$3
@@ -83,7 +76,7 @@ assert_keys()
 		actual=$(capture)
 		actual_theme=$(theme)
 		if [ "$actual" = "$expected" ] &&
-		    [ "$actual_theme" = "$expected_theme" ]; then
+			[ "$actual_theme" = "$expected_theme" ]; then
 			expected_output=$actual
 			return 0
 		fi
@@ -91,31 +84,31 @@ assert_keys()
 		i=$((i + 1))
 	done
 	fail "$name: got '$actual' theme=$actual_theme," \
-	    "expected '$expected' theme=$expected_theme"
+		"expected '$expected' theme=$expected_theme"
 }
 
 assert_keys 'Escape and dark theme report' E dark \
-    "$(printf '\033\033[?997;1n')"
+	"$(printf '\033\033[?997;1n')"
 assert_keys 'Escape and light theme report' E light \
-    "$(printf '\033\033[?997;2n')"
+	"$(printf '\033\033[?997;2n')"
 assert_keys 'split theme report' '' dark \
-    "$(printf '\033[?997')" ';1n'
+	"$(printf '\033[?997')" ';1n'
 assert_keys 'Escape and light theme report, split' E light \
-    "$(printf '\033\033[?99')" '7;2n'
+	"$(printf '\033\033[?99')" '7;2n'
 assert_keys 'theme report split after two Escapes' E dark \
-    "$(printf '\033\033')" '[?997;1n'
+	"$(printf '\033\033')" '[?997;1n'
 assert_keys 'Escape and light theme report again' E light \
-    "$(printf '\033\033[?997;2n')"
+	"$(printf '\033\033[?997;2n')"
 assert_keys 'Escape and background colour' E light \
-    "$(printf '\033\033]11;rgb:ffff/ffff/ffff\033\\')"
+	"$(printf '\033\033]11;rgb:ffff/ffff/ffff\033\\')"
 assert_keys 'Escape and foreground colour (BEL)' E light \
-    "$(printf '\033\033]10;rgb:0000/0000/0000\007')"
+	"$(printf '\033\033]10;rgb:0000/0000/0000\007')"
 assert_keys 'split background colour' E light \
-    "$(printf '\033\033]11;rgb:ff')" "$(printf 'ff/ffff/ffff\033\\')"
+	"$(printf '\033\033]11;rgb:ff')" "$(printf 'ff/ffff/ffff\033\\')"
 assert_keys 'Escape and palette colour' E light \
-    "$(printf '\033\033]4;1;rgb:ffff/0000/0000\033\\')"
+	"$(printf '\033\033]4;1;rgb:ffff/0000/0000\033\\')"
 assert_keys 'Escape and clipboard' E light \
-    "$(printf '\033\033]52;c;dGVzdA==\007')"
+	"$(printf '\033\033]52;c;dGVzdA==\007')"
 assert_keys 'M-Escape' A light "$(printf '\033\033')"
 assert_keys 'M-]' B light "$(printf '\033]')"
 assert_keys 'M-O' P light "$(printf '\033O')"

@@ -13,16 +13,14 @@ TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 TMUX2="$TEST_TMUX -LtestB$$ -f/dev/null"
 
 CAPTURE=$(mktemp) || exit 1
-cleanup()
-{
+cleanup() {
 	$TMUX2 kill-server >/dev/null 2>&1
 	$TMUX kill-server >/dev/null 2>&1
 	rm -f "$CAPTURE"
 }
 trap cleanup 0 1 15
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	cat "$CAPTURE" >&2
 	exit 1
@@ -30,8 +28,7 @@ fail()
 
 # Right-button press at column $1, row $2 (1-based), targeting window $3.
 # If supplied, $4 is the expected row and column of the first menu item's text.
-check_menu()
-{
+check_menu() {
 	seq=$(printf '\033[<2;%s;%sM' "$1" "$2")
 	$TMUX2 send-keys -t outer:0.0 -l "$seq" || exit 1
 	i=0
@@ -118,7 +115,7 @@ for side in left right; do
 		for window in 0 1; do
 			row=$((window + offset + 1))
 			check_menu "$column" "$row" "$window" \
-			    "$((row + 1)) $text_column"
+				"$((row + 1)) $text_column"
 		done
 	done
 done
@@ -131,8 +128,8 @@ check_menu 69 4 1 '5 51'
 $TMUX set -g side-status off || exit 1
 $TMUX set -g status 2 || exit 1
 $TMUX set -g 'status-format[0]' \
-    '#[range=window|0]0:zero#[norange] #[range=window|1]1:one#[norange]' || \
-    exit 1
+	'#[range=window|0]0:zero#[norange] #[range=window|1]1:one#[norange]' ||
+	exit 1
 for position in top bottom; do
 	$TMUX set -g status-position "$position" || exit 1
 	if [ "$position" = top ]; then

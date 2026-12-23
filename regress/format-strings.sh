@@ -11,8 +11,7 @@ trap '$TMUX kill-server 2>/dev/null' 0
 trap 'exit 1' 1 2 15
 
 # test_format $format $expected_result
-test_format()
-{
+test_format() {
 	fmt="$1"
 	exp="$2"
 
@@ -30,8 +29,7 @@ test_format()
 #
 # Tests the format string $format to yield $exp1 if #{pane_in_mode} is true and
 # $exp2 when #{pane_in_mode} is false.
-test_conditional_with_pane_in_mode()
-{
+test_conditional_with_pane_in_mode() {
 	fmt="$1"
 	exp_true="$2"
 	exp_false="$3"
@@ -46,8 +44,7 @@ test_conditional_with_pane_in_mode()
 #
 # Tests the format string $format to yield $exp_summer if the session name is
 # 'Summer' and $exp_winter if the session name is 'Winter'.
-test_conditional_with_session_name()
-{
+test_conditional_with_session_name() {
 	fmt="$1"
 	exp_summer="$2"
 	exp_winter="$3"
@@ -58,7 +55,6 @@ test_conditional_with_session_name()
 	test_format "$fmt" "$exp_winter"
 	$TMUX rename-session "Summer" # restore default
 }
-
 
 $TMUX kill-server 2>/dev/null
 $TMUX -f/dev/null new-session -d || exit 1
@@ -140,7 +136,6 @@ test_conditional_with_pane_in_mode "#{?pane_in_mode,(abc#,xyz),bonus}" "(abc,xyz
 test_conditional_with_pane_in_mode "#{?pane_in_mode,[abc,xyz],bonus}" "[abc" ""
 test_conditional_with_pane_in_mode "#{?pane_in_mode,[abc#,xyz],bonus}" "[abc,xyz]" "bonus"
 
-
 # Escape comma inside of #(...) Note: #() commands are run asynchronous and are
 # substituted with result of the *previous* run, an empty string if the command
 # is new, or a placeholder after a few seconds. The format is updated as soon
@@ -177,8 +172,6 @@ test_conditional_with_session_name "#{?pane_in_mode,abc,#{?#{==:#{session_name},
 
 # Some fancy stackings
 test_conditional_with_pane_in_mode "#{?#{==:#{?pane_in_mode,#{session_name},#{@cold}},Summer},abc,xyz}" "abc" "xyz"
-
-
 
 # Tests for boolean expressions
 
@@ -218,8 +211,6 @@ test_format "#{||:1,0,0}" "1"
 test_format "#{||:0,1,0}" "1"
 test_format "#{||:0,0,1}" "1"
 test_format "#{||:1,1,1}" "1"
-
-
 
 # Format test for the literal option
 # Note: The behavior for #{l:...} with escapes is sometimes weird as #{l:...}

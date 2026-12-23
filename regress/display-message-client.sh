@@ -14,14 +14,12 @@ export PATH TERM LC_ALL
 INNER="$TEST_TMUX -LtestI$$ -f/dev/null"
 OUTER="$TEST_TMUX -LtestO$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$OUTER kill-server 2>/dev/null
 	$INNER kill-server 2>/dev/null
 }
@@ -33,8 +31,7 @@ $INNER new-session -d -s two -x40 -y10 'exec sleep 100' || exit 1
 $INNER set-option -g status off || exit 1
 
 # Each client has a distinct TERM so that client_termname identifies it.
-attach()
-{
+attach() {
 	echo "env -i PATH=/bin:/usr/bin TERM=$1 LC_ALL=C.UTF-8 $TEST_TMUX -LtestI$$ -f/dev/null attach-session -t $2"
 }
 $OUTER new-session -d -s outer -x40 -y10 "$(attach screen one)" || exit 1

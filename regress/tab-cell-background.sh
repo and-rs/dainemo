@@ -37,7 +37,7 @@ wait_for_output READY $TMUX capturep -p -S0 -E0 || exit 1
 $TMUX2 send-keys Enter || exit 1
 
 expected=$(printf \
-    '\033[44m   X\n X\n\033[49mx\033[42m  \033[43m%13s\033[49m' '')
+	'\033[44m   X\n X\n\033[49mx\033[42m  \033[43m%13s\033[49m' '')
 wait_for_output "$expected" $TMUX capturep -pe -S0 -E2 || exit 1
 
 exit 0

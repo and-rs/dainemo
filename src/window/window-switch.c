@@ -24,17 +24,17 @@
 
 #include "tmux.h"
 
-static struct screen	*window_switch_init(struct window_mode_entry *,
-			     struct cmdq_item *, struct cmd_find_state *,
-			     struct args *);
-static void		 window_switch_free(struct window_mode_entry *);
-static void		 window_switch_resize(struct window_mode_entry *, u_int,
-			     u_int);
-static void		 window_switch_key(struct window_mode_entry *,
-			     struct client *, struct session *,
-			     struct winlink *, key_code, struct mouse_event *);
+static struct screen *window_switch_init(struct window_mode_entry *,
+					 struct cmdq_item *,
+					 struct cmd_find_state *,
+					 struct args *);
+static void	      window_switch_free(struct window_mode_entry *);
+static void window_switch_resize(struct window_mode_entry *, u_int, u_int);
+static void window_switch_key(struct window_mode_entry *, struct client *,
+			      struct session *, struct winlink *, key_code,
+			      struct mouse_event *);
 static enum prompt_result window_switch_prompt_callback(void *, const char *,
-			     enum prompt_key_result);
+							enum prompt_key_result);
 
 #define WINDOW_SWITCH_DEFAULT_COMMAND "switch-client -Zt '%%'"
 
@@ -60,13 +60,13 @@ static enum prompt_result window_switch_prompt_callback(void *, const char *,
 	"}"
 
 const struct window_mode window_switch_mode = {
-	.name = "switch-mode",
-	.default_format = WINDOW_SWITCH_DEFAULT_FORMAT,
+    .name = "switch-mode",
+    .default_format = WINDOW_SWITCH_DEFAULT_FORMAT,
 
-	.init = window_switch_init,
-	.free = window_switch_free,
-	.resize = window_switch_resize,
-	.key = window_switch_key,
+    .init = window_switch_init,
+    .free = window_switch_free,
+    .resize = window_switch_resize,
+    .key = window_switch_key,
 };
 
 enum window_switch_type {
@@ -76,46 +76,46 @@ enum window_switch_type {
 };
 
 struct window_switch_itemdata {
-	enum window_switch_type	 type;
-	int			 session;
-	int			 winlink;
+	enum window_switch_type type;
+	int			session;
+	int			winlink;
 
-	uint64_t		 tag;
-	char			*text;
-	char			*selected_text; /* NULL if identical to text. */
-	const char		*value;
-	bitstr_t		*match;
+	uint64_t    tag;
+	char	   *text;
+	char	   *selected_text; /* NULL if identical to text. */
+	const char *value;
+	bitstr_t   *match;
 
-	u_int			 score;
-	u_int			 order;
+	u_int score;
+	u_int order;
 };
 
 struct window_switch_modedata {
-	struct window_pane		 *wp;
-	struct screen			  screen;
-	int				  zoomed;
+	struct window_pane *wp;
+	struct screen	    screen;
+	int		    zoomed;
 
-	char				 *format;
-	char				 *command;
+	char *format;
+	char *command;
 
-	char				**lines;
-	u_int				  lines_size;
+	char **lines;
+	u_int  lines_size;
 
-	enum window_switch_type		  type;
-	enum sort_order			  order;
-	int				  reversed;
-	char				 *filter;
-	struct prompt			 *prompt;
-	u_int				  prompt_cx;
+	enum window_switch_type type;
+	enum sort_order		order;
+	int			reversed;
+	char		       *filter;
+	struct prompt	       *prompt;
+	u_int			prompt_cx;
 
-	struct window_switch_itemdata	**item_list;
-	u_int				  item_size;
+	struct window_switch_itemdata **item_list;
+	u_int				item_size;
 
-	struct window_switch_itemdata	**matches;
-	u_int				  matches_size;
+	struct window_switch_itemdata **matches;
+	u_int				matches_size;
 
-	u_int				  current;
-	u_int				  offset;
+	u_int current;
+	u_int offset;
 };
 
 static void
@@ -130,19 +130,20 @@ window_switch_free_item(struct window_switch_itemdata *item)
 static struct window_switch_itemdata *
 window_switch_add_item(struct window_switch_modedata *data)
 {
-	struct window_switch_itemdata	*item;
+	struct window_switch_itemdata *item;
 
 	data->item_list = xreallocarray(data->item_list, data->item_size + 1,
-	    sizeof *data->item_list);
+					sizeof *data->item_list);
 	item = data->item_list[data->item_size++] = xcalloc(1, sizeof *item);
 	return (item);
 }
 
 static void
 window_switch_format_item(struct window_switch_modedata *data,
-    struct window_switch_itemdata *item, struct format_tree *ft)
+			  struct window_switch_itemdata *item,
+			  struct format_tree		*ft)
 {
-	char	*text;
+	char *text;
 
 	format_add(ft, "is_selected", "0");
 	item->text = format_expand(ft, data->format);
@@ -156,10 +157,10 @@ window_switch_format_item(struct window_switch_modedata *data,
 
 static void
 window_switch_add_session(struct window_switch_modedata *data,
-    struct session *s, u_int *order)
+			  struct session *s, u_int *order)
 {
-	struct window_switch_itemdata	*item;
-	struct format_tree		*ft;
+	struct window_switch_itemdata *item;
+	struct format_tree	      *ft;
 
 	ft = format_create(NULL, NULL, FORMAT_NONE, 0);
 	format_defaults(ft, NULL, s, NULL, NULL);
@@ -177,10 +178,10 @@ window_switch_add_session(struct window_switch_modedata *data,
 
 static void
 window_switch_add_window(struct window_switch_modedata *data,
-    struct winlink *wl, u_int *order)
+			 struct winlink *wl, u_int *order)
 {
-	struct window_switch_itemdata	*item;
-	struct format_tree		*ft;
+	struct window_switch_itemdata *item;
+	struct format_tree	      *ft;
 
 	ft = format_create(NULL, NULL, FORMAT_NONE, 0);
 	format_defaults(ft, NULL, wl->session, wl, NULL);
@@ -198,9 +199,9 @@ window_switch_add_window(struct window_switch_modedata *data,
 
 static void
 window_switch_add_input(struct window_switch_modedata *data, u_int idx,
-    struct format_tree *ft)
+			struct format_tree *ft)
 {
-	struct window_switch_itemdata	*item;
+	struct window_switch_itemdata *item;
 
 	item = window_switch_add_item(data);
 	item->type = WINDOW_SWITCH_TYPE_INPUT;
@@ -213,8 +214,8 @@ window_switch_add_input(struct window_switch_modedata *data, u_int idx,
 static int
 window_switch_compare(const void *a0, const void *b0)
 {
-	struct window_switch_itemdata	*const *a = a0;
-	struct window_switch_itemdata	*const *b = b0;
+	struct window_switch_itemdata *const *a = a0;
+	struct window_switch_itemdata *const *b = b0;
 
 	if ((*a)->score > (*b)->score)
 		return (-1);
@@ -230,15 +231,15 @@ window_switch_compare(const void *a0, const void *b0)
 static void
 window_switch_build(struct window_switch_modedata *data)
 {
-	struct window_switch_itemdata	 *item, **m = NULL;
-	const char			 *f = data->filter;
-	u_int				  ns, nw, i, n = 0, order = 0;
-	u_int				  sx = screen_size_x(&data->screen);
-	struct session			**sl;
-	struct winlink			**wl;
-	struct sort_criteria		  sort_crit;
-	struct cmd_find_state		  fs;
-	struct format_tree		 *ft;
+	struct window_switch_itemdata *item, **m = NULL;
+	const char		      *f = data->filter;
+	u_int			       ns, nw, i, n = 0, order = 0;
+	u_int			       sx = screen_size_x(&data->screen);
+	struct session		     **sl;
+	struct winlink		     **wl;
+	struct sort_criteria	       sort_crit;
+	struct cmd_find_state	       fs;
+	struct format_tree	      *ft;
 
 	sort_crit.order = data->order;
 	sort_crit.reversed = data->reversed;
@@ -300,7 +301,7 @@ window_switch_build(struct window_switch_modedata *data)
 static u_int
 window_switch_visible(struct window_switch_modedata *data)
 {
-	u_int	sy = screen_size_y(&data->screen);
+	u_int sy = screen_size_y(&data->screen);
 
 	if (sy <= 1)
 		return (0);
@@ -310,7 +311,7 @@ window_switch_visible(struct window_switch_modedata *data)
 static void
 window_switch_set_current(struct window_switch_modedata *data, u_int current)
 {
-	u_int	visible = window_switch_visible(data);
+	u_int visible = window_switch_visible(data);
 
 	if (data->matches_size == 0) {
 		data->current = 0;
@@ -331,19 +332,19 @@ window_switch_set_current(struct window_switch_modedata *data, u_int current)
 static void
 window_switch_draw_screen(struct window_mode_entry *wme)
 {
-	struct window_pane		*wp = wme->wp;
-	struct window_switch_modedata	*data = wme->data;
-	struct options			*oo = wp->options;
-	struct screen_write_ctx		 ctx;
-	struct screen			*s = &data->screen;
-	u_int				 sx = screen_size_x(s), i, j;
-	u_int				 sy = screen_size_y(s), visible, idx;
-	struct window_switch_itemdata	*item;
-	struct grid_cell		 mgc, sgc, gc;
-	const struct grid_cell		*dgc = &grid_default_cell;
-	struct prompt_draw_data		 pdd;
-	const char			*text, *filter = data->filter;
-	bitstr_t			*match;
+	struct window_pane	      *wp = wme->wp;
+	struct window_switch_modedata *data = wme->data;
+	struct options		      *oo = wp->options;
+	struct screen_write_ctx	       ctx;
+	struct screen		      *s = &data->screen;
+	u_int			       sx = screen_size_x(s), i, j;
+	u_int			       sy = screen_size_y(s), visible, idx;
+	struct window_switch_itemdata *item;
+	struct grid_cell	       mgc, sgc, gc;
+	const struct grid_cell	      *dgc = &grid_default_cell;
+	struct prompt_draw_data	       pdd;
+	const char		      *text, *filter = data->filter;
+	bitstr_t		      *match;
 
 	screen_write_start(&ctx, s);
 	screen_write_clearscreen(&ctx, 8);
@@ -408,14 +409,14 @@ window_switch_draw_screen(struct window_mode_entry *wme)
 }
 
 static struct screen *
-window_switch_init(struct window_mode_entry *wme,
-    __unused struct cmdq_item *item, struct cmd_find_state *fs,
-    struct args *args)
+window_switch_init(struct window_mode_entry  *wme,
+		   __unused struct cmdq_item *item, struct cmd_find_state *fs,
+		   struct args *args)
 {
-	struct window_pane		*wp = wme->wp;
-	struct window_switch_modedata	*data;
-	struct screen			*s;
-	struct prompt_create_data	 pd;
+	struct window_pane	      *wp = wme->wp;
+	struct window_switch_modedata *data;
+	struct screen		      *s;
+	struct prompt_create_data      pd;
 
 	wme->data = data = xcalloc(1, sizeof *data);
 	data->wp = wp;
@@ -456,8 +457,8 @@ window_switch_init(struct window_mode_entry *wme,
 	pd.prompt = "(search) ";
 	pd.input = "";
 	pd.type = PROMPT_TYPE_SEARCH;
-	pd.flags = PROMPT_INCREMENTAL|PROMPT_NOFORMAT|PROMPT_ISMODE|
-	    PROMPT_EDITARROWS;
+	pd.flags = PROMPT_INCREMENTAL | PROMPT_NOFORMAT | PROMPT_ISMODE |
+		   PROMPT_EDITARROWS;
 	pd.inputcb = window_switch_prompt_callback;
 	pd.data = data;
 	data->prompt = prompt_create(&pd);
@@ -484,9 +485,9 @@ window_switch_init(struct window_mode_entry *wme,
 void
 window_switch_set_input(struct window_mode_entry *wme, struct evbuffer *buffer)
 {
-	struct window_switch_modedata	*data = wme->data;
-	char				*line;
-	size_t				 size;
+	struct window_switch_modedata *data = wme->data;
+	char			      *line;
+	size_t			       size;
 
 	for (;;) {
 		line = evbuffer_readln(buffer, NULL, EVBUFFER_EOL_LF);
@@ -502,7 +503,7 @@ window_switch_set_input(struct window_mode_entry *wme, struct evbuffer *buffer)
 			continue;
 		}
 		data->lines = xreallocarray(data->lines, data->lines_size + 1,
-		    sizeof *data->lines);
+					    sizeof *data->lines);
 		data->lines[data->lines_size++] = line;
 	}
 	window_switch_build(data);
@@ -514,8 +515,8 @@ window_switch_set_input(struct window_mode_entry *wme, struct evbuffer *buffer)
 static void
 window_switch_free(struct window_mode_entry *wme)
 {
-	struct window_switch_modedata	*data = wme->data;
-	u_int				 i;
+	struct window_switch_modedata *data = wme->data;
+	u_int			       i;
 
 	if (data->zoomed == 0)
 		server_unzoom_window(wme->wp->window);
@@ -540,8 +541,8 @@ window_switch_free(struct window_mode_entry *wme)
 static void
 window_switch_resize(struct window_mode_entry *wme, u_int sx, u_int sy)
 {
-	struct window_switch_modedata	*data = wme->data;
-	struct screen			*s = &data->screen;
+	struct window_switch_modedata *data = wme->data;
+	struct screen		      *s = &data->screen;
 
 	screen_resize(s, sx, sy, 0);
 	window_switch_build(data);
@@ -552,14 +553,14 @@ window_switch_resize(struct window_mode_entry *wme, u_int sx, u_int sy)
 static int
 window_switch_run_command(struct window_switch_modedata *data, struct client *c)
 {
-	struct window_switch_itemdata	*item;
-	struct cmd_find_state		 fs;
-	struct session			*s;
-	struct winlink			*wl;
-	char				*target = NULL;
-	struct cmdq_state		*state;
-	char				*command, *error;
-	struct cmdq_item		*qitem;
+	struct window_switch_itemdata *item;
+	struct cmd_find_state	       fs;
+	struct session		      *s;
+	struct winlink		      *wl;
+	char			      *target = NULL;
+	struct cmdq_state	      *state;
+	char			      *command, *error;
+	struct cmdq_item	      *qitem;
 
 	if (data->matches_size == 0)
 		return (0);
@@ -596,7 +597,8 @@ window_switch_run_command(struct window_switch_modedata *data, struct client *c)
 	if (command != NULL && *command != '\0') {
 		state = cmdq_new_state(&fs, NULL, 0);
 		if (item->type == WINDOW_SWITCH_TYPE_INPUT)
-			cmdq_add_format(state, "switch_item", "%s", item->value);
+			cmdq_add_format(state, "switch_item", "%s",
+					item->value);
 		qitem = cmd_parse_and_append(command, NULL, c, state, &error);
 		if (qitem == NULL) {
 			if (c != NULL) {
@@ -614,9 +616,9 @@ window_switch_run_command(struct window_switch_modedata *data, struct client *c)
 
 static enum prompt_result
 window_switch_prompt_callback(void *arg, const char *s,
-    enum prompt_key_result key)
+			      enum prompt_key_result key)
 {
-	struct window_switch_modedata	*data = arg;
+	struct window_switch_modedata *data = arg;
 
 	if (key != PROMPT_KEY_HANDLED)
 		return (PROMPT_CONTINUE);
@@ -637,15 +639,15 @@ window_switch_prompt_callback(void *arg, const char *s,
 
 static void
 window_switch_key(struct window_mode_entry *wme, struct client *c,
-    __unused struct session *s, __unused struct winlink *wl, key_code key,
-    struct mouse_event *m)
+		  __unused struct session *s, __unused struct winlink *wl,
+		  key_code key, struct mouse_event *m)
 {
-	struct window_pane		*wp = wme->wp;
-	struct window_switch_modedata	*data = wme->data;
-	u_int				 visible, current = data->current;
-	u_int				 x, y, size = data->matches_size;
-	enum prompt_key_result		 result;
-	int				 redraw = 0;
+	struct window_pane	      *wp = wme->wp;
+	struct window_switch_modedata *data = wme->data;
+	u_int			       visible, current = data->current;
+	u_int			       x, y, size = data->matches_size;
+	enum prompt_key_result	       result;
+	int			       redraw = 0;
 
 	if (KEYC_IS_MOUSE(key)) {
 		if (m == NULL || cmd_mouse_at(wp, m, &x, &y, 0) != 0)
@@ -653,10 +655,10 @@ window_switch_key(struct window_mode_entry *wme, struct client *c,
 		if (data->prompt != NULL && screen_size_y(&data->screen) != 0 &&
 		    y == screen_size_y(&data->screen) - 1 &&
 		    MOUSE_BUTTONS(m->b) == MOUSE_BUTTON_1 &&
-		    !MOUSE_DRAG(m->b) &&
-		    !MOUSE_RELEASE(m->b)) {
-			result = prompt_mouse(data->prompt, x, 0,
-			    screen_size_x(&data->screen), &redraw);
+		    !MOUSE_DRAG(m->b) && !MOUSE_RELEASE(m->b)) {
+			result =
+			    prompt_mouse(data->prompt, x, 0,
+					 screen_size_x(&data->screen), &redraw);
 			if (redraw || result == PROMPT_KEY_HANDLED) {
 				window_switch_draw_screen(wme);
 				wp->flags |= PANE_REDRAW;
@@ -689,12 +691,12 @@ window_switch_key(struct window_mode_entry *wme, struct client *c,
 	}
 
 	switch (key) {
-	case 'p'|KEYC_CTRL:
-	case 'k'|KEYC_CTRL:
+	case 'p' | KEYC_CTRL:
+	case 'k' | KEYC_CTRL:
 		key = KEYC_UP;
 		break;
-	case 'n'|KEYC_CTRL:
-	case 'j'|KEYC_CTRL:
+	case 'n' | KEYC_CTRL:
+	case 'j' | KEYC_CTRL:
 		key = KEYC_DOWN;
 		break;
 	}
@@ -705,9 +707,9 @@ window_switch_key(struct window_mode_entry *wme, struct client *c,
 			window_pane_reset_mode(wp);
 		return;
 	case '\033': /* Escape */
-	case '['|KEYC_CTRL:
-	case 'c'|KEYC_CTRL:
-	case 'g'|KEYC_CTRL:
+	case '[' | KEYC_CTRL:
+	case 'c' | KEYC_CTRL:
+	case 'g' | KEYC_CTRL:
 		window_pane_reset_mode(wp);
 		return;
 	}

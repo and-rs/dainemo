@@ -14,8 +14,7 @@ TMPDIR=$(test_tmpdir) || exit 1
 TMUX="$TEST_TMUX -S$TMPDIR/tmux.sock"
 OUTER="$TEST_TMUX -S$TMPDIR/outer.sock -f/dev/null"
 
-cleanup()
-{
+cleanup() {
 	touch $TMPDIR/go
 	stop_server $OUTER || exit 1
 	stop_server $TMUX || exit 1
@@ -45,7 +44,7 @@ wait_for_exit $reader && wait $reader || exit 1
 # The -CC opening sequence acknowledges the second client before its
 # command runs. Record what the command sees when startup releases it.
 $OUTER new-session -d \
-    "read start; exec $TMUX -CC set -gF @seen '#{@runs} #{@late}'" || exit 1
+	"read start; exec $TMUX -CC set -gF @seen '#{@runs} #{@late}'" || exit 1
 $OUTER pipe-pane -O "cat >$TMPDIR/out" || exit 1
 $OUTER send-keys Enter || exit 1
 wait_until grep -Fq "$(printf '\033P1000p')" $TMPDIR/out || exit 1

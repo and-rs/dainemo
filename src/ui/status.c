@@ -29,17 +29,17 @@
 
 #include "tmux.h"
 
-static void	 status_message_area(struct client *, u_int *, u_int *);
-static void	 status_message_callback(int, short, void *);
-static void	 status_timer_callback(int, short, void *);
+static void status_message_area(struct client *, u_int *, u_int *);
+static void status_message_callback(int, short, void *);
+static void status_timer_callback(int, short, void *);
 
 /* Status timer callback. */
 static void
 status_timer_callback(__unused int fd, __unused short events, void *arg)
 {
-	struct client	*c = arg;
-	struct session	*s = c->session;
-	struct timeval	 tv;
+	struct client  *c = arg;
+	struct session *s = c->session;
+	struct timeval	tv;
 
 	evtimer_del(&c->status.timer);
 
@@ -61,16 +61,15 @@ status_timer_callback(__unused int fd, __unused short events, void *arg)
 void
 status_timer_start(struct client *c)
 {
-	struct session	*s = c->session;
+	struct session *s = c->session;
 
 	if (event_initialized(&c->status.timer))
 		evtimer_del(&c->status.timer);
 	else
 		evtimer_set(&c->status.timer, status_timer_callback, c);
 
-	if (s != NULL &&
-	    (options_get_number(s->options, "status") ||
-	    options_get_number(s->options, "side-status")))
+	if (s != NULL && (options_get_number(s->options, "status") ||
+			  options_get_number(s->options, "side-status")))
 		status_timer_callback(-1, 0, c);
 }
 
@@ -78,17 +77,17 @@ status_timer_start(struct client *c)
 void
 status_timer_start_all(void)
 {
-	struct client	*c;
+	struct client *c;
 
 	TAILQ_FOREACH(c, &clients, entry)
-		status_timer_start(c);
+	status_timer_start(c);
 }
 
 /* Update status cache. */
 void
 status_update_cache(struct session *s)
 {
-	struct options	*oo = s->options;
+	struct options *oo = s->options;
 
 	s->statuslines = options_get_number(oo, "status");
 	if (s->statuslines == 0)
@@ -116,9 +115,9 @@ status_update_cache(struct session *s)
 int
 status_at_line(struct client *c)
 {
-	struct session	*s = c->session;
+	struct session *s = c->session;
 
-	if (c->flags & (CLIENT_STATUSOFF|CLIENT_CONTROL))
+	if (c->flags & (CLIENT_STATUSOFF | CLIENT_CONTROL))
 		return (-1);
 	if (s->statusat != 1)
 		return (s->statusat);
@@ -129,9 +128,9 @@ status_at_line(struct client *c)
 u_int
 status_line_size(struct client *c)
 {
-	struct session	*s = c->session;
+	struct session *s = c->session;
 
-	if (c->flags & (CLIENT_STATUSOFF|CLIENT_CONTROL))
+	if (c->flags & (CLIENT_STATUSOFF | CLIENT_CONTROL))
 		return (0);
 	if (s == NULL)
 		return (options_get_number(global_s_options, "status"));
@@ -142,9 +141,9 @@ status_line_size(struct client *c)
 u_int
 status_side_size(struct client *c)
 {
-	struct session	*s = c->session;
+	struct session *s = c->session;
 
-	if (c->flags & (CLIENT_SIDESTATUSOFF|CLIENT_CONTROL))
+	if (c->flags & (CLIENT_SIDESTATUSOFF | CLIENT_CONTROL))
 		return (0);
 	if (s == NULL || s->sidestatusat == -1)
 		return (0);
@@ -155,8 +154,8 @@ status_side_size(struct client *c)
 int
 status_side_at_column(struct client *c)
 {
-	struct session	*s = c->session;
-	u_int		 width = status_side_size(c);
+	struct session *s = c->session;
+	u_int		width = status_side_size(c);
 
 	if (width == 0)
 		return (-1);
@@ -169,7 +168,7 @@ status_side_at_column(struct client *c)
 u_int
 status_side_rows(struct client *c)
 {
-	u_int	lines = status_line_size(c);
+	u_int lines = status_line_size(c);
 
 	if (status_side_size(c) == 0 || c->tty.sy <= lines)
 		return (0);
@@ -180,8 +179,8 @@ status_side_rows(struct client *c)
 u_int
 status_prompt_line_at(struct client *c)
 {
-	struct session	*s = c->session;
-	u_int		 line, lines;
+	struct session *s = c->session;
+	u_int		line, lines;
 
 	lines = status_line_size(c);
 	if (lines == 0)
@@ -196,7 +195,7 @@ status_prompt_line_at(struct client *c)
 struct style_range *
 status_get_range(struct client *c, u_int x, u_int y)
 {
-	struct status_line	*sl = &c->status;
+	struct status_line *sl = &c->status;
 
 	if (y >= nitems(sl->entries))
 		return (NULL);
@@ -233,8 +232,8 @@ status_pop_screen(struct client *c)
 void
 status_init(struct client *c)
 {
-	struct status_line	*sl = &c->status;
-	u_int			 i;
+	struct status_line *sl = &c->status;
+	u_int		    i;
 
 	for (i = 0; i < nitems(sl->entries); i++)
 		style_ranges_init(&sl->entries[i].ranges);
@@ -247,8 +246,8 @@ status_init(struct client *c)
 void
 status_free(struct client *c)
 {
-	struct status_line	*sl = &c->status;
-	u_int			 i;
+	struct status_line *sl = &c->status;
+	u_int		    i;
 
 	for (i = 0; i < nitems(sl->entries); i++) {
 		style_ranges_free(&sl->entries[i].ranges);
@@ -269,17 +268,17 @@ status_free(struct client *c)
 int
 status_redraw(struct client *c)
 {
-	struct status_line		*sl = &c->status;
-	struct style_line_entry		*sle;
-	struct session			*s = c->session;
-	struct screen_write_ctx		 ctx;
-	struct grid_cell		 gc;
-	u_int				 lines, i, n, width = c->tty.sx;
-	int				 flags, force = 0, changed = 0, fg, bg;
-	struct options_entry		*o;
-	union options_value		*ov;
-	struct format_tree		*ft;
-	char				*expanded;
+	struct status_line	*sl = &c->status;
+	struct style_line_entry *sle;
+	struct session		*s = c->session;
+	struct screen_write_ctx	 ctx;
+	struct grid_cell	 gc;
+	u_int			 lines, i, n, width = c->tty.sx;
+	int			 flags, force = 0, changed = 0, fg, bg;
+	struct options_entry	*o;
+	union options_value	*ov;
+	struct format_tree	*ft;
+	char			*expanded;
 
 	log_debug("%s enter", __func__);
 
@@ -338,8 +337,7 @@ status_redraw(struct client *c)
 			sle = &sl->entries[i];
 
 			expanded = format_expand_time(ft, ov->string);
-			if (!force &&
-			    sle->expanded != NULL &&
+			if (!force && sle->expanded != NULL &&
 			    strcmp(expanded, sle->expanded) == 0) {
 				free(expanded);
 				continue;
@@ -352,7 +350,7 @@ status_redraw(struct client *c)
 
 			style_ranges_free(&sle->ranges);
 			format_draw(&ctx, &gc, width, expanded, &sle->ranges,
-			    0);
+				    0);
 
 			free(sle->expanded);
 			sle->expanded = expanded;
@@ -372,7 +370,7 @@ status_redraw(struct client *c)
 void
 status_side_init(struct client *c)
 {
-	struct side_status_line	*ss = &c->side_status;
+	struct side_status_line *ss = &c->side_status;
 
 	screen_init(&ss->screen, 1, 1, 0);
 	ss->linex = -1;
@@ -383,7 +381,7 @@ status_side_init(struct client *c)
 void
 status_side_free(struct client *c)
 {
-	struct side_status_line	*ss = &c->side_status;
+	struct side_status_line *ss = &c->side_status;
 
 	style_ranges_free(&ss->ranges);
 	free(ss->expanded);
@@ -398,8 +396,8 @@ status_side_free(struct client *c)
 static int
 status_side_line_at(struct client *c)
 {
-	struct session	*s = c->session;
-	u_int		 width = status_side_size(c);
+	struct session *s = c->session;
+	u_int		width = status_side_size(c);
 
 	if (width < 2)
 		return (-1);
@@ -412,7 +410,7 @@ status_side_line_at(struct client *c)
 struct style_range *
 status_side_get_range(struct client *c, u_int x, u_int y)
 {
-	struct side_status_line	*ss = &c->side_status;
+	struct side_status_line *ss = &c->side_status;
 
 	/* On a right side status line, content starts after the line. */
 	if (status_side_line_at(c) == 0) {
@@ -427,14 +425,14 @@ status_side_get_range(struct client *c, u_int x, u_int y)
 int
 status_side_redraw(struct client *c)
 {
-	struct side_status_line		*ss = &c->side_status;
-	struct session			*s = c->session;
-	struct screen_write_ctx		 ctx;
-	struct grid_cell		 gc, lgc;
-	struct format_tree		*ft;
-	char				*expanded;
-	u_int				 width, rows, n;
-	int				 flags, force = 0, linex;
+	struct side_status_line *ss = &c->side_status;
+	struct session		*s = c->session;
+	struct screen_write_ctx	 ctx;
+	struct grid_cell	 gc, lgc;
+	struct format_tree	*ft;
+	char			*expanded;
+	u_int			 width, rows, n;
+	int			 flags, force = 0, linex;
 
 	log_debug("%s enter", __func__);
 
@@ -473,13 +471,12 @@ status_side_redraw(struct client *c)
 	}
 
 	/* Expand the format. */
-	expanded = format_expand_time(ft,
-	    options_get_string(s->options, "side-status-format"));
+	expanded = format_expand_time(
+	    ft, options_get_string(s->options, "side-status-format"));
 	format_free(ft);
 
 	/* Skip the redraw if nothing has changed. */
-	if (!force &&
-	    ss->expanded != NULL &&
+	if (!force && ss->expanded != NULL &&
 	    strcmp(expanded, ss->expanded) == 0) {
 		free(expanded);
 		log_debug("%s exit: unchanged", __func__);
@@ -506,7 +503,7 @@ status_side_redraw(struct client *c)
 
 	screen_write_cursormove(&ctx, 0, 0, 0);
 	format_draw_lines(&ctx, &gc, linex == 0 ? 1 : 0, width, rows, expanded,
-	    &ss->ranges, 0);
+			  &ss->ranges, 0);
 	screen_write_stop(&ctx);
 
 	free(ss->expanded);
@@ -520,9 +517,9 @@ status_side_redraw(struct client *c)
 static char *
 status_message_escape(const char *s)
 {
-	const char	*cp;
-	char		*out, *p;
-	size_t		 n = 0;
+	const char *cp;
+	char	   *out, *p;
+	size_t	    n = 0;
 
 	for (cp = s; *cp != '\0'; cp++) {
 		if (*cp == '#')
@@ -541,11 +538,11 @@ status_message_escape(const char *s)
 /* Set a status line message. */
 void
 status_message_set(struct client *c, int delay, int ignore_styles,
-    int ignore_keys, int no_freeze, const char *fmt, ...)
+		   int ignore_keys, int no_freeze, const char *fmt, ...)
 {
-	struct timeval	 tv;
-	va_list		 ap;
-	char		*s;
+	struct timeval tv;
+	va_list	       ap;
+	char	      *s;
 
 	va_start(ap, fmt);
 	xvasprintf(&s, fmt, ap);
@@ -602,7 +599,7 @@ status_message_clear(struct client *c)
 	c->message_string = NULL;
 
 	if (c->prompt == NULL)
-		c->tty.flags &= ~(TTY_NOCURSOR|TTY_FREEZE);
+		c->tty.flags &= ~(TTY_NOCURSOR | TTY_FREEZE);
 	c->flags |= CLIENT_ALLREDRAWFLAGS; /* was frozen and may have changed */
 
 	status_pop_screen(c);
@@ -615,9 +612,9 @@ status_message_clear(struct client *c)
 static void
 status_message_area(struct client *c, u_int *area_x, u_int *area_w)
 {
-	struct session		*s = c->session;
-	struct style		*sy;
-	u_int			 w;
+	struct session *s = c->session;
+	struct style   *sy;
+	u_int		w;
 
 	/* Get width from message-style's width directive. */
 	sy = options_string_to_style(s->options, "message-style", NULL);
@@ -655,7 +652,7 @@ status_message_area(struct client *c, u_int *area_x, u_int *area_w)
 static void
 status_message_callback(__unused int fd, __unused short event, void *data)
 {
-	struct client	*c = data;
+	struct client *c = data;
 
 	status_message_clear(c);
 }
@@ -664,16 +661,16 @@ status_message_callback(__unused int fd, __unused short event, void *data)
 int
 status_message_redraw(struct client *c)
 {
-	struct status_line	*sl = &c->status;
-	struct screen_write_ctx	 ctx;
-	struct session		*s = c->session;
-	struct screen		 old_screen;
-	u_int			 lines, messageline;
-	u_int			 ax, aw;
-	struct grid_cell	 gc;
-	struct format_tree	*ft;
-	const char		*msgfmt;
-	char			*expanded, *msg;
+	struct status_line     *sl = &c->status;
+	struct screen_write_ctx ctx;
+	struct session	       *s = c->session;
+	struct screen		old_screen;
+	u_int			lines, messageline;
+	u_int			ax, aw;
+	struct grid_cell	gc;
+	struct format_tree     *ft;
+	const char	       *msgfmt;
+	char		       *expanded, *msg;
 
 	if (c->tty.sx == 0 || c->tty.sy == 0)
 		return (0);
@@ -727,22 +724,21 @@ status_message_redraw(struct client *c)
 	return (1);
 }
 
-
 struct status_prompt_data {
-	struct client		*c;
-	status_prompt_input_cb	 inputcb;
-	prompt_free_cb		 freecb;
-	void			*data;
+	struct client	      *c;
+	status_prompt_input_cb inputcb;
+	prompt_free_cb	       freecb;
+	void		      *data;
 };
 
 static enum prompt_result
 status_prompt_input_callback(void *data, const char *s,
-    enum prompt_key_result key)
+			     enum prompt_key_result key)
 {
-	struct status_prompt_data	*spd = data;
-	struct client			*c = spd->c;
-	status_prompt_input_cb		 inputcb = spd->inputcb;
-	void				*arg = spd->data;
+	struct status_prompt_data *spd = data;
+	struct client		  *c = spd->c;
+	status_prompt_input_cb	   inputcb = spd->inputcb;
+	void			  *arg = spd->data;
 
 	if (inputcb != NULL)
 		return (inputcb(c, arg, s, key));
@@ -752,9 +748,9 @@ status_prompt_input_callback(void *data, const char *s,
 static void
 status_prompt_free_callback(void *data)
 {
-	struct status_prompt_data	*spd = data;
-	prompt_free_cb			 freecb = spd->freecb;
-	void				*arg = spd->data;
+	struct status_prompt_data *spd = data;
+	prompt_free_cb		   freecb = spd->freecb;
+	void			  *arg = spd->data;
 
 	if (freecb != NULL)
 		freecb(arg);
@@ -765,7 +761,7 @@ status_prompt_free_callback(void *data)
 static enum cmd_retval
 status_prompt_accept(__unused struct cmdq_item *item, void *data)
 {
-	struct client	*c = data;
+	struct client *c = data;
 
 	if (c->prompt != NULL)
 		status_prompt_key(c, 'y', NULL);
@@ -774,12 +770,13 @@ status_prompt_accept(__unused struct cmdq_item *item, void *data)
 
 /* Enable status line prompt. */
 void
-status_prompt_set(struct client *c, struct cmd_find_state *fs,
-    const char *msg, const char *input, status_prompt_input_cb inputcb,
-    prompt_free_cb freecb, void *data, int flags, enum prompt_type prompt_type)
+status_prompt_set(struct client *c, struct cmd_find_state *fs, const char *msg,
+		  const char *input, status_prompt_input_cb inputcb,
+		  prompt_free_cb freecb, void *data, int flags,
+		  enum prompt_type prompt_type)
 {
-	struct prompt_create_data	pd;
-	struct status_prompt_data	*spd;
+	struct prompt_create_data  pd;
+	struct status_prompt_data *spd;
 
 	status_message_clear(c);
 	status_prompt_clear(c);
@@ -824,7 +821,7 @@ status_prompt_clear(struct client *c)
 	prompt_free(c->prompt);
 	c->prompt = NULL;
 
-	c->tty.flags &= ~(TTY_NOCURSOR|TTY_FREEZE);
+	c->tty.flags &= ~(TTY_NOCURSOR | TTY_FREEZE);
 	c->flags |= CLIENT_ALLREDRAWFLAGS; /* was frozen and may have changed */
 
 	status_pop_screen(c);
@@ -844,8 +841,8 @@ status_prompt_update(struct client *c, const char *msg, const char *input)
 static u_int
 status_prompt_screen_line(struct client *c)
 {
-	struct tty	*tty = &c->tty;
-	u_int		 n;
+	struct tty *tty = &c->tty;
+	u_int	    n;
 
 	if (options_get_number(c->session->options, "status-position") == 0)
 		return (status_prompt_line_at(c));
@@ -859,11 +856,11 @@ status_prompt_screen_line(struct client *c)
 int
 status_prompt_redraw(struct client *c)
 {
-	struct status_line	*sl = &c->status;
-	struct screen_write_ctx	 ctx;
-	struct screen		 old_screen;
-	struct prompt_draw_data	 pdd;
-	u_int			 lines, ax, aw, promptline;
+	struct status_line     *sl = &c->status;
+	struct screen_write_ctx ctx;
+	struct screen		old_screen;
+	struct prompt_draw_data pdd;
+	u_int			lines, ax, aw, promptline;
 
 	if (c->tty.sx == 0 || c->tty.sy == 0)
 		return (0);
@@ -912,9 +909,9 @@ status_prompt_cursor(struct client *c, u_int *cx, u_int *cy)
 enum prompt_key_result
 status_prompt_key(struct client *c, key_code key, struct mouse_event *m)
 {
-	enum prompt_key_result	result;
-	u_int			ax, aw;
-	int			redraw = 0;
+	enum prompt_key_result result;
+	u_int		       ax, aw;
+	int		       redraw = 0;
 
 	if (KEYC_IS_MOUSE(key)) {
 		if (m == NULL || MOUSE_BUTTONS(m->b) != MOUSE_BUTTON_1 ||

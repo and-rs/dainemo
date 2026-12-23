@@ -11,38 +11,38 @@ TERM=screen
 TMUX="$TEST_TMUX -LtestA$$ -f/dev/null"
 $TMUX kill-server 2>/dev/null
 
-check_value()
-{
+check_value() {
 	out=$($TMUX show $1 2>&1)
 	if [ "$out" != "$(printf '%s' "$2")" ]; then
 		echo "show $1 failed."
-		echo "Expected:"; printf '%s\n' "$2"
-		echo "But got:"; printf '%s\n' "$out"
+		echo "Expected:"
+		printf '%s\n' "$2"
+		echo "But got:"
+		printf '%s\n' "$out"
 		exit 1
 	fi
 }
 
-check_hooks()
-{
+check_hooks() {
 	out=$($TMUX show-hooks $1 2>&1)
 	if [ "$out" != "$(printf '%s' "$2")" ]; then
 		echo "show-hooks $1 failed."
-		echo "Expected:"; printf '%s\n' "$2"
-		echo "But got:"; printf '%s\n' "$out"
+		echo "Expected:"
+		printf '%s\n' "$2"
+		echo "But got:"
+		printf '%s\n' "$out"
 		exit 1
 	fi
 }
 
-check_ok()
-{
+check_ok() {
 	if ! $TMUX "$@"; then
 		echo "Command failed (expected success): $*"
 		exit 1
 	fi
 }
 
-assert_alive()
-{
+assert_alive() {
 	if [ "$($TMUX display-message -p alive)" != "alive" ]; then
 		echo "Server died: $1"
 		exit 1
@@ -66,7 +66,8 @@ check_ok set -u status-left
 out=$($TMUX show -A 2>/dev/null | grep '^status-left\*')
 if [ "$out" != "status-left* GLOBAL" ]; then
 	echo "show -A did not mark inherited status-left."
-	echo "But got:"; printf '%s\n' "$out"
+	echo "But got:"
+	printf '%s\n' "$out"
 	exit 1
 fi
 
@@ -78,7 +79,8 @@ check_value "-gv status-format" ''
 out=$($TMUX show -A 2>/dev/null | grep '^status-format\*')
 if [ "$out" != "status-format*" ]; then
 	echo "show -A did not mark inherited empty status-format."
-	echo "But got:"; printf '%s\n' "$out"
+	echo "But got:"
+	printf '%s\n' "$out"
 	exit 1
 fi
 check_value "-A status-format" 'status-format'
@@ -99,34 +101,40 @@ check_hooks "-g @user-hook" '@user-hook "display-message user"'
 out=$($TMUX show -g 2>&1)
 echo "$out" | grep -q "^@monitor ''$" && {
 	echo "show -g showed monitor hook without -H."
-	echo "But got:"; printf '%s\n' "$out"
+	echo "But got:"
+	printf '%s\n' "$out"
 	exit 1
 }
 echo "$out" | grep -q '^@user-hook "display-message user"$' && {
 	echo "show -g showed user hook without -H."
-	echo "But got:"; printf '%s\n' "$out"
+	echo "But got:"
+	printf '%s\n' "$out"
 	exit 1
 }
 out=$($TMUX show -gH 2>&1)
 echo "$out" | grep -q "^@monitor ''$" || {
 	echo "show -gH did not show monitor hook."
-	echo "But got:"; printf '%s\n' "$out"
+	echo "But got:"
+	printf '%s\n' "$out"
 	exit 1
 }
 echo "$out" | grep -q '^@user-hook "display-message user"$' || {
 	echo "show -gH did not show user hook."
-	echo "But got:"; printf '%s\n' "$out"
+	echo "But got:"
+	printf '%s\n' "$out"
 	exit 1
 }
 out=$($TMUX show-hooks -g 2>&1)
 echo "$out" | grep -q "^@monitor ''$" || {
 	echo "show-hooks -g did not show monitor hook."
-	echo "But got:"; printf '%s\n' "$out"
+	echo "But got:"
+	printf '%s\n' "$out"
 	exit 1
 }
 echo "$out" | grep -q '^@user-hook "display-message user"$' || {
 	echo "show-hooks -g did not show user hook."
-	echo "But got:"; printf '%s\n' "$out"
+	echo "But got:"
+	printf '%s\n' "$out"
 	exit 1
 }
 

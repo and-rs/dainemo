@@ -28,10 +28,10 @@
 #include <string.h>
 #include <unistd.h>
 
-struct kinfo_proc	*cmp_procs(struct kinfo_proc *, struct kinfo_proc *);
-char			*osdep_get_name(int, char *);
-char			*osdep_get_cwd(int);
-struct event_base	*osdep_event_init(void);
+struct kinfo_proc *cmp_procs(struct kinfo_proc *, struct kinfo_proc *);
+char		  *osdep_get_name(int, char *);
+char		  *osdep_get_cwd(int);
+struct event_base *osdep_event_init(void);
 
 #ifndef nitems
 #define nitems(_a) (sizeof((_a)) / sizeof((_a)[0]))
@@ -68,12 +68,12 @@ cmp_procs(struct kinfo_proc *p1, struct kinfo_proc *p2)
 char *
 osdep_get_name(int fd, char *tty)
 {
-	int		 mib[4] = { CTL_KERN, KERN_PROC, KERN_PROC_PGRP, 0 };
-	struct stat	 sb;
-	size_t		 len;
+	int		   mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PGRP, 0};
+	struct stat	   sb;
+	size_t		   len;
 	struct kinfo_proc *buf, *newbuf, *bestp;
-	u_int		 i;
-	char		*name;
+	u_int		   i;
+	char		  *name;
 
 	buf = NULL;
 
@@ -98,7 +98,7 @@ retry:
 	}
 
 	bestp = NULL;
-	for (i = 0; i < len / sizeof (struct kinfo_proc); i++) {
+	for (i = 0; i < len / sizeof(struct kinfo_proc); i++) {
 		if (buf[i].kp_tdev != sb.st_rdev)
 			continue;
 		if (bestp == NULL)

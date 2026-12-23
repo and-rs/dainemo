@@ -15,8 +15,7 @@ trap '$TMUX kill-server 2>/dev/null' 0 1 15
 
 $TMUX new-session -d 'exec sleep 60' || exit 1
 
-check()
-{
+check() {
 	got=$(LC_ALL=C $TMUX display-message -p "$1") || exit 1
 	[ "$got" = "$2" ] || exit 1
 }

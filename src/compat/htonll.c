@@ -22,10 +22,10 @@
 uint64_t
 htonll(uint64_t v)
 {
-    uint32_t b;
-    uint32_t t;
+	uint32_t b;
+	uint32_t t;
 
-    b = htonl (v & 0xffffffff);
-    t = htonl (v >> 32);
-    return ((uint64_t)b << 32 | t);
+	b = htonl(v & 0xffffffff);
+	t = htonl(v >> 32);
+	return ((uint64_t)b << 32 | t);
 }

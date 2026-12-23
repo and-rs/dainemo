@@ -15,8 +15,7 @@ TMUX="$TEST_TMUX -S$DIR/socket -f/dev/null"
 OUT="$DIR/out"
 PID=
 
-cleanup()
-{
+cleanup() {
 	: >"$DIR/release"
 	exec 3>&-
 	if [ -n "$PID" ]; then
@@ -29,8 +28,7 @@ cleanup()
 trap cleanup 0
 trap 'exit 1' 1 2 15
 
-fail()
-{
+fail() {
 	echo "$1" >&2
 	[ -s "$OUT" ] && cat "$OUT" >&2
 	exit 1

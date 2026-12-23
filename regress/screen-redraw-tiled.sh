@@ -47,7 +47,7 @@ compare() {
 		echo "generated $1"
 	else
 		wait_until capture_matches_file "$RESULTS/$1.result" "$TMP" $TMUX capturep -p ||
-		    fail "scene $1 differs from $RESULTS/$1.result"
+			fail "scene $1 differs from $RESULTS/$1.result"
 	fi
 }
 
@@ -62,10 +62,9 @@ new_scene() {
 	$TMUX2 resizew -x40 -y14 || exit 1
 }
 
-
 # Layouts. Each produces one kind of junction. Splits at fixed window size are
 # deterministic.
-layout_cross() {		# 2x2 grid: a full crossing
+layout_cross() { # 2x2 grid: a full crossing
 	new_scene
 	$TMUX2 splitw -h "$C" || exit 1
 	$TMUX2 splitw -v "$C" || exit 1
@@ -73,7 +72,7 @@ layout_cross() {		# 2x2 grid: a full crossing
 	$TMUX2 splitw -v "$C" || exit 1
 	$TMUX2 select-layout tiled || exit 1
 }
-layout_tee_lr() {		# three columns, middle split: left and right tees
+layout_tee_lr() { # three columns, middle split: left and right tees
 	new_scene
 	$TMUX2 splitw -h "$C" || exit 1
 	$TMUX2 selectp -t0 || exit 1
@@ -81,13 +80,13 @@ layout_tee_lr() {		# three columns, middle split: left and right tees
 	$TMUX2 selectp -t1 || exit 1
 	$TMUX2 splitw -v "$C" || exit 1
 }
-layout_tee_up() {		# top/bottom, top split: a bottom tee
+layout_tee_up() { # top/bottom, top split: a bottom tee
 	new_scene
 	$TMUX2 splitw -v "$C" || exit 1
 	$TMUX2 selectp -t0 || exit 1
 	$TMUX2 splitw -h "$C" || exit 1
 }
-layout_tee_down() {		# top/bottom, bottom split: a top tee
+layout_tee_down() { # top/bottom, bottom split: a top tee
 	new_scene
 	$TMUX2 splitw -v "$C" || exit 1
 	$TMUX2 selectp -t1 || exit 1
@@ -115,10 +114,14 @@ wait_for_clients 1 $TMUX2 || fail "inner client did not attach"
 # so set it before building each layout.
 for style in single double heavy simple number spaces none; do
 	$TMUX2 set -g pane-border-lines $style || exit 1
-	layout_cross;    compare cross-$style
-	layout_tee_lr;   compare tee-lr-$style
-	layout_tee_up;   compare tee-up-$style
-	layout_tee_down; compare tee-down-$style
+	layout_cross
+	compare cross-$style
+	layout_tee_lr
+	compare tee-lr-$style
+	layout_tee_up
+	compare tee-up-$style
+	layout_tee_down
+	compare tee-down-$style
 done
 $TMUX2 set -g pane-border-lines single || exit 1
 

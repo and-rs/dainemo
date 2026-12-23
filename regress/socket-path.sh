@@ -16,8 +16,7 @@ TMP=$(cd "$TMP" && pwd -P)
 L="testSP$$"
 DEFAULT="$(cd /tmp && pwd -P)/dainemo-$(id -u)/$L"
 
-cleanup()
-{
+cleanup() {
 	stop_server "$TEST_TMUX" -S "$DEFAULT" || exit 1
 	stop_server "$TEST_TMUX" -S "$TMP/dainemo-$(id -u)/$L" || exit 1
 	rm -rf "$TMP" "$DEFAULT" "$DEFAULT.lock"
@@ -25,8 +24,7 @@ cleanup()
 trap cleanup 0 1 15
 
 # check_path expected env...
-check_path()
-{
+check_path() {
 	expected=$1; shift
 	env "$@" "$TEST_TMUX" -L"$L" -f/dev/null new -d 'sleep 60' || exit 1
 	actual=$(env "$@" "$TEST_TMUX" -L"$L" display -p '#{socket_path}')
@@ -35,11 +33,10 @@ check_path()
 }
 
 # check_error expected env...
-check_error()
-{
+check_error() {
 	expected=$1; shift
 	if actual=$(env "$@" "$TEST_TMUX" -L"$L" -f/dev/null new -d \
-	    'sleep 60' 2>&1); then
+		'sleep 60' 2>&1); then
 		env "$@" "$TEST_TMUX" -L"$L" kill-server
 		exit 1
 	fi
@@ -51,7 +48,7 @@ check_path "$TMP/dainemo-$(id -u)/$L" TMUX_TMPDIR="$TMP"
 
 check_error "socket directory tmp is not an absolute path" TMUX_TMPDIR=tmp
 check_error "couldn't resolve socket directory $TMP/missing (No such file or directory)" \
-    TMUX_TMPDIR="$TMP/missing"
+	TMUX_TMPDIR="$TMP/missing"
 check_error "socket directory $TMP/.. contains .." TMUX_TMPDIR="$TMP/.."
 check_error "socket directory /../tmp contains .." TMUX_TMPDIR=/../tmp
 check_error "socket directory $TMP/../.. contains .." TMUX_TMPDIR="$TMP/../.."

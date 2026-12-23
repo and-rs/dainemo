@@ -19,25 +19,22 @@ EMITTER=$DIR/emitter.pl
 TRIGGER=$DIR/trigger
 CAPTURE=$DIR/capture
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	[ -s "$CAPTURE" ] && cat "$CAPTURE" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$OUTER kill-server 2>/dev/null
 	$INNER kill-server 2>/dev/null
 	rm -rf "$DIR"
 }
 trap cleanup 0 1 15
 
-wait_outer_has()
-{
+wait_outer_has() {
 	wait_until capture_has_text "$1" "$CAPTURE" \
-	    $OUTER capture-pane -p -t outer:0.0 ||
+		$OUTER capture-pane -p -t outer:0.0 ||
 		fail "outer client did not show $1"
 }
 
@@ -60,7 +57,7 @@ sleep 100;
 PERL
 
 $INNER new-session -d -s inner -x 80 -y 12 \
-    "TRIGGER='$TRIGGER' perl '$EMITTER'" || exit 1
+	"TRIGGER='$TRIGGER' perl '$EMITTER'" || exit 1
 $INNER set-option -g status off || exit 1
 $INNER set-option -g window-size manual || exit 1
 
@@ -69,8 +66,8 @@ $OUTER set-option -g status off || exit 1
 $OUTER set-option -g window-size manual || exit 1
 $OUTER set-option -g default-terminal screen || exit 1
 $OUTER respawn-pane -k -t outer:0.0 \
-    "$TEST_TMUX -Ldamage-only-inner-$$ -f/dev/null attach-session -t inner" ||
-    exit 1
+	"$TEST_TMUX -Ldamage-only-inner-$$ -f/dev/null attach-session -t inner" ||
+	exit 1
 
 wait_for_clients 1 $INNER || fail "inner client did not attach"
 CLIENT=$($INNER list-clients -F '#{client_name}') || exit 1

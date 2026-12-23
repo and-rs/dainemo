@@ -53,7 +53,7 @@ enum msgtype {
 	MSG_SHELL,
 	MSG_SHUTDOWN,
 	MSG_OLDSTDERR, /* unused */
-	MSG_OLDSTDIN, /* unused */
+	MSG_OLDSTDIN,  /* unused */
 	MSG_OLDSTDOUT, /* unused */
 	MSG_SUSPEND,
 	MSG_UNLOCK,
@@ -78,49 +78,49 @@ enum msgtype {
  * Don't forget to bump PROTOCOL_VERSION if any of these change!
  */
 struct msg_command {
-	int	argc;
+	int argc;
 }; /* followed by packed argv */
 
 struct msg_read_open {
-	int	stream;
-	int	fd;
+	int stream;
+	int fd;
 }; /* followed by path */
 
 struct msg_read_data {
-	int	stream;
+	int stream;
 };
 
 struct msg_read_done {
-	int	stream;
-	int	error;
+	int stream;
+	int error;
 };
 
 struct msg_read_cancel {
-	int	stream;
+	int stream;
 };
 
 struct msg_write_open {
-	int	stream;
-	int	fd;
-	int	flags;
+	int stream;
+	int fd;
+	int flags;
 }; /* followed by path */
 
 struct msg_write_data {
-	int	stream;
+	int stream;
 }; /* followed by data */
 
 struct msg_write_ready {
-	int	stream;
-	int	error;
+	int stream;
+	int error;
 };
 
 struct msg_write_close {
-	int	stream;
+	int stream;
 };
 
 struct msg_write_done {
-	int	stream;
-	int	error;
+	int stream;
+	int error;
 };
 
 #endif /* TMUX_PROTOCOL_H */

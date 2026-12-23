@@ -34,10 +34,10 @@ chmod +x "$OUT/job.sh"
 
 $TMUX new -d -s inner -x 40 -y 8 'exec sleep 100' || exit 1
 $TMUX set -g status-interval 0 \; set -g @seq S0 \; set -g @tag A \; \
-    set -g status-format[0] "seq=#{@seq} #(exec $OUT/job.sh #{@tag})" || exit 1
+	set -g status-format[0] "seq=#{@seq} #(exec $OUT/job.sh #{@tag})" || exit 1
 $TMUX2 new -d -s outer -x 40 -y 8 'exec sleep 100' || exit 1
 $TMUX2 set -g status off \; \
-    respawn-pane -k -t outer:0.0 "$TMUX attach -t inner" || exit 1
+	respawn-pane -k -t outer:0.0 "$TMUX attach -t inner" || exit 1
 wait_for_clients 1 $TMUX || exit 1
 
 # Forced redraws do not kill or restart the running job.

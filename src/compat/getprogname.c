@@ -30,7 +30,7 @@ getprogname(void)
 const char *
 getprogname(void)
 {
-	extern char	*__progname;
+	extern char *__progname;
 
 	return (__progname);
 }

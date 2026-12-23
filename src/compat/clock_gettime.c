@@ -29,7 +29,7 @@
 int
 clock_gettime(__unused int clock, struct timespec *ts)
 {
-	struct timeval	tv;
+	struct timeval tv;
 
 	gettimeofday(&tv, NULL);
 	TIMEVAL_TO_TIMESPEC(&tv, ts);

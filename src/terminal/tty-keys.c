@@ -44,280 +44,259 @@
  * a longer key.
  */
 struct tty_key_parse {
-	key_code		 key;
-	size_t			 size;
-	struct mouse_event	 m;
+	key_code	   key;
+	size_t		   size;
+	struct mouse_event m;
 
-	int			 flags;
+	int flags;
 #define TTY_KEY_PARSE_NO_META 0x1
 };
 
 #define TTY_PROGRAM_STATUS_REPLY_LIMIT 4096
 
-static void	tty_keys_add1(struct tty_key **, const char *, key_code);
-static void	tty_keys_add(struct tty *, const char *, key_code);
-static void	tty_keys_free1(struct tty_key *);
+static void	       tty_keys_add1(struct tty_key **, const char *, key_code);
+static void	       tty_keys_add(struct tty *, const char *, key_code);
+static void	       tty_keys_free1(struct tty_key *);
 static struct tty_key *tty_keys_find1(struct tty_key *, const char *, size_t,
-		    size_t *);
+				      size_t *);
 static struct tty_key *tty_keys_find(struct tty *, const char *, size_t,
-		    size_t *);
-static void	tty_keys_callback(int, short, void *);
-static int	tty_keys_extended_key(struct tty *, const char *, size_t,
-		    size_t *, key_code *);
-static int	tty_keys_mouse(struct tty *, const char *, size_t, size_t *,
-		    struct mouse_event *);
-static int	tty_keys_clipboard(struct tty *, const char *, size_t,
-		    size_t *, int);
-static int	tty_keys_device_attributes(struct tty *, const char *, size_t,
-		    size_t *, int);
-static int	tty_keys_device_attributes2(struct tty *, const char *, size_t,
-		    size_t *, int);
-static int	tty_keys_extended_device_attributes(struct tty *, const char *,
-		    size_t, size_t *, int);
-static int	tty_keys_program_status(struct tty *, const char *, size_t,
-		    size_t *, int);
-static int	tty_keys_sync(struct tty *, const char *, size_t, size_t *,
-		    int);
+				     size_t *);
+static void	       tty_keys_callback(int, short, void *);
+static int tty_keys_extended_key(struct tty *, const char *, size_t, size_t *,
+				 key_code *);
+static int tty_keys_mouse(struct tty *, const char *, size_t, size_t *,
+			  struct mouse_event *);
+static int tty_keys_clipboard(struct tty *, const char *, size_t, size_t *,
+			      int);
+static int tty_keys_device_attributes(struct tty *, const char *, size_t,
+				      size_t *, int);
+static int tty_keys_device_attributes2(struct tty *, const char *, size_t,
+				       size_t *, int);
+static int tty_keys_extended_device_attributes(struct tty *, const char *,
+					       size_t, size_t *, int);
+static int tty_keys_program_status(struct tty *, const char *, size_t, size_t *,
+				   int);
+static int tty_keys_sync(struct tty *, const char *, size_t, size_t *, int);
 #ifdef ENABLE_IMAGES
-static int	tty_keys_kitty_graphics(struct tty *, const char *, size_t,
-		    size_t *, int);
+static int tty_keys_kitty_graphics(struct tty *, const char *, size_t, size_t *,
+				   int);
 #endif
-static int	tty_keys_colours1(struct tty *, const char *, size_t, size_t *,
-		    int);
-static int	tty_keys_palette(struct tty *, const char *, size_t, size_t *,
-		    int);
-static int	tty_keys_winsz(struct tty *, const char *, size_t, size_t *,
-		    int);
-static int	tty_keys_next1(struct tty *, const char *, size_t,
-		    struct tty_key_parse *, int);
+static int tty_keys_colours1(struct tty *, const char *, size_t, size_t *, int);
+static int tty_keys_palette(struct tty *, const char *, size_t, size_t *, int);
+static int tty_keys_winsz(struct tty *, const char *, size_t, size_t *, int);
+static int tty_keys_next1(struct tty *, const char *, size_t,
+			  struct tty_key_parse *, int);
 
 /* Terminal replies, in the order they are checked. */
 static const struct {
-	key_code	key;
-	int	      (*fn)(struct tty *, const char *, size_t, size_t *, int);
-} tty_keys_replies[] = {
-	{ KEYC_REPORT_CLIPBOARD, tty_keys_clipboard },
-	{ KEYC_REPORT_PROGRAM_STATUS, tty_keys_program_status },
-	{ KEYC_REPORT_SYNC, tty_keys_sync },
-	{ KEYC_REPORT_DA, tty_keys_device_attributes },
-	{ KEYC_REPORT_DA2, tty_keys_device_attributes2 },
-	{ KEYC_REPORT_XDA, tty_keys_extended_device_attributes },
-	{ KEYC_REPORT_COLOURS, tty_keys_colours1 },
-	{ KEYC_REPORT_PALETTE, tty_keys_palette },
-	{ KEYC_REPORT_WINSZ, tty_keys_winsz },
+	key_code key;
+	int (*fn)(struct tty *, const char *, size_t, size_t *, int);
+} tty_keys_replies[] = {{KEYC_REPORT_CLIPBOARD, tty_keys_clipboard},
+			{KEYC_REPORT_PROGRAM_STATUS, tty_keys_program_status},
+			{KEYC_REPORT_SYNC, tty_keys_sync},
+			{KEYC_REPORT_DA, tty_keys_device_attributes},
+			{KEYC_REPORT_DA2, tty_keys_device_attributes2},
+			{KEYC_REPORT_XDA, tty_keys_extended_device_attributes},
+			{KEYC_REPORT_COLOURS, tty_keys_colours1},
+			{KEYC_REPORT_PALETTE, tty_keys_palette},
+			{KEYC_REPORT_WINSZ, tty_keys_winsz},
 #ifdef ENABLE_IMAGES
-	{ KEYC_REPORT_KITTY_GRAPHICS, tty_keys_kitty_graphics }
+			{KEYC_REPORT_KITTY_GRAPHICS, tty_keys_kitty_graphics}
 #endif
 };
 
 /* A key tree entry. */
 struct tty_key {
-	char		 ch;
-	key_code	 key;
+	char	 ch;
+	key_code key;
 
-	struct tty_key	*left;
-	struct tty_key	*right;
+	struct tty_key *left;
+	struct tty_key *right;
 
-	struct tty_key	*next;
+	struct tty_key *next;
 };
 
 /* Default raw keys. */
 struct tty_default_key_raw {
-	const char	*string;
-	key_code	 key;
+	const char *string;
+	key_code    key;
 };
 static const struct tty_default_key_raw tty_default_raw_keys[] = {
-	/* Application escape. */
-	{ "\033O[", '\033' },
+    /* Application escape. */
+    {"\033O[", '\033'},
 
-	/*
-	 * Numeric keypad. Just use the vt100 escape sequences here and always
-	 * put the terminal into keypad_xmit mode. Translation of numbers
-	 * mode/applications mode is done in input-keys.c.
-	 */
-	{ "\033Oo", KEYC_KP_SLASH|KEYC_KEYPAD },
-	{ "\033Oj", KEYC_KP_STAR|KEYC_KEYPAD },
-	{ "\033Om", KEYC_KP_MINUS|KEYC_KEYPAD },
-	{ "\033Ow", KEYC_KP_SEVEN|KEYC_KEYPAD },
-	{ "\033Ox", KEYC_KP_EIGHT|KEYC_KEYPAD },
-	{ "\033Oy", KEYC_KP_NINE|KEYC_KEYPAD },
-	{ "\033Ok", KEYC_KP_PLUS|KEYC_KEYPAD },
-	{ "\033Ot", KEYC_KP_FOUR|KEYC_KEYPAD },
-	{ "\033Ou", KEYC_KP_FIVE|KEYC_KEYPAD },
-	{ "\033Ov", KEYC_KP_SIX|KEYC_KEYPAD },
-	{ "\033Oq", KEYC_KP_ONE|KEYC_KEYPAD },
-	{ "\033Or", KEYC_KP_TWO|KEYC_KEYPAD },
-	{ "\033Os", KEYC_KP_THREE|KEYC_KEYPAD },
-	{ "\033OM", KEYC_KP_ENTER|KEYC_KEYPAD },
-	{ "\033Op", KEYC_KP_ZERO|KEYC_KEYPAD },
-	{ "\033On", KEYC_KP_PERIOD|KEYC_KEYPAD },
+    /*
+     * Numeric keypad. Just use the vt100 escape sequences here and always
+     * put the terminal into keypad_xmit mode. Translation of numbers
+     * mode/applications mode is done in input-keys.c.
+     */
+    {"\033Oo", KEYC_KP_SLASH | KEYC_KEYPAD},
+    {"\033Oj", KEYC_KP_STAR | KEYC_KEYPAD},
+    {"\033Om", KEYC_KP_MINUS | KEYC_KEYPAD},
+    {"\033Ow", KEYC_KP_SEVEN | KEYC_KEYPAD},
+    {"\033Ox", KEYC_KP_EIGHT | KEYC_KEYPAD},
+    {"\033Oy", KEYC_KP_NINE | KEYC_KEYPAD},
+    {"\033Ok", KEYC_KP_PLUS | KEYC_KEYPAD},
+    {"\033Ot", KEYC_KP_FOUR | KEYC_KEYPAD},
+    {"\033Ou", KEYC_KP_FIVE | KEYC_KEYPAD},
+    {"\033Ov", KEYC_KP_SIX | KEYC_KEYPAD},
+    {"\033Oq", KEYC_KP_ONE | KEYC_KEYPAD},
+    {"\033Or", KEYC_KP_TWO | KEYC_KEYPAD},
+    {"\033Os", KEYC_KP_THREE | KEYC_KEYPAD},
+    {"\033OM", KEYC_KP_ENTER | KEYC_KEYPAD},
+    {"\033Op", KEYC_KP_ZERO | KEYC_KEYPAD},
+    {"\033On", KEYC_KP_PERIOD | KEYC_KEYPAD},
 
-	/* Arrow keys. */
-	{ "\033OA", KEYC_UP|KEYC_CURSOR },
-	{ "\033OB", KEYC_DOWN|KEYC_CURSOR },
-	{ "\033OC", KEYC_RIGHT|KEYC_CURSOR },
-	{ "\033OD", KEYC_LEFT|KEYC_CURSOR },
+    /* Arrow keys. */
+    {"\033OA", KEYC_UP | KEYC_CURSOR},
+    {"\033OB", KEYC_DOWN | KEYC_CURSOR},
+    {"\033OC", KEYC_RIGHT | KEYC_CURSOR},
+    {"\033OD", KEYC_LEFT | KEYC_CURSOR},
 
-	{ "\033[A", KEYC_UP|KEYC_CURSOR },
-	{ "\033[B", KEYC_DOWN|KEYC_CURSOR },
-	{ "\033[C", KEYC_RIGHT|KEYC_CURSOR },
-	{ "\033[D", KEYC_LEFT|KEYC_CURSOR },
+    {"\033[A", KEYC_UP | KEYC_CURSOR},
+    {"\033[B", KEYC_DOWN | KEYC_CURSOR},
+    {"\033[C", KEYC_RIGHT | KEYC_CURSOR},
+    {"\033[D", KEYC_LEFT | KEYC_CURSOR},
 
-	/*
-	 * Meta arrow keys. These do not get the IMPLIED_META flag so they
-	 * don't match the xterm-style meta keys in the output tree - Escape+Up
-	 * should stay as Escape+Up and not become M-Up.
-	 */
-	{ "\033\033OA", KEYC_UP|KEYC_CURSOR|KEYC_META },
-	{ "\033\033OB", KEYC_DOWN|KEYC_CURSOR|KEYC_META },
-	{ "\033\033OC", KEYC_RIGHT|KEYC_CURSOR|KEYC_META },
-	{ "\033\033OD", KEYC_LEFT|KEYC_CURSOR|KEYC_META },
+    /*
+     * Meta arrow keys. These do not get the IMPLIED_META flag so they
+     * don't match the xterm-style meta keys in the output tree - Escape+Up
+     * should stay as Escape+Up and not become M-Up.
+     */
+    {"\033\033OA", KEYC_UP | KEYC_CURSOR | KEYC_META},
+    {"\033\033OB", KEYC_DOWN | KEYC_CURSOR | KEYC_META},
+    {"\033\033OC", KEYC_RIGHT | KEYC_CURSOR | KEYC_META},
+    {"\033\033OD", KEYC_LEFT | KEYC_CURSOR | KEYC_META},
 
-	{ "\033\033[A", KEYC_UP|KEYC_CURSOR|KEYC_META },
-	{ "\033\033[B", KEYC_DOWN|KEYC_CURSOR|KEYC_META },
-	{ "\033\033[C", KEYC_RIGHT|KEYC_CURSOR|KEYC_META },
-	{ "\033\033[D", KEYC_LEFT|KEYC_CURSOR|KEYC_META },
+    {"\033\033[A", KEYC_UP | KEYC_CURSOR | KEYC_META},
+    {"\033\033[B", KEYC_DOWN | KEYC_CURSOR | KEYC_META},
+    {"\033\033[C", KEYC_RIGHT | KEYC_CURSOR | KEYC_META},
+    {"\033\033[D", KEYC_LEFT | KEYC_CURSOR | KEYC_META},
 
-	/* Other xterm keys. */
-	{ "\033OH", KEYC_HOME },
-	{ "\033OF", KEYC_END },
+    /* Other xterm keys. */
+    {"\033OH", KEYC_HOME},
+    {"\033OF", KEYC_END},
 
-	{ "\033\033OH", KEYC_HOME|KEYC_META|KEYC_IMPLIED_META },
-	{ "\033\033OF", KEYC_END|KEYC_META|KEYC_IMPLIED_META },
+    {"\033\033OH", KEYC_HOME | KEYC_META | KEYC_IMPLIED_META},
+    {"\033\033OF", KEYC_END | KEYC_META | KEYC_IMPLIED_META},
 
-	{ "\033[H", KEYC_HOME },
-	{ "\033[F", KEYC_END },
+    {"\033[H", KEYC_HOME},
+    {"\033[F", KEYC_END},
 
-	{ "\033\033[H", KEYC_HOME|KEYC_META|KEYC_IMPLIED_META },
-	{ "\033\033[F", KEYC_END|KEYC_META|KEYC_IMPLIED_META },
+    {"\033\033[H", KEYC_HOME | KEYC_META | KEYC_IMPLIED_META},
+    {"\033\033[F", KEYC_END | KEYC_META | KEYC_IMPLIED_META},
 
-	/* rxvt arrow keys. */
-	{ "\033Oa", KEYC_UP|KEYC_CTRL },
-	{ "\033Ob", KEYC_DOWN|KEYC_CTRL },
-	{ "\033Oc", KEYC_RIGHT|KEYC_CTRL },
-	{ "\033Od", KEYC_LEFT|KEYC_CTRL },
+    /* rxvt arrow keys. */
+    {"\033Oa", KEYC_UP | KEYC_CTRL},
+    {"\033Ob", KEYC_DOWN | KEYC_CTRL},
+    {"\033Oc", KEYC_RIGHT | KEYC_CTRL},
+    {"\033Od", KEYC_LEFT | KEYC_CTRL},
 
-	{ "\033[a", KEYC_UP|KEYC_SHIFT },
-	{ "\033[b", KEYC_DOWN|KEYC_SHIFT },
-	{ "\033[c", KEYC_RIGHT|KEYC_SHIFT },
-	{ "\033[d", KEYC_LEFT|KEYC_SHIFT },
+    {"\033[a", KEYC_UP | KEYC_SHIFT},
+    {"\033[b", KEYC_DOWN | KEYC_SHIFT},
+    {"\033[c", KEYC_RIGHT | KEYC_SHIFT},
+    {"\033[d", KEYC_LEFT | KEYC_SHIFT},
 
-	/* rxvt function keys. */
-	{ "\033[11~", KEYC_F1 },
-	{ "\033[12~", KEYC_F2 },
-	{ "\033[13~", KEYC_F3 },
-	{ "\033[14~", KEYC_F4 },
-	{ "\033[15~", KEYC_F5 },
-	{ "\033[17~", KEYC_F6 },
-	{ "\033[18~", KEYC_F7 },
-	{ "\033[19~", KEYC_F8 },
-	{ "\033[20~", KEYC_F9 },
-	{ "\033[21~", KEYC_F10 },
+    /* rxvt function keys. */
+    {"\033[11~", KEYC_F1},
+    {"\033[12~", KEYC_F2},
+    {"\033[13~", KEYC_F3},
+    {"\033[14~", KEYC_F4},
+    {"\033[15~", KEYC_F5},
+    {"\033[17~", KEYC_F6},
+    {"\033[18~", KEYC_F7},
+    {"\033[19~", KEYC_F8},
+    {"\033[20~", KEYC_F9},
+    {"\033[21~", KEYC_F10},
 
-	{ "\033[23~", KEYC_F1|KEYC_SHIFT },
-	{ "\033[24~", KEYC_F2|KEYC_SHIFT },
-	{ "\033[25~", KEYC_F3|KEYC_SHIFT },
-	{ "\033[26~", KEYC_F4|KEYC_SHIFT },
-	{ "\033[28~", KEYC_F5|KEYC_SHIFT },
-	{ "\033[29~", KEYC_F6|KEYC_SHIFT },
-	{ "\033[31~", KEYC_F7|KEYC_SHIFT },
-	{ "\033[32~", KEYC_F8|KEYC_SHIFT },
-	{ "\033[33~", KEYC_F9|KEYC_SHIFT },
-	{ "\033[34~", KEYC_F10|KEYC_SHIFT },
-	{ "\033[23$", KEYC_F11|KEYC_SHIFT },
-	{ "\033[24$", KEYC_F12|KEYC_SHIFT },
+    {"\033[23~", KEYC_F1 | KEYC_SHIFT},
+    {"\033[24~", KEYC_F2 | KEYC_SHIFT},
+    {"\033[25~", KEYC_F3 | KEYC_SHIFT},
+    {"\033[26~", KEYC_F4 | KEYC_SHIFT},
+    {"\033[28~", KEYC_F5 | KEYC_SHIFT},
+    {"\033[29~", KEYC_F6 | KEYC_SHIFT},
+    {"\033[31~", KEYC_F7 | KEYC_SHIFT},
+    {"\033[32~", KEYC_F8 | KEYC_SHIFT},
+    {"\033[33~", KEYC_F9 | KEYC_SHIFT},
+    {"\033[34~", KEYC_F10 | KEYC_SHIFT},
+    {"\033[23$", KEYC_F11 | KEYC_SHIFT},
+    {"\033[24$", KEYC_F12 | KEYC_SHIFT},
 
-	{ "\033[11^", KEYC_F1|KEYC_CTRL },
-	{ "\033[12^", KEYC_F2|KEYC_CTRL },
-	{ "\033[13^", KEYC_F3|KEYC_CTRL },
-	{ "\033[14^", KEYC_F4|KEYC_CTRL },
-	{ "\033[15^", KEYC_F5|KEYC_CTRL },
-	{ "\033[17^", KEYC_F6|KEYC_CTRL },
-	{ "\033[18^", KEYC_F7|KEYC_CTRL },
-	{ "\033[19^", KEYC_F8|KEYC_CTRL },
-	{ "\033[20^", KEYC_F9|KEYC_CTRL },
-	{ "\033[21^", KEYC_F10|KEYC_CTRL },
-	{ "\033[23^", KEYC_F11|KEYC_CTRL },
-	{ "\033[24^", KEYC_F12|KEYC_CTRL },
+    {"\033[11^", KEYC_F1 | KEYC_CTRL},
+    {"\033[12^", KEYC_F2 | KEYC_CTRL},
+    {"\033[13^", KEYC_F3 | KEYC_CTRL},
+    {"\033[14^", KEYC_F4 | KEYC_CTRL},
+    {"\033[15^", KEYC_F5 | KEYC_CTRL},
+    {"\033[17^", KEYC_F6 | KEYC_CTRL},
+    {"\033[18^", KEYC_F7 | KEYC_CTRL},
+    {"\033[19^", KEYC_F8 | KEYC_CTRL},
+    {"\033[20^", KEYC_F9 | KEYC_CTRL},
+    {"\033[21^", KEYC_F10 | KEYC_CTRL},
+    {"\033[23^", KEYC_F11 | KEYC_CTRL},
+    {"\033[24^", KEYC_F12 | KEYC_CTRL},
 
-	{ "\033[11@", KEYC_F1|KEYC_CTRL|KEYC_SHIFT },
-	{ "\033[12@", KEYC_F2|KEYC_CTRL|KEYC_SHIFT },
-	{ "\033[13@", KEYC_F3|KEYC_CTRL|KEYC_SHIFT },
-	{ "\033[14@", KEYC_F4|KEYC_CTRL|KEYC_SHIFT },
-	{ "\033[15@", KEYC_F5|KEYC_CTRL|KEYC_SHIFT },
-	{ "\033[17@", KEYC_F6|KEYC_CTRL|KEYC_SHIFT },
-	{ "\033[18@", KEYC_F7|KEYC_CTRL|KEYC_SHIFT },
-	{ "\033[19@", KEYC_F8|KEYC_CTRL|KEYC_SHIFT },
-	{ "\033[20@", KEYC_F9|KEYC_CTRL|KEYC_SHIFT },
-	{ "\033[21@", KEYC_F10|KEYC_CTRL|KEYC_SHIFT },
-	{ "\033[23@", KEYC_F11|KEYC_CTRL|KEYC_SHIFT },
-	{ "\033[24@", KEYC_F12|KEYC_CTRL|KEYC_SHIFT },
+    {"\033[11@", KEYC_F1 | KEYC_CTRL | KEYC_SHIFT},
+    {"\033[12@", KEYC_F2 | KEYC_CTRL | KEYC_SHIFT},
+    {"\033[13@", KEYC_F3 | KEYC_CTRL | KEYC_SHIFT},
+    {"\033[14@", KEYC_F4 | KEYC_CTRL | KEYC_SHIFT},
+    {"\033[15@", KEYC_F5 | KEYC_CTRL | KEYC_SHIFT},
+    {"\033[17@", KEYC_F6 | KEYC_CTRL | KEYC_SHIFT},
+    {"\033[18@", KEYC_F7 | KEYC_CTRL | KEYC_SHIFT},
+    {"\033[19@", KEYC_F8 | KEYC_CTRL | KEYC_SHIFT},
+    {"\033[20@", KEYC_F9 | KEYC_CTRL | KEYC_SHIFT},
+    {"\033[21@", KEYC_F10 | KEYC_CTRL | KEYC_SHIFT},
+    {"\033[23@", KEYC_F11 | KEYC_CTRL | KEYC_SHIFT},
+    {"\033[24@", KEYC_F12 | KEYC_CTRL | KEYC_SHIFT},
 
-	/* Focus tracking. */
-	{ "\033[I", KEYC_FOCUS_IN },
-	{ "\033[O", KEYC_FOCUS_OUT },
+    /* Focus tracking. */
+    {"\033[I", KEYC_FOCUS_IN},
+    {"\033[O", KEYC_FOCUS_OUT},
 
-	/* Paste keys. */
-	{ "\033[200~", KEYC_PASTE_START|KEYC_IMPLIED_META },
-	{ "\033[201~", KEYC_PASTE_END|KEYC_IMPLIED_META },
+    /* Paste keys. */
+    {"\033[200~", KEYC_PASTE_START | KEYC_IMPLIED_META},
+    {"\033[201~", KEYC_PASTE_END | KEYC_IMPLIED_META},
 
-	/* Extended keys. */
-	{ "\033[1;5Z", '\011'|KEYC_CTRL|KEYC_SHIFT },
+    /* Extended keys. */
+    {"\033[1;5Z", '\011' | KEYC_CTRL | KEYC_SHIFT},
 
-	/* Theme reporting. */
-	{ "\033[?997;1n", KEYC_REPORT_DARK_THEME },
-	{ "\033[?997;2n", KEYC_REPORT_LIGHT_THEME },
+    /* Theme reporting. */
+    {"\033[?997;1n", KEYC_REPORT_DARK_THEME},
+    {"\033[?997;2n", KEYC_REPORT_LIGHT_THEME},
 };
 
 /* Default xterm keys. */
 struct tty_default_key_xterm {
-	const char	*template;
-	key_code	 key;
+	const char *template;
+	key_code    key;
 };
 static const struct tty_default_key_xterm tty_default_xterm_keys[] = {
-	{ "\033[1;_P", KEYC_F1 },
-	{ "\033O1;_P", KEYC_F1 },
-	{ "\033O_P", KEYC_F1 },
-	{ "\033[1;_Q", KEYC_F2 },
-	{ "\033O1;_Q", KEYC_F2 },
-	{ "\033O_Q", KEYC_F2 },
-	{ "\033[1;_R", KEYC_F3 },
-	{ "\033O1;_R", KEYC_F3 },
-	{ "\033O_R", KEYC_F3 },
-	{ "\033[1;_S", KEYC_F4 },
-	{ "\033O1;_S", KEYC_F4 },
-	{ "\033O_S", KEYC_F4 },
-	{ "\033[15;_~", KEYC_F5 },
-	{ "\033[17;_~", KEYC_F6 },
-	{ "\033[18;_~", KEYC_F7 },
-	{ "\033[19;_~", KEYC_F8 },
-	{ "\033[20;_~", KEYC_F9 },
-	{ "\033[21;_~", KEYC_F10 },
-	{ "\033[23;_~", KEYC_F11 },
-	{ "\033[24;_~", KEYC_F12 },
-	{ "\033[1;_A", KEYC_UP },
-	{ "\033[1;_B", KEYC_DOWN },
-	{ "\033[1;_C", KEYC_RIGHT },
-	{ "\033[1;_D", KEYC_LEFT },
-	{ "\033[1;_H", KEYC_HOME },
-	{ "\033[1;_F", KEYC_END },
-	{ "\033[5;_~", KEYC_PPAGE },
-	{ "\033[6;_~", KEYC_NPAGE },
-	{ "\033[2;_~", KEYC_IC },
-	{ "\033[3;_~", KEYC_DC },
+    {"\033[1;_P", KEYC_F1},    {"\033O1;_P", KEYC_F1},
+    {"\033O_P", KEYC_F1},      {"\033[1;_Q", KEYC_F2},
+    {"\033O1;_Q", KEYC_F2},    {"\033O_Q", KEYC_F2},
+    {"\033[1;_R", KEYC_F3},    {"\033O1;_R", KEYC_F3},
+    {"\033O_R", KEYC_F3},      {"\033[1;_S", KEYC_F4},
+    {"\033O1;_S", KEYC_F4},    {"\033O_S", KEYC_F4},
+    {"\033[15;_~", KEYC_F5},   {"\033[17;_~", KEYC_F6},
+    {"\033[18;_~", KEYC_F7},   {"\033[19;_~", KEYC_F8},
+    {"\033[20;_~", KEYC_F9},   {"\033[21;_~", KEYC_F10},
+    {"\033[23;_~", KEYC_F11},  {"\033[24;_~", KEYC_F12},
+    {"\033[1;_A", KEYC_UP},    {"\033[1;_B", KEYC_DOWN},
+    {"\033[1;_C", KEYC_RIGHT}, {"\033[1;_D", KEYC_LEFT},
+    {"\033[1;_H", KEYC_HOME},  {"\033[1;_F", KEYC_END},
+    {"\033[5;_~", KEYC_PPAGE}, {"\033[6;_~", KEYC_NPAGE},
+    {"\033[2;_~", KEYC_IC},    {"\033[3;_~", KEYC_DC},
 };
 static const key_code tty_default_xterm_modifiers[] = {
-	0,
-	0,
-	KEYC_SHIFT,
-	KEYC_META|KEYC_IMPLIED_META,
-	KEYC_SHIFT|KEYC_META|KEYC_IMPLIED_META,
-	KEYC_CTRL,
-	KEYC_SHIFT|KEYC_CTRL,
-	KEYC_META|KEYC_IMPLIED_META|KEYC_CTRL,
-	KEYC_SHIFT|KEYC_META|KEYC_IMPLIED_META|KEYC_CTRL,
-	KEYC_META|KEYC_IMPLIED_META
-};
+    0,
+    0,
+    KEYC_SHIFT,
+    KEYC_META | KEYC_IMPLIED_META,
+    KEYC_SHIFT | KEYC_META | KEYC_IMPLIED_META,
+    KEYC_CTRL,
+    KEYC_SHIFT | KEYC_CTRL,
+    KEYC_META | KEYC_IMPLIED_META | KEYC_CTRL,
+    KEYC_SHIFT | KEYC_META | KEYC_IMPLIED_META | KEYC_CTRL,
+    KEYC_META | KEYC_IMPLIED_META};
 
 /*
  * Default terminfo(5) keys. Any keys that have builtin modifiers (that is,
@@ -325,166 +304,166 @@ static const key_code tty_default_xterm_modifiers[] = {
  * a leading escape is not treated as meta (and probably removed).
  */
 struct tty_default_key_code {
-	enum tty_code_code	code;
-	key_code		key;
+	enum tty_code_code code;
+	key_code	   key;
 };
 static const struct tty_default_key_code tty_default_code_keys[] = {
-	/* Function keys. */
-	{ TTYC_KF1, KEYC_F1 },
-	{ TTYC_KF2, KEYC_F2 },
-	{ TTYC_KF3, KEYC_F3 },
-	{ TTYC_KF4, KEYC_F4 },
-	{ TTYC_KF5, KEYC_F5 },
-	{ TTYC_KF6, KEYC_F6 },
-	{ TTYC_KF7, KEYC_F7 },
-	{ TTYC_KF8, KEYC_F8 },
-	{ TTYC_KF9, KEYC_F9 },
-	{ TTYC_KF10, KEYC_F10 },
-	{ TTYC_KF11, KEYC_F11 },
-	{ TTYC_KF12, KEYC_F12 },
+    /* Function keys. */
+    {TTYC_KF1, KEYC_F1},
+    {TTYC_KF2, KEYC_F2},
+    {TTYC_KF3, KEYC_F3},
+    {TTYC_KF4, KEYC_F4},
+    {TTYC_KF5, KEYC_F5},
+    {TTYC_KF6, KEYC_F6},
+    {TTYC_KF7, KEYC_F7},
+    {TTYC_KF8, KEYC_F8},
+    {TTYC_KF9, KEYC_F9},
+    {TTYC_KF10, KEYC_F10},
+    {TTYC_KF11, KEYC_F11},
+    {TTYC_KF12, KEYC_F12},
 
-	{ TTYC_KF13, KEYC_F1|KEYC_SHIFT },
-	{ TTYC_KF14, KEYC_F2|KEYC_SHIFT },
-	{ TTYC_KF15, KEYC_F3|KEYC_SHIFT },
-	{ TTYC_KF16, KEYC_F4|KEYC_SHIFT },
-	{ TTYC_KF17, KEYC_F5|KEYC_SHIFT },
-	{ TTYC_KF18, KEYC_F6|KEYC_SHIFT },
-	{ TTYC_KF19, KEYC_F7|KEYC_SHIFT },
-	{ TTYC_KF20, KEYC_F8|KEYC_SHIFT },
-	{ TTYC_KF21, KEYC_F9|KEYC_SHIFT },
-	{ TTYC_KF22, KEYC_F10|KEYC_SHIFT },
-	{ TTYC_KF23, KEYC_F11|KEYC_SHIFT },
-	{ TTYC_KF24, KEYC_F12|KEYC_SHIFT },
+    {TTYC_KF13, KEYC_F1 | KEYC_SHIFT},
+    {TTYC_KF14, KEYC_F2 | KEYC_SHIFT},
+    {TTYC_KF15, KEYC_F3 | KEYC_SHIFT},
+    {TTYC_KF16, KEYC_F4 | KEYC_SHIFT},
+    {TTYC_KF17, KEYC_F5 | KEYC_SHIFT},
+    {TTYC_KF18, KEYC_F6 | KEYC_SHIFT},
+    {TTYC_KF19, KEYC_F7 | KEYC_SHIFT},
+    {TTYC_KF20, KEYC_F8 | KEYC_SHIFT},
+    {TTYC_KF21, KEYC_F9 | KEYC_SHIFT},
+    {TTYC_KF22, KEYC_F10 | KEYC_SHIFT},
+    {TTYC_KF23, KEYC_F11 | KEYC_SHIFT},
+    {TTYC_KF24, KEYC_F12 | KEYC_SHIFT},
 
-	{ TTYC_KF25, KEYC_F1|KEYC_CTRL },
-	{ TTYC_KF26, KEYC_F2|KEYC_CTRL },
-	{ TTYC_KF27, KEYC_F3|KEYC_CTRL },
-	{ TTYC_KF28, KEYC_F4|KEYC_CTRL },
-	{ TTYC_KF29, KEYC_F5|KEYC_CTRL },
-	{ TTYC_KF30, KEYC_F6|KEYC_CTRL },
-	{ TTYC_KF31, KEYC_F7|KEYC_CTRL },
-	{ TTYC_KF32, KEYC_F8|KEYC_CTRL },
-	{ TTYC_KF33, KEYC_F9|KEYC_CTRL },
-	{ TTYC_KF34, KEYC_F10|KEYC_CTRL },
-	{ TTYC_KF35, KEYC_F11|KEYC_CTRL },
-	{ TTYC_KF36, KEYC_F12|KEYC_CTRL },
+    {TTYC_KF25, KEYC_F1 | KEYC_CTRL},
+    {TTYC_KF26, KEYC_F2 | KEYC_CTRL},
+    {TTYC_KF27, KEYC_F3 | KEYC_CTRL},
+    {TTYC_KF28, KEYC_F4 | KEYC_CTRL},
+    {TTYC_KF29, KEYC_F5 | KEYC_CTRL},
+    {TTYC_KF30, KEYC_F6 | KEYC_CTRL},
+    {TTYC_KF31, KEYC_F7 | KEYC_CTRL},
+    {TTYC_KF32, KEYC_F8 | KEYC_CTRL},
+    {TTYC_KF33, KEYC_F9 | KEYC_CTRL},
+    {TTYC_KF34, KEYC_F10 | KEYC_CTRL},
+    {TTYC_KF35, KEYC_F11 | KEYC_CTRL},
+    {TTYC_KF36, KEYC_F12 | KEYC_CTRL},
 
-	{ TTYC_KF37, KEYC_F1|KEYC_SHIFT|KEYC_CTRL },
-	{ TTYC_KF38, KEYC_F2|KEYC_SHIFT|KEYC_CTRL },
-	{ TTYC_KF39, KEYC_F3|KEYC_SHIFT|KEYC_CTRL },
-	{ TTYC_KF40, KEYC_F4|KEYC_SHIFT|KEYC_CTRL },
-	{ TTYC_KF41, KEYC_F5|KEYC_SHIFT|KEYC_CTRL },
-	{ TTYC_KF42, KEYC_F6|KEYC_SHIFT|KEYC_CTRL },
-	{ TTYC_KF43, KEYC_F7|KEYC_SHIFT|KEYC_CTRL },
-	{ TTYC_KF44, KEYC_F8|KEYC_SHIFT|KEYC_CTRL },
-	{ TTYC_KF45, KEYC_F9|KEYC_SHIFT|KEYC_CTRL },
-	{ TTYC_KF46, KEYC_F10|KEYC_SHIFT|KEYC_CTRL },
-	{ TTYC_KF47, KEYC_F11|KEYC_SHIFT|KEYC_CTRL },
-	{ TTYC_KF48, KEYC_F12|KEYC_SHIFT|KEYC_CTRL },
+    {TTYC_KF37, KEYC_F1 | KEYC_SHIFT | KEYC_CTRL},
+    {TTYC_KF38, KEYC_F2 | KEYC_SHIFT | KEYC_CTRL},
+    {TTYC_KF39, KEYC_F3 | KEYC_SHIFT | KEYC_CTRL},
+    {TTYC_KF40, KEYC_F4 | KEYC_SHIFT | KEYC_CTRL},
+    {TTYC_KF41, KEYC_F5 | KEYC_SHIFT | KEYC_CTRL},
+    {TTYC_KF42, KEYC_F6 | KEYC_SHIFT | KEYC_CTRL},
+    {TTYC_KF43, KEYC_F7 | KEYC_SHIFT | KEYC_CTRL},
+    {TTYC_KF44, KEYC_F8 | KEYC_SHIFT | KEYC_CTRL},
+    {TTYC_KF45, KEYC_F9 | KEYC_SHIFT | KEYC_CTRL},
+    {TTYC_KF46, KEYC_F10 | KEYC_SHIFT | KEYC_CTRL},
+    {TTYC_KF47, KEYC_F11 | KEYC_SHIFT | KEYC_CTRL},
+    {TTYC_KF48, KEYC_F12 | KEYC_SHIFT | KEYC_CTRL},
 
-	{ TTYC_KF49, KEYC_F1|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KF50, KEYC_F2|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KF51, KEYC_F3|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KF52, KEYC_F4|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KF53, KEYC_F5|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KF54, KEYC_F6|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KF55, KEYC_F7|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KF56, KEYC_F8|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KF57, KEYC_F9|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KF58, KEYC_F10|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KF59, KEYC_F11|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KF60, KEYC_F12|KEYC_META|KEYC_IMPLIED_META },
+    {TTYC_KF49, KEYC_F1 | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KF50, KEYC_F2 | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KF51, KEYC_F3 | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KF52, KEYC_F4 | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KF53, KEYC_F5 | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KF54, KEYC_F6 | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KF55, KEYC_F7 | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KF56, KEYC_F8 | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KF57, KEYC_F9 | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KF58, KEYC_F10 | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KF59, KEYC_F11 | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KF60, KEYC_F12 | KEYC_META | KEYC_IMPLIED_META},
 
-	{ TTYC_KF61, KEYC_F1|KEYC_META|KEYC_IMPLIED_META|KEYC_SHIFT },
-	{ TTYC_KF62, KEYC_F2|KEYC_META|KEYC_IMPLIED_META|KEYC_SHIFT },
-	{ TTYC_KF63, KEYC_F3|KEYC_META|KEYC_IMPLIED_META|KEYC_SHIFT },
+    {TTYC_KF61, KEYC_F1 | KEYC_META | KEYC_IMPLIED_META | KEYC_SHIFT},
+    {TTYC_KF62, KEYC_F2 | KEYC_META | KEYC_IMPLIED_META | KEYC_SHIFT},
+    {TTYC_KF63, KEYC_F3 | KEYC_META | KEYC_IMPLIED_META | KEYC_SHIFT},
 
-	{ TTYC_KICH1, KEYC_IC },
-	{ TTYC_KDCH1, KEYC_DC },
-	{ TTYC_KHOME, KEYC_HOME },
-	{ TTYC_KEND, KEYC_END },
-	{ TTYC_KNP, KEYC_NPAGE },
-	{ TTYC_KPP, KEYC_PPAGE },
-	{ TTYC_KCBT, KEYC_BTAB },
+    {TTYC_KICH1, KEYC_IC},
+    {TTYC_KDCH1, KEYC_DC},
+    {TTYC_KHOME, KEYC_HOME},
+    {TTYC_KEND, KEYC_END},
+    {TTYC_KNP, KEYC_NPAGE},
+    {TTYC_KPP, KEYC_PPAGE},
+    {TTYC_KCBT, KEYC_BTAB},
 
-	/* Arrow keys from terminfo. */
-	{ TTYC_KCUU1, KEYC_UP|KEYC_CURSOR },
-	{ TTYC_KCUD1, KEYC_DOWN|KEYC_CURSOR },
-	{ TTYC_KCUB1, KEYC_LEFT|KEYC_CURSOR },
-	{ TTYC_KCUF1, KEYC_RIGHT|KEYC_CURSOR },
+    /* Arrow keys from terminfo. */
+    {TTYC_KCUU1, KEYC_UP | KEYC_CURSOR},
+    {TTYC_KCUD1, KEYC_DOWN | KEYC_CURSOR},
+    {TTYC_KCUB1, KEYC_LEFT | KEYC_CURSOR},
+    {TTYC_KCUF1, KEYC_RIGHT | KEYC_CURSOR},
 
-	/* Key and modifier capabilities. */
-	{ TTYC_KDC2, KEYC_DC|KEYC_SHIFT },
-	{ TTYC_KDC3, KEYC_DC|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KDC4, KEYC_DC|KEYC_SHIFT|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KDC5, KEYC_DC|KEYC_CTRL },
-	{ TTYC_KDC6, KEYC_DC|KEYC_SHIFT|KEYC_CTRL },
-	{ TTYC_KDC7, KEYC_DC|KEYC_META|KEYC_IMPLIED_META|KEYC_CTRL },
-	{ TTYC_KIND, KEYC_DOWN|KEYC_SHIFT },
-	{ TTYC_KDN2, KEYC_DOWN|KEYC_SHIFT },
-	{ TTYC_KDN3, KEYC_DOWN|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KDN4, KEYC_DOWN|KEYC_SHIFT|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KDN5, KEYC_DOWN|KEYC_CTRL },
-	{ TTYC_KDN6, KEYC_DOWN|KEYC_SHIFT|KEYC_CTRL },
-	{ TTYC_KDN7, KEYC_DOWN|KEYC_META|KEYC_IMPLIED_META|KEYC_CTRL },
-	{ TTYC_KEND2, KEYC_END|KEYC_SHIFT },
-	{ TTYC_KEND3, KEYC_END|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KEND4, KEYC_END|KEYC_SHIFT|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KEND5, KEYC_END|KEYC_CTRL },
-	{ TTYC_KEND6, KEYC_END|KEYC_SHIFT|KEYC_CTRL },
-	{ TTYC_KEND7, KEYC_END|KEYC_META|KEYC_IMPLIED_META|KEYC_CTRL },
-	{ TTYC_KHOM2, KEYC_HOME|KEYC_SHIFT },
-	{ TTYC_KHOM3, KEYC_HOME|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KHOM4, KEYC_HOME|KEYC_SHIFT|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KHOM5, KEYC_HOME|KEYC_CTRL },
-	{ TTYC_KHOM6, KEYC_HOME|KEYC_SHIFT|KEYC_CTRL },
-	{ TTYC_KHOM7, KEYC_HOME|KEYC_META|KEYC_IMPLIED_META|KEYC_CTRL },
-	{ TTYC_KIC2, KEYC_IC|KEYC_SHIFT },
-	{ TTYC_KIC3, KEYC_IC|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KIC4, KEYC_IC|KEYC_SHIFT|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KIC5, KEYC_IC|KEYC_CTRL },
-	{ TTYC_KIC6, KEYC_IC|KEYC_SHIFT|KEYC_CTRL },
-	{ TTYC_KIC7, KEYC_IC|KEYC_META|KEYC_IMPLIED_META|KEYC_CTRL },
-	{ TTYC_KLFT2, KEYC_LEFT|KEYC_SHIFT },
-	{ TTYC_KLFT3, KEYC_LEFT|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KLFT4, KEYC_LEFT|KEYC_SHIFT|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KLFT5, KEYC_LEFT|KEYC_CTRL },
-	{ TTYC_KLFT6, KEYC_LEFT|KEYC_SHIFT|KEYC_CTRL },
-	{ TTYC_KLFT7, KEYC_LEFT|KEYC_META|KEYC_IMPLIED_META|KEYC_CTRL },
-	{ TTYC_KNXT2, KEYC_NPAGE|KEYC_SHIFT },
-	{ TTYC_KNXT3, KEYC_NPAGE|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KNXT4, KEYC_NPAGE|KEYC_SHIFT|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KNXT5, KEYC_NPAGE|KEYC_CTRL },
-	{ TTYC_KNXT6, KEYC_NPAGE|KEYC_SHIFT|KEYC_CTRL },
-	{ TTYC_KNXT7, KEYC_NPAGE|KEYC_META|KEYC_IMPLIED_META|KEYC_CTRL },
-	{ TTYC_KPRV2, KEYC_PPAGE|KEYC_SHIFT },
-	{ TTYC_KPRV3, KEYC_PPAGE|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KPRV4, KEYC_PPAGE|KEYC_SHIFT|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KPRV5, KEYC_PPAGE|KEYC_CTRL },
-	{ TTYC_KPRV6, KEYC_PPAGE|KEYC_SHIFT|KEYC_CTRL },
-	{ TTYC_KPRV7, KEYC_PPAGE|KEYC_META|KEYC_IMPLIED_META|KEYC_CTRL },
-	{ TTYC_KRIT2, KEYC_RIGHT|KEYC_SHIFT },
-	{ TTYC_KRIT3, KEYC_RIGHT|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KRIT4, KEYC_RIGHT|KEYC_SHIFT|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KRIT5, KEYC_RIGHT|KEYC_CTRL },
-	{ TTYC_KRIT6, KEYC_RIGHT|KEYC_SHIFT|KEYC_CTRL },
-	{ TTYC_KRIT7, KEYC_RIGHT|KEYC_META|KEYC_IMPLIED_META|KEYC_CTRL },
-	{ TTYC_KRI, KEYC_UP|KEYC_SHIFT },
-	{ TTYC_KUP2, KEYC_UP|KEYC_SHIFT },
-	{ TTYC_KUP3, KEYC_UP|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KUP4, KEYC_UP|KEYC_SHIFT|KEYC_META|KEYC_IMPLIED_META },
-	{ TTYC_KUP5, KEYC_UP|KEYC_CTRL },
-	{ TTYC_KUP6, KEYC_UP|KEYC_SHIFT|KEYC_CTRL },
-	{ TTYC_KUP7, KEYC_UP|KEYC_META|KEYC_IMPLIED_META|KEYC_CTRL },
+    /* Key and modifier capabilities. */
+    {TTYC_KDC2, KEYC_DC | KEYC_SHIFT},
+    {TTYC_KDC3, KEYC_DC | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KDC4, KEYC_DC | KEYC_SHIFT | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KDC5, KEYC_DC | KEYC_CTRL},
+    {TTYC_KDC6, KEYC_DC | KEYC_SHIFT | KEYC_CTRL},
+    {TTYC_KDC7, KEYC_DC | KEYC_META | KEYC_IMPLIED_META | KEYC_CTRL},
+    {TTYC_KIND, KEYC_DOWN | KEYC_SHIFT},
+    {TTYC_KDN2, KEYC_DOWN | KEYC_SHIFT},
+    {TTYC_KDN3, KEYC_DOWN | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KDN4, KEYC_DOWN | KEYC_SHIFT | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KDN5, KEYC_DOWN | KEYC_CTRL},
+    {TTYC_KDN6, KEYC_DOWN | KEYC_SHIFT | KEYC_CTRL},
+    {TTYC_KDN7, KEYC_DOWN | KEYC_META | KEYC_IMPLIED_META | KEYC_CTRL},
+    {TTYC_KEND2, KEYC_END | KEYC_SHIFT},
+    {TTYC_KEND3, KEYC_END | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KEND4, KEYC_END | KEYC_SHIFT | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KEND5, KEYC_END | KEYC_CTRL},
+    {TTYC_KEND6, KEYC_END | KEYC_SHIFT | KEYC_CTRL},
+    {TTYC_KEND7, KEYC_END | KEYC_META | KEYC_IMPLIED_META | KEYC_CTRL},
+    {TTYC_KHOM2, KEYC_HOME | KEYC_SHIFT},
+    {TTYC_KHOM3, KEYC_HOME | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KHOM4, KEYC_HOME | KEYC_SHIFT | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KHOM5, KEYC_HOME | KEYC_CTRL},
+    {TTYC_KHOM6, KEYC_HOME | KEYC_SHIFT | KEYC_CTRL},
+    {TTYC_KHOM7, KEYC_HOME | KEYC_META | KEYC_IMPLIED_META | KEYC_CTRL},
+    {TTYC_KIC2, KEYC_IC | KEYC_SHIFT},
+    {TTYC_KIC3, KEYC_IC | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KIC4, KEYC_IC | KEYC_SHIFT | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KIC5, KEYC_IC | KEYC_CTRL},
+    {TTYC_KIC6, KEYC_IC | KEYC_SHIFT | KEYC_CTRL},
+    {TTYC_KIC7, KEYC_IC | KEYC_META | KEYC_IMPLIED_META | KEYC_CTRL},
+    {TTYC_KLFT2, KEYC_LEFT | KEYC_SHIFT},
+    {TTYC_KLFT3, KEYC_LEFT | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KLFT4, KEYC_LEFT | KEYC_SHIFT | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KLFT5, KEYC_LEFT | KEYC_CTRL},
+    {TTYC_KLFT6, KEYC_LEFT | KEYC_SHIFT | KEYC_CTRL},
+    {TTYC_KLFT7, KEYC_LEFT | KEYC_META | KEYC_IMPLIED_META | KEYC_CTRL},
+    {TTYC_KNXT2, KEYC_NPAGE | KEYC_SHIFT},
+    {TTYC_KNXT3, KEYC_NPAGE | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KNXT4, KEYC_NPAGE | KEYC_SHIFT | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KNXT5, KEYC_NPAGE | KEYC_CTRL},
+    {TTYC_KNXT6, KEYC_NPAGE | KEYC_SHIFT | KEYC_CTRL},
+    {TTYC_KNXT7, KEYC_NPAGE | KEYC_META | KEYC_IMPLIED_META | KEYC_CTRL},
+    {TTYC_KPRV2, KEYC_PPAGE | KEYC_SHIFT},
+    {TTYC_KPRV3, KEYC_PPAGE | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KPRV4, KEYC_PPAGE | KEYC_SHIFT | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KPRV5, KEYC_PPAGE | KEYC_CTRL},
+    {TTYC_KPRV6, KEYC_PPAGE | KEYC_SHIFT | KEYC_CTRL},
+    {TTYC_KPRV7, KEYC_PPAGE | KEYC_META | KEYC_IMPLIED_META | KEYC_CTRL},
+    {TTYC_KRIT2, KEYC_RIGHT | KEYC_SHIFT},
+    {TTYC_KRIT3, KEYC_RIGHT | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KRIT4, KEYC_RIGHT | KEYC_SHIFT | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KRIT5, KEYC_RIGHT | KEYC_CTRL},
+    {TTYC_KRIT6, KEYC_RIGHT | KEYC_SHIFT | KEYC_CTRL},
+    {TTYC_KRIT7, KEYC_RIGHT | KEYC_META | KEYC_IMPLIED_META | KEYC_CTRL},
+    {TTYC_KRI, KEYC_UP | KEYC_SHIFT},
+    {TTYC_KUP2, KEYC_UP | KEYC_SHIFT},
+    {TTYC_KUP3, KEYC_UP | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KUP4, KEYC_UP | KEYC_SHIFT | KEYC_META | KEYC_IMPLIED_META},
+    {TTYC_KUP5, KEYC_UP | KEYC_CTRL},
+    {TTYC_KUP6, KEYC_UP | KEYC_SHIFT | KEYC_CTRL},
+    {TTYC_KUP7, KEYC_UP | KEYC_META | KEYC_IMPLIED_META | KEYC_CTRL},
 };
 
 /* Add key to tree. */
 static void
 tty_keys_add(struct tty *tty, const char *s, key_code key)
 {
-	struct tty_key	*tk;
-	size_t		 size;
-	const char	*keystr;
+	struct tty_key *tk;
+	size_t		size;
+	const char     *keystr;
 
 	keystr = key_string_lookup_key(key, 1);
 	if ((tk = tty_keys_find(tty, s, strlen(s), &size)) == NULL) {
@@ -500,7 +479,7 @@ tty_keys_add(struct tty *tty, const char *s, key_code key)
 static void
 tty_keys_add1(struct tty_key **tkp, const char *s, key_code key)
 {
-	struct tty_key	*tk;
+	struct tty_key *tk;
 
 	/* Allocate a tree entry if there isn't one already. */
 	tk = *tkp;
@@ -538,15 +517,15 @@ tty_keys_add1(struct tty_key **tkp, const char *s, key_code key)
 void
 tty_keys_build(struct tty *tty)
 {
-	const struct tty_default_key_raw	*tdkr;
-	const struct tty_default_key_xterm	*tdkx;
-	const struct tty_default_key_code	*tdkc;
-	u_int					 i, j;
-	const char				*s;
-	struct options_entry			*o;
-	union options_value			*ov;
-	char					 copy[16];
-	key_code				 key;
+	const struct tty_default_key_raw   *tdkr;
+	const struct tty_default_key_xterm *tdkx;
+	const struct tty_default_key_code  *tdkc;
+	u_int				    i, j;
+	const char			   *s;
+	struct options_entry		   *o;
+	union options_value		   *ov;
+	char				    copy[16];
+	key_code			    key;
 
 	if (tty->key_tree != NULL)
 		tty_keys_free(tty);
@@ -558,7 +537,7 @@ tty_keys_build(struct tty *tty)
 			strlcpy(copy, tdkx->template, sizeof copy);
 			copy[strcspn(copy, "_")] = '0' + j;
 
-			key = tdkx->key|tty_default_xterm_modifiers[j];
+			key = tdkx->key | tty_default_xterm_modifiers[j];
 			tty_keys_add(tty, copy, key);
 		}
 	}
@@ -575,7 +554,6 @@ tty_keys_build(struct tty *tty)
 		s = tty_term_string(tty->term, tdkc->code);
 		if (*s != '\0')
 			tty_keys_add(tty, s, tdkc->key);
-
 	}
 
 	o = options_get(global_options, "user-keys");
@@ -631,7 +609,8 @@ tty_keys_find1(struct tty_key *tk, const char *buf, size_t len, size_t *size)
 	/* Pick the next in the sequence. */
 	if (tk->ch == *buf) {
 		/* Move forward in the string. */
-		buf++; len--;
+		buf++;
+		len--;
 		(*size)++;
 
 		/* At the end of the string, return the current node. */
@@ -658,8 +637,8 @@ tty_keys_find1(struct tty_key *tk, const char *buf, size_t len, size_t *size)
 static int
 tty_keys_paste_end(const char *buf, size_t len, size_t *size)
 {
-	static const char	paste_end[] = "\033[201~";
-	size_t			paste_end_len = (sizeof paste_end) - 1;
+	static const char paste_end[] = "\033[201~";
+	size_t		  paste_end_len = (sizeof paste_end) - 1;
 
 	if (len < paste_end_len)
 		return (memcmp(buf, paste_end, len) == 0 ? 1 : -1);
@@ -675,10 +654,10 @@ tty_keys_paste_end(const char *buf, size_t len, size_t *size)
  */
 static int
 tty_keys_reply(struct tty *tty, const char *buf, size_t len,
-    struct tty_key_parse *kp)
+	       struct tty_key_parse *kp)
 {
-	u_int	i;
-	int	n;
+	u_int i;
+	int   n;
 
 	for (i = 0; i < nitems(tty_keys_replies); i++) {
 		n = tty_keys_replies[i].fn(tty, buf, len, &kp->size, 0);
@@ -689,15 +668,15 @@ tty_keys_reply(struct tty *tty, const char *buf, size_t len,
 	}
 
 	switch (tty_keys_mouse(tty, buf, len, &kp->size, &kp->m)) {
-	case 0:		/* yes */
+	case 0: /* yes */
 		kp->key = KEYC_MOUSE;
 		return (0);
-	case -1:	/* no, or not valid */
+	case -1: /* no, or not valid */
 		break;
-	case -2:	/* yes, but we don't care */
+	case -2: /* yes, but we don't care */
 		kp->key = KEYC_UNKNOWN;
 		return (0);
-	case 1:		/* partial */
+	case 1: /* partial */
 		return (1);
 	}
 
@@ -707,18 +686,18 @@ tty_keys_reply(struct tty *tty, const char *buf, size_t len,
 /* Look up part of the next key. */
 static int
 tty_keys_next1(struct tty *tty, const char *buf, size_t len,
-    struct tty_key_parse *kp, int expired)
+	       struct tty_key_parse *kp, int expired)
 {
-	struct client		*c = tty->client;
-	struct tty_key		*tk, *tk1;
-	struct utf8_data	 ud;
-	enum utf8_state		 more;
-	utf8_char		 uc;
-	u_int			 i;
-	key_code		 key;
+	struct client	*c = tty->client;
+	struct tty_key	*tk, *tk1;
+	struct utf8_data ud;
+	enum utf8_state	 more;
+	utf8_char	 uc;
+	u_int		 i;
+	key_code	 key;
 
 	log_debug("%s: next key is %zu (%.*s) (expired=%d)", c->name, len,
-	    (int)len, buf, expired);
+		  (int)len, buf, expired);
 	memset(kp, 0, sizeof *kp);
 
 	/*
@@ -727,13 +706,13 @@ tty_keys_next1(struct tty *tty, const char *buf, size_t len,
 	 */
 	if (c->flags & CLIENT_BRACKETPASTE) {
 		switch (tty_keys_paste_end(buf, len, &kp->size)) {
-		case 0:		/* yes */
-			kp->key = KEYC_PASTE_END|KEYC_IMPLIED_META;
+		case 0: /* yes */
+			kp->key = KEYC_PASTE_END | KEYC_IMPLIED_META;
 			kp->flags |= TTY_KEY_PARSE_NO_META;
 			return (0);
-		case -1:	/* no */
+		case -1: /* no */
 			break;
-		case 1:		/* partial */
+		case 1: /* partial */
 			if (!expired)
 				return (1);
 			break;
@@ -743,12 +722,12 @@ tty_keys_next1(struct tty *tty, const char *buf, size_t len,
 
 	/* Is this a terminal reply, mouse event or extended key? */
 	switch (tty_keys_reply(tty, buf, len, kp)) {
-	case 0:		/* yes */
+	case 0: /* yes */
 		kp->flags |= TTY_KEY_PARSE_NO_META;
 		return (0);
-	case -1:	/* no, or not valid */
+	case -1: /* no, or not valid */
 		break;
-	case 1:		/* partial */
+	case 1: /* partial */
 		if (!expired)
 			return (1);
 		break;
@@ -769,10 +748,8 @@ tty_keys_next1(struct tty *tty, const char *buf, size_t len,
 		 * A key with an implied Meta already includes its Escape, and
 		 * focus and theme reports never have a Meta modifier.
 		 */
-		if ((key & KEYC_IMPLIED_META) ||
-		    key == KEYC_FOCUS_IN ||
-		    key == KEYC_FOCUS_OUT ||
-		    key == KEYC_REPORT_DARK_THEME ||
+		if ((key & KEYC_IMPLIED_META) || key == KEYC_FOCUS_IN ||
+		    key == KEYC_FOCUS_OUT || key == KEYC_REPORT_DARK_THEME ||
 		    key == KEYC_REPORT_LIGHT_THEME)
 			kp->flags |= TTY_KEY_PARSE_NO_META;
 		return (0);
@@ -802,7 +779,7 @@ utf8:
 		kp->key = uc;
 
 		log_debug("%s: UTF-8 key %.*s %#llx", c->name, (int)ud.size,
-		    ud.data, kp->key);
+			  ud.data, kp->key);
 		return (0);
 	}
 
@@ -813,9 +790,9 @@ utf8:
 static void
 tty_keys_apply(struct tty *tty, const char *buf, struct tty_key_parse *kp)
 {
-	struct mouse_event	*m = &kp->m;
-	size_t			 size;
-	u_int			 i, b;
+	struct mouse_event *m = &kp->m;
+	size_t		    size;
+	u_int		    i, b;
 
 	if (kp->key == KEYC_MOUSE) {
 		tty->mouse_last_x = m->x;
@@ -841,16 +818,16 @@ tty_keys_apply(struct tty *tty, const char *buf, struct tty_key_parse *kp)
 int
 tty_keys_next(struct tty *tty)
 {
-	struct client		*c = tty->client;
-	struct timeval		 tv;
-	const char		*buf;
-	size_t			 len, size;
-	cc_t			 bspace;
-	int			 delay, expired = 0, n;
-	key_code		 key, onlykey;
-	struct tty_key_parse	 kp;
-	struct key_event	*event;
-	time_t			 t;
+	struct client	    *c = tty->client;
+	struct timeval	     tv;
+	const char	    *buf;
+	size_t		     len, size;
+	cc_t		     bspace;
+	int		     delay, expired = 0, n;
+	key_code	     key, onlykey;
+	struct tty_key_parse kp;
+	struct key_event    *event;
+	time_t		     t;
 
 	/* Get key buffer. */
 	buf = EVBUFFER_DATA(tty->in);
@@ -870,16 +847,16 @@ tty_keys_next(struct tty *tty)
 	}
 
 	/* Disable paste if it has taken too long. */
-	if ((c->flags & (CLIENT_BRACKETPASTE|CLIENT_ASSUMEPASTE))) {
+	if ((c->flags & (CLIENT_BRACKETPASTE | CLIENT_ASSUMEPASTE))) {
 		t = time(NULL);
 		if (t - c->paste_time > CLIENT_PASTE_TIME_LIMIT)
-			c->flags &= ~(CLIENT_BRACKETPASTE|CLIENT_ASSUMEPASTE);
+			c->flags &= ~(CLIENT_BRACKETPASTE | CLIENT_ASSUMEPASTE);
 	}
 
 first_key:
 	/* Try to lookup complete key. */
 	n = tty_keys_next1(tty, buf, len, &kp, expired);
-	if (n == 0)	/* found */
+	if (n == 0) /* found */
 		goto complete_key;
 	if (n == 1)
 		goto partial_key;
@@ -891,7 +868,7 @@ first_key:
 	if (*buf == '\033' && len > 1) {
 		/* Look for a key without the escape. */
 		n = tty_keys_next1(tty, buf + 1, len - 1, &kp, expired);
-		if (n == 0) {	/* found */
+		if (n == 0) { /* found */
 			if (kp.flags & TTY_KEY_PARSE_NO_META) {
 				/*
 				 * We want the escape key as well as the xterm
@@ -911,7 +888,7 @@ first_key:
 			kp.size++;
 			goto complete_key;
 		}
-		if (n == 1)	/* partial */
+		if (n == 1) /* partial */
 			goto partial_key;
 	}
 
@@ -942,9 +919,9 @@ first_key:
 			log_debug("%s: key %#llx is BSpace", c->name, key);
 			key = KEYC_BSPACE;
 		}
-		if (key == (bspace|KEYC_META)) {
+		if (key == (bspace | KEYC_META)) {
 			log_debug("%s: key %#llx is M-BSpace", c->name, key);
-			key = KEYC_BSPACE|KEYC_META;
+			key = KEYC_BSPACE | KEYC_META;
 		}
 	}
 
@@ -954,9 +931,7 @@ first_key:
 	 * lowercase, so ^A becomes a|CTRL.
 	 */
 	onlykey = key & KEYC_MASK_KEY;
-	if (onlykey < 0x20 &&
-	    onlykey != C0_HT &&
-	    onlykey != C0_CR &&
+	if (onlykey < 0x20 && onlykey != C0_HT && onlykey != C0_CR &&
 	    onlykey != C0_ESC) {
 		onlykey |= 0x40;
 		if (onlykey >= 'A' && onlykey <= 'Z')
@@ -992,8 +967,8 @@ partial_key:
 		if (delay < 500)
 			delay = 500;
 	}
-	if (tty->flags & (TTY_WAITFG|TTY_WAITBG|TTY_OSC52QUERY) ||
-	    tty->flags & (TTY_WINSZQUERY|TTY_WINSZPIXELS) ||
+	if (tty->flags & (TTY_WAITFG | TTY_WAITBG | TTY_OSC52QUERY) ||
+	    tty->flags & (TTY_WINSZQUERY | TTY_WINSZPIXELS) ||
 	    (tty->flags & TTY_ALL_REQUEST_FLAGS) != TTY_ALL_REQUEST_FLAGS ||
 	    !TAILQ_EMPTY(&c->input_requests)) {
 		log_debug("%s: increasing delay (active query)", c->name);
@@ -1014,7 +989,7 @@ partial_key:
 
 complete_key:
 	log_debug("%s: complete key %.*s %#llx", c->name, (int)kp.size, buf,
-	    kp.key);
+		  kp.key);
 
 	/* Remove key timer. */
 	if (event_initialized(&tty->key_timer))
@@ -1073,7 +1048,7 @@ complete_key:
 static void
 tty_keys_callback(__unused int fd, __unused short events, void *data)
 {
-	struct tty	*tty = data;
+	struct tty *tty = data;
 
 	if (tty->flags & TTY_TIMER) {
 		while (tty_keys_next(tty))
@@ -1088,7 +1063,7 @@ tty_keys_callback(__unused int fd, __unused short events, void *data)
  */
 static int
 tty_keys_extended_key(struct tty *tty, const char *buf, size_t len,
-    size_t *size, key_code *key)
+		      size_t *size, key_code *key)
 {
 	struct client	*c = tty->client;
 	size_t		 end;
@@ -1135,7 +1110,7 @@ tty_keys_extended_key(struct tty *tty, const char *buf, size_t len,
 		if (sscanf(tmp, "27;%u;%u", &modifiers, &number) != 2)
 			return (-1);
 	} else {
-		if (sscanf(tmp ,"%u;%u", &number, &modifiers) != 2)
+		if (sscanf(tmp, "%u;%u", &number, &modifiers) != 2)
 			return (-1);
 	}
 	*size = end + 1;
@@ -1162,11 +1137,11 @@ tty_keys_extended_key(struct tty *tty, const char *buf, size_t len,
 		if (modifiers & 1)
 			nkey |= KEYC_SHIFT;
 		if (modifiers & 2)
-			nkey |= (KEYC_META|KEYC_IMPLIED_META); /* Alt */
+			nkey |= (KEYC_META | KEYC_IMPLIED_META); /* Alt */
 		if (modifiers & 4)
 			nkey |= KEYC_CTRL;
 		if (modifiers & 8)
-			nkey |= (KEYC_META|KEYC_IMPLIED_META); /* Meta */
+			nkey |= (KEYC_META | KEYC_IMPLIED_META); /* Meta */
 	}
 
 	/* Convert S-Tab into Backtab. */
@@ -1188,13 +1163,12 @@ tty_keys_extended_key(struct tty *tty, const char *buf, size_t len,
 	 * OK, and applications can handle that.
 	 */
 	onlykey = nkey & KEYC_MASK_KEY;
-	if (((onlykey > 0x20 && onlykey < 0x7f) ||
-	    KEYC_IS_UNICODE(nkey)) &&
+	if (((onlykey > 0x20 && onlykey < 0x7f) || KEYC_IS_UNICODE(nkey)) &&
 	    (nkey & KEYC_MASK_MODIFIERS) == KEYC_SHIFT)
 		nkey &= ~KEYC_SHIFT;
 
 	log_debug("%s: extended key %.*s is %llx (%s)", c->name, (int)*size,
-	    buf, nkey, key_string_lookup_key(nkey, 1));
+		  buf, nkey, key_string_lookup_key(nkey, 1));
 
 	*key = nkey;
 	return (0);
@@ -1207,11 +1181,11 @@ tty_keys_extended_key(struct tty *tty, const char *buf, size_t len,
  */
 static int
 tty_keys_mouse(struct tty *tty, const char *buf, size_t len, size_t *size,
-    struct mouse_event *m)
+	       struct mouse_event *m)
 {
-	struct client	*c = tty->client;
-	u_int		 i, x, y, b, sgr_b;
-	u_char		 sgr_type, ch;
+	struct client *c = tty->client;
+	u_int	       i, x, y, b, sgr_b;
+	u_char	       sgr_type, ch;
 
 	/*
 	 * Standard mouse sequences are \033[M followed by three characters
@@ -1261,8 +1235,7 @@ tty_keys_mouse(struct tty *tty, const char *buf, size_t len, size_t *size,
 		log_debug("%s: mouse input: %.*s", c->name, (int)*size, buf);
 
 		/* Check and return the mouse input. */
-		if (b < MOUSE_PARAM_BTN_OFF ||
-		    x < MOUSE_PARAM_POS_OFF ||
+		if (b < MOUSE_PARAM_BTN_OFF || x < MOUSE_PARAM_POS_OFF ||
 		    y < MOUSE_PARAM_POS_OFF)
 			return (-2);
 		b -= MOUSE_PARAM_BTN_OFF;
@@ -1302,7 +1275,7 @@ tty_keys_mouse(struct tty *tty, const char *buf, size_t len, size_t *size,
 			y = 10 * y + (ch - '0');
 		}
 		log_debug("%s: mouse input (SGR): %.*s", c->name, (int)*size,
-		    buf);
+			  buf);
 
 		/* Check and return the mouse input. */
 		if (x < 1 || y < 1)
@@ -1323,7 +1296,7 @@ tty_keys_mouse(struct tty *tty, const char *buf, size_t len, size_t *size,
 		 * tmux.
 		 */
 		if (sgr_type == 'm' && MOUSE_WHEEL(sgr_b))
-		    return (-2);
+			return (-2);
 	} else
 		return (-1);
 
@@ -1346,13 +1319,13 @@ tty_keys_mouse(struct tty *tty, const char *buf, size_t len, size_t *size,
  */
 static int
 tty_keys_clipboard(struct tty *tty, const char *buf, size_t len, size_t *size,
-    int apply)
+		   int apply)
 {
-	struct client				*c = tty->client;
-	size_t					 end, terminator = 0, needed;
-	char					*copy, *out = NULL, clip = 0;
-	int					 outlen = 0;
-	struct input_request_clipboard_data	 cd;
+	struct client			   *c = tty->client;
+	size_t				    end, terminator = 0, needed;
+	char				   *copy, *out = NULL, clip = 0;
+	int				    outlen = 0;
+	struct input_request_clipboard_data cd;
 
 	*size = 0;
 
@@ -1458,12 +1431,12 @@ out:
 /* Handle an OSC 7501 program status reply. */
 static int
 tty_keys_program_status(struct tty *tty, const char *buf, size_t len,
-    size_t *size, int apply)
+			size_t *size, int apply)
 {
-	struct client		*c = tty->client;
-	static const char	 prefix[] = "\033]7501;?";
-	size_t			 i, end, limit;
-	int			 features = c->term_features;
+	struct client	 *c = tty->client;
+	static const char prefix[] = "\033]7501;?";
+	size_t		  i, end, limit;
+	int		  features = c->term_features;
 
 	*size = 0;
 	for (i = 0; i < sizeof prefix - 1; i++) {
@@ -1518,11 +1491,11 @@ tty_keys_program_status(struct tty *tty, const char *buf, size_t len,
  */
 static int
 tty_keys_device_attributes(struct tty *tty, const char *buf, size_t len,
-    size_t *size, int apply)
+			   size_t *size, int apply)
 {
-	struct client	*c = tty->client;
-	u_int		 i, n = 0;
-	char		 tmp[128], *endptr, p[32] = { 0 }, *cp, *next;
+	struct client *c = tty->client;
+	u_int	       i, n = 0;
+	char	       tmp[128], *endptr, p[32] = {0}, *cp, *next;
 
 	*size = 0;
 	if (tty->flags & TTY_HAVEDA)
@@ -1593,7 +1566,7 @@ tty_keys_device_attributes(struct tty *tty, const char *buf, size_t len,
 
 	tty_update_features(tty);
 	tty->flags |= TTY_ALL_REQUEST_FLAGS;
-	tty->flags &= ~(TTY_WAITBG|TTY_WAITFG);
+	tty->flags &= ~(TTY_WAITBG | TTY_WAITFG);
 
 	return (0);
 }
@@ -1604,12 +1577,12 @@ tty_keys_device_attributes(struct tty *tty, const char *buf, size_t len,
  */
 static int
 tty_keys_sync(struct tty *tty, const char *buf, size_t len, size_t *size,
-    int apply)
+	      int apply)
 {
-	struct client		*c = tty->client;
-	static const char	 prefix[] = "\033[?2026;";
-	size_t			 i;
-	int			 status;
+	struct client	 *c = tty->client;
+	static const char prefix[] = "\033[?2026;";
+	size_t		  i;
+	int		  status;
 
 	*size = 0;
 	if (tty->flags & TTY_HAVESYNC)
@@ -1656,11 +1629,11 @@ tty_keys_sync(struct tty *tty, const char *buf, size_t len, size_t *size,
  */
 static int
 tty_keys_kitty_graphics(struct tty *tty, const char *buf, size_t len,
-    size_t *size, int apply)
+			size_t *size, int apply)
 {
-	struct client		*c = tty->client;
-	static const char	 prefix[] = "\033_Gi=31;";
-	size_t			 i, end;
+	struct client	 *c = tty->client;
+	static const char prefix[] = "\033_Gi=31;";
+	size_t		  i, end;
 
 	*size = 0;
 	if (tty->flags & TTY_HAVEKITTYGRAPHICS)
@@ -1691,7 +1664,7 @@ tty_keys_kitty_graphics(struct tty *tty, const char *buf, size_t len,
 		tty_update_features(tty);
 	}
 	log_debug("%s: received Kitty graphics response %.*s", c->name,
-	    (int)*size, buf);
+		  (int)*size, buf);
 	tty->flags |= TTY_HAVEKITTYGRAPHICS;
 
 	return (0);
@@ -1704,11 +1677,11 @@ tty_keys_kitty_graphics(struct tty *tty, const char *buf, size_t len,
  */
 static int
 tty_keys_device_attributes2(struct tty *tty, const char *buf, size_t len,
-    size_t *size, int apply)
+			    size_t *size, int apply)
 {
-	struct client	*c = tty->client;
-	u_int		 i, n = 0;
-	char		 tmp[128], *endptr, p[32] = { 0 }, *cp, *next;
+	struct client *c = tty->client;
+	u_int	       i, n = 0;
+	char	       tmp[128], *endptr, p[32] = {0}, *cp, *next;
 
 	*size = 0;
 	if (tty->flags & TTY_HAVEDA2)
@@ -1785,11 +1758,11 @@ tty_keys_device_attributes2(struct tty *tty, const char *buf, size_t len,
  */
 static int
 tty_keys_extended_device_attributes(struct tty *tty, const char *buf,
-    size_t len, size_t *size, int apply)
+				    size_t len, size_t *size, int apply)
 {
-	struct client	*c = tty->client;
-	u_int		 i;
-	char		 tmp[128];
+	struct client *c = tty->client;
+	u_int	       i;
+	char	       tmp[128];
 
 	*size = 0;
 	if (tty->flags & TTY_HAVEXDA)
@@ -1864,12 +1837,12 @@ tty_keys_extended_device_attributes(struct tty *tty, const char *buf,
  */
 int
 tty_keys_colours(struct tty *tty, const char *buf, size_t len, size_t *size,
-    int *fg, int *bg)
+		 int *fg, int *bg)
 {
-	struct client	*c = tty->client;
-	u_int		 i;
-	char		 tmp[128];
-	int		 n;
+	struct client *c = tty->client;
+	u_int	       i;
+	char	       tmp[128];
+	int	       n;
 
 	*size = 0;
 
@@ -1939,10 +1912,10 @@ tty_keys_colours(struct tty *tty, const char *buf, size_t len, size_t *size,
 /* Handle foreground or background input from the terminal. */
 static int
 tty_keys_colours1(struct tty *tty, const char *buf, size_t len, size_t *size,
-    int apply)
+		  int apply)
 {
-	struct client	*c = tty->client;
-	int		 bg = tty->bg, n;
+	struct client *c = tty->client;
+	int	       bg = tty->bg, n;
 
 	if (!apply)
 		return (tty_keys_colours(tty, buf, len, size, NULL, NULL));
@@ -1963,7 +1936,7 @@ tty_keys_colours1(struct tty *tty, const char *buf, size_t len, size_t *size,
 /* Handle OSC 4 palette colour responses. */
 static int
 tty_keys_palette(struct tty *tty, const char *buf, size_t len, size_t *size,
-    int apply)
+		 int apply)
 {
 	struct client			 *c = tty->client;
 	u_int				  i;
@@ -2033,18 +2006,18 @@ tty_keys_palette(struct tty *tty, const char *buf, size_t len, size_t *size,
 /* Process window size change escape sequences. */
 static int
 tty_keys_winsz(struct tty *tty, const char *buf, size_t len, size_t *size,
-    int apply)
+	       int apply)
 {
-	struct client	*c = tty->client;
-	size_t		 end;
-	char		 tmp[64];
-	u_int		 sx, sy, xpixel, ypixel, char_x, char_y;
-	int		 resize;
+	struct client *c = tty->client;
+	size_t	       end;
+	char	       tmp[64];
+	u_int	       sx, sy, xpixel, ypixel, char_x, char_y;
+	int	       resize;
 
 	*size = 0;
 
 	/* If we did not request this, ignore it. */
-	if (!(tty->flags & (TTY_WINSZQUERY|TTY_WINSZPIXELS)))
+	if (!(tty->flags & (TTY_WINSZQUERY | TTY_WINSZPIXELS)))
 		return (-1);
 
 	/* First two bytes are always \033[. */
@@ -2082,14 +2055,12 @@ tty_keys_winsz(struct tty *tty, const char *buf, size_t len, size_t *size,
 			return (0);
 
 		resize = (tty->flags & TTY_WINSZAPPLY);
-		tty->flags &= ~(TTY_WINSZQUERY|TTY_WINSZAPPLY);
+		tty->flags &= ~(TTY_WINSZQUERY | TTY_WINSZAPPLY);
 
-		if (sx == 0 ||
-		    sy == 0 ||
-		    sx > CLIENT_MAX_TERM_SIZE ||
+		if (sx == 0 || sy == 0 || sx > CLIENT_MAX_TERM_SIZE ||
 		    sy > CLIENT_MAX_TERM_SIZE) {
-			log_debug("%s: ignoring reported size %ux%u",
-			    c->name, sx, sy);
+			log_debug("%s: ignoring reported size %ux%u", c->name,
+				  sx, sy);
 			return (0);
 		}
 		if (resize)

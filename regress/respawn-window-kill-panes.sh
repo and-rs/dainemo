@@ -26,7 +26,9 @@ $TMUX splitw -h 'sleep 1000' || exit 1
 sleep 1
 $TMUX respawnw -k 'sleep 1000' || exit 1
 sleep 1
-$TMUX has || { echo "the server died"; exit 1; }
+$TMUX has || {
+	echo "the server died"; exit 1
+}
 [ "$($TMUX lsp -F '#{pane_index}:#{pane_active}')" = "0:1" ] || exit 1
 
 # The same with the window zoomed: it must be unzoomed and the window must
@@ -38,8 +40,10 @@ sleep 1
 $TMUX respawnw -k 'sleep 1000' || exit 1
 sleep 1
 [ "$($TMUX display -p '#{window_panes}:#{window_zoomed_flag}')" = "1:0" ] ||
-    exit 1
+	exit 1
 $TMUX killw || exit 1
 sleep 1
-$TMUX has || { echo "the server died"; exit 1; }
+$TMUX has || {
+	echo "the server died"; exit 1
+}
 exit 0

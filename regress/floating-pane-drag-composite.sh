@@ -14,14 +14,12 @@ cd "$DIR" || exit 1
 INNER="$TEST_TMUX -Ldoublecomp-inner-$$ -f/dev/null"
 OUTER="$TEST_TMUX -Ldoublecomp-outer-$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	$OUTER kill-server 2>/dev/null
 	$INNER kill-server 2>/dev/null
 	cd /
@@ -29,8 +27,7 @@ cleanup()
 }
 trap cleanup 0 1 15
 
-mouse()
-{
+mouse() {
 	sequence=$(printf '\033[<%s;%s;%s%s' "$1" "$2" "$3" "$4")
 	$OUTER send-keys -t outer:0.0 -l "$sequence" || exit 1
 	sleep 0.15
@@ -43,15 +40,15 @@ $INNER set-option -g mouse on || exit 1
 $INNER set-option -g status-interval 0 || exit 1
 $INNER set-option -g automatic-rename off || exit 1
 FLOAT=$($INNER new-pane -d -PF '#{pane_id}' -x 15 -y 5 -X 5 -Y 2 \
-    "printf 'DRAGMARK'; exec sleep 100") || exit 1
+	"printf 'DRAGMARK'; exec sleep 100") || exit 1
 
 $OUTER new-session -d -s outer -x 40 -y 15 'sleep 100' || exit 1
 $OUTER set-option -g status off || exit 1
 $OUTER set-option -g window-size manual || exit 1
 $OUTER set-option -g default-terminal screen-256color || exit 1
 $OUTER respawn-pane -k -t outer:0.0 \
-    "$TEST_TMUX -Ldoublecomp-inner-$$ -f/dev/null attach-session -t inner" ||
-    exit 1
+	"$TEST_TMUX -Ldoublecomp-inner-$$ -f/dev/null attach-session -t inner" ||
+	exit 1
 sleep 0.5
 
 XOFF=$($INNER display-message -p -t "$FLOAT" '#{pane_left}')

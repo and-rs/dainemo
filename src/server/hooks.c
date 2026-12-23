@@ -26,30 +26,30 @@
 
 /* Hook monitor state owned by an option entry. */
 struct hooks_monitor {
-	struct options		*oo;
+	struct options *oo;
 
-	struct monitor_set	*set;
-	struct events_sink	*sink;
-	struct cmd_find_state	 fs;
+	struct monitor_set   *set;
+	struct events_sink   *sink;
+	struct cmd_find_state fs;
 
-	enum monitor_type	 type;
-	int			 id;
-	char			*format;
+	enum monitor_type type;
+	int		  id;
+	char		 *format;
 };
 
 /* Hook command data built from an event payload. */
 struct hooks_data {
-	const char		*name;
-	struct cmd_find_state	 fs;
-	struct format_tree	*formats;
-	struct client		*client;
-	int			 expand;
+	const char	     *name;
+	struct cmd_find_state fs;
+	struct format_tree   *formats;
+	struct client	     *client;
+	int		      expand;
 };
 
 /* Hook event sink registered for a notify event name. */
 struct hooks_event {
-	char			*name;
-	struct events_sink	*sink;
+	char		   *name;
+	struct events_sink *sink;
 	TAILQ_ENTRY(hooks_event) entry;
 };
 TAILQ_HEAD(hooks_events, hooks_event);
@@ -58,10 +58,10 @@ static struct hooks_events hooks_events = TAILQ_HEAD_INITIALIZER(hooks_events);
 /* Insert one hook command list. */
 static struct cmdq_item *
 hooks_insert_one(struct cmdq_item *item, struct hooks_data *hd,
-    struct cmd_list *cmdlist, struct cmdq_state *state)
+		 struct cmd_list *cmdlist, struct cmdq_state *state)
 {
-	struct cmdq_item	*new_item;
-	char			*s;
+	struct cmdq_item *new_item;
+	char		 *s;
 
 	if (cmdlist == NULL)
 		return (item);
@@ -81,7 +81,7 @@ static struct cmd_parse_result *
 hooks_parse(struct hooks_data *hd, const char *value)
 {
 	struct cmd_find_state	*fs = &hd->fs;
-	struct cmd_parse_result	*pr;
+	struct cmd_parse_result *pr;
 	struct format_tree	*ft;
 	char			*expanded;
 
@@ -103,7 +103,7 @@ hooks_parse(struct hooks_data *hd, const char *value)
 static struct options_entry *
 hooks_find(const char *name, struct options *oo, struct cmd_find_state *fs)
 {
-	struct options_entry	*o;
+	struct options_entry *o;
 
 	if (!cmd_find_valid_state(fs))
 		cmd_find_from_nothing(fs, 0);
@@ -125,13 +125,13 @@ hooks_find(const char *name, struct options *oo, struct cmd_find_state *fs)
 /* Insert commands for a hook. */
 static void
 hooks_insert(struct cmdq_item *item, struct hooks_data *hd,
-    struct options_entry *o)
+	     struct options_entry *o)
 {
-	struct cmdq_state		*state;
-	struct options_array_item	*a;
-	struct cmd_list			*cmdlist;
-	const char			*value;
-	struct cmd_parse_result		*pr;
+	struct cmdq_state	  *state;
+	struct options_array_item *a;
+	struct cmd_list		  *cmdlist;
+	const char		  *value;
+	struct cmd_parse_result	  *pr;
 
 	log_debug("%s: inserting hook %s", __func__, hd->name);
 
@@ -145,7 +145,7 @@ hooks_insert(struct cmdq_item *item, struct hooks_data *hd,
 		state = cmdq_new_state(&hd->fs, NULL, CMDQ_STATE_NOHOOKS);
 	else {
 		state = cmdq_new_state(&hd->fs, cmdq_get_event(item),
-		    CMDQ_STATE_NOHOOKS);
+				       CMDQ_STATE_NOHOOKS);
 	}
 	cmdq_add_formats(state, hd->formats);
 
@@ -154,7 +154,7 @@ hooks_insert(struct cmdq_item *item, struct hooks_data *hd,
 		switch (pr->status) {
 		case CMD_PARSE_ERROR:
 			log_debug("%s: can't parse hook %s: %s", __func__,
-			    hd->name, pr->error);
+				  hd->name, pr->error);
 			free(pr->error);
 			break;
 		case CMD_PARSE_SUCCESS:
@@ -172,20 +172,20 @@ hooks_insert(struct cmdq_item *item, struct hooks_data *hd,
 				case CMD_PARSE_ERROR:
 					if (pr->error != NULL) {
 						cmdq_error(item, "%s",
-						    pr->error);
+							   pr->error);
 					}
 					free(pr->error);
 					break;
 				case CMD_PARSE_SUCCESS:
-					item = hooks_insert_one(item, hd,
-					    pr->cmdlist, state);
+					item = hooks_insert_one(
+					    item, hd, pr->cmdlist, state);
 					cmd_list_free(pr->cmdlist);
 					break;
 				}
 			} else {
 				cmdlist = options_array_item_value(a)->cmdlist;
-				item = hooks_insert_one(item, hd, cmdlist,
-				    state);
+				item =
+				    hooks_insert_one(item, hd, cmdlist, state);
 			}
 			a = options_array_next(a);
 		}
@@ -197,12 +197,12 @@ hooks_insert(struct cmdq_item *item, struct hooks_data *hd,
 /* Insert commands for a hook event. */
 static void
 hooks_insert_event(struct cmdq_item *item, const char *name,
-    struct event_payload *ep, struct options *oo, int expand)
+		   struct event_payload *ep, struct options *oo, int expand)
 {
-	struct hooks_data	 hd;
-	struct format_tree	*ft;
-	struct client		*c;
-	struct options_entry	*o;
+	struct hooks_data     hd;
+	struct format_tree   *ft;
+	struct client	     *c;
+	struct options_entry *o;
 
 	if (item != NULL && (cmdq_get_flags(item) & CMDQ_STATE_NOHOOKS))
 		return;
@@ -236,9 +236,9 @@ hooks_insert_event(struct cmdq_item *item, const char *name,
 /* Handle an event for hooks. */
 static void
 hooks_event_cb(const char *name, struct event_payload *ep,
-    __unused void *sink_data)
+	       __unused void *sink_data)
 {
-	struct cmdq_item	*item;
+	struct cmdq_item *item;
 
 	if (event_payload_get_pointer(ep, "_hooks_monitor") != NULL)
 		return;
@@ -258,9 +258,10 @@ hooks_event_cb(const char *name, struct event_payload *ep,
 void
 hooks_add_event(const char *name)
 {
-	struct hooks_event	*he;
+	struct hooks_event *he;
 
-	TAILQ_FOREACH(he, &hooks_events, entry) {
+	TAILQ_FOREACH(he, &hooks_events, entry)
+	{
 		if (strcmp(he->name, name) == 0)
 			return;
 	}
@@ -275,9 +276,10 @@ hooks_add_event(const char *name)
 int
 hooks_is_event(const char *name)
 {
-	struct hooks_event	*he;
+	struct hooks_event *he;
 
-	TAILQ_FOREACH(he, &hooks_events, entry) {
+	TAILQ_FOREACH(he, &hooks_events, entry)
+	{
 		if (strcmp(he->name, name) == 0)
 			return (1);
 	}
@@ -288,7 +290,7 @@ hooks_is_event(const char *name)
 int
 hooks_valid_event_name(const char *name)
 {
-	const struct options_table_entry	*oe;
+	const struct options_table_entry *oe;
 
 	if (*name == '@')
 		return (1);
@@ -300,7 +302,7 @@ hooks_valid_event_name(const char *name)
 void
 hooks_build_events(void)
 {
-	const struct options_table_entry	*oe;
+	const struct options_table_entry *oe;
 
 	for (oe = options_table; oe->name != NULL; oe++) {
 		if (oe->flags & OPTIONS_TABLE_IS_HOOK)
@@ -312,9 +314,9 @@ hooks_build_events(void)
 void
 hooks_run(struct cmdq_item *item, const char *name)
 {
-	struct cmd_find_state	*target = cmdq_get_target(item);
-	struct hooks_data	 hd = { 0 };
-	struct options_entry	*o;
+	struct cmd_find_state *target = cmdq_get_target(item);
+	struct hooks_data      hd = {0};
+	struct options_entry  *o;
 
 	hd.name = name;
 	cmd_find_copy_state(&hd.fs, target);
@@ -333,7 +335,7 @@ hooks_run(struct cmdq_item *item, const char *name)
 void
 hooks_monitor_free(void *data)
 {
-	struct hooks_monitor	*hm = data;
+	struct hooks_monitor *hm = data;
 
 	events_remove_sink(hm->sink);
 	monitor_destroy(hm->set);
@@ -345,8 +347,8 @@ hooks_monitor_free(void *data)
 void
 hooks_monitor_remove(struct options *oo, const char *name)
 {
-	struct options_entry	*o;
-	struct hooks_monitor	*hm;
+	struct options_entry *o;
+	struct hooks_monitor *hm;
 
 	o = options_get_only(oo, name);
 	if (o == NULL)
@@ -362,9 +364,9 @@ hooks_monitor_remove(struct options *oo, const char *name)
 /* Handle a hook monitor event. */
 static void
 hooks_monitor_hook_cb(const char *name, struct event_payload *ep,
-    void *sink_data)
+		      void *sink_data)
 {
-	struct hooks_monitor	*hm = sink_data;
+	struct hooks_monitor *hm = sink_data;
 
 	if (event_payload_get_pointer(ep, "_hooks_monitor") == hm)
 		hooks_insert_event(cmdq_running(NULL), name, ep, hm->oo, 1);
@@ -374,11 +376,11 @@ hooks_monitor_hook_cb(const char *name, struct event_payload *ep,
 static void
 hooks_monitor_cb(struct monitor_change *change, void *data)
 {
-	struct hooks_monitor	*hm = data;
-	struct event_payload	*ep;
-	struct winlink		*wl = change->wl;
-	struct window_pane	*wp = change->wp;
-	struct cmd_find_state	 fs;
+	struct hooks_monitor *hm = data;
+	struct event_payload *ep;
+	struct winlink	     *wl = change->wl;
+	struct window_pane   *wp = change->wp;
+	struct cmd_find_state fs;
 
 	ep = event_payload_create();
 	event_payload_set_pointer(ep, "_hooks_monitor", data, NULL, NULL);
@@ -427,11 +429,12 @@ hooks_monitor_cb(struct monitor_change *change, void *data)
 /* Add a hook monitor. */
 void
 hooks_monitor_add(__unused struct cmdq_item *item, struct options *oo,
-    const char *name, enum monitor_type type, int id, const char *format,
-    int flags, struct cmd_find_state *fs, struct session *s)
+		  const char *name, enum monitor_type type, int id,
+		  const char *format, int flags, struct cmd_find_state *fs,
+		  struct session *s)
 {
-	struct options_entry	*o;
-	struct hooks_monitor	*hm;
+	struct options_entry *o;
+	struct hooks_monitor *hm;
 
 	hooks_monitor_remove(oo, name);
 	o = options_get_only(oo, name);
@@ -454,9 +457,9 @@ hooks_monitor_add(__unused struct cmdq_item *item, struct options *oo,
 char *
 hooks_monitor_to_string(struct options_entry *o)
 {
-	struct hooks_monitor	*hm = options_get_monitor_data(o);
-	const char		*name = options_name(o);
-	char			*s;
+	struct hooks_monitor *hm = options_get_monitor_data(o);
+	const char	     *name = options_name(o);
+	char		     *s;
 
 	if (hm == NULL)
 		return (NULL);
@@ -484,9 +487,9 @@ hooks_monitor_to_string(struct options_entry *o)
 /* Get the parts of a hook monitor. */
 int
 hooks_monitor_get(struct options_entry *o, enum monitor_type *type, int *id,
-    const char **format)
+		  const char **format)
 {
-	struct hooks_monitor	*hm = options_get_monitor_data(o);
+	struct hooks_monitor *hm = options_get_monitor_data(o);
 
 	if (hm == NULL)
 		return (0);
@@ -500,7 +503,7 @@ hooks_monitor_get(struct options_entry *o, enum monitor_type *type, int *id,
 u_int
 hooks_monitor_get_fire_count(struct options_entry *o)
 {
-	struct hooks_monitor	*hm = options_get_monitor_data(o);
+	struct hooks_monitor *hm = options_get_monitor_data(o);
 
 	if (hm == NULL)
 		return (0);
@@ -511,7 +514,7 @@ hooks_monitor_get_fire_count(struct options_entry *o)
 time_t
 hooks_monitor_get_fire_time(struct options_entry *o)
 {
-	struct hooks_monitor	*hm = options_get_monitor_data(o);
+	struct hooks_monitor *hm = options_get_monitor_data(o);
 
 	if (hm == NULL)
 		return (0);

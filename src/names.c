@@ -25,15 +25,15 @@
 
 #include "tmux.h"
 
-static void	 name_time_callback(int, short, void *);
-static int	 name_time_expired(struct window *, struct timeval *);
+static void name_time_callback(int, short, void *);
+static int  name_time_expired(struct window *, struct timeval *);
 
-static char	*format_window_name(struct window *);
+static char *format_window_name(struct window *);
 
 static void
 name_time_callback(__unused int fd, __unused short events, void *arg)
 {
-	struct window	*w = arg;
+	struct window *w = arg;
 
 	/* The event loop will call check_window_name for us on the way out. */
 	log_debug("@%u name timer expired", w->id);
@@ -42,7 +42,7 @@ name_time_callback(__unused int fd, __unused short events, void *arg)
 static int
 name_time_expired(struct window *w, struct timeval *tv)
 {
-	struct timeval	offset;
+	struct timeval offset;
 
 	timersub(tv, &w->name_time, &offset);
 	if (offset.tv_sec != 0 || offset.tv_usec > NAME_INTERVAL)
@@ -53,9 +53,9 @@ name_time_expired(struct window *w, struct timeval *tv)
 void
 check_window_name(struct window *w)
 {
-	struct timeval	 tv, next;
-	char		*name;
-	int		 left;
+	struct timeval tv, next;
+	char	      *name;
+	int	       left;
 
 	if (w->active == NULL)
 		return;
@@ -76,13 +76,13 @@ check_window_name(struct window *w)
 			evtimer_set(&w->name_event, name_time_callback, w);
 		if (!evtimer_pending(&w->name_event, NULL)) {
 			log_debug("@%u name timer queued (%d left)", w->id,
-			    left);
+				  left);
 			timerclear(&next);
 			next.tv_usec = left;
 			event_add(&w->name_event, &next);
 		} else {
 			log_debug("@%u name timer already queued (%d left)",
-			    w->id, left);
+				  w->id, left);
 		}
 		return;
 	}
@@ -107,7 +107,7 @@ check_window_name(struct window *w)
 char *
 default_window_name(struct window *w)
 {
-	char	*cmd, *s;
+	char *cmd, *s;
 
 	if (w->active == NULL)
 		return (xstrdup(""));
@@ -123,11 +123,11 @@ default_window_name(struct window *w)
 static char *
 format_window_name(struct window *w)
 {
-	struct format_tree	*ft;
-	const char		*fmt;
-	char			*name;
+	struct format_tree *ft;
+	const char	   *fmt;
+	char		   *name;
 
-	ft = format_create(NULL, NULL, FORMAT_WINDOW|w->id, 0);
+	ft = format_create(NULL, NULL, FORMAT_WINDOW | w->id, 0);
 	format_defaults_window(ft, w);
 	format_defaults_pane(ft, w->active);
 
@@ -141,7 +141,7 @@ format_window_name(struct window *w)
 char *
 parse_window_name(const char *in)
 {
-	char	*copy, *name, *ptr;
+	char *copy, *name, *ptr;
 
 	name = copy = xstrdup(in);
 	if (*name == '"')
@@ -158,9 +158,8 @@ parse_window_name(const char *in)
 
 	if (*name != '\0') {
 		ptr = name + strlen(name) - 1;
-		while (ptr > name &&
-		    !isalnum((u_char)*ptr) &&
-		    !ispunct((u_char)*ptr))
+		while (ptr > name && !isalnum((u_char)*ptr) &&
+		       !ispunct((u_char)*ptr))
 			*ptr-- = '\0';
 	}
 

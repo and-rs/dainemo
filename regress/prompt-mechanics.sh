@@ -22,8 +22,8 @@ LANG=C.UTF-8
 export TERM LC_ALL LANG
 
 [ -z "$TEST_TMUX" ] && TEST_TMUX=$(readlink -f ../dainemo)
-OUT="$TEST_TMUX -LtestA$$ -f/dev/null"		# outer (host for the client)
-IN="$TEST_TMUX -LtestB$$ -f/dev/null"		# inner (under test)
+OUT="$TEST_TMUX -LtestA$$ -f/dev/null" # outer (host for the client)
+IN="$TEST_TMUX -LtestB$$ -f/dev/null"  # inner (under test)
 
 $OUT kill-server 2>/dev/null
 $IN kill-server 2>/dev/null
@@ -81,17 +81,17 @@ $IN new-window -d -n ZEBRA "sh -c 'exec sleep 1000'" || exit 1
 
 # One root-table key per path/flag.  The accept template records the final
 # buffer in @r (or both buffers, for the multi-prompt case).
-$IN bind -n M-s command-prompt    -p '(stat)'         "set -g @r '%%'"      || exit 1
-$IN bind -n M-p command-prompt -P -p '(pane)'         "set -g @r '%%'"      || exit 1
-$IN bind -n M-o command-prompt -P -1 -p '(one)'       "set -g @r '%%'"      || exit 1
-$IN bind -n M-n command-prompt -P -N -I 5 -p '(num)'  "set -g @r '%%'"      || exit 1
-$IN bind -n M-i command-prompt -P -i -p '(inc)'       "set -g @r '%%'"      || exit 1
-$IN bind -n M-k command-prompt -P -k -p '(key)'       "set -g @r '%%'"      || exit 1
-$IN bind -n M-e command-prompt -P -e -p '(bs)'        "set -g @r '%%'"      || exit 1
-$IN bind -n M-j command-prompt -P -I hello -p '(pre)' "set -g @r '%%'"      || exit 1
-$IN bind -n M-m command-prompt    -p 'first,second'   "set -g @r '%1/%2'"   || exit 1
-$IN bind -n M-c command-prompt    -p '(cmd)'          "set -g @r '%%'"      || exit 1
-$IN bind -n M-h command-prompt -T search -p '(srch)'  "set -g @r '%%'"      || exit 1
+$IN bind -n M-s command-prompt -p '(stat)' "set -g @r '%%'" || exit 1
+$IN bind -n M-p command-prompt -P -p '(pane)' "set -g @r '%%'" || exit 1
+$IN bind -n M-o command-prompt -P -1 -p '(one)' "set -g @r '%%'" || exit 1
+$IN bind -n M-n command-prompt -P -N -I 5 -p '(num)' "set -g @r '%%'" || exit 1
+$IN bind -n M-i command-prompt -P -i -p '(inc)' "set -g @r '%%'" || exit 1
+$IN bind -n M-k command-prompt -P -k -p '(key)' "set -g @r '%%'" || exit 1
+$IN bind -n M-e command-prompt -P -e -p '(bs)' "set -g @r '%%'" || exit 1
+$IN bind -n M-j command-prompt -P -I hello -p '(pre)' "set -g @r '%%'" || exit 1
+$IN bind -n M-m command-prompt -p 'first,second' "set -g @r '%1/%2'" || exit 1
+$IN bind -n M-c command-prompt -p '(cmd)' "set -g @r '%%'" || exit 1
+$IN bind -n M-h command-prompt -T search -p '(srch)' "set -g @r '%%'" || exit 1
 $IN set-hook -g pane-prompt-opened \
 	'set -gF @prompt_open "#{hook}:#{hook_pane}:#{hook_prompt_type}"' ||
 	exit 1
@@ -114,7 +114,7 @@ wait_for_clients 1 $IN || fail "inner client did not attach"
 # --- 1a. status.c: drawn on the status line (the last row). ---
 reset
 $OUT send-keys M-s || exit 1
-wait_for_text '(stat)' status_line || \
+wait_for_text '(stat)' status_line ||
 	fail "status-line prompt not on the status line (got '$(status_line)')"
 $OUT send-keys -l "go" || exit 1
 $OUT send-keys Enter || exit 1
@@ -126,7 +126,7 @@ pane=$($IN display-message -p '#{pane_id}') || exit 1
 $OUT send-keys M-p || exit 1
 wait_opt @prompt_open "pane-prompt-opened:$pane:command"
 wait_for_text '(pane)' capture || fail "pane prompt not drawn in the pane"
-status_line | grep -qF '(pane)' && \
+status_line | grep -qF '(pane)' &&
 	fail "pane prompt drawn on the status line, not over the pane"
 $OUT send-keys -l "deep" || exit 1
 $OUT send-keys Enter || exit 1
@@ -135,12 +135,12 @@ wait_opt @r deep
 
 # --- 1c. mode-tree.c: search prompt drawn in the pane. ---
 $IN choose-tree || exit 1
-[ "$($IN display-message -p '#{pane_mode}')" = "tree-mode" ] || \
+[ "$($IN display-message -p '#{pane_mode}')" = "tree-mode" ] ||
 	fail "choose-tree did not enter tree-mode"
 $IN send-keys C-s || exit 1
 wait_for_text '(search)' capture ||
 	fail "mode-tree search prompt not drawn in the pane"
-status_line | grep -qF '(search)' && \
+status_line | grep -qF '(search)' &&
 	fail "mode-tree search prompt drawn on the status line"
 $IN send-keys Escape || exit 1
 
@@ -153,7 +153,7 @@ wait_for_text 'filter: active' capture ||
 	fail "accepting the filter did not apply it"
 # Reopening the filter prompt prefills it with the current filter.
 $IN send-keys f || exit 1
-wait_for_text '(filter) ZEBRA' capture || \
+wait_for_text '(filter) ZEBRA' capture ||
 	fail "filter prompt not prefilled with the current filter"
 $IN send-keys Escape || exit 1
 # 'c' clears the filter.
@@ -177,8 +177,8 @@ wait_until prompt_gone '(one)' || exit 1
 reset
 $OUT send-keys M-n || exit 1
 wait_for_text '(num) 5' capture || fail "numeric prompt not prefilled with 5"
-$OUT send-keys -l "7" || exit 1		# 57
-$OUT send-keys Enter || exit 1		# Enter is a non-digit: close
+$OUT send-keys -l "7" || exit 1 # 57
+$OUT send-keys Enter || exit 1  # Enter is a non-digit: close
 wait_opt @r "57"
 # A non-digit key closes the prompt with the existing buffer, dropping the key.
 reset
@@ -269,7 +269,7 @@ $OUT send-keys M-c || exit 1
 wait_for_text '(cmd)' capture || exit 1
 $OUT send-keys -l "new-w" || exit 1
 $OUT send-keys Tab || exit 1
-wait_for_text 'new-window' status_line || \
+wait_for_text 'new-window' status_line ||
 	fail "Tab did not complete new-w to new-window (got '$(status_line)')"
 $OUT send-keys Escape || exit 1
 wait_until prompt_gone '(cmd)' || exit 1

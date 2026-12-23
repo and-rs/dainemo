@@ -50,8 +50,7 @@ class Client:
     def images(self):
         """Decode complete SIXEL sequences from the terminal output."""
         images = []
-        for params, body in re.findall(
-                rb"\033P([0-9;]*)q(.*?)\033\\", self.data, re.S):
+        for params, body in re.findall(rb"\033P([0-9;]*)q(.*?)\033\\", self.data, re.S):
             params = params.split(b";")
             p2 = int(params[1] or b"0") if len(params) > 1 else 0
             images.append(decode_sixel(body, p2))
@@ -65,8 +64,11 @@ class ImageTest:
 
     def __init__(self, tmux, sx=40, sy=16):
         # Short, unique socket labels also fit macOS's socket path limit.
-        self.server = [tmux, "-Lis%d-%d" % (os.getpid(), next(self.serial)),
-            "-f/dev/null"]
+        self.server = [
+            tmux,
+            "-Lis%d-%d" % (os.getpid(), next(self.serial)),
+            "-f/dev/null",
+        ]
         self.sx = sx
         self.sy = sy
         self.clients = []
@@ -74,8 +76,9 @@ class ImageTest:
 
     def run(self, *args, check=True, input=None):
         """Run a command on this server."""
-        p = subprocess.run(self.server + list(args), capture_output=True,
-            input=input, timeout=10)
+        p = subprocess.run(
+            self.server + list(args), capture_output=True, input=input, timeout=10
+        )
         if check and p.returncode != 0:
             raise RuntimeError("%r: %s" % (args, p.stderr.decode()))
         return p.stdout.decode().strip()
@@ -94,19 +97,35 @@ class ImageTest:
 
     def start(self):
         """Start the pane and skip when the server has no image support."""
-        self.run("new-session", "-d", "-s", "image", "-x", str(self.sx),
-            "-y", str(self.sy), "stty raw -echo; "
-            "printf '\033]2;READY\007'; exec cat")
+        self.run(
+            "new-session",
+            "-d",
+            "-s",
+            "image",
+            "-x",
+            str(self.sx),
+            "-y",
+            str(self.sy),
+            "stty raw -echo; printf '\033]2;READY\007'; exec cat",
+        )
         support = self.run("display-message", "-p", "#{image_support}")
         if support == "0":
             sys.exit(101)
         assert support == "1", ("unexpected image_support", support)
         self.run("set-option", "-g", "status", "off")
-        self.wait(lambda: self.run("display-message", "-p",
-            "#{pane_title}") == "READY")
+        self.wait(lambda: self.run("display-message", "-p", "#{pane_title}") == "READY")
 
-    def attach(self, graphical=True, utf8=True, cw=8, ch=16, term=None,
-            kitty_graphics=False, reply_da=True, clear=True):
+    def attach(
+        self,
+        graphical=True,
+        utf8=True,
+        cw=8,
+        ch=16,
+        term=None,
+        kitty_graphics=False,
+        reply_da=True,
+        clear=True,
+    ):
         """Attach a client with a known cell pixel size and image feature.
 
         kitty_graphics=None leaves Kitty support detection enabled.
@@ -126,30 +145,51 @@ class ImageTest:
                 os.environ.pop("TMUX", None)
                 os.environ["TERM"] = term
                 os.environ["LC_ALL"] = "C.UTF-8" if utf8 else "C"
-                fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack("HHHH",
-                    self.sy, self.sx, self.sx * cw, self.sy * ch))
+                fcntl.ioctl(
+                    0,
+                    termios.TIOCSWINSZ,
+                    struct.pack("HHHH", self.sy, self.sx, self.sx * cw, self.sy * ch),
+                )
                 args = self.server + (["-u"] if utf8 else [])
-                os.execv(self.server[0], args +
-                    ["attach-session", "-t", "image"])
+                os.execv(self.server[0], args + ["attach-session", "-t", "image"])
             finally:
                 os._exit(1)
         client = Client(pid, fd)
         self.clients.append(client)
-        self.wait(lambda: any(line.startswith(str(pid) + ":") for line in
-            self.run("list-clients", "-F", "#{client_pid}:").splitlines()))
+        self.wait(
+            lambda: any(
+                line.startswith(str(pid) + ":")
+                for line in self.run(
+                    "list-clients", "-F", "#{client_pid}:"
+                ).splitlines()
+            )
+        )
         if reply_da:
             # Finish startup queries before the test checks redraws.
             os.write(fd, b"\033[?65;4c" if graphical else b"\033[?65c")
-        self.wait(lambda: self.client_size(client) ==
-            "%dx%d:%dx%d" % (self.sx, self.sy, cw, ch))
+        self.wait(
+            lambda: (
+                self.client_size(client) == "%dx%d:%dx%d" % (self.sx, self.sy, cw, ch)
+            )
+        )
         if len(self.clients) == 1 and cw != 0 and ch != 0:
-            self.wait(lambda: self.run("display-message", "-p",
-                "#{window_cell_width}x#{window_cell_height}") ==
-                "%dx%d" % (cw, ch))
-        client.name = next(line.split(":", 1)[1] for line in
-            self.run("list-clients", "-F",
-                "#{client_pid}:#{client_name}").splitlines()
-            if line.startswith(str(pid) + ":"))
+            self.wait(
+                lambda: (
+                    self.run(
+                        "display-message",
+                        "-p",
+                        "#{window_cell_width}x#{window_cell_height}",
+                    )
+                    == "%dx%d" % (cw, ch)
+                )
+            )
+        client.name = next(
+            line.split(":", 1)[1]
+            for line in self.run(
+                "list-clients", "-F", "#{client_pid}:#{client_name}"
+            ).splitlines()
+            if line.startswith(str(pid) + ":")
+        )
         client.read(0.2)
         if clear:
             client.clear()
@@ -158,10 +198,19 @@ class ImageTest:
     def client_size(self, client):
         """Get the character and cell pixel size of one client."""
         prefix = str(client.pid) + ":"
-        return next((line[len(prefix):] for line in self.run("list-clients",
-            "-F", "#{client_pid}:#{client_width}x#{client_height}:"
-            "#{client_cell_width}x#{client_cell_height}").splitlines()
-            if line.startswith(prefix)), None)
+        return next(
+            (
+                line[len(prefix) :]
+                for line in self.run(
+                    "list-clients",
+                    "-F",
+                    "#{client_pid}:#{client_width}x#{client_height}:"
+                    "#{client_cell_width}x#{client_cell_height}",
+                ).splitlines()
+                if line.startswith(prefix)
+            ),
+            None,
+        )
 
     def send(self, data):
         """Send literal bytes to the pane."""
@@ -178,8 +227,7 @@ class ImageTest:
         self.marker += 1
         title = "image-%d" % self.marker
         self.send(data + b"\033]2;" + title.encode() + b"\007")
-        self.wait(lambda: self.run("display-message", "-p",
-            "#{pane_title}") == title)
+        self.wait(lambda: self.run("display-message", "-p", "#{pane_title}") == title)
         for client in self.clients:
             client.read(0.2)
 
@@ -195,19 +243,31 @@ class ImageTest:
     def resize(self, client, sx, sy, cw=8, ch=16):
         """Resize one client's terminal and wait for the window size."""
         client.clear()
-        fcntl.ioctl(client.fd, termios.TIOCSWINSZ,
-            struct.pack("HHHH", sy, sx, sx * cw, sy * ch))
-        self.wait(lambda: self.client_size(client) ==
-            "%dx%d:%dx%d" % (sx, sy, cw, ch))
-        self.wait(lambda: self.run("display-message", "-p",
-            "#{window_width}x#{window_height}") == "%dx%d" % (sx, sy))
+        fcntl.ioctl(
+            client.fd, termios.TIOCSWINSZ, struct.pack("HHHH", sy, sx, sx * cw, sy * ch)
+        )
+        self.wait(lambda: self.client_size(client) == "%dx%d:%dx%d" % (sx, sy, cw, ch))
+        self.wait(
+            lambda: (
+                self.run("display-message", "-p", "#{window_width}x#{window_height}")
+                == "%dx%d" % (sx, sy)
+            )
+        )
         client.read(0.2)
 
     def close(self):
         """Stop the server and reap every attached client."""
-        subprocess.run(["/bin/sh", "-c",
-            '. ./regress-common.inc; stop_server "$@"', "image-test",
-            *self.server], check=True, timeout=15)
+        subprocess.run(
+            [
+                "/bin/sh",
+                "-c",
+                '. ./regress-common.inc; stop_server "$@"',
+                "image-test",
+                *self.server,
+            ],
+            check=True,
+            timeout=15,
+        )
         for client in self.clients:
             os.close(client.fd)
             if os.waitpid(client.pid, os.WNOHANG) == (0, 0):
@@ -226,23 +286,26 @@ def image_test(tmux, sx=40, sy=16):
         test.close()
 
 
-def kitty(control, data=b''):
+def kitty(control, data=b""):
     """Build a Kitty graphics APC with replies suppressed."""
-    return b'\033_Gq=2,' + control.encode() + b';' + \
-        base64.b64encode(data) + b'\033\\'
+    return b"\033_Gq=2," + control.encode() + b";" + base64.b64encode(data) + b"\033\\"
 
 
 def png(w, h, rows, colour_type=6, chunks=()):
     """Build an eight-bit PNG from unfiltered rows and optional chunks."""
     assert len(rows) == h, (len(rows), h)
-    parts = [(b'IHDR', struct.pack('>2I5B', w, h, 8, colour_type, 0, 0, 0))]
+    parts = [(b"IHDR", struct.pack(">2I5B", w, h, 8, colour_type, 0, 0, 0))]
     parts.extend(chunks)
-    parts.append((b'IDAT', zlib.compress(b''.join(b'\0' + row for row in rows))))
-    parts.append((b'IEND', b''))
-    out = b'\x89PNG\r\n\x1a\n'
+    parts.append((b"IDAT", zlib.compress(b"".join(b"\0" + row for row in rows))))
+    parts.append((b"IEND", b""))
+    out = b"\x89PNG\r\n\x1a\n"
     for kind, data in parts:
-        out += struct.pack('>I', len(data)) + kind + data + \
-            struct.pack('>I', zlib.crc32(kind + data))
+        out += (
+            struct.pack(">I", len(data))
+            + kind
+            + data
+            + struct.pack(">I", zlib.crc32(kind + data))
+        )
     return out
 
 
@@ -257,9 +320,12 @@ def sixel(w, h, palette, pixels, p2=1):
         for c in range(len(palette)):
             columns = []
             for x in range(w):
-                bits = sum(1 << bit for bit in range(min(6, h - y))
-                    if pixels[(y + bit) * w + x] == c)
-                columns.append(chr(0x3f + bits))
+                bits = sum(
+                    1 << bit
+                    for bit in range(min(6, h - y))
+                    if pixels[(y + bit) * w + x] == c
+                )
+                columns.append(chr(0x3F + bits))
             if all(ch == "?" for ch in columns):
                 continue
             plane = "#%d" % c
@@ -288,15 +354,16 @@ def decode_sixel(body, p2=1):
         pos += 1
         if ch == ord("#"):
             match = re.match(rb"(\d+)(?:;([12]);(\d+);(\d+);(\d+))?", body[pos:])
-            assert match is not None, body[pos:pos + 80]
+            assert match is not None, body[pos : pos + 80]
             c = int(match[1])
             if match[2] is not None:
                 values = tuple(int(match[i]) for i in range(3, 6))
                 if match[2] == b"1":
                     hue, lightness, saturation = values
-                    rgb = colorsys.hls_to_rgb(((hue + 240) % 360) / 360,
-                        lightness / 100, saturation / 100)
-                    palette[c] = tuple(int(v * 255 + .5) for v in rgb)
+                    rgb = colorsys.hls_to_rgb(
+                        ((hue + 240) % 360) / 360, lightness / 100, saturation / 100
+                    )
+                    palette[c] = tuple(int(v * 255 + 0.5) for v in rgb)
                 else:
                     assert all(v <= 100 for v in values), values
                     palette[c] = tuple((v * 255 + 50) // 100 for v in values)
@@ -316,9 +383,9 @@ def decode_sixel(body, p2=1):
             n = int(match[1])
             ch = match[2][0]
             pos += match.end()
-        assert 0x3f <= ch <= 0x7e, ch
+        assert 0x3F <= ch <= 0x7E, ch
         for bit in range(6):
-            if not (ch - 0x3f) & (1 << bit):
+            if not (ch - 0x3F) & (1 << bit):
                 continue
             assert y + bit < h and x + n <= w, (x, y, n, bit, w, h)
             assert c in palette, ("undefined output colour", c)
@@ -338,4 +405,8 @@ def check_image(image, w, h, expected):
         else:
             assert actual is not None, (i % w, i // w, actual, wanted)
             assert max(abs(a - b) for a, b in zip(actual, wanted)) <= 3, (
-                i % w, i // w, actual, wanted)
+                i % w,
+                i // w,
+                actual,
+                wanted,
+            )

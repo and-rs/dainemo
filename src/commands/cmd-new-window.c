@@ -32,44 +32,42 @@
 
 #define NEW_WINDOW_TEMPLATE "#{session_name}:#{window_index}.#{pane_index}"
 
-static enum cmd_retval	cmd_new_window_exec(struct cmd *, struct cmdq_item *);
+static enum cmd_retval cmd_new_window_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_new_window_entry = {
-	.name = "new-window",
-	.description = "Create a window.",
-	.alias = "neww",
+    .name = "new-window",
+    .description = "Create a window.",
+    .alias = "neww",
 
-	.args = { "abc:de:EF:kn:PSt:", 0, -1, NULL },
-	.usage = "[-abdEkPS] [-c start-directory] [-e environment] [-F format] "
-		 "[-n window-name] " CMD_TARGET_WINDOW_USAGE
-		 " [shell-command [argument ...]]",
+    .args = {"abc:de:EF:kn:PSt:", 0, -1, NULL},
+    .usage = "[-abdEkPS] [-c start-directory] [-e environment] [-F format] "
+	     "[-n window-name] " CMD_TARGET_WINDOW_USAGE
+	     " [shell-command [argument ...]]",
 
-	.target = { 't', CMD_FIND_WINDOW, CMD_FIND_WINDOW_INDEX },
+    .target = {'t', CMD_FIND_WINDOW, CMD_FIND_WINDOW_INDEX},
 
-	.flags = 0,
-	.exec = cmd_new_window_exec
-};
+    .flags = 0,
+    .exec = cmd_new_window_exec};
 
 static enum cmd_retval
 cmd_new_window_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		*args = cmd_get_args(self);
-	struct client		*c = cmdq_get_client(item);
-	struct cmd_find_state	*current = cmdq_get_current(item);
-	struct cmd_find_state	*target = cmdq_get_target(item);
-	struct spawn_context	 sc = { 0 };
-	struct client		*tc = cmdq_get_target_client(item);
-	struct session		*s = target->s;
-	struct winlink		*wl = target->wl, *new_wl = NULL;
-	int			 idx = target->idx, before;
-	int			 count = args_count(args);
-	char			*cause = NULL, *cp, *expanded, *wname = NULL;
-	const char		*template, *name;
-	struct cmd_find_state	 fs;
-	struct args_value	*av;
+	struct args	      *args = cmd_get_args(self);
+	struct client	      *c = cmdq_get_client(item);
+	struct cmd_find_state *current = cmdq_get_current(item);
+	struct cmd_find_state *target = cmdq_get_target(item);
+	struct spawn_context   sc = {0};
+	struct client	      *tc = cmdq_get_target_client(item);
+	struct session	      *s = target->s;
+	struct winlink	      *wl = target->wl, *new_wl = NULL;
+	int		       idx = target->idx, before;
+	int		       count = args_count(args);
+	char		      *cause = NULL, *cp, *expanded, *wname = NULL;
+	const char	      *template, *name;
+	struct cmd_find_state  fs;
+	struct args_value     *av;
 
-	if (args_has(args, 'E') &&
-	    count != 0 &&
+	if (args_has(args, 'E') && count != 0 &&
 	    (count != 1 || *args_string(args, 0) != '\0')) {
 		cmdq_error(item, "command cannot be given for empty pane");
 		return (CMD_RETURN_ERROR);
@@ -96,7 +94,8 @@ cmd_new_window_exec(struct cmd *self, struct cmdq_item *item)
 		if (idx != -1)
 			new_wl = winlink_find_by_index(&s->windows, idx);
 		else if (wname != NULL) {
-			RB_FOREACH(wl, winlinks, &s->windows) {
+			RB_FOREACH(wl, winlinks, &s->windows)
+			{
 				if (strcmp(wl->window->name, wname) != 0)
 					continue;
 				if (new_wl == NULL) {
@@ -104,7 +103,7 @@ cmd_new_window_exec(struct cmd *self, struct cmdq_item *item)
 					continue;
 				}
 				cmdq_error(item, "multiple windows named %s",
-				    wname);
+					   wname);
 				free(wname);
 				return (CMD_RETURN_ERROR);
 			}
@@ -149,7 +148,8 @@ cmd_new_window_exec(struct cmd *self, struct cmdq_item *item)
 	sc.cwd = args_get(args, 'c');
 
 	sc.flags = 0;
-	if (args_has(args, 'E') || (count == 1 && *args_string(args, 0) == '\0'))
+	if (args_has(args, 'E') ||
+	    (count == 1 && *args_string(args, 0) == '\0'))
 		sc.flags |= SPAWN_EMPTY;
 	if (args_has(args, 'd'))
 		sc.flags |= SPAWN_DETACHED;
@@ -171,7 +171,7 @@ cmd_new_window_exec(struct cmd *self, struct cmdq_item *item)
 		if ((template = args_get(args, 'F')) == NULL)
 			template = NEW_WINDOW_TEMPLATE;
 		cp = format_single(item, template, tc, s, new_wl,
-			new_wl->window->active);
+				   new_wl->window->active);
 		cmdq_print(item, "%s", cp);
 		free(cp);
 	}

@@ -25,42 +25,42 @@
 
 /* Format range. */
 struct format_range {
-	u_int				 index;
-	struct screen			*s;
+	u_int	       index;
+	struct screen *s;
 
-	u_int				 start;
-	u_int				 end;
+	u_int start;
+	u_int end;
 
-	enum style_range_type		 type;
-	u_int				 argument;
-	char                             string[16];
+	enum style_range_type type;
+	u_int		      argument;
+	char		      string[16];
 
-	TAILQ_ENTRY(format_range)	 entry;
+	TAILQ_ENTRY(format_range) entry;
 };
 TAILQ_HEAD(format_ranges, format_range);
 
 /* The style at a point in a format. */
 struct format_style {
-	struct style		sy;
-	struct grid_cell	cur_def;
-	struct grid_cell	base_def;
-	int			fill;
+	struct style	 sy;
+	struct grid_cell cur_def;
+	struct grid_cell base_def;
+	int		 fill;
 };
 
 /* A single line of a format. */
 struct format_line {
-	char			*chunk;
-	struct format_style	 fs;		/* at the start of the line */
-	int			 in_list;
-	int			 has_focus;
-	int			 marker;	/* 0 = none, 1 = up, 2 = down */
+	char		   *chunk;
+	struct format_style fs; /* at the start of the line */
+	int		    in_list;
+	int		    has_focus;
+	int		    marker; /* 0 = none, 1 = up, 2 = down */
 };
 
 /* State when splitting a format into lines. */
 struct format_lines {
-	struct format_line	*lines;
-	u_int			 nlines;
-	struct format_line	 current;
+	struct format_line *lines;
+	u_int		    nlines;
+	struct format_line  current;
 };
 
 /* Does this range match this style? */
@@ -96,14 +96,15 @@ format_free_range(struct format_ranges *frs, struct format_range *fr)
 /* Fix range positions. */
 static void
 format_update_ranges(struct format_ranges *frs, struct screen *s, u_int offset,
-    u_int start, u_int width)
+		     u_int start, u_int width)
 {
-	struct format_range	*fr, *fr1;
+	struct format_range *fr, *fr1;
 
 	if (frs == NULL)
 		return;
 
-	TAILQ_FOREACH_SAFE(fr, frs, entry, fr1) {
+	TAILQ_FOREACH_SAFE(fr, frs, entry, fr1)
+	{
 		if (fr->s != s)
 			continue;
 
@@ -132,8 +133,8 @@ format_update_ranges(struct format_ranges *frs, struct screen *s, u_int offset,
 /* Draw a part of the format. */
 static void
 format_draw_put(struct screen_write_ctx *octx, u_int ocx, u_int ocy,
-    struct screen *s, struct format_ranges *frs, u_int offset, u_int start,
-    u_int width)
+		struct screen *s, struct format_ranges *frs, u_int offset,
+		u_int start, u_int width)
 {
 	/*
 	 * The offset is how far from the cursor on the target screen; start
@@ -146,12 +147,12 @@ format_draw_put(struct screen_write_ctx *octx, u_int ocx, u_int ocy,
 
 /* Draw list part of format. */
 static void
-format_draw_put_list(struct screen_write_ctx *octx,
-    u_int ocx, u_int ocy, u_int offset, u_int width, struct screen *list,
-    struct screen *list_left, struct screen *list_right, int focus_start,
-    int focus_end, struct format_ranges *frs)
+format_draw_put_list(struct screen_write_ctx *octx, u_int ocx, u_int ocy,
+		     u_int offset, u_int width, struct screen *list,
+		     struct screen *list_left, struct screen *list_right,
+		     int focus_start, int focus_end, struct format_ranges *frs)
 {
-	u_int	start, focus_centre;
+	u_int start, focus_centre;
 
 	/* If there is enough space for the list, draw it entirely. */
 	if (width >= list->cx) {
@@ -177,10 +178,10 @@ format_draw_put_list(struct screen_write_ctx *octx,
 		width -= list_left->cx;
 	}
 	if (start + width < list->cx && width > list_right->cx) {
-		screen_write_cursormove(octx, ocx + offset + width -
-		    list_right->cx, ocy, 0);
+		screen_write_cursormove(
+		    octx, ocx + offset + width - list_right->cx, ocy, 0);
 		screen_write_fast_copy(octx, list_right, 0, 0, list_right->cx,
-		    1);
+				       1);
 		width -= list_right->cx;
 	}
 
@@ -191,10 +192,11 @@ format_draw_put_list(struct screen_write_ctx *octx,
 /* Draw format with no list. */
 static void
 format_draw_none(struct screen_write_ctx *octx, u_int available, u_int ocx,
-    u_int ocy, struct screen *left, struct screen *centre, struct screen *right,
-    struct screen *abs_centre, struct format_ranges *frs)
+		 u_int ocy, struct screen *left, struct screen *centre,
+		 struct screen *right, struct screen *abs_centre,
+		 struct format_ranges *frs)
 {
-	u_int	width_left, width_centre, width_right, width_abs_centre;
+	u_int width_left, width_centre, width_right, width_abs_centre;
 
 	width_left = left->cx;
 	width_centre = centre->cx;
@@ -218,10 +220,8 @@ format_draw_none(struct screen_write_ctx *octx, u_int available, u_int ocx,
 	format_draw_put(octx, ocx, ocy, left, frs, 0, 0, width_left);
 
 	/* Write right at available - width_right. */
-	format_draw_put(octx, ocx, ocy, right, frs,
-	    available - width_right,
-	    right->cx - width_right,
-	    width_right);
+	format_draw_put(octx, ocx, ocy, right, frs, available - width_right,
+			right->cx - width_right, width_right);
 
 	/*
 	 * Write centre halfway between
@@ -230,11 +230,10 @@ format_draw_none(struct screen_write_ctx *octx, u_int available, u_int ocx,
 	 *     available - width_right.
 	 */
 	format_draw_put(octx, ocx, ocy, centre, frs,
-	    width_left
-	    + ((available - width_right) - width_left) / 2
-	    - width_centre / 2,
-	    centre->cx / 2 - width_centre / 2,
-	    width_centre);
+			width_left +
+			    ((available - width_right) - width_left) / 2 -
+			    width_centre / 2,
+			centre->cx / 2 - width_centre / 2, width_centre);
 
 	/*
 	 * Write abs_centre in the perfect centre of all horizontal space.
@@ -242,24 +241,24 @@ format_draw_none(struct screen_write_ctx *octx, u_int available, u_int ocx,
 	if (width_abs_centre > available)
 		width_abs_centre = available;
 	format_draw_put(octx, ocx, ocy, abs_centre, frs,
-	    (available - width_abs_centre) / 2,
-	    0,
-	    width_abs_centre);
+			(available - width_abs_centre) / 2, 0,
+			width_abs_centre);
 }
 
 /* Append the text after a list to its alignment screen. */
 static void
 format_draw_merge(struct screen *s, u_int width, struct screen *after,
-    u_int width_after, struct format_ranges *frs)
+		  u_int width_after, struct format_ranges *frs)
 {
-	struct screen_write_ctx	 ctx;
-	struct format_range	*fr;
+	struct screen_write_ctx ctx;
+	struct format_range    *fr;
 
 	format_update_ranges(frs, s, 0, 0, width);
 	format_update_ranges(frs, after, width, 0, width_after);
 
 	if (frs != NULL) {
-		TAILQ_FOREACH(fr, frs, entry) {
+		TAILQ_FOREACH(fr, frs, entry)
+		{
 			if (fr->s == after)
 				fr->s = s;
 		}
@@ -275,13 +274,14 @@ format_draw_merge(struct screen *s, u_int width, struct screen *after,
 /* Draw format with list on the left. */
 static void
 format_draw_left(struct screen_write_ctx *octx, u_int available, u_int ocx,
-    u_int ocy, struct screen *left, struct screen *centre, struct screen *right,
-    struct screen *abs_centre, struct screen *list, struct screen *list_left,
-    struct screen *list_right, struct screen *after, int focus_start,
-    int focus_end, struct format_ranges *frs)
+		 u_int ocy, struct screen *left, struct screen *centre,
+		 struct screen *right, struct screen *abs_centre,
+		 struct screen *list, struct screen *list_left,
+		 struct screen *list_right, struct screen *after,
+		 int focus_start, int focus_end, struct format_ranges *frs)
 {
-	u_int	width_left, width_centre, width_right;
-	u_int	width_list, width_after, width_abs_centre;
+	u_int width_left, width_centre, width_right;
+	u_int width_list, width_after, width_abs_centre;
 
 	width_left = left->cx;
 	width_centre = centre->cx;
@@ -294,11 +294,9 @@ format_draw_left(struct screen_write_ctx *octx, u_int available, u_int ocx,
 	 * Trim first the centre, then the list, then the right, then after the
 	 * list, then the left.
 	 */
-	while (width_left +
-	    width_centre +
-	    width_right +
-	    width_list +
-	    width_after > available) {
+	while (width_left + width_centre + width_right + width_list +
+		   width_after >
+	       available) {
 		if (width_centre > 0)
 			width_centre--;
 		else if (width_list > 0)
@@ -316,8 +314,8 @@ format_draw_left(struct screen_write_ctx *octx, u_int available, u_int ocx,
 		format_update_ranges(frs, list, 0, 0, 0);
 		format_draw_merge(left, width_left, after, width_after, frs);
 
-		format_draw_none(octx, available, ocx, ocy, left, centre,
-		    right, abs_centre, frs);
+		format_draw_none(octx, available, ocx, ocy, left, centre, right,
+				 abs_centre, frs);
 		return;
 	}
 
@@ -325,16 +323,12 @@ format_draw_left(struct screen_write_ctx *octx, u_int available, u_int ocx,
 	format_draw_put(octx, ocx, ocy, left, frs, 0, 0, width_left);
 
 	/* Write right at available - width_right. */
-	format_draw_put(octx, ocx, ocy, right, frs,
-	    available - width_right,
-	    right->cx - width_right,
-	    width_right);
+	format_draw_put(octx, ocx, ocy, right, frs, available - width_right,
+			right->cx - width_right, width_right);
 
 	/* Write after at width_left + width_list. */
-	format_draw_put(octx, ocx, ocy, after, frs,
-	    width_left + width_list,
-	    0,
-	    width_after);
+	format_draw_put(octx, ocx, ocy, after, frs, width_left + width_list, 0,
+			width_after);
 
 	/*
 	 * Write centre halfway between
@@ -343,12 +337,12 @@ format_draw_left(struct screen_write_ctx *octx, u_int available, u_int ocx,
 	 *     available - width_right.
 	 */
 	format_draw_put(octx, ocx, ocy, centre, frs,
-	    (width_left + width_list + width_after)
-	    + ((available - width_right)
-		- (width_left + width_list + width_after)) / 2
-	    - width_centre / 2,
-	    centre->cx / 2 - width_centre / 2,
-	    width_centre);
+			(width_left + width_list + width_after) +
+			    ((available - width_right) -
+			     (width_left + width_list + width_after)) /
+				2 -
+			    width_centre / 2,
+			centre->cx / 2 - width_centre / 2, width_centre);
 
 	/*
 	 * The list now goes from
@@ -360,7 +354,8 @@ format_draw_left(struct screen_write_ctx *octx, u_int available, u_int ocx,
 	if (focus_start == -1 || focus_end == -1)
 		focus_start = focus_end = 0;
 	format_draw_put_list(octx, ocx, ocy, width_left, width_list, list,
-	    list_left, list_right, focus_start, focus_end, frs);
+			     list_left, list_right, focus_start, focus_end,
+			     frs);
 
 	/*
 	 * Write abs_centre in the perfect centre of all horizontal space.
@@ -368,21 +363,21 @@ format_draw_left(struct screen_write_ctx *octx, u_int available, u_int ocx,
 	if (width_abs_centre > available)
 		width_abs_centre = available;
 	format_draw_put(octx, ocx, ocy, abs_centre, frs,
-	    (available - width_abs_centre) / 2,
-	    0,
-	    width_abs_centre);
+			(available - width_abs_centre) / 2, 0,
+			width_abs_centre);
 }
 
 /* Draw format with list in the centre. */
 static void
 format_draw_centre(struct screen_write_ctx *octx, u_int available, u_int ocx,
-    u_int ocy, struct screen *left, struct screen *centre, struct screen *right,
-    struct screen *abs_centre, struct screen *list, struct screen *list_left,
-    struct screen *list_right, struct screen *after, int focus_start,
-    int focus_end, struct format_ranges *frs)
+		   u_int ocy, struct screen *left, struct screen *centre,
+		   struct screen *right, struct screen *abs_centre,
+		   struct screen *list, struct screen *list_left,
+		   struct screen *list_right, struct screen *after,
+		   int focus_start, int focus_end, struct format_ranges *frs)
 {
-	u_int	width_left, width_centre, width_right, middle;
-	u_int	width_list, width_after, width_abs_centre;
+	u_int width_left, width_centre, width_right, middle;
+	u_int width_list, width_after, width_abs_centre;
 
 	width_left = left->cx;
 	width_centre = centre->cx;
@@ -395,11 +390,9 @@ format_draw_centre(struct screen_write_ctx *octx, u_int available, u_int ocx,
 	 * Trim first the list, then after the list, then the centre, then the
 	 * right, then the left.
 	 */
-	while (width_left +
-	    width_centre +
-	    width_right +
-	    width_list +
-	    width_after > available) {
+	while (width_left + width_centre + width_right + width_list +
+		   width_after >
+	       available) {
 		if (width_list > 0)
 			width_list--;
 		else if (width_after > 0)
@@ -415,10 +408,11 @@ format_draw_centre(struct screen_write_ctx *octx, u_int available, u_int ocx,
 	/* If there is no list left, pass off to the no list function. */
 	if (width_list == 0) {
 		format_update_ranges(frs, list, 0, 0, 0);
-		format_draw_merge(centre, width_centre, after, width_after, frs);
+		format_draw_merge(centre, width_centre, after, width_after,
+				  frs);
 
-		format_draw_none(octx, available, ocx, ocy, left, centre,
-		    right, abs_centre, frs);
+		format_draw_none(octx, available, ocx, ocy, left, centre, right,
+				 abs_centre, frs);
 		return;
 	}
 
@@ -426,10 +420,8 @@ format_draw_centre(struct screen_write_ctx *octx, u_int available, u_int ocx,
 	format_draw_put(octx, ocx, ocy, left, frs, 0, 0, width_left);
 
 	/* Write right at available - width_right. */
-	format_draw_put(octx, ocx, ocy, right, frs,
-	    available - width_right,
-	    right->cx - width_right,
-	    width_right);
+	format_draw_put(octx, ocx, ocy, right, frs, available - width_right,
+			right->cx - width_right, width_right);
 
 	/*
 	 * All three centre sections are offset from the middle of the
@@ -442,18 +434,15 @@ format_draw_centre(struct screen_write_ctx *octx, u_int available, u_int ocx,
 	 *     middle - width_list / 2 - width_centre.
 	 */
 	format_draw_put(octx, ocx, ocy, centre, frs,
-	    middle - width_list / 2 - width_centre,
-	    0,
-	    width_centre);
+			middle - width_list / 2 - width_centre, 0,
+			width_centre);
 
 	/*
 	 * Write after at
 	 *     middle - width_list / 2 + width_list
 	 */
 	format_draw_put(octx, ocx, ocy, after, frs,
-	    middle - width_list / 2 + width_list,
-	    0,
-	    width_after);
+			middle - width_list / 2 + width_list, 0, width_after);
 
 	/*
 	 * The list now goes from
@@ -465,8 +454,8 @@ format_draw_centre(struct screen_write_ctx *octx, u_int available, u_int ocx,
 	if (focus_start == -1 || focus_end == -1)
 		focus_start = focus_end = list->cx / 2;
 	format_draw_put_list(octx, ocx, ocy, middle - width_list / 2,
-	    width_list, list, list_left, list_right, focus_start, focus_end,
-	    frs);
+			     width_list, list, list_left, list_right,
+			     focus_start, focus_end, frs);
 
 	/*
 	 * Write abs_centre in the perfect centre of all horizontal space.
@@ -474,21 +463,21 @@ format_draw_centre(struct screen_write_ctx *octx, u_int available, u_int ocx,
 	if (width_abs_centre > available)
 		width_abs_centre = available;
 	format_draw_put(octx, ocx, ocy, abs_centre, frs,
-	    (available - width_abs_centre) / 2,
-	    0,
-	    width_abs_centre);
+			(available - width_abs_centre) / 2, 0,
+			width_abs_centre);
 }
 
 /* Draw format with list on the right. */
 static void
 format_draw_right(struct screen_write_ctx *octx, u_int available, u_int ocx,
-    u_int ocy, struct screen *left, struct screen *centre, struct screen *right,
-    struct screen *abs_centre,     struct screen *list,
-    struct screen *list_left, struct screen *list_right, struct screen *after,
-    int focus_start, int focus_end, struct format_ranges *frs)
+		  u_int ocy, struct screen *left, struct screen *centre,
+		  struct screen *right, struct screen *abs_centre,
+		  struct screen *list, struct screen *list_left,
+		  struct screen *list_right, struct screen *after,
+		  int focus_start, int focus_end, struct format_ranges *frs)
 {
-	u_int	width_left, width_centre, width_right;
-	u_int	width_list, width_after, width_abs_centre;
+	u_int width_left, width_centre, width_right;
+	u_int width_list, width_after, width_abs_centre;
 
 	width_left = left->cx;
 	width_centre = centre->cx;
@@ -501,11 +490,9 @@ format_draw_right(struct screen_write_ctx *octx, u_int available, u_int ocx,
 	 * Trim first the centre, then the list, then the right, then
 	 * after the list, then the left.
 	 */
-	while (width_left +
-	    width_centre +
-	    width_right +
-	    width_list +
-	    width_after > available) {
+	while (width_left + width_centre + width_right + width_list +
+		   width_after >
+	       available) {
 		if (width_centre > 0)
 			width_centre--;
 		else if (width_list > 0)
@@ -523,8 +510,8 @@ format_draw_right(struct screen_write_ctx *octx, u_int available, u_int ocx,
 		format_update_ranges(frs, list, 0, 0, 0);
 		format_draw_merge(right, width_right, after, width_after, frs);
 
-		format_draw_none(octx, available, ocx, ocy, left, centre,
-		    right, abs_centre, frs);
+		format_draw_none(octx, available, ocx, ocy, left, centre, right,
+				 abs_centre, frs);
 		return;
 	}
 
@@ -532,19 +519,16 @@ format_draw_right(struct screen_write_ctx *octx, u_int available, u_int ocx,
 	format_draw_put(octx, ocx, ocy, left, frs, 0, 0, width_left);
 
 	/* Write after at available - width_after. */
-	format_draw_put(octx, ocx, ocy, after, frs,
-	    available - width_after,
-	    after->cx - width_after,
-	    width_after);
+	format_draw_put(octx, ocx, ocy, after, frs, available - width_after,
+			after->cx - width_after, width_after);
 
 	/*
 	 * Write right at
 	 *     available - width_right - width_list - width_after.
 	 */
 	format_draw_put(octx, ocx, ocy, right, frs,
-	    available - width_right - width_list - width_after,
-	    0,
-	    width_right);
+			available - width_right - width_list - width_after, 0,
+			width_right);
 
 	/*
 	 * Write centre halfway between
@@ -552,13 +536,14 @@ format_draw_right(struct screen_write_ctx *octx, u_int available, u_int ocx,
 	 * and
 	 *     available - width_right - width_list - width_after.
 	 */
-	format_draw_put(octx, ocx, ocy, centre, frs,
-	    width_left
-	    + ((available - width_right - width_list - width_after)
-		- width_left) / 2
-	    - width_centre / 2,
-	    centre->cx / 2 - width_centre / 2,
-	    width_centre);
+	format_draw_put(
+	    octx, ocx, ocy, centre, frs,
+	    width_left +
+		((available - width_right - width_list - width_after) -
+		 width_left) /
+		    2 -
+		width_centre / 2,
+	    centre->cx / 2 - width_centre / 2, width_centre);
 
 	/*
 	 * The list now goes from
@@ -569,9 +554,9 @@ format_draw_right(struct screen_write_ctx *octx, u_int available, u_int ocx,
 	 */
 	if (focus_start == -1 || focus_end == -1)
 		focus_start = focus_end = 0;
-	format_draw_put_list(octx, ocx, ocy, available - width_list -
-	    width_after, width_list, list, list_left, list_right, focus_start,
-	    focus_end, frs);
+	format_draw_put_list(
+	    octx, ocx, ocy, available - width_list - width_after, width_list,
+	    list, list_left, list_right, focus_start, focus_end, frs);
 
 	/*
 	 * Write abs_centre in the perfect centre of all horizontal space.
@@ -579,20 +564,21 @@ format_draw_right(struct screen_write_ctx *octx, u_int available, u_int ocx,
 	if (width_abs_centre > available)
 		width_abs_centre = available;
 	format_draw_put(octx, ocx, ocy, abs_centre, frs,
-	    (available - width_abs_centre) / 2,
-	    0,
-	    width_abs_centre);
+			(available - width_abs_centre) / 2, 0,
+			width_abs_centre);
 }
 
 static void
 format_draw_absolute_centre(struct screen_write_ctx *octx, u_int available,
-    u_int ocx, u_int ocy, struct screen *left, struct screen *centre,
-    struct screen *right, struct screen *abs_centre, struct screen *list,
-    struct screen *list_left, struct screen *list_right, struct screen *after,
-    int focus_start, int focus_end, struct format_ranges *frs)
+			    u_int ocx, u_int ocy, struct screen *left,
+			    struct screen *centre, struct screen *right,
+			    struct screen *abs_centre, struct screen *list,
+			    struct screen *list_left, struct screen *list_right,
+			    struct screen *after, int focus_start,
+			    int focus_end, struct format_ranges *frs)
 {
-	u_int	width_left, width_centre, width_right, width_abs_centre;
-	u_int	width_list, width_after, middle, abs_centre_offset;
+	u_int width_left, width_centre, width_right, width_abs_centre;
+	u_int width_list, width_after, middle, abs_centre_offset;
 
 	width_left = left->cx;
 	width_centre = centre->cx;
@@ -604,9 +590,7 @@ format_draw_absolute_centre(struct screen_write_ctx *octx, u_int available,
 	/*
 	 * Trim first centre, then the right, then the left.
 	 */
-	while (width_left +
-	    width_centre +
-	    width_right > available) {
+	while (width_left + width_centre + width_right > available) {
 		if (width_centre > 0)
 			width_centre--;
 		else if (width_right > 0)
@@ -633,10 +617,8 @@ format_draw_absolute_centre(struct screen_write_ctx *octx, u_int available,
 	format_draw_put(octx, ocx, ocy, left, frs, 0, 0, width_left);
 
 	/* Write right at available - width_right. */
-	format_draw_put(octx, ocx, ocy, right, frs,
-	    available - width_right,
-	    right->cx - width_right,
-	    width_right);
+	format_draw_put(octx, ocx, ocy, right, frs, available - width_right,
+			right->cx - width_right, width_right);
 
 	/*
 	 * Keep writing centre at the relative centre. Only the list is written
@@ -648,10 +630,8 @@ format_draw_absolute_centre(struct screen_write_ctx *octx, u_int available,
 	 * Write centre at
 	 *     middle - width_centre.
 	 */
-	format_draw_put(octx, ocx, ocy, centre, frs,
-		middle - width_centre,
-		0,
-		width_centre);
+	format_draw_put(octx, ocx, ocy, centre, frs, middle - width_centre, 0,
+			width_centre);
 
 	/*
 	 * If there is no focus given, keep the centre in focus.
@@ -668,22 +648,23 @@ format_draw_absolute_centre(struct screen_write_ctx *octx, u_int available,
 	/*
 	 * Write abs_centre before the list.
 	 */
-	format_draw_put(octx, ocx, ocy, abs_centre, frs, abs_centre_offset,
-	    0, width_abs_centre);
+	format_draw_put(octx, ocx, ocy, abs_centre, frs, abs_centre_offset, 0,
+			width_abs_centre);
 	abs_centre_offset += width_abs_centre;
 
 	/*
 	 * Draw the list in the absolute centre
 	 */
 	format_draw_put_list(octx, ocx, ocy, abs_centre_offset, width_list,
-	    list, list_left, list_right, focus_start, focus_end, frs);
+			     list, list_left, list_right, focus_start,
+			     focus_end, frs);
 	abs_centre_offset += width_list;
 
 	/*
 	 * Write after at the end of the centre
 	 */
 	format_draw_put(octx, ocx, ocy, after, frs, abs_centre_offset, 0,
-	    width_after);
+			width_after);
 }
 
 /* Get width and count of any leading #s. */
@@ -719,9 +700,9 @@ format_leading_hashes(const char *cp, u_int *n, u_int *width)
 /* Draw multiple characters. */
 static void
 format_draw_many(struct screen_write_ctx *ctx, struct style *sy, char ch,
-    u_int n)
+		 u_int n)
 {
-	u_int	i;
+	u_int i;
 
 	utf8_set(&sy->gc.data, ch);
 	for (i = 0; i < n; i++)
@@ -744,7 +725,7 @@ format_init_style(struct format_style *fs, const struct grid_cell *base)
  */
 static void
 format_update_defaults(struct style *sy, const struct grid_cell *previous,
-    struct grid_cell *cur_def, struct grid_cell *base_def)
+		       struct grid_cell *cur_def, struct grid_cell *base_def)
 {
 	if (sy->default_type == STYLE_DEFAULT_PUSH) {
 		memcpy(cur_def, previous, sizeof *cur_def);
@@ -762,47 +743,41 @@ format_update_defaults(struct style *sy, const struct grid_cell *previous,
 /* Draw a format to a screen, starting with a style. */
 static void
 format_draw1(struct screen_write_ctx *octx, const struct format_style *fs,
-    u_int available, const char *expanded, struct style_ranges *srs,
-    int flags)
+	     u_int available, const char *expanded, struct style_ranges *srs,
+	     int flags)
 {
-	enum { LEFT,
-	       CENTRE,
-	       RIGHT,
-	       ABSOLUTE_CENTRE,
-	       LIST,
-	       LIST_LEFT,
-	       LIST_RIGHT,
-	       AFTER,
-	       TOTAL } current = LEFT, last = LEFT;
-	const char	        *names[] = { "LEFT",
-					     "CENTRE",
-					     "RIGHT",
-					     "ABSOLUTE_CENTRE",
-					     "LIST",
-					     "LIST_LEFT",
-					     "LIST_RIGHT",
-					     "AFTER" };
-	size_t			 size = strlen(expanded);
-	struct screen		*os = octx->s, s[TOTAL];
-	struct hyperlinks	*hl = os->hyperlinks;
-	struct screen_write_ctx	 ctx[TOTAL];
-	u_int			 ocx = os->cx, ocy = os->cy, n, i, width[TOTAL];
-	u_int			 map[] = { LEFT,
-					   LEFT,
-					   CENTRE,
-					   RIGHT,
-					   ABSOLUTE_CENTRE };
-	int			 focus_start = -1, focus_end = -1;
-	int			 list_state = -1, fill, even, error = 0;
-	enum style_align	 list_align = STYLE_ALIGN_DEFAULT;
-	struct grid_cell	 gc, cur_def, base_def;
-	struct style		 sy, saved_sy;
-	struct utf8_data	*ud = &sy.gc.data;
-	const char		*cp, *end, *link_uri;
-	char			*tmp;
-	struct format_range	*fr = NULL, *fr1;
-	struct format_ranges	 frs;
-	struct style_range	*sr;
+	enum {
+		LEFT,
+		CENTRE,
+		RIGHT,
+		ABSOLUTE_CENTRE,
+		LIST,
+		LIST_LEFT,
+		LIST_RIGHT,
+		AFTER,
+		TOTAL
+	} current = LEFT,
+	  last = LEFT;
+	const char *names[] = {
+	    "LEFT", "CENTRE",	 "RIGHT",      "ABSOLUTE_CENTRE",
+	    "LIST", "LIST_LEFT", "LIST_RIGHT", "AFTER"};
+	size_t			size = strlen(expanded);
+	struct screen	       *os = octx->s, s[TOTAL];
+	struct hyperlinks      *hl = os->hyperlinks;
+	struct screen_write_ctx ctx[TOTAL];
+	u_int			ocx = os->cx, ocy = os->cy, n, i, width[TOTAL];
+	u_int		  map[] = {LEFT, LEFT, CENTRE, RIGHT, ABSOLUTE_CENTRE};
+	int		  focus_start = -1, focus_end = -1;
+	int		  list_state = -1, fill, even, error = 0;
+	enum style_align  list_align = STYLE_ALIGN_DEFAULT;
+	struct grid_cell  gc, cur_def, base_def;
+	struct style	  sy, saved_sy;
+	struct utf8_data *ud = &sy.gc.data;
+	const char	 *cp, *end, *link_uri;
+	char		 *tmp;
+	struct format_range *fr = NULL, *fr1;
+	struct format_ranges frs;
+	struct style_range  *sr;
 
 	memcpy(&base_def, &fs->base_def, sizeof base_def);
 	memcpy(&cur_def, &fs->cur_def, sizeof cur_def);
@@ -862,7 +837,7 @@ format_draw1(struct screen_write_ctx *octx, const struct format_style *fs,
 		/* Handle sequences of #. */
 		if (cp[0] == '#' && cp[1] != '[' && cp[1] != '\0') {
 			for (n = 1; cp[n] == '#'; n++)
-				 /* nothing */;
+				/* nothing */;
 			even = ((n % 2) == 0);
 			if (cp[n] != '[') {
 				cp += n;
@@ -914,7 +889,7 @@ format_draw1(struct screen_write_ctx *octx, const struct format_style *fs,
 		end = format_skip(cp + 2, "]");
 		if (end == NULL) {
 			log_debug("%s: no terminating ] at '%s'", __func__,
-			    cp + 2);
+				  cp + 2);
 			error = 1;
 			break;
 		}
@@ -927,7 +902,7 @@ format_draw1(struct screen_write_ctx *octx, const struct format_style *fs,
 			continue;
 		}
 		log_debug("%s: style '%s' -> '%s'", __func__, tmp,
-		    style_tostring(&sy));
+			  style_tostring(&sy));
 		free(tmp);
 		if (flags & FORMAT_DRAW_DEFAULT_COLOURS) {
 			sy.gc.bg = base_def.bg;
@@ -1030,8 +1005,8 @@ format_draw1(struct screen_write_ctx *octx, const struct format_style *fs,
 			break;
 		}
 		if (current != last) {
-			log_debug("%s: change %s -> %s", __func__,
-			    names[last], names[current]);
+			log_debug("%s: change %s -> %s", __func__, names[last],
+				  names[current]);
 			last = current;
 		}
 
@@ -1058,7 +1033,7 @@ format_draw1(struct screen_write_ctx *octx, const struct format_style *fs,
 				fr->type = sy.range_type;
 				fr->argument = sy.range_argument;
 				strlcpy(fr->string, sy.range_string,
-				    sizeof fr->string);
+					sizeof fr->string);
 			}
 		}
 
@@ -1072,14 +1047,15 @@ format_draw1(struct screen_write_ctx *octx, const struct format_style *fs,
 	}
 	if (error) {
 		TAILQ_FOREACH_SAFE(fr, &frs, entry, fr1)
-		    format_free_range(&frs, fr);
+		format_free_range(&frs, fr);
 		goto out;
 	}
 	if (focus_start != -1 && focus_end != -1)
 		log_debug("%s: focus %d-%d", __func__, focus_start, focus_end);
-	TAILQ_FOREACH(fr, &frs, entry) {
+	TAILQ_FOREACH(fr, &frs, entry)
+	{
 		log_debug("%s: range %d|%u is %s %u-%u", __func__, fr->type,
-		    fr->argument, names[fr->index], fr->start, fr->end);
+			  fr->argument, names[fr->index], fr->start, fr->end);
 	}
 
 	/* Clear the available area. */
@@ -1098,48 +1074,51 @@ format_draw1(struct screen_write_ctx *octx, const struct format_style *fs,
 	case STYLE_ALIGN_DEFAULT:
 		if (s[LIST].cx != 0 || s[AFTER].cx != 0) {
 			/* A list with default alignment is part of the left. */
-			format_draw_left(octx, available, ocx, ocy, &s[LEFT],
-			    &s[CENTRE], &s[RIGHT], &s[ABSOLUTE_CENTRE],
-			    &s[LIST], &s[LIST_LEFT], &s[LIST_RIGHT], &s[AFTER],
+			format_draw_left(
+			    octx, available, ocx, ocy, &s[LEFT], &s[CENTRE],
+			    &s[RIGHT], &s[ABSOLUTE_CENTRE], &s[LIST],
+			    &s[LIST_LEFT], &s[LIST_RIGHT], &s[AFTER],
 			    focus_start, focus_end, &frs);
 			break;
 		}
 		/* No list. */
 		format_draw_none(octx, available, ocx, ocy, &s[LEFT],
-		    &s[CENTRE], &s[RIGHT], &s[ABSOLUTE_CENTRE], &frs);
+				 &s[CENTRE], &s[RIGHT], &s[ABSOLUTE_CENTRE],
+				 &frs);
 		break;
 	case STYLE_ALIGN_LEFT:
 		/* List is part of the left. */
 		format_draw_left(octx, available, ocx, ocy, &s[LEFT],
-		    &s[CENTRE], &s[RIGHT], &s[ABSOLUTE_CENTRE], &s[LIST],
-		    &s[LIST_LEFT], &s[LIST_RIGHT], &s[AFTER],
-		    focus_start, focus_end, &frs);
+				 &s[CENTRE], &s[RIGHT], &s[ABSOLUTE_CENTRE],
+				 &s[LIST], &s[LIST_LEFT], &s[LIST_RIGHT],
+				 &s[AFTER], focus_start, focus_end, &frs);
 		break;
 	case STYLE_ALIGN_CENTRE:
 		/* List is part of the centre. */
 		format_draw_centre(octx, available, ocx, ocy, &s[LEFT],
-		    &s[CENTRE], &s[RIGHT], &s[ABSOLUTE_CENTRE], &s[LIST],
-		    &s[LIST_LEFT], &s[LIST_RIGHT], &s[AFTER],
-		    focus_start, focus_end, &frs);
+				   &s[CENTRE], &s[RIGHT], &s[ABSOLUTE_CENTRE],
+				   &s[LIST], &s[LIST_LEFT], &s[LIST_RIGHT],
+				   &s[AFTER], focus_start, focus_end, &frs);
 		break;
 	case STYLE_ALIGN_RIGHT:
 		/* List is part of the right. */
 		format_draw_right(octx, available, ocx, ocy, &s[LEFT],
-		    &s[CENTRE], &s[RIGHT], &s[ABSOLUTE_CENTRE], &s[LIST],
-		    &s[LIST_LEFT], &s[LIST_RIGHT], &s[AFTER],
-		    focus_start, focus_end, &frs);
+				  &s[CENTRE], &s[RIGHT], &s[ABSOLUTE_CENTRE],
+				  &s[LIST], &s[LIST_LEFT], &s[LIST_RIGHT],
+				  &s[AFTER], focus_start, focus_end, &frs);
 		break;
 	case STYLE_ALIGN_ABSOLUTE_CENTRE:
 		/* List is in the centre of the entire horizontal space. */
-		format_draw_absolute_centre(octx, available, ocx, ocy, &s[LEFT],
-		    &s[CENTRE], &s[RIGHT], &s[ABSOLUTE_CENTRE], &s[LIST],
-		    &s[LIST_LEFT], &s[LIST_RIGHT], &s[AFTER],
-		    focus_start, focus_end, &frs);
+		format_draw_absolute_centre(
+		    octx, available, ocx, ocy, &s[LEFT], &s[CENTRE], &s[RIGHT],
+		    &s[ABSOLUTE_CENTRE], &s[LIST], &s[LIST_LEFT],
+		    &s[LIST_RIGHT], &s[AFTER], focus_start, focus_end, &frs);
 		break;
 	}
 
 	/* Create ranges to return. */
-	TAILQ_FOREACH_SAFE(fr, &frs, entry, fr1) {
+	TAILQ_FOREACH_SAFE(fr, &frs, entry, fr1)
+	{
 		sr = xcalloc(1, sizeof *sr);
 		sr->type = fr->type;
 		sr->argument = fr->argument;
@@ -1153,31 +1132,31 @@ format_draw1(struct screen_write_ctx *octx, const struct format_style *fs,
 			break;
 		case STYLE_RANGE_LEFT:
 			log_debug("%s: range left at %u-%u", __func__,
-			    sr->start, sr->end);
+				  sr->start, sr->end);
 			break;
 		case STYLE_RANGE_RIGHT:
 			log_debug("%s: range right at %u-%u", __func__,
-			    sr->start, sr->end);
+				  sr->start, sr->end);
 			break;
 		case STYLE_RANGE_PANE:
 			log_debug("%s: range pane|%%%u at %u-%u", __func__,
-			    sr->argument, sr->start, sr->end);
+				  sr->argument, sr->start, sr->end);
 			break;
 		case STYLE_RANGE_WINDOW:
 			log_debug("%s: range window|%u at %u-%u", __func__,
-			    sr->argument, sr->start, sr->end);
+				  sr->argument, sr->start, sr->end);
 			break;
 		case STYLE_RANGE_SESSION:
 			log_debug("%s: range session|$%u at %u-%u", __func__,
-			    sr->argument, sr->start, sr->end);
+				  sr->argument, sr->start, sr->end);
 			break;
 		case STYLE_RANGE_USER:
 			log_debug("%s: range user|%u at %u-%u", __func__,
-			    sr->argument, sr->start, sr->end);
+				  sr->argument, sr->start, sr->end);
 			break;
 		case STYLE_RANGE_CONTROL:
 			log_debug("%s: range control|%u at %u-%u", __func__,
-			    sr->argument, sr->start, sr->end);
+				  sr->argument, sr->start, sr->end);
 			break;
 		}
 		format_free_range(&frs, fr);
@@ -1195,10 +1174,10 @@ out:
 /* Draw a format to a screen. */
 void
 format_draw(struct screen_write_ctx *octx, const struct grid_cell *base,
-    u_int available, const char *expanded, struct style_ranges *srs,
-    int flags)
+	    u_int available, const char *expanded, struct style_ranges *srs,
+	    int flags)
 {
-	struct format_style	fs;
+	struct format_style fs;
 
 	format_init_style(&fs, base);
 	format_draw1(octx, &fs, available, expanded, srs, flags);
@@ -1207,12 +1186,12 @@ format_draw(struct screen_write_ctx *octx, const struct grid_cell *base,
 /* Add a line between start and end to the line array. */
 static void
 format_draw_lines_add(struct format_lines *fls, const char *start,
-    const char *end, const char *suffix)
+		      const char *end, const char *suffix)
 {
-	struct format_line	*fl;
+	struct format_line *fl;
 
-	fls->lines = xreallocarray(fls->lines, fls->nlines + 1,
-	    sizeof *fls->lines);
+	fls->lines =
+	    xreallocarray(fls->lines, fls->nlines + 1, sizeof *fls->lines);
 	fl = &fls->lines[fls->nlines++];
 	memcpy(fl, &fls->current, sizeof *fl);
 	xasprintf(&fl->chunk, "%.*s%s", (int)(end - start), start, suffix);
@@ -1224,7 +1203,8 @@ format_draw_lines_add(struct format_lines *fls, const char *start,
  */
 static void
 format_draw_lines_break(struct format_lines *fls, struct format_style *fs,
-    enum style_list nomarker, const char *start, const char *end)
+			enum style_list nomarker, const char *start,
+			const char *end)
 {
 	/* Close any open range at the break; the carried style reopens it. */
 	if (fs->sy.range_type != STYLE_RANGE_NONE)
@@ -1245,7 +1225,7 @@ format_draw_lines_break(struct format_lines *fls, struct format_style *fs,
 static void
 format_draw_lines_text(struct format_lines *fls, const struct style *sy)
 {
-	struct format_line	*fl = &fls->current;
+	struct format_line *fl = &fls->current;
 
 	switch (sy->list) {
 	case STYLE_LIST_ON:
@@ -1274,14 +1254,14 @@ format_draw_lines_text(struct format_lines *fls, const struct style *sy)
  */
 static void
 format_draw_lines_split(struct format_lines *fls, const char *expanded,
-    const struct grid_cell *base)
+			const struct grid_cell *base)
 {
-	struct format_style	 fs;
-	struct style		 saved_sy;
-	enum style_list		 nomarker = STYLE_LIST_OFF;
-	const char		*cp, *start, *end;
-	char			*tmp;
-	u_int			 n;
+	struct format_style fs;
+	struct style	    saved_sy;
+	enum style_list	    nomarker = STYLE_LIST_OFF;
+	const char	   *cp, *start, *end;
+	char		   *tmp;
+	u_int		    n;
 
 	format_init_style(&fs, base);
 	memcpy(&fls->current.fs, &fs, sizeof fls->current.fs);
@@ -1308,7 +1288,7 @@ format_draw_lines_split(struct format_lines *fls, const char *expanded,
 		if (cp[0] != '#' || cp[1] != '[' || fs.sy.ignore) {
 			if (*cp == '\n') {
 				format_draw_lines_break(fls, &fs, nomarker,
-				    start, cp);
+							start, cp);
 				cp++;
 				start = cp;
 			} else {
@@ -1337,7 +1317,7 @@ format_draw_lines_split(struct format_lines *fls, const char *expanded,
 
 		/* If this style pushed or popped the default, update it. */
 		format_update_defaults(&fs.sy, &saved_sy.gc, &fs.cur_def,
-		    &fs.base_def);
+				       &fs.base_def);
 
 		/* Track the last list state that was not a marker. */
 		if (fs.sy.list != STYLE_LIST_LEFT_MARKER &&
@@ -1351,7 +1331,7 @@ format_draw_lines_split(struct format_lines *fls, const char *expanded,
 		if (fs.sy.nl) {
 			fs.sy.nl = 0;
 			format_draw_lines_break(fls, &fs, nomarker, start,
-			    end + 1);
+						end + 1);
 			cp = end + 1;
 			start = cp;
 			continue;
@@ -1365,12 +1345,12 @@ format_draw_lines_split(struct format_lines *fls, const char *expanded,
 
 /* Draw one line and give any ranges it produces the line's y position. */
 static void
-format_draw_line(struct screen_write_ctx *octx,
-    const struct format_line *fl, u_int ox, u_int width, u_int py,
-    struct style_ranges *srs, int flags)
+format_draw_line(struct screen_write_ctx *octx, const struct format_line *fl,
+		 u_int ox, u_int width, u_int py, struct style_ranges *srs,
+		 int flags)
 {
-	struct style_ranges	 line_srs;
-	struct style_range	*sr, *sr1;
+	struct style_ranges line_srs;
+	struct style_range *sr, *sr1;
 
 	/* The list styles have already been used to choose the lines. */
 	flags |= FORMAT_DRAW_NO_LIST;
@@ -1382,7 +1362,8 @@ format_draw_line(struct screen_write_ctx *octx,
 	}
 	style_ranges_init(&line_srs);
 	format_draw1(octx, &fl->fs, width, fl->chunk, &line_srs, flags);
-	TAILQ_FOREACH_SAFE(sr, &line_srs, entry, sr1) {
+	TAILQ_FOREACH_SAFE(sr, &line_srs, entry, sr1)
+	{
 		TAILQ_REMOVE(&line_srs, sr, entry);
 		sr->y = py;
 		TAILQ_INSERT_TAIL(srs, sr, entry);
@@ -1392,17 +1373,17 @@ format_draw_line(struct screen_write_ctx *octx,
 /* Draw a format across multiple lines. */
 u_int
 format_draw_lines(struct screen_write_ctx *octx, const struct grid_cell *base,
-    u_int ox, u_int width, u_int height, const char *expanded,
-    struct style_ranges *srs, int flags)
+		  u_int ox, u_int width, u_int height, const char *expanded,
+		  struct style_ranges *srs, int flags)
 {
-	struct format_lines	 fls;
-	struct format_line	*fl;
-	u_int			*top, *list, *bottom;
-	u_int			 n_top = 0, n_list = 0, n_bottom = 0;
-	u_int			 vis_top, vis_list, vis_bottom, lstart, f;
-	u_int			 i, y, ocy = octx->s->cy;
-	int			 first_list = -1, last_list = -1;
-	int			 up = -1, down = -1;
+	struct format_lines fls;
+	struct format_line *fl;
+	u_int		   *top, *list, *bottom;
+	u_int		    n_top = 0, n_list = 0, n_bottom = 0;
+	u_int		    vis_top, vis_list, vis_bottom, lstart, f;
+	u_int		    i, y, ocy = octx->s->cy;
+	int		    first_list = -1, last_list = -1;
+	int		    up = -1, down = -1;
 
 	if (height == 0)
 		return (0);
@@ -1486,7 +1467,7 @@ format_draw_lines(struct screen_write_ctx *octx, const struct grid_cell *base,
 			if (i == 0 && lstart > 0 && up != -1)
 				fl = &fls.lines[up];
 			else if (i == vis_list - 1 &&
-			    lstart + vis_list < n_list && down != -1)
+				 lstart + vis_list < n_list && down != -1)
 				fl = &fls.lines[down];
 		}
 		format_draw_line(octx, fl, ox, width, ocy + y, srs, flags);
@@ -1514,11 +1495,11 @@ format_draw_lines(struct screen_write_ctx *octx, const struct grid_cell *base,
 static int
 format_apply_style(struct style *sy, const char *cp, const char *end)
 {
-	struct style		 nsy;
-	enum style_list		 before = STYLE_LIST_ON, after = STYLE_LIST_ON;
-	enum style_align	 align;
-	char			*copy;
-	int			 error, changed;
+	struct style	 nsy;
+	enum style_list	 before = STYLE_LIST_ON, after = STYLE_LIST_ON;
+	enum style_align align;
+	char		*copy;
+	int		 error, changed;
 
 	if (utf8_get_cluster_width() == UNICODE_CLUSTER_SEPARATE)
 		return (0);
@@ -1564,8 +1545,8 @@ format_apply_style(struct style *sy, const char *cp, const char *end)
 static const char *
 format_join_cluster(struct utf8_data *ud, const char *cp, struct style *sy)
 {
-	struct style	 tmp;
-	const char	*end, *next;
+	struct style tmp;
+	const char  *end, *next;
 
 	if (!utf8_starts_cluster(ud))
 		return (cp);
@@ -1594,7 +1575,7 @@ format_join_cluster(struct utf8_data *ud, const char *cp, struct style *sy)
 static char *
 format_copy_style(char *out, const char *cp, const char *end)
 {
-	const char	*style;
+	const char *style;
 
 	for (; cp < end; cp++) {
 		if (cp[0] != '#' || cp[1] != '[')
@@ -1611,10 +1592,10 @@ format_copy_style(char *out, const char *cp, const char *end)
 u_int
 format_width(const char *expanded)
 {
-	const char		*cp, *end;
-	u_int			 n, leading_width, width = 0;
-	struct utf8_data	 ud;
-	struct style		 sy;
+	const char	*cp, *end;
+	u_int		 n, leading_width, width = 0;
+	struct utf8_data ud;
+	struct style	 sy;
 
 	style_set(&sy, &grid_default_cell);
 
@@ -1653,11 +1634,11 @@ format_width(const char *expanded)
 char *
 format_trim_left(const char *expanded, u_int limit)
 {
-	char			*copy, *out;
-	const char		*cp = expanded, *end, *start;
-	u_int			 n, width = 0, leading_width;
-	struct utf8_data	 ud;
-	struct style		 sy;
+	char		*copy, *out;
+	const char	*cp = expanded, *end, *start;
+	u_int		 n, width = 0, leading_width;
+	struct utf8_data ud;
+	struct style	 sy;
 
 	style_set(&sy, &grid_default_cell);
 
@@ -1714,12 +1695,12 @@ format_trim_left(const char *expanded, u_int limit)
 char *
 format_trim_right(const char *expanded, u_int limit)
 {
-	char			*copy, *out;
-	const char		*cp = expanded, *end, *start;
-	u_int			 width = 0, total_width, skip, n;
-	u_int			 leading_width, copy_width;
-	struct utf8_data	 ud;
-	struct style		 sy;
+	char		*copy, *out;
+	const char	*cp = expanded, *end, *start;
+	u_int		 width = 0, total_width, skip, n;
+	u_int		 leading_width, copy_width;
+	struct utf8_data ud;
+	struct style	 sy;
 
 	style_set(&sy, &grid_default_cell);
 

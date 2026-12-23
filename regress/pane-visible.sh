@@ -19,38 +19,33 @@ export TMUX_TMPDIR
 INNER="$TEST_TMUX -LtestI$$ -f/dev/null"
 OUTER="$TEST_TMUX -LtestO$$ -f/dev/null"
 
-fail()
-{
+fail() {
 	echo "$*" >&2
 	exit 1
 }
 
-cleanup()
-{
+cleanup() {
 	stop_server $OUTER || exit 1
 	stop_server $INNER || exit 1
 	rm -rf "$OUT"
 }
 trap cleanup EXIT
 
-attach_cmd()
-{
+attach_cmd() {
 	printf 'env -i PATH=/bin:/usr/bin TERM=screen LC_ALL=C.UTF-8 '
 	printf 'TMUX_TMPDIR=%s %s -LtestI%s -f/dev/null ' \
 		"$OUT" "$TEST_TMUX" "$$"
 	printf 'attach-session -t %s' "$1"
 }
 
-control_attach_cmd()
-{
+control_attach_cmd() {
 	printf 'env -i PATH=/bin:/usr/bin TERM=screen LC_ALL=C.UTF-8 '
 	printf 'TMUX_TMPDIR=%s %s -LtestI%s -f/dev/null -C ' \
 		"$OUT" "$TEST_TMUX" "$$"
 	printf 'attach-session -t %s' "$1"
 }
 
-assert_visible()
-{
+assert_visible() {
 	pane=$1
 	expected=$2
 	actual=$($INNER display-message -pt "$pane" '#{pane_visible}') ||
@@ -60,8 +55,7 @@ assert_visible()
 }
 
 # Match two hooks in either order after an optional prefix.
-hook_pair_is()
-{
+hook_pair_is() {
 	log=$($INNER show-options -gqv @log) || return 1
 	[ "$log" = "${3-}|$1|$2" ] || [ "$log" = "${3-}|$2|$1" ]
 }
