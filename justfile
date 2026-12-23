@@ -5,45 +5,78 @@ build_dir := build_root / "autotools"
 
 default: test
 
-bootstrap:
+bootstrap: (_in-dev-shell "_bootstrap")
+
+configure: (_in-dev-shell "_configure")
+
+build: (_in-dev-shell "_build")
+
+test: (_in-dev-shell "_test")
+
+check: (_in-dev-shell "_check")
+
+fmt: (_in-dev-shell "_fmt")
+
+fmt-check: (_in-dev-shell "_fmt-check")
+
+dist: (_in-dev-shell "_dist")
+
+# Run Flash's snapshot suite against this Dainemo binary via a temporary `tmux` shim.
+flash-test flash_dir="../flash.tmux": (_in-dev-shell "_flash-test" flash_dir)
+
+# Bump VERSION and commit it locally (patch, minor, or major).
+bump part="patch": (_in-dev-shell "_bump" part)
+
+# Publish master and its VERSION tag together; the tag workflow creates the release.
+release: (_in-dev-shell "_release")
+
+[positional-arguments]
+_in-dev-shell +args:
+    #!/usr/bin/env sh
+    set -eu
+    if [ "${DAINEMO_DEV_SHELL:-}" = 1 ]; then
+        exec just -- "$@"
+    fi
+    exec nix --extra-experimental-features 'nix-command flakes' develop --command just -- "$@"
+
+_bootstrap:
     sh autogen.sh
 
-configure: bootstrap
+_configure: _bootstrap
     mkdir -p "{{build_dir}}"
     cd "{{build_dir}}" && "{{build_source_dir}}/configure" --srcdir="{{build_source_dir}}" --enable-images --enable-utf8proc
 
-build:
+_build:
     MAKE="{{make}}" sh tools/autotools-build.sh --enable-images --enable-utf8proc
 
-test: build
+_test: _build
     cd regress && {{make}} TEST_TMUX="$(pwd)/../dainemo" -j"$(getconf _NPROCESSORS_ONLN)"
 
-check: fmt-check test
+_check: _fmt-check _test
 
-fmt:
-    nix fmt
+_fmt:
+    treefmt
 
-fmt-check:
+_fmt-check:
     treefmt --ci
 
-dist: build
+_dist: _build
     {{make}} -C "{{build_dir}}" dist
 
-# Run Flash's snapshot suite against this Dainemo binary via a temporary `tmux` shim.
-flash-test flash_dir="../flash.tmux": build
+[positional-arguments]
+_flash-test flash_dir: _build
     #!/usr/bin/env sh
     set -eu
     repo_dir=$(git rev-parse --show-toplevel)
-    flash_dir=$(CDPATH= cd -- "{{flash_dir}}" && pwd)
+    flash_dir=$(CDPATH= cd -- "$1" && pwd)
     shim_dir=$(mktemp -d)
     trap 'rm -rf "$shim_dir"' EXIT
     ln -s "$repo_dir/dainemo" "$shim_dir/tmux"
     cd "$flash_dir"
     PATH="$shim_dir:$PATH" just snapshot-test
 
-# Bump VERSION and commit it locally (patch, minor, or major).
 [positional-arguments]
-bump part="patch":
+_bump part:
     #!/usr/bin/env sh
     set -eu
     if [ "$(git branch --show-current)" != master ]; then
@@ -72,8 +105,7 @@ bump part="patch":
     printf '%s\n' "$next" > VERSION
     git commit --only -m "version: bump to $next" -- VERSION
 
-# Publish master and its VERSION tag together; the tag workflow creates the release.
-release:
+_release:
     #!/usr/bin/env sh
     set -eu
     if [ "$(git branch --show-current)" != master ]; then

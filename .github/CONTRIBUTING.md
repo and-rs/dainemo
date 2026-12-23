@@ -1,19 +1,19 @@
 ## Development
 
-Enter the locked Nix environment, then use Just to build and test:
+With Nix and Just installed, recipes enter the locked Nix development shell automatically:
 
 ~~~sh
-nix develop
-lefthook install
 just build
 just test
 just check
 just flash-test
 ~~~
 
-Run `nix fmt` to format C, C3, Nix, Python, shell, and Zig sources. The
-pre-commit hook checks the staged files without rewriting your working tree.
-If it fails, run `nix fmt` and stage the intended formatting changes.
+Use `nix develop` to enter the shell interactively, for example to run
+`lefthook install` and enable the local pre-commit hook. The hook checks staged
+files without rewriting your working tree. If it fails, run `just fmt` and
+stage the intended formatting changes. `nix fmt` is also available on its own.
+The formatters cover C, C3, Nix, Python, shell, and Zig sources.
 The yacc grammar, standalone Perl and awk tools, and regression fixtures
 without source extensions are outside treefmt's coverage.
 Nix supplies `c3ls` on x86-64 and ARM64 Linux and ARM64 macOS. On other

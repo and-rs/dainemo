@@ -58,7 +58,10 @@
       devShells = forAllSystems (
         system: pkgs: {
           default = pkgs.mkShell {
-            env = pkgs.lib.optionalAttrs (!hasC3ls system) {
+            env = {
+              DAINEMO_DEV_SHELL = "1";
+            }
+            // pkgs.lib.optionalAttrs (!hasC3ls system) {
               TREEFMT_ALLOW_MISSING_FORMATTER = "true";
             };
             nativeBuildInputs = with pkgs; [
