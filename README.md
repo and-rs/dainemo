@@ -1,9 +1,10 @@
 # Dainemo
 
-[![Build](https://img.shields.io/github/actions/workflow/status/and-rs/dainemo/build.yml?label=build)](https://github.com/and-rs/dainemo/actions/workflows/build.yml)
-[![Latest release](https://img.shields.io/github/v/release/and-rs/dainemo?label=release)](https://github.com/and-rs/dainemo/releases)
-[![Languages: C and C3](https://img.shields.io/badge/languages-C%20%2B%20C3-blue)](#build-and-install)
-[![ISC license](https://img.shields.io/badge/license-ISC-blue)](COPYING.md)
+[![Release workflow](https://img.shields.io/github/actions/workflow/status/and-rs/dainemo/release.yml?label=release%20workflow&style=for-the-badge)](https://github.com/and-rs/dainemo/actions/workflows/release.yml)
+[![Latest release](https://img.shields.io/github/v/release/and-rs/dainemo?label=release&style=for-the-badge)](https://github.com/and-rs/dainemo/releases)
+[![Nix development shell](https://img.shields.io/badge/Nix-dev%20shell-5277C3?style=for-the-badge&logo=nixos&logoColor=white)](#quick-start-with-nix-and-just)
+[![Languages: C and C3](https://img.shields.io/badge/languages-C%20%2B%20C3-blue?style=for-the-badge)](#build-and-install)
+[![ISC license](https://img.shields.io/badge/license-ISC-blue?style=for-the-badge)](COPYING.md)
 
 **An independent tmux fork for persistent terminal sessions.**
 
