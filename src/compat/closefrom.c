@@ -95,8 +95,8 @@ closefrom(int lowfd)
 void
 closefrom(int lowfd)
 {
-	int		    i, r, sz;
-	pid_t		    pid = getpid();
+	int i, r, sz;
+	pid_t pid = getpid();
 	struct proc_fdinfo *fdinfo_buf = NULL;
 
 	sz = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, NULL, 0);
@@ -124,11 +124,11 @@ fallback:
 void
 closefrom(int lowfd)
 {
-	long	       fd;
-	char	       fdpath[PATH_MAX], *endp;
+	long fd;
+	char fdpath[PATH_MAX], *endp;
 	struct dirent *dent;
-	DIR	      *dirp;
-	int	       len;
+	DIR *dirp;
+	int len;
 
 	/* Check for a /proc/$$/fd directory. */
 	len = snprintf(fdpath, sizeof(fdpath), "/proc/%ld/fd", (long)getpid());

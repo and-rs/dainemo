@@ -26,16 +26,16 @@
 
 #include "tmux.h"
 
-struct client		*cfg_client;
-int			 cfg_finished;
-static char	       **cfg_causes;
-static u_int		 cfg_ncauses;
+struct client *cfg_client;
+int cfg_finished;
+static char **cfg_causes;
+static u_int cfg_ncauses;
 static struct cmdq_item *cfg_item;
-static int		 cfg_started;
+static int cfg_started;
 
-int    cfg_quiet = 1;
+int cfg_quiet = 1;
 char **cfg_files;
-u_int  cfg_nfiles;
+u_int cfg_nfiles;
 
 static enum cmd_retval
 cfg_client_done(struct cmdq_item *item, __unused void *data)
@@ -82,8 +82,8 @@ void
 start_cfg(void)
 {
 	struct client *c;
-	u_int	       i;
-	int	       flags = 0;
+	u_int i;
+	int flags = 0;
 
 	/*
 	 * Configuration files are loaded without a client, so commands are run
@@ -117,14 +117,20 @@ start_cfg(void)
 }
 
 int
-load_cfg(const char *path, struct client *c, struct cmdq_item *item,
-	 struct cmd_find_state *current, int flags, struct cmdq_item **new_item)
+load_cfg(
+	const char *path,
+	struct client *c,
+	struct cmdq_item *item,
+	struct cmd_find_state *current,
+	int flags,
+	struct cmdq_item **new_item
+)
 {
-	FILE			*f;
-	struct cmd_parse_input	 pi;
+	FILE *f;
+	struct cmd_parse_input pi;
 	struct cmd_parse_result *pr;
-	struct cmdq_item	*new_item0;
-	struct cmdq_state	*state;
+	struct cmdq_item *new_item0;
+	struct cmdq_state *state;
 
 	if (new_item != NULL)
 		*new_item = NULL;
@@ -176,15 +182,21 @@ load_cfg(const char *path, struct client *c, struct cmdq_item *item,
 }
 
 int
-load_cfg_from_buffer(const void *buf, size_t len, const char *path,
-		     struct client *c, struct cmdq_item *item,
-		     struct cmd_find_state *current, int flags,
-		     struct cmdq_item **new_item)
+load_cfg_from_buffer(
+	const void *buf,
+	size_t len,
+	const char *path,
+	struct client *c,
+	struct cmdq_item *item,
+	struct cmd_find_state *current,
+	int flags,
+	struct cmdq_item **new_item
+)
 {
-	struct cmd_parse_input	 pi;
+	struct cmd_parse_input pi;
 	struct cmd_parse_result *pr;
-	struct cmdq_item	*new_item0;
-	struct cmdq_state	*state;
+	struct cmdq_item *new_item0;
+	struct cmdq_state *state;
 
 	if (new_item != NULL)
 		*new_item = NULL;
@@ -232,7 +244,7 @@ void
 cfg_add_cause(const char *fmt, ...)
 {
 	va_list ap;
-	char   *msg;
+	char *msg;
 
 	va_start(ap, fmt);
 	xvasprintf(&msg, fmt, ap);
@@ -247,8 +259,8 @@ void
 cfg_print_causes(struct cmdq_item *item)
 {
 	struct client *c = cmdq_get_client(item);
-	u_int	       i;
-	char	      *cause;
+	u_int i;
+	char *cause;
 
 	for (i = 0; i < cfg_ncauses; i++) {
 		cause = cfg_causes[i];
@@ -267,11 +279,11 @@ cfg_print_causes(struct cmdq_item *item)
 void
 cfg_show_causes(struct session *s)
 {
-	struct client	   *c = TAILQ_FIRST(&clients);
+	struct client *c = TAILQ_FIRST(&clients);
 	struct window_pane *wp;
-	u_int		    i;
-	char		   *cause;
-	int		    r;
+	u_int i;
+	char *cause;
+	int r;
 
 	if (cfg_ncauses == 0)
 		return;

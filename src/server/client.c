@@ -34,8 +34,8 @@
 
 static struct tmuxproc *client_proc;
 static struct tmuxpeer *client_peer;
-static uint64_t		client_flags;
-static int		client_suspended;
+static uint64_t client_flags;
+static int client_suspended;
 static enum {
 	CLIENT_EXIT_NONE,
 	CLIENT_EXIT_DETACHED,
@@ -47,21 +47,27 @@ static enum {
 	CLIENT_EXIT_SERVER_EXITED,
 	CLIENT_EXIT_MESSAGE_PROVIDED
 } client_exitreason = CLIENT_EXIT_NONE;
-static int		   client_exitflag;
-static int		   client_exitval;
-static enum msgtype	   client_exittype;
-static const char	  *client_exitsession;
-static char		  *client_exitmessage;
-static const char	  *client_execshell;
-static const char	  *client_execcmd;
-static int		   client_attached;
+static int client_exitflag;
+static int client_exitval;
+static enum msgtype client_exittype;
+static const char *client_exitsession;
+static char *client_exitmessage;
+static const char *client_execshell;
+static const char *client_execcmd;
+static int client_attached;
 static struct client_files client_files = RB_INITIALIZER(&client_files);
 
 static __dead void client_exec(const char *, const char *);
-static int	   client_get_lock(char *);
-static int	   client_connect(struct event_base *, const char *, uint64_t);
-static void client_send_identify(const char *, const char *, char **, u_int,
-				 const char *, int);
+static int client_get_lock(char *);
+static int client_connect(struct event_base *, const char *, uint64_t);
+static void client_send_identify(
+	const char *,
+	const char *,
+	char **,
+	u_int,
+	const char *,
+	int
+);
 static void client_signal(int);
 static void client_dispatch(struct imsg *, void *);
 static void client_dispatch_attached(struct imsg *);
@@ -104,9 +110,9 @@ static int
 client_connect(struct event_base *base, const char *path, uint64_t flags)
 {
 	struct sockaddr_un sa;
-	size_t		   size;
-	int		   fd, lockfd = -1, locked = 0, saved_errno;
-	char		  *lockfile = NULL;
+	size_t size;
+	int fd, lockfd = -1, locked = 0, saved_errno;
+	char *lockfile = NULL;
 
 	memset(&sa, 0, sizeof sa);
 	sa.sun_family = AF_UNIX;
@@ -194,19 +200,23 @@ client_exit_message(void)
 		break;
 	case CLIENT_EXIT_DETACHED:
 		if (client_exitsession != NULL) {
-			xsnprintf(msg, sizeof msg,
-				  "detached "
-				  "(from session %s)",
-				  client_exitsession);
+			xsnprintf(
+				msg, sizeof msg,
+				"detached "
+				"(from session %s)",
+				client_exitsession
+			);
 			return (msg);
 		}
 		return ("detached");
 	case CLIENT_EXIT_DETACHED_HUP:
 		if (client_exitsession != NULL) {
-			xsnprintf(msg, sizeof msg,
-				  "detached and SIGHUP "
-				  "(from session %s)",
-				  client_exitsession);
+			xsnprintf(
+				msg, sizeof msg,
+				"detached and SIGHUP "
+				"(from session %s)",
+				client_exitsession
+			);
 			return (msg);
 		}
 		return ("detached and SIGHUP");
@@ -236,20 +246,25 @@ client_exit(void)
 
 /* Client main loop. */
 int
-client_main(struct event_base *base, int argc, char **argv, uint64_t flags,
-	    int feat)
+client_main(
+	struct event_base *base,
+	int argc,
+	char **argv,
+	uint64_t flags,
+	int feat
+)
 {
 	struct cmd_parse_result *pr;
-	struct msg_command	*data;
-	int			 fd, i;
-	const char		*ttynam, *termname, *cwd;
-	pid_t			 ppid;
-	enum msgtype		 msg;
-	struct termios		 tio, saved_tio;
-	size_t			 size;
-	char		       **caps = NULL, *cause;
-	u_int			 ncaps = 0;
-	struct args_value	*values;
+	struct msg_command *data;
+	int fd, i;
+	const char *ttynam, *termname, *cwd;
+	pid_t ppid;
+	enum msgtype msg;
+	struct termios tio, saved_tio;
+	size_t size;
+	char **caps = NULL, *cause;
+	u_int ncaps = 0;
+	struct args_value *values;
 
 	/* Set up the initial command. */
 	if (shell_command != NULL) {
@@ -330,7 +345,7 @@ client_main(struct event_base *base, int argc, char **argv, uint64_t flags,
 	/* Load terminfo entry if any. */
 	if (isatty(STDIN_FILENO) && *termname != '\0' &&
 	    tty_term_read_list(termname, STDIN_FILENO, &caps, &ncaps, &cause) !=
-		0) {
+		    0) {
 		fprintf(stderr, "%s\n", cause);
 		free(cause);
 		return (1);
@@ -446,32 +461,47 @@ client_main(struct event_base *base, int argc, char **argv, uint64_t flags,
 
 /* Send identify messages to server. */
 static void
-client_send_identify(const char *ttynam, const char *termname, char **caps,
-		     u_int ncaps, const char *cwd, int feat)
+client_send_identify(
+	const char *ttynam,
+	const char *termname,
+	char **caps,
+	u_int ncaps,
+	const char *cwd,
+	int feat
+)
 {
-	char   **ss;
-	size_t	 sslen;
-	int	 fd;
+	char **ss;
+	size_t sslen;
+	int fd;
 	uint64_t flags = client_flags;
-	pid_t	 pid;
-	u_int	 i;
+	pid_t pid;
+	u_int i;
 
-	proc_send(client_peer, MSG_IDENTIFY_LONGFLAGS, -1, &flags,
-		  sizeof flags);
-	proc_send(client_peer, MSG_IDENTIFY_LONGFLAGS, -1, &client_flags,
-		  sizeof client_flags);
+	proc_send(
+		client_peer, MSG_IDENTIFY_LONGFLAGS, -1, &flags, sizeof flags
+	);
+	proc_send(
+		client_peer, MSG_IDENTIFY_LONGFLAGS, -1, &client_flags,
+		sizeof client_flags
+	);
 
-	proc_send(client_peer, MSG_IDENTIFY_TERM, -1, termname,
-		  strlen(termname) + 1);
+	proc_send(
+		client_peer, MSG_IDENTIFY_TERM, -1, termname,
+		strlen(termname) + 1
+	);
 	proc_send(client_peer, MSG_IDENTIFY_FEATURES, -1, &feat, sizeof feat);
 
-	proc_send(client_peer, MSG_IDENTIFY_TTYNAME, -1, ttynam,
-		  strlen(ttynam) + 1);
+	proc_send(
+		client_peer, MSG_IDENTIFY_TTYNAME, -1, ttynam,
+		strlen(ttynam) + 1
+	);
 	proc_send(client_peer, MSG_IDENTIFY_CWD, -1, cwd, strlen(cwd) + 1);
 
 	for (i = 0; i < ncaps; i++) {
-		proc_send(client_peer, MSG_IDENTIFY_TERMINFO, -1, caps[i],
-			  strlen(caps[i]) + 1);
+		proc_send(
+			client_peer, MSG_IDENTIFY_TERMINFO, -1, caps[i],
+			strlen(caps[i]) + 1
+		);
 	}
 
 	if ((fd = dup(STDIN_FILENO)) == -1)
@@ -520,8 +550,8 @@ static void
 client_signal(int sig)
 {
 	struct sigaction sigact;
-	int		 status;
-	pid_t		 pid;
+	int status;
+	pid_t pid;
 
 	log_debug("%s: %s", __func__, strsignal(sig));
 	if (sig == SIGCHLD) {
@@ -532,8 +562,9 @@ client_signal(int sig)
 			if (pid == -1) {
 				if (errno == ECHILD)
 					break;
-				log_debug("waitpid failed: %s",
-					  strerror(errno));
+				log_debug(
+					"waitpid failed: %s", strerror(errno)
+				);
 			}
 		}
 	} else if (!client_attached) {
@@ -576,9 +607,14 @@ client_signal(int sig)
 
 /* Callback for file write error or close. */
 static void
-client_file_check_cb(__unused struct client *c, __unused const char *path,
-		     int error, __unused int closed,
-		     __unused struct evbuffer *buffer, __unused void *data)
+client_file_check_cb(
+	__unused struct client *c,
+	__unused const char *path,
+	int error,
+	__unused int closed,
+	__unused struct evbuffer *buffer,
+	__unused void *data
+)
 {
 	if (error != 0 && !client_attached &&
 	    (~client_flags & CLIENT_CONTROL)) {
@@ -641,8 +677,8 @@ client_dispatch_exit_message(char *data, size_t datalen)
 static void
 client_dispatch_wait(struct imsg *imsg)
 {
-	char	  *data;
-	ssize_t	   datalen;
+	char *data;
+	ssize_t datalen;
 	static int pledge_applied;
 
 	if (imsg->hdr.type == MSG_HELLO) {
@@ -695,8 +731,9 @@ client_dispatch_wait(struct imsg *imsg)
 			fatalx("bad MSG_FLAGS string");
 
 		memcpy(&client_flags, data, sizeof client_flags);
-		log_debug("new flags are %#llx",
-			  (unsigned long long)client_flags);
+		log_debug(
+			"new flags are %#llx", (unsigned long long)client_flags
+		);
 		break;
 	case MSG_SHELL:
 		if (datalen == 0 || data[datalen - 1] != '\0')
@@ -712,17 +749,21 @@ client_dispatch_wait(struct imsg *imsg)
 		proc_exit(client_proc);
 		break;
 	case MSG_READ_OPEN:
-		file_read_open(&client_files, client_peer, imsg, 1,
-			       !(client_flags & CLIENT_CONTROL),
-			       client_file_check_cb, NULL);
+		file_read_open(
+			&client_files, client_peer, imsg, 1,
+			!(client_flags & CLIENT_CONTROL), client_file_check_cb,
+			NULL
+		);
 		break;
 	case MSG_READ_CANCEL:
 		file_read_cancel(&client_files, imsg);
 		break;
 	case MSG_WRITE_OPEN:
-		file_write_open(&client_files, client_peer, imsg, 1,
-				!(client_flags & CLIENT_CONTROL),
-				client_file_check_cb, NULL);
+		file_write_open(
+			&client_files, client_peer, imsg, 1,
+			!(client_flags & CLIENT_CONTROL), client_file_check_cb,
+			NULL
+		);
 		break;
 	case MSG_WRITE:
 		file_write_data(&client_files, imsg);
@@ -747,8 +788,8 @@ static void
 client_dispatch_attached(struct imsg *imsg)
 {
 	struct sigaction sigact;
-	char		*data;
-	ssize_t		 datalen;
+	char *data;
+	ssize_t datalen;
 
 	data = imsg->data;
 	datalen = imsg->hdr.len - IMSG_HEADER_SIZE;
@@ -759,8 +800,9 @@ client_dispatch_attached(struct imsg *imsg)
 			fatalx("bad MSG_FLAGS string");
 
 		memcpy(&client_flags, data, sizeof client_flags);
-		log_debug("new flags are %#llx",
-			  (unsigned long long)client_flags);
+		log_debug(
+			"new flags are %#llx", (unsigned long long)client_flags
+		);
 		break;
 	case MSG_DETACH:
 	case MSG_DETACHKILL:

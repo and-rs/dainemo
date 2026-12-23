@@ -40,21 +40,22 @@
 static enum cmd_retval cmd_list_commands(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_list_commands_entry = {
-    .name = "list-commands",
-    .description = "List commands or show command syntax.",
-    .alias = "lscm",
+	.name = "list-commands",
+	.description = "List commands or show command syntax.",
+	.alias = "lscm",
 
-    .args = {"F:h", 0, 1, NULL},
-    .usage = "[-h] [-F format] [command]",
+	.args = {"F:h", 0, 1, NULL},
+	.usage = "[-h] [-F format] [command]",
 
-    .flags = CMD_STARTSERVER | CMD_AFTERHOOK,
-    .exec = cmd_list_commands};
+	.flags = CMD_STARTSERVER | CMD_AFTERHOOK,
+	.exec = cmd_list_commands
+};
 
 static u_int
 cmd_list_commands_get_width(const struct cmd_entry *only)
 {
 	const struct cmd_entry **entryp;
-	u_int			 width, largest = 0;
+	u_int width, largest = 0;
 
 	if (only != NULL)
 		return (utf8_cstrwidth(only->name));
@@ -68,11 +69,15 @@ cmd_list_commands_get_width(const struct cmd_entry *only)
 }
 
 static void
-cmd_list_single_command(const struct cmd_entry *entry, struct format_tree *ft,
-			const char *template, struct cmdq_item *item)
+cmd_list_single_command(
+	const struct cmd_entry *entry,
+	struct format_tree *ft,
+	const char *template,
+	struct cmdq_item *item
+)
 {
 	const char *s;
-	char	   *line;
+	char *line;
 
 	format_add(ft, "command_list_name", "%s", entry->name);
 	if (entry->alias != NULL)
@@ -100,14 +105,14 @@ cmd_list_single_command(const struct cmd_entry *entry, struct format_tree *ft,
 static enum cmd_retval
 cmd_list_commands(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		*args = cmd_get_args(self);
+	struct args *args = cmd_get_args(self);
 	const struct cmd_entry **entryp;
-	const struct cmd_entry	*entry = NULL;
-	struct format_tree	*ft;
-	const char		*template, *command;
-	char			*cause;
-	int			 help;
-	u_int			 width;
+	const struct cmd_entry *entry = NULL;
+	struct format_tree *ft;
+	const char *template, *command;
+	char *cause;
+	int help;
+	u_int width;
 
 	if ((template = args_get(args, 'F')) == NULL) {
 		help = args_has(args, 'h');

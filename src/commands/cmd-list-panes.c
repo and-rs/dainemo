@@ -29,33 +29,39 @@
 static enum cmd_retval cmd_list_panes_exec(struct cmd *, struct cmdq_item *);
 
 static void cmd_list_panes_server(struct cmd *, struct cmdq_item *);
-static void cmd_list_panes_session(struct cmd *, struct session *,
-				   struct cmdq_item *, int);
-static void cmd_list_panes_window(struct cmd *, struct session *,
-				  struct winlink *, struct cmdq_item *, int);
+static void
+cmd_list_panes_session(struct cmd *, struct session *, struct cmdq_item *, int);
+static void cmd_list_panes_window(
+	struct cmd *,
+	struct session *,
+	struct winlink *,
+	struct cmdq_item *,
+	int
+);
 
 const struct cmd_entry cmd_list_panes_entry = {
-    .name = "list-panes",
-    .description = "List panes and their state.",
-    .alias = "lsp",
+	.name = "list-panes",
+	.description = "List panes and their state.",
+	.alias = "lsp",
 
-    .args = {"aF:f:O:rst:", 0, 0, NULL},
-    .usage =
-	"[-asr] [-F format] [-f filter] [-O order] " CMD_TARGET_WINDOW_USAGE,
+	.args = {"aF:f:O:rst:", 0, 0, NULL},
+	.usage =
+		"[-asr] [-F format] [-f filter] [-O order] " CMD_TARGET_WINDOW_USAGE,
 
-    .target = {'t', CMD_FIND_WINDOW, 0},
+	.target = {'t', CMD_FIND_WINDOW, 0},
 
-    .flags = CMD_AFTERHOOK,
-    .exec = cmd_list_panes_exec};
+	.flags = CMD_AFTERHOOK,
+	.exec = cmd_list_panes_exec
+};
 
 static enum cmd_retval
 cmd_list_panes_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args	      *args = cmd_get_args(self);
+	struct args *args = cmd_get_args(self);
 	struct cmd_find_state *target = cmdq_get_target(item);
-	struct session	      *s = target->s;
-	struct winlink	      *wl = target->wl;
-	enum sort_order	       order;
+	struct session *s = target->s;
+	struct winlink *wl = target->wl;
+	enum sort_order order;
 
 	order = sort_order_from_string(args_get(args, 'O'));
 	if (order == SORT_END && args_has(args, 'O')) {
@@ -83,8 +89,12 @@ cmd_list_panes_server(struct cmd *self, struct cmdq_item *item)
 }
 
 static void
-cmd_list_panes_session(struct cmd *self, struct session *s,
-		       struct cmdq_item *item, int type)
+cmd_list_panes_session(
+	struct cmd *self,
+	struct session *s,
+	struct cmdq_item *item,
+	int type
+)
 {
 	struct winlink *wl;
 
@@ -93,17 +103,22 @@ cmd_list_panes_session(struct cmd *self, struct session *s,
 }
 
 static void
-cmd_list_panes_window(struct cmd *self, struct session *s, struct winlink *wl,
-		      struct cmdq_item *item, int type)
+cmd_list_panes_window(
+	struct cmd *self,
+	struct session *s,
+	struct winlink *wl,
+	struct cmdq_item *item,
+	int type
+)
 {
-	struct args	    *args = cmd_get_args(self);
-	struct client	    *c = cmdq_get_client(item);
-	struct window_pane  *wp, **l;
-	u_int		     i, n;
-	struct format_tree  *ft;
-	const char	    *template, *filter;
-	char		    *line, *expanded;
-	int		     flag;
+	struct args *args = cmd_get_args(self);
+	struct client *c = cmdq_get_client(item);
+	struct window_pane *wp, **l;
+	u_int i, n;
+	struct format_tree *ft;
+	const char *template, *filter;
+	char *line, *expanded;
+	int flag;
 	struct sort_criteria sort_crit;
 
 	template = args_get(args, 'F');
@@ -111,33 +126,33 @@ cmd_list_panes_window(struct cmd *self, struct session *s, struct winlink *wl,
 		switch (type) {
 		case 0:
 			template =
-			    "#{pane_index}: "
-			    "[#{pane_width}x#{pane_height}"
-			    "#{?pane_floating_flag, "
-			    "#{pane_x}#,#{pane_y}#,#{pane_z}}] [history "
-			    "#{history_size}/#{history_limit}, "
-			    "#{history_bytes} bytes] #{pane_id}"
-			    "#{?pane_active, (active),}#{?pane_dead, (dead),}";
+				"#{pane_index}: "
+				"[#{pane_width}x#{pane_height}"
+				"#{?pane_floating_flag, "
+				"#{pane_x}#,#{pane_y}#,#{pane_z}}] [history "
+				"#{history_size}/#{history_limit}, "
+				"#{history_bytes} bytes] #{pane_id}"
+				"#{?pane_active, (active),}#{?pane_dead, (dead),}";
 			break;
 		case 1:
 			template =
-			    "#{window_index}.#{pane_index}: "
-			    "[#{pane_width}x#{pane_height}"
-			    "#{?pane_floating_flag, "
-			    "#{pane_x}#,#{pane_y}#,#{pane_z}}] [history "
-			    "#{history_size}/#{history_limit}, "
-			    "#{history_bytes} bytes] #{pane_id}"
-			    "#{?pane_active, (active),}#{?pane_dead, (dead),}";
+				"#{window_index}.#{pane_index}: "
+				"[#{pane_width}x#{pane_height}"
+				"#{?pane_floating_flag, "
+				"#{pane_x}#,#{pane_y}#,#{pane_z}}] [history "
+				"#{history_size}/#{history_limit}, "
+				"#{history_bytes} bytes] #{pane_id}"
+				"#{?pane_active, (active),}#{?pane_dead, (dead),}";
 			break;
 		case 2:
 			template =
-			    "#{session_name}:#{window_index}."
-			    "#{pane_index}: [#{pane_width}x#{pane_height}"
-			    "#{?pane_floating_flag, "
-			    "#{pane_x}#,#{pane_y}#,#{pane_z}}] [history "
-			    "#{history_size}/#{history_limit}, "
-			    "#{history_bytes} bytes] #{pane_id}"
-			    "#{?pane_active, (active),}#{?pane_dead, (dead),}";
+				"#{session_name}:#{window_index}."
+				"#{pane_index}: [#{pane_width}x#{pane_height}"
+				"#{?pane_floating_flag, "
+				"#{pane_x}#,#{pane_y}#,#{pane_z}}] [history "
+				"#{history_size}/#{history_limit}, "
+				"#{history_bytes} bytes] #{pane_id}"
+				"#{?pane_active, (active),}#{?pane_dead, (dead),}";
 			break;
 		}
 	}

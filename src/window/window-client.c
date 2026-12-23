@@ -25,16 +25,23 @@
 
 #include "tmux.h"
 
-static struct screen *window_client_init(struct window_mode_entry *,
-					 struct cmdq_item *,
-					 struct cmd_find_state *,
-					 struct args *);
-static void	      window_client_free(struct window_mode_entry *);
+static struct screen *window_client_init(
+	struct window_mode_entry *,
+	struct cmdq_item *,
+	struct cmd_find_state *,
+	struct args *
+);
+static void window_client_free(struct window_mode_entry *);
 static void window_client_resize(struct window_mode_entry *, u_int, u_int);
 static void window_client_update(struct window_mode_entry *);
-static void window_client_key(struct window_mode_entry *, struct client *,
-			      struct session *, struct winlink *, key_code,
-			      struct mouse_event *);
+static void window_client_key(
+	struct window_mode_entry *,
+	struct client *,
+	struct session *,
+	struct winlink *,
+	key_code,
+	struct mouse_event *
+);
 
 #define WINDOW_CLIENT_DEFAULT_COMMAND "detach-client -t '%%'"
 
@@ -53,121 +60,129 @@ static void window_client_key(struct window_mode_entry *, struct client *,
 	"#[fg=themegreen],#[fg=themelightgrey]}#{p/15:#{l:" #f "}}" \
 	"#[default]"
 static const char *window_client_info_lines[] = {
-    "#[fg=themelightgrey]Client Name   #[#{E:tree-mode-border-style},acs]x#[default] "
-    "#{client_name} #[fg=themelightgrey]"
-    "#[fg=themelightgrey](PID #{client_pid})#[default]",
-    "#[fg=themelightgrey]Session       #[#{E:tree-mode-border-style},acs]x#[default] "
-    "#{session_name}",
-    "#[fg=themelightgrey]Attach Time   #[#{E:tree-mode-border-style},acs]x#[default] "
-    "#{t:client_created} "
-    "#[fg=themelightgrey](#{t/r:client_created})#[default]",
-    "#[fg=themelightgrey]Activity Time #[#{E:tree-mode-border-style},acs]x#[default] "
-    "#{t:client_activity} "
-    "#[fg=themelightgrey](#{t/r:client_activity})#[default]",
-    "#[fg=themelightgrey]Terminal Type #[#{E:tree-mode-border-style},acs]x#[default] "
-    "#{?client_termtype,#{client_termtype},Unknown}",
-    "#[fg=themelightgrey]TERM          #[#{E:tree-mode-border-style},acs]x#[default] "
-    "#{client_termname}",
-    "#[fg=themelightgrey]Size          #[#{E:tree-mode-border-style},acs]x#[default] "
-    "#{client_width}x#{client_height} "
-    "#[fg=themelightgrey](cell #{client_cell_width}x"
-    "#{client_cell_height})#[default]",
-    "#[fg=themelightgrey]Bytes Written #[#{E:tree-mode-border-style},acs]x#[default] "
-    "#{client_written} "
-    "#[fg=themelightgrey](#{client_discarded} discarded)#[default]",
+	"#[fg=themelightgrey]Client Name   #[#{E:tree-mode-border-style},acs]x#[default] "
+	"#{client_name} #[fg=themelightgrey]"
+	"#[fg=themelightgrey](PID #{client_pid})#[default]",
+	"#[fg=themelightgrey]Session       #[#{E:tree-mode-border-style},acs]x#[default] "
+	"#{session_name}",
+	"#[fg=themelightgrey]Attach Time   #[#{E:tree-mode-border-style},acs]x#[default] "
+	"#{t:client_created} "
+	"#[fg=themelightgrey](#{t/r:client_created})#[default]",
+	"#[fg=themelightgrey]Activity Time #[#{E:tree-mode-border-style},acs]x#[default] "
+	"#{t:client_activity} "
+	"#[fg=themelightgrey](#{t/r:client_activity})#[default]",
+	"#[fg=themelightgrey]Terminal Type #[#{E:tree-mode-border-style},acs]x#[default] "
+	"#{?client_termtype,#{client_termtype},Unknown}",
+	"#[fg=themelightgrey]TERM          #[#{E:tree-mode-border-style},acs]x#[default] "
+	"#{client_termname}",
+	"#[fg=themelightgrey]Size          #[#{E:tree-mode-border-style},acs]x#[default] "
+	"#{client_width}x#{client_height} "
+	"#[fg=themelightgrey](cell #{client_cell_width}x"
+	"#{client_cell_height})#[default]",
+	"#[fg=themelightgrey]Bytes Written #[#{E:tree-mode-border-style},acs]x#[default] "
+	"#{client_written} "
+	"#[fg=themelightgrey](#{client_discarded} discarded)#[default]",
 
-    "#[fg=themelightgrey]Features      #[#{E:tree-mode-border-style},acs]x#[default] " WINDOW_CLIENT_FEATURE(
-	256) " " WINDOW_CLIENT_FEATURE(RGB) " " WINDOW_CLIENT_FEATURE(bpaste) " " WINDOW_CLIENT_FEATURE(ccolour),
-    "              #[#{E:tree-mode-border-style},acs]x#[default] " WINDOW_CLIENT_FEATURE(clipboard) " " WINDOW_CLIENT_FEATURE(
-	cstyle) " " WINDOW_CLIENT_FEATURE(ecmasgr) " " WINDOW_CLIENT_FEATURE(extkeys),
-    "              #[#{E:tree-mode-border-style},acs]x#[default] " WINDOW_CLIENT_FEATURE(focus) " " WINDOW_CLIENT_FEATURE(
-	hyperlinks) " " WINDOW_CLIENT_FEATURE(ignorefkeys) " " WINDOW_CLIENT_FEATURE(imagescroll),
-    "              #[#{E:tree-mode-border-style},acs]x#[default] " WINDOW_CLIENT_FEATURE(kittygraphics) " " WINDOW_CLIENT_FEATURE(
-	margins) " " WINDOW_CLIENT_FEATURE(mouse) " " WINDOW_CLIENT_FEATURE(osc7),
-    "              #[#{E:tree-mode-border-style},acs]x#[default] " WINDOW_CLIENT_FEATURE(overline) " " WINDOW_CLIENT_FEATURE(
-	programstatus) " " WINDOW_CLIENT_FEATURE(progressbar) " " WINDOW_CLIENT_FEATURE(rectfill),
-    "              #[#{E:tree-mode-border-style},acs]x#[default] " WINDOW_CLIENT_FEATURE(sixel) " " WINDOW_CLIENT_FEATURE(
-	strikethrough) " " WINDOW_CLIENT_FEATURE(sync) " " WINDOW_CLIENT_FEATURE(title),
-    "              #[#{E:tree-mode-border-style},acs]x#[default] " WINDOW_CLIENT_FEATURE(
-	usstyle) " " WINDOW_CLIENT_FEATURE(utf8),
-    "#[#{E:tree-mode-border-style},acs]qqqqqqqqqqqqqqn#{R:q,#{window_width}}#[default]",
+	"#[fg=themelightgrey]Features      #[#{E:tree-mode-border-style},acs]x#[default] " WINDOW_CLIENT_FEATURE(
+		256
+	) " " WINDOW_CLIENT_FEATURE(RGB) " " WINDOW_CLIENT_FEATURE(bpaste) " " WINDOW_CLIENT_FEATURE(ccolour),
+	"              #[#{E:tree-mode-border-style},acs]x#[default] " WINDOW_CLIENT_FEATURE(
+		clipboard
+	) " " WINDOW_CLIENT_FEATURE(cstyle) " " WINDOW_CLIENT_FEATURE(ecmasgr) " " WINDOW_CLIENT_FEATURE(extkeys),
+	"              #[#{E:tree-mode-border-style},acs]x#[default] " WINDOW_CLIENT_FEATURE(focus) " " WINDOW_CLIENT_FEATURE(
+		hyperlinks
+	) " " WINDOW_CLIENT_FEATURE(ignorefkeys) " " WINDOW_CLIENT_FEATURE(imagescroll),
+	"              #[#{E:tree-mode-border-style},acs]x#[default] " WINDOW_CLIENT_FEATURE(
+		kittygraphics
+	) " " WINDOW_CLIENT_FEATURE(margins) " " WINDOW_CLIENT_FEATURE(mouse) " " WINDOW_CLIENT_FEATURE(osc7),
+	"              #[#{E:tree-mode-border-style},acs]x#[default] " WINDOW_CLIENT_FEATURE(overline) " " WINDOW_CLIENT_FEATURE(
+		programstatus
+	) " " WINDOW_CLIENT_FEATURE(progressbar) " " WINDOW_CLIENT_FEATURE(rectfill),
+	"              #[#{E:tree-mode-border-style},acs]x#[default] " WINDOW_CLIENT_FEATURE(sixel) " " WINDOW_CLIENT_FEATURE(
+		strikethrough
+	) " " WINDOW_CLIENT_FEATURE(sync) " " WINDOW_CLIENT_FEATURE(title),
+	"              #[#{E:tree-mode-border-style},acs]x#[default] " WINDOW_CLIENT_FEATURE(
+		usstyle
+	) " " WINDOW_CLIENT_FEATURE(utf8),
+	"#[#{E:tree-mode-border-style},acs]qqqqqqqqqqqqqqn#{R:q,#{window_width}}#[default]",
 
-    "#[fg=themelightgrey]prefix        #[#{E:tree-mode-border-style},acs]x#[default] "
-    "#{prefix}",
+	"#[fg=themelightgrey]prefix        #[#{E:tree-mode-border-style},acs]x#[default] "
+	"#{prefix}",
 
-    "#[fg=themelightgrey]mouse         #[#{E:tree-mode-border-style},acs]x#[default] "
-    "#{?mouse,#{?#{I/c:kmous},,#[fg=themered]}on,#[fg=themelightgrey]off} "
-    "#{?#{I/c:kmous},,#[align=right]unavailable: [kmous] missing}",
+	"#[fg=themelightgrey]mouse         #[#{E:tree-mode-border-style},acs]x#[default] "
+	"#{?mouse,#{?#{I/c:kmous},,#[fg=themered]}on,#[fg=themelightgrey]off} "
+	"#{?#{I/c:kmous},,#[align=right]unavailable: [kmous] missing}",
 
-    "#[fg=themelightgrey]set-clipboard #[#{E:tree-mode-border-style},acs]x#[default] "
-    "#{?#{!=:#{set-clipboard},off},#{?#{I/c:Ms},,"
-    "#[fg=themered]}#{set-clipboard},#[fg=themelightgrey]off} "
-    "#{?#{I/c:Ms},,#[align=right]unavailable: [Ms] "
-    "#{?clipboard_invalid,invalid,missing}}",
+	"#[fg=themelightgrey]set-clipboard #[#{E:tree-mode-border-style},acs]x#[default] "
+	"#{?#{!=:#{set-clipboard},off},#{?#{I/c:Ms},,"
+	"#[fg=themered]}#{set-clipboard},#[fg=themelightgrey]off} "
+	"#{?#{I/c:Ms},,#[align=right]unavailable: [Ms] "
+	"#{?clipboard_invalid,invalid,missing}}",
 
-    "#[fg=themelightgrey]get-clipboard #[#{E:tree-mode-border-style},acs]x#[default] "
-    "#{?#{!=:#{get-clipboard},off},#{?#{I/c:Ms},,"
-    "#[fg=themered]}#{get-clipboard},#[fg=themelightgrey]off} "
-    "#{?#{I/c:Ms},,#[align=right]unavailable: [Ms] "
-    "#{?clipboard_invalid,invalid,missing}}",
+	"#[fg=themelightgrey]get-clipboard #[#{E:tree-mode-border-style},acs]x#[default] "
+	"#{?#{!=:#{get-clipboard},off},#{?#{I/c:Ms},,"
+	"#[fg=themered]}#{get-clipboard},#[fg=themelightgrey]off} "
+	"#{?#{I/c:Ms},,#[align=right]unavailable: [Ms] "
+	"#{?clipboard_invalid,invalid,missing}}",
 
-    "#[fg=themelightgrey]focus-events  #[#{E:tree-mode-border-style},acs]x#[default] "
-    "#{?focus-events,#{?#{I/f:focus},,#[fg=themered]}on,#[fg=themelightgrey]off} "
-    "#{?#{I/f:focus},,#[align=right]unavailable: [Enfcs] or [Dcfcs] missing}",
+	"#[fg=themelightgrey]focus-events  #[#{E:tree-mode-border-style},acs]x#[default] "
+	"#{?focus-events,#{?#{I/f:focus},,#[fg=themered]}on,#[fg=themelightgrey]off} "
+	"#{?#{I/f:focus},,#[align=right]unavailable: [Enfcs] or [Dcfcs] missing}",
 
-    "#[fg=themelightgrey]extended-keys #[#{E:tree-mode-border-style},acs]x#[default] "
-    "#{?#{!=:#{extended-keys},off},#{?#{I/f:extkeys},,"
-    "#[fg=themered]}#{extended-keys},#[fg=themelightgrey]off} "
-    "#{?#{I/f:extkeys},,#[align=right]unavailable: [Eneks] or [Dseks] missing}",
+	"#[fg=themelightgrey]extended-keys #[#{E:tree-mode-border-style},acs]x#[default] "
+	"#{?#{!=:#{extended-keys},off},#{?#{I/f:extkeys},,"
+	"#[fg=themered]}#{extended-keys},#[fg=themelightgrey]off} "
+	"#{?#{I/f:extkeys},,#[align=right]unavailable: [Eneks] or [Dseks] missing}",
 
-    "#[fg=themelightgrey]set-titles    #[#{E:tree-mode-border-style},acs]x#[default] "
-    "#{?set-titles,on,#[fg=themelightgrey]off}",
+	"#[fg=themelightgrey]set-titles    #[#{E:tree-mode-border-style},acs]x#[default] "
+	"#{?set-titles,on,#[fg=themelightgrey]off}",
 
-    "#[fg=themelightgrey]escape-time   #[#{E:tree-mode-border-style},acs]x#[default] "
-    "#{escape-time} ms",
+	"#[fg=themelightgrey]escape-time   #[#{E:tree-mode-border-style},acs]x#[default] "
+	"#{escape-time} ms",
 };
 
 static const struct menu_item window_client_menu_items[] = {
-    {"Detach", 'd', NULL},     {"Detach Tagged", 'D', NULL},
-    {"", KEYC_NONE, NULL},     {"Tag", 't', NULL},
-    {"Tag All", '\024', NULL}, {"Tag None", 'T', NULL},
-    {"", KEYC_NONE, NULL},     {"Cancel", 'q', NULL},
+	{"Detach", 'd', NULL},     {"Detach Tagged", 'D', NULL},
+	{"", KEYC_NONE, NULL},     {"Tag", 't', NULL},
+	{"Tag All", '\024', NULL}, {"Tag None", 'T', NULL},
+	{"", KEYC_NONE, NULL},     {"Cancel", 'q', NULL},
 
-    {NULL, KEYC_NONE, NULL}};
+	{NULL, KEYC_NONE, NULL}
+};
 
 const struct window_mode window_client_mode = {
-    .name = "client-mode",
-    .default_format = WINDOW_CLIENT_DEFAULT_FORMAT,
+	.name = "client-mode",
+	.default_format = WINDOW_CLIENT_DEFAULT_FORMAT,
 
-    .init = window_client_init,
-    .free = window_client_free,
-    .resize = window_client_resize,
-    .update = window_client_update,
-    .key = window_client_key,
+	.init = window_client_init,
+	.free = window_client_free,
+	.resize = window_client_resize,
+	.update = window_client_update,
+	.key = window_client_key,
 };
 
 struct window_client_itemdata {
 	struct client *c;
-	char	      *ttyname;
+	char *ttyname;
 };
 
 struct window_client_modedata {
 	struct window_pane *wp;
 
 	struct mode_tree_data *data;
-	char		      *format;
-	char		      *key_format;
-	char		      *command;
+	char *format;
+	char *key_format;
+	char *command;
 
 	int hide_preview_this_pane;
 	int preview_is_info;
 
 	struct window_client_itemdata **item_list;
-	u_int				item_size;
+	u_int item_size;
 };
 
 static enum sort_order window_client_order_seq[] = {
-    SORT_NAME, SORT_SIZE, SORT_CREATION, SORT_ACTIVITY, SORT_END,
+	SORT_NAME, SORT_SIZE, SORT_CREATION, SORT_ACTIVITY, SORT_END,
 };
 
 static struct window_client_itemdata *
@@ -175,8 +190,9 @@ window_client_add_item(struct window_client_modedata *data)
 {
 	struct window_client_itemdata *item;
 
-	data->item_list = xreallocarray(data->item_list, data->item_size + 1,
-					sizeof *data->item_list);
+	data->item_list = xreallocarray(
+		data->item_list, data->item_size + 1, sizeof *data->item_list
+	);
 	item = data->item_list[data->item_size++] = xcalloc(1, sizeof *item);
 	return (item);
 }
@@ -190,14 +206,18 @@ window_client_free_item(struct window_client_itemdata *item)
 }
 
 static void
-window_client_build(void *modedata, struct sort_criteria *sort_crit,
-		    __unused uint64_t *tag, const char *filter)
+window_client_build(
+	void *modedata,
+	struct sort_criteria *sort_crit,
+	__unused uint64_t *tag,
+	const char *filter
+)
 {
 	struct window_client_modedata *data = modedata;
 	struct window_client_itemdata *item;
-	u_int			       i, n;
-	struct client		      *c, **l;
-	char			      *text, *cp;
+	u_int i, n;
+	struct client *c, **l;
+	char *text, *cp;
 
 	for (i = 0; i < data->item_size; i++)
 		window_client_free_item(data->item_list[i]);
@@ -233,24 +253,30 @@ window_client_build(void *modedata, struct sort_criteria *sort_crit,
 		}
 
 		text = format_single(NULL, data->format, c, NULL, NULL, NULL);
-		mode_tree_add(data->data, NULL, item, (uint64_t)c, c->name,
-			      text, -1);
+		mode_tree_add(
+			data->data, NULL, item, (uint64_t)c, c->name, text, -1
+		);
 		free(text);
 	}
 }
 
 static void
-window_client_draw_info(__unused void *modedata, void *itemdata,
-			struct screen_write_ctx *ctx, u_int sx, u_int sy)
+window_client_draw_info(
+	__unused void *modedata,
+	void *itemdata,
+	struct screen_write_ctx *ctx,
+	u_int sx,
+	u_int sy
+)
 {
 	struct window_client_itemdata *item = itemdata;
-	struct client		      *c = item->c;
-	struct screen		      *s = ctx->s;
-	struct window		      *w = c->session->curw->window;
-	struct grid_cell	       gc;
-	u_int			       cx = s->cx, cy = s->cy, i;
-	struct format_tree	      *ft;
-	char			      *expanded;
+	struct client *c = item->c;
+	struct screen *s = ctx->s;
+	struct window *w = c->session->curw->window;
+	struct grid_cell gc;
+	u_int cx = s->cx, cy = s->cy, i;
+	struct format_tree *ft;
+	char *expanded;
 
 	ft = format_create_defaults(NULL, c, NULL, NULL, NULL);
 	if (c->tty.term->flags & TERM_INVALIDMS)
@@ -278,18 +304,23 @@ window_client_draw_info(__unused void *modedata, void *itemdata,
 }
 
 static void
-window_client_draw(void *modedata, void *itemdata, struct screen_write_ctx *ctx,
-		   u_int sx, u_int sy)
+window_client_draw(
+	void *modedata,
+	void *itemdata,
+	struct screen_write_ctx *ctx,
+	u_int sx,
+	u_int sy
+)
 {
 	struct window_client_modedata *data = modedata;
 	struct window_client_itemdata *item = itemdata;
-	struct client		      *c = item->c;
-	struct session		      *session = c->session;
-	struct screen		      *s = ctx->s;
-	struct window		      *w;
-	struct window_pane	      *wp;
-	struct grid_cell	       gc;
-	u_int			       cx = s->cx, cy = s->cy, lines, at;
+	struct client *c = item->c;
+	struct session *session = c->session;
+	struct screen *s = ctx->s;
+	struct window *w;
+	struct window_pane *wp;
+	struct grid_cell gc;
+	u_int cx = s->cx, cy = s->cy, lines, at;
 
 	if (session == NULL || (c->flags & CLIENT_UNATTACHEDFLAGS))
 		return;
@@ -337,8 +368,8 @@ static void
 window_client_menu(void *modedata, struct client *c, key_code key)
 {
 	struct window_client_modedata *data = modedata;
-	struct window_pane	      *wp = data->wp;
-	struct window_mode_entry      *wme;
+	struct window_pane *wp = data->wp;
+	struct window_mode_entry *wme;
 
 	wme = TAILQ_FIRST(&wp->modes);
 	if (wme == NULL || wme->data != modedata)
@@ -351,9 +382,9 @@ window_client_get_key(void *modedata, void *itemdata, u_int line)
 {
 	struct window_client_modedata *data = modedata;
 	struct window_client_itemdata *item = itemdata;
-	struct format_tree	      *ft;
-	char			      *expanded;
-	key_code		       key;
+	struct format_tree *ft;
+	char *expanded;
+	key_code key;
 
 	ft = format_create(NULL, NULL, FORMAT_NONE, 0);
 	format_defaults(ft, item->c, NULL, 0, NULL);
@@ -375,25 +406,26 @@ window_client_sort(struct sort_criteria *sort_crit)
 }
 
 static const char *window_client_help_lines[] = {
-    "#[fg=themelightgrey]"
-    "          i #[#{E:tree-mode-border-style},acs]x#[default] Toggle info view",
-    "#[fg=themelightgrey]"
-    "      Enter #[#{E:tree-mode-border-style},acs]x#[default] Choose selected %1",
-    "#[fg=themelightgrey]"
-    "          d #[#{E:tree-mode-border-style},acs]x#[default] Detach selected %1",
-    "#[fg=themelightgrey]"
-    "          D #[#{E:tree-mode-border-style},acs]x#[default] Detach tagged %1s",
-    "#[fg=themelightgrey]"
-    "          x #[#{E:tree-mode-border-style},acs]x#[default] Detach selected %1",
-    "#[fg=themelightgrey]"
-    "          X #[#{E:tree-mode-border-style},acs]x#[default] Detach tagged %1s",
-    "#[fg=themelightgrey]"
-    "          z #[#{E:tree-mode-border-style},acs]x#[default] Suspend selected %1",
-    "#[fg=themelightgrey]"
-    "          Z #[#{E:tree-mode-border-style},acs]x#[default] Suspend tagged %1s",
-    "#[fg=themelightgrey]"
-    "          f #[#{E:tree-mode-border-style},acs]x#[default] Enter a filter",
-    NULL};
+	"#[fg=themelightgrey]"
+	"          i #[#{E:tree-mode-border-style},acs]x#[default] Toggle info view",
+	"#[fg=themelightgrey]"
+	"      Enter #[#{E:tree-mode-border-style},acs]x#[default] Choose selected %1",
+	"#[fg=themelightgrey]"
+	"          d #[#{E:tree-mode-border-style},acs]x#[default] Detach selected %1",
+	"#[fg=themelightgrey]"
+	"          D #[#{E:tree-mode-border-style},acs]x#[default] Detach tagged %1s",
+	"#[fg=themelightgrey]"
+	"          x #[#{E:tree-mode-border-style},acs]x#[default] Detach selected %1",
+	"#[fg=themelightgrey]"
+	"          X #[#{E:tree-mode-border-style},acs]x#[default] Detach tagged %1s",
+	"#[fg=themelightgrey]"
+	"          z #[#{E:tree-mode-border-style},acs]x#[default] Suspend selected %1",
+	"#[fg=themelightgrey]"
+	"          Z #[#{E:tree-mode-border-style},acs]x#[default] Suspend tagged %1s",
+	"#[fg=themelightgrey]"
+	"          f #[#{E:tree-mode-border-style},acs]x#[default] Enter a filter",
+	NULL
+};
 
 static const char **
 window_client_help(u_int *width, const char **item)
@@ -404,13 +436,16 @@ window_client_help(u_int *width, const char **item)
 }
 
 static struct screen *
-window_client_init(struct window_mode_entry	  *wme,
-		   __unused struct cmdq_item	  *item,
-		   __unused struct cmd_find_state *fs, struct args *args)
+window_client_init(
+	struct window_mode_entry *wme,
+	__unused struct cmdq_item *item,
+	__unused struct cmd_find_state *fs,
+	struct args *args
+)
 {
-	struct window_pane	      *wp = wme->wp;
+	struct window_pane *wp = wme->wp;
 	struct window_client_modedata *data;
-	struct screen		      *s;
+	struct screen *s;
 
 	wme->data = data = xcalloc(1, sizeof *data);
 	data->wp = wp;
@@ -431,10 +466,11 @@ window_client_init(struct window_mode_entry	  *wme,
 		data->command = xstrdup(args_string(args, 0));
 
 	data->data = mode_tree_start(
-	    wp, args, window_client_build, window_client_draw, NULL,
-	    window_client_menu, NULL, window_client_get_key, NULL,
-	    window_client_sort, window_client_help, data,
-	    window_client_menu_items, &s);
+		wp, args, window_client_build, window_client_draw, NULL,
+		window_client_menu, NULL, window_client_get_key, NULL,
+		window_client_sort, window_client_help, data,
+		window_client_menu_items, &s
+	);
 	mode_tree_zoom(data->data, args);
 
 	if (data->preview_is_info)
@@ -452,7 +488,7 @@ static void
 window_client_free(struct window_mode_entry *wme)
 {
 	struct window_client_modedata *data = wme->data;
-	u_int			       i;
+	u_int i;
 
 	if (data == NULL)
 		return;
@@ -489,8 +525,12 @@ window_client_update(struct window_mode_entry *wme)
 }
 
 static void
-window_client_do_detach(void *modedata, void *itemdata,
-			__unused struct client *c, key_code key)
+window_client_do_detach(
+	void *modedata,
+	void *itemdata,
+	__unused struct client *c,
+	key_code key
+)
 {
 	struct window_client_modedata *data = modedata;
 	struct window_client_itemdata *item = itemdata;
@@ -506,16 +546,21 @@ window_client_do_detach(void *modedata, void *itemdata,
 }
 
 static void
-window_client_key(struct window_mode_entry *wme, struct client *c,
-		  __unused struct session *s, __unused struct winlink *wl,
-		  key_code key, struct mouse_event *m)
+window_client_key(
+	struct window_mode_entry *wme,
+	struct client *c,
+	__unused struct session *s,
+	__unused struct winlink *wl,
+	key_code key,
+	struct mouse_event *m
+)
 {
-	struct window_pane	      *wp = wme->wp;
+	struct window_pane *wp = wme->wp;
 	struct window_client_modedata *data = wme->data;
-	struct mode_tree_data	      *mtd = data->data;
+	struct mode_tree_data *mtd = data->data;
 	struct window_client_itemdata *item;
-	int			       finished;
-	const char		      *command = data->command;
+	int finished;
+	const char *command = data->command;
 
 	finished = mode_tree_key(mtd, c, &key, m, NULL, NULL);
 	switch (key) {

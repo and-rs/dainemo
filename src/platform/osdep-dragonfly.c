@@ -29,8 +29,8 @@
 #include <unistd.h>
 
 struct kinfo_proc *cmp_procs(struct kinfo_proc *, struct kinfo_proc *);
-char		  *osdep_get_name(int, char *);
-char		  *osdep_get_cwd(int);
+char *osdep_get_name(int, char *);
+char *osdep_get_cwd(int);
 struct event_base *osdep_event_init(void);
 
 #ifndef nitems
@@ -68,12 +68,12 @@ cmp_procs(struct kinfo_proc *p1, struct kinfo_proc *p2)
 char *
 osdep_get_name(int fd, char *tty)
 {
-	int		   mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PGRP, 0};
-	struct stat	   sb;
-	size_t		   len;
+	int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PGRP, 0};
+	struct stat sb;
+	size_t len;
 	struct kinfo_proc *buf, *newbuf, *bestp;
-	u_int		   i;
-	char		  *name;
+	u_int i;
+	char *name;
 
 	buf = NULL;
 

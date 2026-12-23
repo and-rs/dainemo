@@ -37,8 +37,11 @@ static const char *tty_draw_line_states[] = {"FIRST", "FLUSH", "NEW1", "NEW2",
 
 /* Is this cell empty? */
 static u_int
-tty_draw_line_get_empty(const struct grid_cell *gc,
-			const struct grid_cell *last, u_int nx)
+tty_draw_line_get_empty(
+	const struct grid_cell *gc,
+	const struct grid_cell *last,
+	u_int nx
+)
 {
 	u_int empty = 0;
 
@@ -63,14 +66,18 @@ tty_draw_line_get_empty(const struct grid_cell *gc,
 
 /* Collect empty cells with the same background without expanding each cell. */
 static u_int
-tty_draw_line_collect_empty(const struct grid_line *gl, u_int px, u_int end,
-			    const struct grid_cell *gc)
+tty_draw_line_collect_empty(
+	const struct grid_line *gl,
+	u_int px,
+	u_int end,
+	const struct grid_cell *gc
+)
 {
 	const struct grid_cell_entry *gce;
 	const struct grid_extd_entry *gee;
-	u_int			      i;
-	u_char			      flags;
-	int			      bg;
+	u_int i;
+	u_char flags;
+	int bg;
 
 	if (px >= end || gc->attr != 0 || gc->link != 0 ||
 	    gc->flags & ~(GRID_FLAG_NOPALETTE | GRID_FLAG_CLEARED))
@@ -92,9 +99,9 @@ tty_draw_line_collect_empty(const struct grid_line *gl, u_int px, u_int end,
 			    !utf8_is_one(gee->data, ' '))
 				break;
 		} else {
-			if (gce->flags &
-				~(GRID_FLAG_FG256 | GRID_FLAG_BG256 |
-				  GRID_FLAG_NOPALETTE | GRID_FLAG_CLEARED) ||
+			if (gce->flags & ~(GRID_FLAG_FG256 | GRID_FLAG_BG256 |
+					   GRID_FLAG_NOPALETTE |
+					   GRID_FLAG_CLEARED) ||
 			    gce->data.attr != 0 ||
 			    (gce->flags & GRID_FLAG_NOPALETTE) != flags)
 				break;
@@ -112,13 +119,16 @@ tty_draw_line_collect_empty(const struct grid_line *gl, u_int px, u_int end,
 
 /* Collect more ASCII extended cells with the same style. */
 static u_int
-tty_draw_line_collect_extended(const struct grid_line	    *gl,
-			       const struct grid_cell_entry *gce, u_int nx,
-			       char *buf)
+tty_draw_line_collect_extended(
+	const struct grid_line *gl,
+	const struct grid_cell_entry *gce,
+	u_int nx,
+	char *buf
+)
 {
 	const struct grid_extd_entry *gee, *next;
-	u_int			      n;
-	int			      ch;
+	u_int n;
+	int ch;
 
 	if (gce->offset >= gl->extdsize)
 		return (0);
@@ -153,12 +163,17 @@ tty_draw_line_collect_extended(const struct grid_line	    *gl,
 
 /* Collect more ASCII cells with the same style. */
 static u_int
-tty_draw_line_collect(const struct grid_line *gl, u_int px, u_int end,
-		      char *buf, size_t len)
+tty_draw_line_collect(
+	const struct grid_line *gl,
+	u_int px,
+	u_int end,
+	char *buf,
+	size_t len
+)
 {
 	const struct grid_cell_entry *gce, *next;
-	u_int			      n, nx;
-	u_char			      ch;
+	u_int n, nx;
+	u_char ch;
 
 	if (px >= end || end - px <= 1 || len == 0)
 		return (0);
@@ -200,24 +215,32 @@ tty_draw_line_collect(const struct grid_line *gl, u_int px, u_int end,
 
 /* Draw a line from screen to tty. */
 void
-tty_draw_line(struct tty *tty, struct screen *s, u_int px, u_int py, u_int nx,
-	      u_int atx, u_int aty, const struct tty_style_ctx *style_ctx)
+tty_draw_line(
+	struct tty *tty,
+	struct screen *s,
+	u_int px,
+	u_int py,
+	u_int nx,
+	u_int atx,
+	u_int aty,
+	const struct tty_style_ctx *style_ctx
+)
 {
-	struct grid		*gd = s->grid;
-	const struct grid_cell	*gcp;
-	struct grid_cell	 gc, ngc, last;
-	struct grid_line	*gl, *pgl;
-	u_int			 i, j, last_i, cx, ex, width;
-	u_int			 cellsize, end, n;
-	int			 flags, empty, wrapped = 0;
-	char			 buf[1000];
-	size_t			 len;
+	struct grid *gd = s->grid;
+	const struct grid_cell *gcp;
+	struct grid_cell gc, ngc, last;
+	struct grid_line *gl, *pgl;
+	u_int i, j, last_i, cx, ex, width;
+	u_int cellsize, end, n;
+	int flags, empty, wrapped = 0;
+	char buf[1000];
+	size_t len;
 	enum tty_draw_line_state current_state, next_state;
-	struct tty_style_ctx	 default_style_ctx = {0};
-	const struct grid_cell	*defaults;
+	struct tty_style_ctx default_style_ctx = {0};
+	const struct grid_cell *defaults;
 #ifdef ENABLE_IMAGES
 	struct image *im;
-	u_int	      x, y;
+	u_int x, y;
 #endif
 
 	if (style_ctx == NULL) {
@@ -231,8 +254,10 @@ tty_draw_line(struct tty *tty, struct screen *s, u_int px, u_int py, u_int nx,
 	 * py is the line in the screen to draw. px is the start x and nx is
 	 * the width to draw. atx,aty is the line on the terminal to draw it.
 	 */
-	log_debug("%s: px=%u py=%u nx=%u atx=%u aty=%u", __func__, px, py, nx,
-		  atx, aty);
+	log_debug(
+		"%s: px=%u py=%u nx=%u atx=%u aty=%u", __func__, px, py, nx,
+		atx, aty
+	);
 
 	/* There is no point in drawing more than the end of the terminal. */
 	if (atx >= tty->sx)
@@ -252,10 +277,12 @@ tty_draw_line(struct tty *tty, struct screen *s, u_int px, u_int py, u_int nx,
 		ex = cellsize;
 	else
 		ex = screen_size_x(s);
-	log_debug("%s: drawing %u-%u,%u (end %u) at %u,%u; defaults: fg=%d, "
-		  "bg=%d",
-		  __func__, px, px + nx, py, ex, atx, aty, defaults->fg,
-		  defaults->bg);
+	log_debug(
+		"%s: drawing %u-%u,%u (end %u) at %u,%u; defaults: fg=%d, "
+		"bg=%d",
+		__func__, px, px + nx, py, ex, atx, aty, defaults->fg,
+		defaults->bg
+	);
 
 	/* Turn off cursor while redrawing and reset region and margins. */
 	flags = (tty->flags & TTY_NOCURSOR);
@@ -343,9 +370,10 @@ tty_draw_line(struct tty *tty, struct screen *s, u_int px, u_int py, u_int nx,
 
 #ifdef ENABLE_IMAGES
 				/* Map an image cell if needed. */
-				gcp = image_map_cell(tty, gd, px + i,
-						     gd->hsize + py, gcp, &gc,
-						     &empty);
+				gcp = image_map_cell(
+					tty, gd, px + i, gd->hsize + py, gcp,
+					&gc, &empty
+				);
 #endif
 
 				/* Flush the background before clearing. */
@@ -358,14 +386,16 @@ tty_draw_line(struct tty *tty, struct screen *s, u_int px, u_int py, u_int nx,
 
 #ifdef ENABLE_IMAGES
 				/* Map an image cell if needed. */
-				gcp = image_map_cell(tty, gd, px + i,
-						     gd->hsize + py, gcp, &gc,
-						     NULL);
+				gcp = image_map_cell(
+					tty, gd, px + i, gd->hsize + py, gcp,
+					&gc, NULL
+				);
 #endif
 
 				/* Work out empty cells. */
-				empty =
-				    tty_draw_line_get_empty(gcp, &last, nx - i);
+				empty = tty_draw_line_get_empty(
+					gcp, &last, nx - i
+				);
 				if (empty == 0)
 					gcp = tty_check_codeset(tty, gcp);
 
@@ -390,19 +420,22 @@ tty_draw_line(struct tty *tty, struct screen *s, u_int px, u_int py, u_int nx,
 			else
 				next_state = TTY_DRAW_LINE_NEW1;
 		}
-		log_debug("%s: cell %u empty %u, bg %u; state: "
-			  "current %s, next %s",
-			  __func__, px + i, empty, gcp->bg,
-			  tty_draw_line_states[current_state],
-			  tty_draw_line_states[next_state]);
+		log_debug(
+			"%s: cell %u empty %u, bg %u; state: "
+			"current %s, next %s",
+			__func__, px + i, empty, gcp->bg,
+			tty_draw_line_states[current_state],
+			tty_draw_line_states[next_state]
+		);
 
 		/* A clipped character also ends the preceding run of spaces. */
 		if (next_state != current_state ||
 		    (empty != 0 && gcp->data.width > nx - i)) {
 			if (current_state == TTY_DRAW_LINE_EMPTY) {
-				tty_clear_line(tty, &last, style_ctx, aty,
-					       atx + last_i, i - last_i,
-					       wrapped);
+				tty_clear_line(
+					tty, &last, style_ctx, aty,
+					atx + last_i, i - last_i, wrapped
+				);
 				wrapped = 0;
 			} else if (next_state != TTY_DRAW_LINE_SAME &&
 				   len != 0) {
@@ -446,9 +479,10 @@ tty_draw_line(struct tty *tty, struct screen *s, u_int px, u_int py, u_int nx,
 		} else {
 			i += gcp->data.width;
 			if (gcp->data.size == 1 && gcp->data.width == 1) {
-				n = tty_draw_line_collect(gl, px + i - 1, end,
-							  buf + len,
-							  (sizeof buf) - len);
+				n = tty_draw_line_collect(
+					gl, px + i - 1, end, buf + len,
+					(sizeof buf) - len
+				);
 				if (n != 0) {
 					len += n;
 					width += n;

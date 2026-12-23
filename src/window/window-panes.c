@@ -23,24 +23,32 @@
 
 #include "tmux.h"
 
-static struct screen *window_panes_init(struct window_mode_entry *,
-					struct cmdq_item *,
-					struct cmd_find_state *, struct args *);
-static void	      window_panes_free(struct window_mode_entry *);
+static struct screen *window_panes_init(
+	struct window_mode_entry *,
+	struct cmdq_item *,
+	struct cmd_find_state *,
+	struct args *
+);
+static void window_panes_free(struct window_mode_entry *);
 static void window_panes_resize(struct window_mode_entry *, u_int, u_int);
-static void window_panes_key(struct window_mode_entry *, struct client *,
-			     struct session *, struct winlink *, key_code,
-			     struct mouse_event *);
+static void window_panes_key(
+	struct window_mode_entry *,
+	struct client *,
+	struct session *,
+	struct winlink *,
+	key_code,
+	struct mouse_event *
+);
 
 const struct window_mode window_panes_mode = {
-    .name = "panes-mode",
-    .flags = WINDOW_MODE_HIDE_PANE_STATUS | WINDOW_MODE_NO_STACK |
-	     WINDOW_MODE_FILL_WINDOW | WINDOW_MODE_HIDE_SCROLLBARS,
+	.name = "panes-mode",
+	.flags = WINDOW_MODE_HIDE_PANE_STATUS | WINDOW_MODE_NO_STACK |
+		 WINDOW_MODE_FILL_WINDOW | WINDOW_MODE_HIDE_SCROLLBARS,
 
-    .init = window_panes_init,
-    .free = window_panes_free,
-    .resize = window_panes_resize,
-    .key = window_panes_key,
+	.init = window_panes_init,
+	.free = window_panes_free,
+	.resize = window_panes_resize,
+	.key = window_panes_key,
 };
 
 struct window_panes_area {
@@ -53,23 +61,23 @@ struct window_panes_area {
 
 struct window_panes_modedata {
 	struct window_pane *wp;
-	struct session	   *session;
-	u_int		    source_session;
-	u_int		    source_window;
-	struct screen	    screen;
-	struct screen	   *preview;
+	struct session *session;
+	u_int source_session;
+	u_int source_window;
+	struct screen screen;
+	struct screen *preview;
 
 	struct event timer;
 
-	struct cmdq_item	  *item;
-	struct client		  *client;
+	struct cmdq_item *item;
+	struct client *client;
 	struct args_command_state *state;
-	u_int			   delay;
-	int			   ignore_keys;
-	int			   zoomed;
+	u_int delay;
+	int ignore_keys;
+	int zoomed;
 
 	struct window_panes_area *areas;
-	u_int			  areas_size;
+	u_int areas_size;
 };
 
 #define WINDOW_PANES_BORDER_L 0x1
@@ -78,11 +86,15 @@ struct window_panes_modedata {
 #define WINDOW_PANES_BORDER_D 0x8
 
 static int
-window_panes_get_source(struct window_panes_modedata *data, struct session **sp,
-			struct winlink **wlp, struct window **wp)
+window_panes_get_source(
+	struct window_panes_modedata *data,
+	struct session **sp,
+	struct winlink **wlp,
+	struct window **wp
+)
 {
 	struct session *s;
-	struct window  *w;
+	struct window *w;
 	struct winlink *wl = NULL;
 
 	w = window_find_by_id(data->source_window);
@@ -107,11 +119,15 @@ window_panes_get_source(struct window_panes_modedata *data, struct session **sp,
 }
 
 static void
-window_panes_copy_screen(struct screen_write_ctx *ctx, struct screen *src,
-			 u_int sx, u_int sy)
+window_panes_copy_screen(
+	struct screen_write_ctx *ctx,
+	struct screen *src,
+	u_int sx,
+	u_int sy
+)
 {
 	struct grid_cell gc, sel;
-	u_int		 x, y, cx = ctx->s->cx, cy = ctx->s->cy;
+	u_int x, y, cx = ctx->s->cx, cy = ctx->s->cy;
 
 	screen_write_fast_copy(ctx, src, 0, src->grid->hsize, sx, sy);
 	if (src->sel == NULL)
@@ -132,11 +148,11 @@ window_panes_copy_screen(struct screen_write_ctx *ctx, struct screen *src,
 static void
 window_panes_set_preview(struct window_panes_modedata *data)
 {
-	struct window_pane     *wp = data->wp;
-	struct screen	       *src = wp->screen, *dst;
+	struct window_pane *wp = data->wp;
+	struct screen *src = wp->screen, *dst;
 	struct screen_write_ctx ctx;
-	u_int			sx = screen_size_x(src);
-	u_int			sy = screen_size_y(src);
+	u_int sx = screen_size_x(src);
+	u_int sy = screen_size_y(src);
 
 	data->preview = dst = xmalloc(sizeof *data->preview);
 	screen_init(dst, sx, sy, 0);
@@ -157,14 +173,20 @@ window_panes_free_areas(struct window_panes_modedata *data)
 }
 
 static void
-window_panes_add_area(struct window_panes_modedata *data,
-		      struct window_pane *wp, u_int x, u_int y, u_int sx,
-		      u_int sy)
+window_panes_add_area(
+	struct window_panes_modedata *data,
+	struct window_pane *wp,
+	u_int x,
+	u_int y,
+	u_int sx,
+	u_int sy
+)
 {
 	struct window_panes_area *area;
 
-	data->areas = xreallocarray(data->areas, data->areas_size + 1,
-				    sizeof *data->areas);
+	data->areas = xreallocarray(
+		data->areas, data->areas_size + 1, sizeof *data->areas
+	);
 	area = &data->areas[data->areas_size++];
 	area->id = wp->id;
 	area->x = x;
@@ -194,14 +216,23 @@ window_panes_pane_visible(struct window_pane *wp)
 }
 
 static int
-window_panes_get_geometry(struct window_pane *wp, struct layout_cell *root,
-			  u_int osx, u_int osy, u_int dsx, u_int dsy, u_int *xp,
-			  u_int *yp, u_int *sxp, u_int *syp)
+window_panes_get_geometry(
+	struct window_pane *wp,
+	struct layout_cell *root,
+	u_int osx,
+	u_int osy,
+	u_int dsx,
+	u_int dsy,
+	u_int *xp,
+	u_int *yp,
+	u_int *sxp,
+	u_int *syp
+)
 {
-	struct window	   *w = wp->window;
+	struct window *w = wp->window;
 	struct layout_cell *lc = wp->saved_layout_cell;
-	int		    status, xoff, yoff;
-	u_int		    x, y, sx, sy, x2, y2;
+	int status, xoff, yoff;
+	u_int x, y, sx, sy, x2, y2;
 
 	if (lc == NULL)
 		lc = wp->layout_cell;
@@ -272,12 +303,14 @@ window_panes_get_geometry(struct window_pane *wp, struct layout_cell *root,
 }
 
 static void
-window_panes_get_border_cell(struct window_panes_modedata *data,
-			     struct grid_cell		  *gc)
+window_panes_get_border_cell(
+	struct window_panes_modedata *data,
+	struct grid_cell *gc
+)
 {
 	struct format_tree *ft;
 	struct window_pane *wp = data->wp;
-	struct session	   *s = data->session;
+	struct session *s = data->session;
 
 	memcpy(gc, &grid_default_cell, sizeof *gc);
 	ft = format_create_defaults(NULL, NULL, s, s->curw, wp);
@@ -316,8 +349,14 @@ window_panes_next_tiled_cell(struct layout_cell *lc)
 }
 
 static void
-window_panes_mark_border(u_char *map, u_int dsx, u_int dsy, u_int x, u_int y,
-			 u_char mask)
+window_panes_mark_border(
+	u_char *map,
+	u_int dsx,
+	u_int dsy,
+	u_int x,
+	u_int y,
+	u_char mask
+)
 {
 	if (x < dsx && y < dsy)
 		map[y * dsx + x] |= mask;
@@ -327,7 +366,7 @@ static void
 window_panes_mark_vline(u_char *map, u_int dsx, u_int dsy, int x, int y, int y2)
 {
 	u_char mask;
-	int    yy;
+	int yy;
 
 	if (x < 0 || (u_int)x >= dsx || y2 <= y)
 		return;
@@ -352,7 +391,7 @@ static void
 window_panes_mark_hline(u_char *map, u_int dsx, u_int dsy, int x, int x2, int y)
 {
 	u_char mask;
-	int    xx;
+	int xx;
 
 	if (y < 0 || (u_int)y >= dsy || x2 <= x)
 		return;
@@ -374,19 +413,26 @@ window_panes_mark_hline(u_char *map, u_int dsx, u_int dsy, int x, int x2, int y)
 }
 
 static void
-window_panes_mark_borders_cell(u_char *map, struct layout_cell *lc, u_int osx,
-			       u_int osy, u_int dsx, u_int dsy)
+window_panes_mark_borders_cell(
+	u_char *map,
+	struct layout_cell *lc,
+	u_int osx,
+	u_int osy,
+	u_int dsx,
+	u_int dsy
+)
 {
 	struct layout_cell *lcchild, *lcnext;
-	int		    x, y, x2, y2;
+	int x, y, x2, y2;
 
 	if (lc->type == LAYOUT_WINDOWPANE)
 		return;
 
 	TAILQ_FOREACH(lcchild, &lc->cells, entry)
 	{
-		window_panes_mark_borders_cell(map, lcchild, osx, osy, dsx,
-					       dsy);
+		window_panes_mark_borders_cell(
+			map, lcchild, osx, osy, dsx, dsy
+		);
 		if (lcchild->flags & LAYOUT_CELL_FLOATING)
 			continue;
 		lcnext = window_panes_next_tiled_cell(lcchild);
@@ -394,31 +440,41 @@ window_panes_mark_borders_cell(u_char *map, struct layout_cell *lc, u_int osx,
 			continue;
 
 		if (lc->type == LAYOUT_LEFTRIGHT) {
-			x = window_panes_map_x(lcchild->g.xoff + lcchild->g.sx,
-					       osx, dsx);
+			x = window_panes_map_x(
+				lcchild->g.xoff + lcchild->g.sx, osx, dsx
+			);
 			y = window_panes_map_y(lc->g.yoff, osy, dsy);
-			y2 =
-			    window_panes_map_y(lc->g.yoff + lc->g.sy, osy, dsy);
+			y2 = window_panes_map_y(
+				lc->g.yoff + lc->g.sy, osy, dsy
+			);
 			window_panes_mark_vline(map, dsx, dsy, x, y, y2);
 		} else {
 			x = window_panes_map_x(lc->g.xoff, osx, dsx);
-			x2 =
-			    window_panes_map_x(lc->g.xoff + lc->g.sx, osx, dsx);
-			y = window_panes_map_y(lcchild->g.yoff + lcchild->g.sy,
-					       osy, dsy);
+			x2 = window_panes_map_x(
+				lc->g.xoff + lc->g.sx, osx, dsx
+			);
+			y = window_panes_map_y(
+				lcchild->g.yoff + lcchild->g.sy, osy, dsy
+			);
 			window_panes_mark_hline(map, dsx, dsy, x, x2, y);
 		}
 	}
 }
 
 static void
-window_panes_mark_pane_status_borders(u_char *map, struct window *w,
-				      struct layout_cell *root, u_int osx,
-				      u_int osy, u_int dsx, u_int dsy)
+window_panes_mark_pane_status_borders(
+	u_char *map,
+	struct window *w,
+	struct layout_cell *root,
+	u_int osx,
+	u_int osy,
+	u_int dsx,
+	u_int dsy
+)
 {
 	struct window_pane *wp;
 	struct layout_cell *lc;
-	int		    status, x, y, x2, y2;
+	int status, x, y, x2, y2;
 
 	status = window_get_pane_status(w);
 	if (status != PANE_STATUS_TOP && status != PANE_STATUS_BOTTOM)
@@ -441,8 +497,9 @@ window_panes_mark_pane_status_borders(u_char *map, struct window *w,
 		if (status == PANE_STATUS_TOP)
 			y = window_panes_map_y(lc->g.yoff, osy, dsy);
 		else {
-			y2 =
-			    window_panes_map_y(lc->g.yoff + lc->g.sy, osy, dsy);
+			y2 = window_panes_map_y(
+				lc->g.yoff + lc->g.sy, osy, dsy
+			);
 			y = y2 - 1;
 		}
 		window_panes_mark_hline(map, dsx, dsy, x, x2, y);
@@ -451,20 +508,27 @@ window_panes_mark_pane_status_borders(u_char *map, struct window *w,
 
 /* Mark a full rectangle around each tiled pane for separate borders. */
 static void
-window_panes_mark_pane_border_separate(u_char *map, struct window *w,
-				       struct layout_cell *root, u_int osx,
-				       u_int osy, u_int dsx, u_int dsy)
+window_panes_mark_pane_border_separate(
+	u_char *map,
+	struct window *w,
+	struct layout_cell *root,
+	u_int osx,
+	u_int osy,
+	u_int dsx,
+	u_int dsy
+)
 {
 	struct window_pane *wp;
-	u_int		    x, y, sx, sy;
-	int		    left, right, top, bottom;
+	u_int x, y, sx, sy;
+	int left, right, top, bottom;
 
 	TAILQ_FOREACH(wp, &w->panes, entry)
 	{
 		if (window_panes_pane_floating(wp))
 			continue;
-		if (!window_panes_get_geometry(wp, root, osx, osy, dsx, dsy, &x,
-					       &y, &sx, &sy))
+		if (!window_panes_get_geometry(
+			    wp, root, osx, osy, dsx, dsy, &x, &y, &sx, &sy
+		    ))
 			continue;
 
 		left = (int)x - 1;
@@ -473,28 +537,40 @@ window_panes_mark_pane_border_separate(u_char *map, struct window *w,
 		bottom = (int)y + (int)sy;
 
 		if (top >= 0) {
-			window_panes_mark_hline(map, dsx, dsy, left, right + 1,
-						top);
+			window_panes_mark_hline(
+				map, dsx, dsy, left, right + 1, top
+			);
 		}
 		if (bottom < (int)dsy) {
-			window_panes_mark_hline(map, dsx, dsy, left, right + 1,
-						bottom);
+			window_panes_mark_hline(
+				map, dsx, dsy, left, right + 1, bottom
+			);
 		}
 		if (left >= 0) {
-			window_panes_mark_vline(map, dsx, dsy, left, top,
-						bottom + 1);
+			window_panes_mark_vline(
+				map, dsx, dsy, left, top, bottom + 1
+			);
 		}
 		if (right < (int)dsx) {
-			window_panes_mark_vline(map, dsx, dsy, right, top,
-						bottom + 1);
+			window_panes_mark_vline(
+				map, dsx, dsy, right, top, bottom + 1
+			);
 		}
 	}
 }
 
 static int
-window_panes_get_floating_borders(struct window_pane *wp, u_int osx, u_int osy,
-				  u_int dsx, u_int dsy, int *xp, int *yp,
-				  int *x2p, int *y2p)
+window_panes_get_floating_borders(
+	struct window_pane *wp,
+	u_int osx,
+	u_int osy,
+	u_int dsx,
+	u_int dsy,
+	int *xp,
+	int *yp,
+	int *x2p,
+	int *y2p
+)
 {
 	struct layout_cell *lc;
 
@@ -518,14 +594,23 @@ window_panes_get_floating_borders(struct window_pane *wp, u_int osx, u_int osy,
 }
 
 static int
-window_panes_clip_floating_pane(struct window_pane *wp, u_int osx, u_int osy,
-				u_int dsx, u_int dsy, u_int *xp, u_int *yp,
-				u_int *sxp, u_int *syp)
+window_panes_clip_floating_pane(
+	struct window_pane *wp,
+	u_int osx,
+	u_int osy,
+	u_int dsx,
+	u_int dsy,
+	u_int *xp,
+	u_int *yp,
+	u_int *sxp,
+	u_int *syp
+)
 {
 	int x, y, x2, y2, bx, by, bx2, by2;
 
-	if (!window_panes_get_floating_borders(wp, osx, osy, dsx, dsy, &x, &y,
-					       &x2, &y2))
+	if (!window_panes_get_floating_borders(
+		    wp, osx, osy, dsx, dsy, &x, &y, &x2, &y2
+	    ))
 		return (1);
 
 	bx = *xp;
@@ -556,27 +641,27 @@ window_panes_border_cell_type(u_char mask)
 {
 	switch (mask) {
 	case WINDOW_PANES_BORDER_L | WINDOW_PANES_BORDER_R |
-	    WINDOW_PANES_BORDER_U | WINDOW_PANES_BORDER_D:
+		WINDOW_PANES_BORDER_U | WINDOW_PANES_BORDER_D:
 		return (CELL_LRUD);
 	case WINDOW_PANES_BORDER_L | WINDOW_PANES_BORDER_R |
-	    WINDOW_PANES_BORDER_U:
+		WINDOW_PANES_BORDER_U:
 		return (CELL_LRU);
 	case WINDOW_PANES_BORDER_L | WINDOW_PANES_BORDER_R |
-	    WINDOW_PANES_BORDER_D:
+		WINDOW_PANES_BORDER_D:
 		return (CELL_LRD);
 	case WINDOW_PANES_BORDER_L | WINDOW_PANES_BORDER_R:
 	case WINDOW_PANES_BORDER_L:
 	case WINDOW_PANES_BORDER_R:
 		return (CELL_LR);
 	case WINDOW_PANES_BORDER_L | WINDOW_PANES_BORDER_U |
-	    WINDOW_PANES_BORDER_D:
+		WINDOW_PANES_BORDER_D:
 		return (CELL_ULD);
 	case WINDOW_PANES_BORDER_L | WINDOW_PANES_BORDER_U:
 		return (CELL_LU);
 	case WINDOW_PANES_BORDER_L | WINDOW_PANES_BORDER_D:
 		return (CELL_LD);
 	case WINDOW_PANES_BORDER_R | WINDOW_PANES_BORDER_U |
-	    WINDOW_PANES_BORDER_D:
+		WINDOW_PANES_BORDER_D:
 		return (CELL_URD);
 	case WINDOW_PANES_BORDER_R | WINDOW_PANES_BORDER_U:
 		return (CELL_RU);
@@ -603,19 +688,26 @@ window_panes_border_has_vertical(u_char mask)
 }
 
 static void
-window_panes_mark_border_joins_cell(u_char *map, struct layout_cell *lc,
-				    u_int osx, u_int osy, u_int dsx, u_int dsy)
+window_panes_mark_border_joins_cell(
+	u_char *map,
+	struct layout_cell *lc,
+	u_int osx,
+	u_int osy,
+	u_int dsx,
+	u_int dsy
+)
 {
 	struct layout_cell *lcchild, *lcnext;
-	int		    x, y, x2, y2;
+	int x, y, x2, y2;
 
 	if (lc->type == LAYOUT_WINDOWPANE)
 		return;
 
 	TAILQ_FOREACH(lcchild, &lc->cells, entry)
 	{
-		window_panes_mark_border_joins_cell(map, lcchild, osx, osy, dsx,
-						    dsy);
+		window_panes_mark_border_joins_cell(
+			map, lcchild, osx, osy, dsx, dsy
+		);
 		if (lcchild->flags & LAYOUT_CELL_FLOATING)
 			continue;
 		lcnext = window_panes_next_tiled_cell(lcchild);
@@ -623,89 +715,120 @@ window_panes_mark_border_joins_cell(u_char *map, struct layout_cell *lc,
 			continue;
 
 		if (lc->type == LAYOUT_LEFTRIGHT) {
-			x = window_panes_map_x(lcchild->g.xoff + lcchild->g.sx,
-					       osx, dsx);
+			x = window_panes_map_x(
+				lcchild->g.xoff + lcchild->g.sx, osx, dsx
+			);
 			y = window_panes_map_y(lc->g.yoff, osy, dsy);
-			y2 =
-			    window_panes_map_y(lc->g.yoff + lc->g.sy, osy, dsy);
+			y2 = window_panes_map_y(
+				lc->g.yoff + lc->g.sy, osy, dsy
+			);
 			if (x < 0 || (u_int)x >= dsx)
 				continue;
 			if (y > 0 && window_panes_border_has_horizontal(
-					 map[(y - 1) * dsx + x])) {
-				window_panes_mark_border(map, dsx, dsy, x,
-							 y - 1,
-							 WINDOW_PANES_BORDER_D);
-				window_panes_mark_border(map, dsx, dsy, x, y,
-							 WINDOW_PANES_BORDER_U);
+					     map[(y - 1) * dsx + x]
+				     )) {
+				window_panes_mark_border(
+					map, dsx, dsy, x, y - 1,
+					WINDOW_PANES_BORDER_D
+				);
+				window_panes_mark_border(
+					map, dsx, dsy, x, y,
+					WINDOW_PANES_BORDER_U
+				);
 			}
 			if ((u_int)y2 < dsy &&
 			    window_panes_border_has_horizontal(
-				map[y2 * dsx + x])) {
-				window_panes_mark_border(map, dsx, dsy, x, y2,
-							 WINDOW_PANES_BORDER_U);
-				window_panes_mark_border(map, dsx, dsy, x,
-							 y2 - 1,
-							 WINDOW_PANES_BORDER_D);
+				    map[y2 * dsx + x]
+			    )) {
+				window_panes_mark_border(
+					map, dsx, dsy, x, y2,
+					WINDOW_PANES_BORDER_U
+				);
+				window_panes_mark_border(
+					map, dsx, dsy, x, y2 - 1,
+					WINDOW_PANES_BORDER_D
+				);
 			}
 		} else {
 			x = window_panes_map_x(lc->g.xoff, osx, dsx);
-			x2 =
-			    window_panes_map_x(lc->g.xoff + lc->g.sx, osx, dsx);
-			y = window_panes_map_y(lcchild->g.yoff + lcchild->g.sy,
-					       osy, dsy);
+			x2 = window_panes_map_x(
+				lc->g.xoff + lc->g.sx, osx, dsx
+			);
+			y = window_panes_map_y(
+				lcchild->g.yoff + lcchild->g.sy, osy, dsy
+			);
 			if (y < 0 || (u_int)y >= dsy)
 				continue;
 			if (x > 0 && window_panes_border_has_vertical(
-					 map[y * dsx + x - 1])) {
-				window_panes_mark_border(map, dsx, dsy, x - 1,
-							 y,
-							 WINDOW_PANES_BORDER_R);
-				window_panes_mark_border(map, dsx, dsy, x, y,
-							 WINDOW_PANES_BORDER_L);
+					     map[y * dsx + x - 1]
+				     )) {
+				window_panes_mark_border(
+					map, dsx, dsy, x - 1, y,
+					WINDOW_PANES_BORDER_R
+				);
+				window_panes_mark_border(
+					map, dsx, dsy, x, y,
+					WINDOW_PANES_BORDER_L
+				);
 			}
 			if ((u_int)x2 < dsx && window_panes_border_has_vertical(
-						   map[y * dsx + x2])) {
-				window_panes_mark_border(map, dsx, dsy, x2, y,
-							 WINDOW_PANES_BORDER_L);
-				window_panes_mark_border(map, dsx, dsy, x2 - 1,
-							 y,
-							 WINDOW_PANES_BORDER_R);
+						       map[y * dsx + x2]
+					       )) {
+				window_panes_mark_border(
+					map, dsx, dsy, x2, y,
+					WINDOW_PANES_BORDER_L
+				);
+				window_panes_mark_border(
+					map, dsx, dsy, x2 - 1, y,
+					WINDOW_PANES_BORDER_R
+				);
 			}
 		}
 	}
 }
 
 static void
-window_panes_draw_borders(struct screen_write_ctx *ctx, struct window *w,
-			  struct layout_cell *lc, const struct grid_cell *gc,
-			  u_int osx, u_int osy, u_int dsx, u_int dsy)
+window_panes_draw_borders(
+	struct screen_write_ctx *ctx,
+	struct window *w,
+	struct layout_cell *lc,
+	const struct grid_cell *gc,
+	u_int osx,
+	u_int osy,
+	u_int dsx,
+	u_int dsy
+)
 {
 	struct grid_cell border_gc;
-	u_char		*map;
-	u_int		 xx, yy;
-	int		 cell_type;
+	u_char *map;
+	u_int xx, yy;
+	int cell_type;
 
 	if (dsx == 0 || dsy == 0)
 		return;
 
 	map = xcalloc(dsx, dsy);
 	if (window_border_type_is_separate(w) && window_count_panes(w, 0) > 1) {
-		window_panes_mark_pane_border_separate(map, w, lc, osx, osy,
-						       dsx, dsy);
+		window_panes_mark_pane_border_separate(
+			map, w, lc, osx, osy, dsx, dsy
+		);
 	} else if (!window_border_type_is_separate(w)) {
 		window_panes_mark_borders_cell(map, lc, osx, osy, dsx, dsy);
-		window_panes_mark_pane_status_borders(map, w, lc, osx, osy, dsx,
-						      dsy);
-		window_panes_mark_border_joins_cell(map, lc, osx, osy, dsx,
-						    dsy);
+		window_panes_mark_pane_status_borders(
+			map, w, lc, osx, osy, dsx, dsy
+		);
+		window_panes_mark_border_joins_cell(
+			map, lc, osx, osy, dsx, dsy
+		);
 	}
 
 	for (yy = 0; yy < dsy; yy++) {
 		for (xx = 0; xx < dsx; xx++) {
 			if (map[yy * dsx + xx] == 0)
 				continue;
-			cell_type =
-			    window_panes_border_cell_type(map[yy * dsx + xx]);
+			cell_type = window_panes_border_cell_type(
+				map[yy * dsx + xx]
+			);
 			memcpy(&border_gc, gc, sizeof border_gc);
 			border_gc.attr |= GRID_ATTR_CHARSET;
 			utf8_set(&border_gc.data, CELL_BORDERS[cell_type]);
@@ -717,20 +840,26 @@ window_panes_draw_borders(struct screen_write_ctx *ctx, struct window *w,
 }
 
 static void
-window_panes_draw_floating_border(struct screen_write_ctx *ctx,
-				  struct window_pane	  *wp,
-				  const struct grid_cell *gc, u_int osx,
-				  u_int osy, u_int dsx, u_int dsy)
+window_panes_draw_floating_border(
+	struct screen_write_ctx *ctx,
+	struct window_pane *wp,
+	const struct grid_cell *gc,
+	u_int osx,
+	u_int osy,
+	u_int dsx,
+	u_int dsy
+)
 {
 	struct grid_cell border_gc;
-	u_char		*map;
-	u_int		 xx, yy;
-	int		 x, y, x2, y2, cell_type;
+	u_char *map;
+	u_int xx, yy;
+	int x, y, x2, y2, cell_type;
 
 	if (dsx == 0 || dsy == 0)
 		return;
-	if (!window_panes_get_floating_borders(wp, osx, osy, dsx, dsy, &x, &y,
-					       &x2, &y2))
+	if (!window_panes_get_floating_borders(
+		    wp, osx, osy, dsx, dsy, &x, &y, &x2, &y2
+	    ))
 		return;
 
 	map = xcalloc(dsx, dsy);
@@ -743,8 +872,9 @@ window_panes_draw_floating_border(struct screen_write_ctx *ctx,
 		for (xx = 0; xx < dsx; xx++) {
 			if (map[yy * dsx + xx] == 0)
 				continue;
-			cell_type =
-			    window_panes_border_cell_type(map[yy * dsx + xx]);
+			cell_type = window_panes_border_cell_type(
+				map[yy * dsx + xx]
+			);
 			memcpy(&border_gc, gc, sizeof border_gc);
 			border_gc.attr |= GRID_ATTR_CHARSET;
 			utf8_set(&border_gc.data, CELL_BORDERS[cell_type]);
@@ -756,15 +886,21 @@ window_panes_draw_floating_border(struct screen_write_ctx *ctx,
 }
 
 static void
-window_panes_clear_floating_area(struct screen_write_ctx *ctx,
-				 struct window_pane *wp, u_int osx, u_int osy,
-				 u_int dsx, u_int dsy)
+window_panes_clear_floating_area(
+	struct screen_write_ctx *ctx,
+	struct window_pane *wp,
+	u_int osx,
+	u_int osy,
+	u_int dsx,
+	u_int dsy
+)
 {
 	struct grid_cell gc;
-	int		 x, y, x2, y2, xx, yy;
+	int x, y, x2, y2, xx, yy;
 
-	if (!window_panes_get_floating_borders(wp, osx, osy, dsx, dsy, &x, &y,
-					       &x2, &y2))
+	if (!window_panes_get_floating_borders(
+		    wp, osx, osy, dsx, dsy, &x, &y, &x2, &y2
+	    ))
 		return;
 
 	memcpy(&gc, &grid_default_cell, sizeof gc);
@@ -787,19 +923,26 @@ window_panes_clear_floating_area(struct screen_write_ctx *ctx,
 }
 
 static void
-window_panes_draw_format(struct window_panes_modedata *data,
-			 struct screen_write_ctx *ctx, struct window_pane *wp,
-			 u_int x, u_int y, u_int sx, const struct grid_cell *gc)
+window_panes_draw_format(
+	struct window_panes_modedata *data,
+	struct screen_write_ctx *ctx,
+	struct window_pane *wp,
+	u_int x,
+	u_int y,
+	u_int sx,
+	const struct grid_cell *gc
+)
 {
 	struct session *s = data->session;
 	struct winlink *wl = s->curw;
-	const char     *format;
-	char	       *expanded;
+	const char *format;
+	char *expanded;
 
 	if (sx == 0)
 		return;
-	format = options_get_string(data->wp->window->options,
-				    "display-panes-format");
+	format = options_get_string(
+		data->wp->window->options, "display-panes-format"
+	);
 	if (*format == '\0')
 		return;
 
@@ -816,20 +959,27 @@ window_panes_draw_format(struct window_panes_modedata *data,
 }
 
 static void
-window_panes_draw_number(struct window_panes_modedata *data,
-			 struct screen_write_ctx *ctx, struct window_pane *wp,
-			 u_int pane, u_int x, u_int y, u_int sx, u_int sy)
+window_panes_draw_number(
+	struct window_panes_modedata *data,
+	struct screen_write_ctx *ctx,
+	struct window_pane *wp,
+	u_int pane,
+	u_int x,
+	u_int y,
+	u_int sx,
+	u_int sy
+)
 {
-	struct session	   *s = data->session;
-	struct window	   *w = wp->window;
-	struct winlink	   *wl = s->curw;
-	struct options	   *oo = data->wp->window->options;
-	struct grid_cell    fgc, bgc;
+	struct session *s = data->session;
+	struct window *w = wp->window;
+	struct winlink *wl = s->curw;
+	struct options *oo = data->wp->window->options;
+	struct grid_cell fgc, bgc;
 	struct format_tree *ft;
-	const char	   *name;
-	char		    buf[16], lbuf[16] = {0}, *ptr;
-	size_t		    len, llen = 0, width;
-	u_int		    cx, cy, px, py, idx, i, j, format;
+	const char *name;
+	char buf[16], lbuf[16] = {0}, *ptr;
+	size_t len, llen = 0, width;
+	u_int cx, cy, px, py, idx, i, j, format;
 
 	len = xsnprintf(buf, sizeof buf, "%u", pane);
 	if (pane > 9 && pane < 35)
@@ -883,8 +1033,9 @@ window_panes_draw_number(struct window_panes_modedata *data,
 			for (i = 0; i < 5; i++) {
 				if (!window_clock_table[idx][j][i])
 					continue;
-				screen_write_cursormove(ctx, x + px + i,
-							y + py + j, 0);
+				screen_write_cursormove(
+					ctx, x + px + i, y + py + j, 0
+				);
 				screen_write_putc(ctx, &bgc, ' ');
 			}
 		}
@@ -903,21 +1054,29 @@ window_panes_draw_number(struct window_panes_modedata *data,
 }
 
 static void
-window_panes_draw_pane(struct window_panes_modedata *data,
-		       struct screen_write_ctx *ctx, struct window_pane *wp,
-		       struct layout_cell *root, u_int osx, u_int osy,
-		       u_int dsx, u_int dsy)
+window_panes_draw_pane(
+	struct window_panes_modedata *data,
+	struct screen_write_ctx *ctx,
+	struct window_pane *wp,
+	struct layout_cell *root,
+	u_int osx,
+	u_int osy,
+	u_int dsx,
+	u_int dsy
+)
 {
 	struct screen *s = (wp == data->wp ? &wp->base : wp->screen);
-	u_int	       pane, x, y, sx, sy;
+	u_int pane, x, y, sx, sy;
 
 	if (!window_panes_pane_visible(wp))
 		return;
-	if (!window_panes_get_geometry(wp, root, osx, osy, dsx, dsy, &x, &y,
-				       &sx, &sy))
+	if (!window_panes_get_geometry(
+		    wp, root, osx, osy, dsx, dsy, &x, &y, &sx, &sy
+	    ))
 		return;
-	if (!window_panes_clip_floating_pane(wp, osx, osy, dsx, dsy, &x, &y,
-					     &sx, &sy))
+	if (!window_panes_clip_floating_pane(
+		    wp, osx, osy, dsx, dsy, &x, &y, &sx, &sy
+	    ))
 		return;
 	if (window_pane_index(wp, &pane) != 0)
 		return;
@@ -939,12 +1098,12 @@ static void
 window_panes_draw_screen(struct window_mode_entry *wme)
 {
 	struct window_panes_modedata *data = wme->data;
-	struct window		     *w;
-	struct window_pane	     *wp;
-	struct screen_write_ctx	      ctx;
-	struct layout_cell	     *root;
-	struct grid_cell	      border_gc;
-	u_int			      osx, osy, sx, sy;
+	struct window *w;
+	struct window_pane *wp;
+	struct screen_write_ctx ctx;
+	struct layout_cell *root;
+	struct grid_cell border_gc;
+	u_int osx, osy, sx, sy;
 
 	if (data->session->curw == NULL)
 		return;
@@ -978,8 +1137,9 @@ window_panes_draw_screen(struct window_mode_entry *wme)
 			continue;
 		window_panes_clear_floating_area(&ctx, wp, osx, osy, sx, sy);
 		window_panes_draw_pane(data, &ctx, wp, root, osx, osy, sx, sy);
-		window_panes_draw_floating_border(&ctx, wp, &border_gc, osx,
-						  osy, sx, sy);
+		window_panes_draw_floating_border(
+			&ctx, wp, &border_gc, osx, osy, sx, sy
+		);
 	}
 	screen_write_stop(&ctx);
 
@@ -995,22 +1155,26 @@ window_panes_timer_callback(__unused int fd, __unused short events, void *arg)
 }
 
 static struct screen *
-window_panes_init(struct window_mode_entry *wme, struct cmdq_item *item,
-		  __unused struct cmd_find_state *fs, struct args *args)
+window_panes_init(
+	struct window_mode_entry *wme,
+	struct cmdq_item *item,
+	__unused struct cmd_find_state *fs,
+	struct args *args
+)
 {
-	struct window_pane	     *wp = wme->wp;
-	struct window		     *w = wp->window;
+	struct window_pane *wp = wme->wp;
+	struct window *w = wp->window;
 	struct window_panes_modedata *data;
-	struct cmd		     *self;
-	struct cmd_find_state	     *source, *target;
-	struct client		     *c;
-	struct session		     *s;
-	struct timeval		      tv;
-	const char		     *template;
-	char			     *cause;
-	u_int			      sx = screen_size_x(&wp->base);
-	u_int			      sy = screen_size_y(&wp->base);
-	u_int			      delay;
+	struct cmd *self;
+	struct cmd_find_state *source, *target;
+	struct client *c;
+	struct session *s;
+	struct timeval tv;
+	const char *template;
+	char *cause;
+	u_int sx = screen_size_x(&wp->base);
+	u_int sy = screen_size_y(&wp->base);
+	u_int delay;
 
 	if (item == NULL)
 		return (NULL);
@@ -1052,8 +1216,9 @@ window_panes_init(struct window_mode_entry *wme, struct cmdq_item *item,
 		template = "";
 	} else
 		template = "select-pane -t \"%%%\"";
-	data->state = args_make_commands_prepare(self, item, 0, template,
-						 data->item != NULL, 0);
+	data->state = args_make_commands_prepare(
+		self, item, 0, template, data->item != NULL, 0
+	);
 	if (args_has(args, 's')) {
 		data->source_session = source->s->id;
 		data->source_window = source->w->id;
@@ -1089,7 +1254,7 @@ static void
 window_panes_free(struct window_mode_entry *wme)
 {
 	struct window_panes_modedata *data = wme->data;
-	struct window		     *w = wme->wp->window;
+	struct window *w = wme->wp->window;
 
 	evtimer_del(&data->timer);
 
@@ -1135,20 +1300,24 @@ window_panes_print(struct cmdq_item *item, void *data)
 }
 
 static void
-window_panes_run_command(struct window_panes_modedata *data, struct client *c,
-			 struct window_pane *wp)
+window_panes_run_command(
+	struct window_panes_modedata *data,
+	struct client *c,
+	struct window_pane *wp
+)
 {
-	struct cmdq_item  *item = data->item, *new_item;
+	struct cmdq_item *item = data->item, *new_item;
 	struct cmdq_state *state = NULL;
-	struct cmd_list	  *cmdlist;
-	char		  *expanded, *error;
+	struct cmd_list *cmdlist;
+	char *expanded, *error;
 
 	if (data->client != NULL)
 		c = data->client;
 	xasprintf(&expanded, "%%%u", wp->id);
 	if (item != NULL || data->client != NULL) {
-		new_item =
-		    cmdq_get_callback(window_panes_print, xstrdup(expanded));
+		new_item = cmdq_get_callback(
+			window_panes_print, xstrdup(expanded)
+		);
 		if (item != NULL) {
 			state = cmdq_get_state(item);
 			item = cmdq_insert_after(item, new_item);
@@ -1174,7 +1343,7 @@ static struct window_pane *
 window_panes_find_pane(struct window_panes_modedata *data, u_int x, u_int y)
 {
 	struct window_panes_area *area;
-	u_int			  i;
+	u_int i;
 
 	for (i = data->areas_size; i > 0; i--) {
 		area = &data->areas[i - 1];
@@ -1191,7 +1360,7 @@ static struct window_pane *
 window_panes_key_pane(struct window_panes_modedata *data, key_code key)
 {
 	struct window *w;
-	u_int	       index;
+	u_int index;
 
 	if (key >= '0' && key <= '9')
 		index = key - '0';
@@ -1208,11 +1377,14 @@ window_panes_key_pane(struct window_panes_modedata *data, key_code key)
 }
 
 static struct window_pane *
-window_panes_get_target(struct window_mode_entry *wme, key_code key,
-			struct mouse_event *m)
+window_panes_get_target(
+	struct window_mode_entry *wme,
+	key_code key,
+	struct mouse_event *m
+)
 {
 	struct window_panes_modedata *data = wme->data;
-	u_int			      x, y;
+	u_int x, y;
 
 	if (data->ignore_keys || data->session->curw == NULL)
 		return (NULL);
@@ -1228,11 +1400,16 @@ window_panes_get_target(struct window_mode_entry *wme, key_code key,
 }
 
 static void
-window_panes_key(struct window_mode_entry *wme, struct client *c,
-		 __unused struct session *s, __unused struct winlink *wl,
-		 key_code key, struct mouse_event *m)
+window_panes_key(
+	struct window_mode_entry *wme,
+	struct client *c,
+	__unused struct session *s,
+	__unused struct winlink *wl,
+	key_code key,
+	struct mouse_event *m
+)
 {
-	struct window_pane	     *wp = wme->wp, *target = NULL;
+	struct window_pane *wp = wme->wp, *target = NULL;
 	struct window_panes_modedata *data = wme->data;
 
 	if (key == '\033' || key == 'q') {

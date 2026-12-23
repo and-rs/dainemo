@@ -120,109 +120,111 @@ extern const struct cmd_entry cmd_unbind_key_entry;
 extern const struct cmd_entry cmd_unlink_window_entry;
 extern const struct cmd_entry cmd_wait_for_entry;
 
-const struct cmd_entry *cmd_table[] = {&cmd_attach_session_entry,
-				       &cmd_bind_key_entry,
-				       &cmd_break_pane_entry,
-				       &cmd_capture_pane_entry,
-				       &cmd_choose_buffer_entry,
-				       &cmd_choose_client_entry,
-				       &cmd_choose_tree_entry,
-				       &cmd_clear_history_entry,
-				       &cmd_clear_prompt_history_entry,
-				       &cmd_clock_mode_entry,
-				       &cmd_command_prompt_entry,
-				       &cmd_confirm_before_entry,
-				       &cmd_copy_mode_entry,
-				       &cmd_customize_mode_entry,
-				       &cmd_delete_buffer_entry,
-				       &cmd_detach_client_entry,
-				       &cmd_display_menu_entry,
-				       &cmd_display_message_entry,
-				       &cmd_display_popup_entry,
-				       &cmd_display_panes_entry,
-				       &cmd_find_window_entry,
-				       &cmd_has_session_entry,
-				       &cmd_if_shell_entry,
-				       &cmd_join_pane_entry,
-				       &cmd_kill_pane_entry,
-				       &cmd_kill_server_entry,
-				       &cmd_kill_session_entry,
-				       &cmd_kill_window_entry,
-				       &cmd_last_pane_entry,
-				       &cmd_last_window_entry,
-				       &cmd_link_window_entry,
-				       &cmd_list_buffers_entry,
-				       &cmd_list_clients_entry,
-				       &cmd_list_commands_entry,
-				       &cmd_list_keys_entry,
-				       &cmd_list_panes_entry,
-				       &cmd_list_sessions_entry,
-				       &cmd_list_windows_entry,
-				       &cmd_load_buffer_entry,
-				       &cmd_lock_client_entry,
-				       &cmd_lock_server_entry,
-				       &cmd_lock_session_entry,
-				       &cmd_move_pane_entry,
-				       &cmd_move_window_entry,
-				       &cmd_new_pane_entry,
-				       &cmd_new_session_entry,
-				       &cmd_new_window_entry,
-				       &cmd_next_layout_entry,
-				       &cmd_next_window_entry,
-				       &cmd_paste_buffer_entry,
-				       &cmd_pipe_pane_entry,
-				       &cmd_previous_layout_entry,
-				       &cmd_previous_window_entry,
-				       &cmd_refresh_client_entry,
-				       &cmd_rename_session_entry,
-				       &cmd_rename_window_entry,
-				       &cmd_resize_pane_entry,
-				       &cmd_resize_window_entry,
-				       &cmd_respawn_pane_entry,
-				       &cmd_respawn_window_entry,
-				       &cmd_rotate_window_entry,
-				       &cmd_run_shell_entry,
-				       &cmd_save_buffer_entry,
-				       &cmd_select_layout_entry,
-				       &cmd_select_pane_entry,
-				       &cmd_select_window_entry,
-				       &cmd_send_keys_entry,
-				       &cmd_send_prefix_entry,
-				       &cmd_server_access_entry,
-				       &cmd_set_buffer_entry,
-				       &cmd_set_environment_entry,
-				       &cmd_set_hook_entry,
-				       &cmd_set_option_entry,
-				       &cmd_set_window_option_entry,
-				       &cmd_show_buffer_entry,
-				       &cmd_show_environment_entry,
-				       &cmd_show_hooks_entry,
-				       &cmd_show_messages_entry,
-				       &cmd_show_options_entry,
-				       &cmd_show_prompt_history_entry,
-				       &cmd_show_window_options_entry,
-				       &cmd_source_file_entry,
-				       &cmd_split_window_entry,
-				       &cmd_start_server_entry,
-				       &cmd_suspend_client_entry,
-				       &cmd_swap_pane_entry,
-				       &cmd_swap_window_entry,
-				       &cmd_switch_client_entry,
-				       &cmd_switch_mode_entry,
-				       &cmd_unbind_key_entry,
-				       &cmd_unlink_window_entry,
-				       &cmd_wait_for_entry,
-				       NULL};
+const struct cmd_entry *cmd_table[] = {
+	&cmd_attach_session_entry,
+	&cmd_bind_key_entry,
+	&cmd_break_pane_entry,
+	&cmd_capture_pane_entry,
+	&cmd_choose_buffer_entry,
+	&cmd_choose_client_entry,
+	&cmd_choose_tree_entry,
+	&cmd_clear_history_entry,
+	&cmd_clear_prompt_history_entry,
+	&cmd_clock_mode_entry,
+	&cmd_command_prompt_entry,
+	&cmd_confirm_before_entry,
+	&cmd_copy_mode_entry,
+	&cmd_customize_mode_entry,
+	&cmd_delete_buffer_entry,
+	&cmd_detach_client_entry,
+	&cmd_display_menu_entry,
+	&cmd_display_message_entry,
+	&cmd_display_popup_entry,
+	&cmd_display_panes_entry,
+	&cmd_find_window_entry,
+	&cmd_has_session_entry,
+	&cmd_if_shell_entry,
+	&cmd_join_pane_entry,
+	&cmd_kill_pane_entry,
+	&cmd_kill_server_entry,
+	&cmd_kill_session_entry,
+	&cmd_kill_window_entry,
+	&cmd_last_pane_entry,
+	&cmd_last_window_entry,
+	&cmd_link_window_entry,
+	&cmd_list_buffers_entry,
+	&cmd_list_clients_entry,
+	&cmd_list_commands_entry,
+	&cmd_list_keys_entry,
+	&cmd_list_panes_entry,
+	&cmd_list_sessions_entry,
+	&cmd_list_windows_entry,
+	&cmd_load_buffer_entry,
+	&cmd_lock_client_entry,
+	&cmd_lock_server_entry,
+	&cmd_lock_session_entry,
+	&cmd_move_pane_entry,
+	&cmd_move_window_entry,
+	&cmd_new_pane_entry,
+	&cmd_new_session_entry,
+	&cmd_new_window_entry,
+	&cmd_next_layout_entry,
+	&cmd_next_window_entry,
+	&cmd_paste_buffer_entry,
+	&cmd_pipe_pane_entry,
+	&cmd_previous_layout_entry,
+	&cmd_previous_window_entry,
+	&cmd_refresh_client_entry,
+	&cmd_rename_session_entry,
+	&cmd_rename_window_entry,
+	&cmd_resize_pane_entry,
+	&cmd_resize_window_entry,
+	&cmd_respawn_pane_entry,
+	&cmd_respawn_window_entry,
+	&cmd_rotate_window_entry,
+	&cmd_run_shell_entry,
+	&cmd_save_buffer_entry,
+	&cmd_select_layout_entry,
+	&cmd_select_pane_entry,
+	&cmd_select_window_entry,
+	&cmd_send_keys_entry,
+	&cmd_send_prefix_entry,
+	&cmd_server_access_entry,
+	&cmd_set_buffer_entry,
+	&cmd_set_environment_entry,
+	&cmd_set_hook_entry,
+	&cmd_set_option_entry,
+	&cmd_set_window_option_entry,
+	&cmd_show_buffer_entry,
+	&cmd_show_environment_entry,
+	&cmd_show_hooks_entry,
+	&cmd_show_messages_entry,
+	&cmd_show_options_entry,
+	&cmd_show_prompt_history_entry,
+	&cmd_show_window_options_entry,
+	&cmd_source_file_entry,
+	&cmd_split_window_entry,
+	&cmd_start_server_entry,
+	&cmd_suspend_client_entry,
+	&cmd_swap_pane_entry,
+	&cmd_swap_window_entry,
+	&cmd_switch_client_entry,
+	&cmd_switch_mode_entry,
+	&cmd_unbind_key_entry,
+	&cmd_unlink_window_entry,
+	&cmd_wait_for_entry,
+	NULL
+};
 
 /* Instance of a command. */
 struct cmd {
 	const struct cmd_entry *entry;
-	struct args	       *args;
-	int			flags;
+	struct args *args;
+	int flags;
 
 	char *file;
 	u_int line;
-	int   parse_flags;
+	int parse_flags;
 
 	TAILQ_ENTRY(cmd) qentry;
 };
@@ -231,9 +233,9 @@ TAILQ_HEAD(cmds, cmd);
 /* Log an argument vector. */
 void printflike(3, 4) cmd_log_argv(int argc, char **argv, const char *fmt, ...)
 {
-	char   *prefix;
+	char *prefix;
 	va_list ap;
-	int	i;
+	int i;
 
 	va_start(ap, fmt);
 	xvasprintf(&prefix, fmt, ap);
@@ -249,7 +251,7 @@ void
 cmd_prepend_argv(int *argc, char ***argv, const char *arg)
 {
 	char **new_argv;
-	int    i;
+	int i;
 
 	new_argv = xreallocarray(NULL, (*argc) + 1, sizeof *new_argv);
 	new_argv[0] = xstrdup(arg);
@@ -274,7 +276,7 @@ int
 cmd_pack_argv(int argc, char **argv, char *buf, size_t len)
 {
 	size_t arglen;
-	int    i;
+	int i;
 
 	if (argc == 0)
 		return (0);
@@ -296,7 +298,7 @@ cmd_pack_argv(int argc, char **argv, char *buf, size_t len)
 int
 cmd_unpack_argv(char *buf, size_t len, int argc, char ***argv)
 {
-	int    i;
+	int i;
 	size_t arglen;
 
 	if (argc == 0)
@@ -328,7 +330,7 @@ char **
 cmd_copy_argv(int argc, char **argv)
 {
 	char **new_argv;
-	int    i;
+	int i;
 
 	if (argc == 0)
 		return (NULL);
@@ -357,9 +359,9 @@ cmd_free_argv(int argc, char **argv)
 char *
 cmd_stringify_argv(int argc, char **argv)
 {
-	char  *buf = NULL, *s;
+	char *buf = NULL, *s;
 	size_t len = 0;
-	int    i;
+	int i;
 
 	if (argc == 0)
 		return (xstrdup(""));
@@ -424,11 +426,11 @@ cmd_get_parse_flags(struct cmd *cmd)
 char *
 cmd_get_alias(const char *name)
 {
-	struct options_entry	  *o;
+	struct options_entry *o;
 	struct options_array_item *a;
-	union options_value	  *ov;
-	size_t			   wanted, n;
-	const char		  *equals;
+	union options_value *ov;
+	size_t wanted, n;
+	const char *equals;
 
 	o = options_get_only(global_options, "command-alias");
 	if (o == NULL)
@@ -456,8 +458,8 @@ const struct cmd_entry *
 cmd_find(const char *name, char **cause)
 {
 	const struct cmd_entry **loop, *entry, *found = NULL;
-	int			 ambiguous;
-	char			 s[8192];
+	int ambiguous;
+	char s[8192];
 
 	ambiguous = 0;
 	for (loop = cmd_table; *loop != NULL; loop++) {
@@ -503,13 +505,19 @@ ambiguous:
 
 /* Parse a single command from an argument vector. */
 struct cmd *
-cmd_parse(struct args_value *values, u_int count, const char *file, u_int line,
-	  int parse_flags, char **cause)
+cmd_parse(
+	struct args_value *values,
+	u_int count,
+	const char *file,
+	u_int line,
+	int parse_flags,
+	char **cause
+)
 {
 	const struct cmd_entry *entry;
-	struct cmd	       *cmd;
-	struct args	       *args;
-	char		       *error = NULL;
+	struct cmd *cmd;
+	struct args *args;
+	char *error = NULL;
 
 	if (count == 0 || values[0].type != ARGS_STRING) {
 		xasprintf(cause, "no command");
@@ -650,10 +658,10 @@ cmd_list_free(struct cmd_list *cmdlist)
 struct cmd_list *
 cmd_list_copy(const struct cmd_list *cmdlist, int argc, char **argv)
 {
-	struct cmd	*cmd;
+	struct cmd *cmd;
 	struct cmd_list *new_cmdlist;
-	struct cmd	*new_cmd;
-	char		*s;
+	struct cmd *new_cmd;
+	char *s;
 
 	s = cmd_list_print(cmdlist, 0);
 	log_debug("%s: %s", __func__, s);
@@ -678,11 +686,11 @@ char *
 cmd_list_print(const struct cmd_list *cmdlist, int flags)
 {
 	struct cmd *cmd, *next;
-	char	   *buf, *this;
-	size_t	    len;
+	char *buf, *this;
+	size_t len;
 	const char *separator;
-	int	    escaped = flags & CMD_LIST_PRINT_ESCAPED;
-	int	    single = flags & CMD_LIST_PRINT_ONESEQUENCE;
+	int escaped = flags & CMD_LIST_PRINT_ESCAPED;
+	int single = flags & CMD_LIST_PRINT_ONESEQUENCE;
 	const char *single_separator = escaped ? " \\; " : " ; ";
 	const char *double_separator = escaped ? " \\;\\; " : " ;; ";
 
@@ -757,8 +765,13 @@ cmd_list_any_have(struct cmd_list *cmdlist, int flag)
 
 /* Adjust current mouse position for a pane. */
 int
-cmd_mouse_at(struct window_pane *wp, struct mouse_event *m, u_int *xp,
-	     u_int *yp, int last)
+cmd_mouse_at(
+	struct window_pane *wp,
+	struct mouse_event *m,
+	u_int *xp,
+	u_int *yp,
+	int last
+)
 {
 	u_int x, y;
 
@@ -793,7 +806,7 @@ struct winlink *
 cmd_mouse_window(struct mouse_event *m, struct session **sp)
 {
 	struct session *s;
-	struct window  *w;
+	struct window *w;
 	struct winlink *wl;
 
 	if (!m->valid)
@@ -816,7 +829,7 @@ cmd_mouse_window(struct mouse_event *m, struct session **sp)
 struct window_pane *
 cmd_mouse_pane(struct mouse_event *m, struct session **sp, struct winlink **wlp)
 {
-	struct winlink	   *wl;
+	struct winlink *wl;
 	struct window_pane *wp;
 
 	if ((wl = cmd_mouse_window(m, sp)) == NULL)
@@ -845,10 +858,10 @@ cmd_mouse_pane(struct mouse_event *m, struct session **sp, struct winlink **wlp)
 char *
 cmd_template_replace(const char *template, const char *s, int idx)
 {
-	char	    ch, *buf;
+	char ch, *buf;
 	const char *ptr, *cp, dquote[] = "\"\\$;~";
-	int	    replaced;
-	size_t	    len, slen;
+	int replaced;
+	size_t len, slen;
 	enum { NQ, SQ, DQ } quote;
 
 	if (strchr(template, '%') == NULL)

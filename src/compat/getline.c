@@ -72,8 +72,8 @@ getdelim(char **buf, size_t *bufsiz, int delimiter, FILE *fp)
 			return ptr - *buf;
 		}
 		if (ptr + 2 >= eptr) {
-			char   *nbuf;
-			size_t	nbufsiz;
+			char *nbuf;
+			size_t nbufsiz;
 			ssize_t d = ptr - *buf;
 
 			if (*bufsiz > SIZE_MAX / 2) {

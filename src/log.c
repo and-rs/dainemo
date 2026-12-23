@@ -27,7 +27,7 @@
 #include "tmux.h"
 
 static FILE *log_file;
-static int   log_level;
+static int log_level;
 
 /* Log callback for libevent. */
 static void
@@ -97,10 +97,12 @@ log_close(void)
 }
 
 /* Write a log message. */
-static void printflike(1, 0)
-    log_vwrite(const char *msg, va_list ap, const char *prefix)
+static void printflike(
+	1,
+	0
+) log_vwrite(const char *msg, va_list ap, const char *prefix)
 {
-	char	      *s, *out;
+	char *s, *out;
 	struct timeval tv;
 
 	if (log_file == NULL)
@@ -139,7 +141,7 @@ log_dodebug(const char *msg, ...)
 __dead void
 fatal(const char *msg, ...)
 {
-	char	tmp[256];
+	char tmp[256];
 	va_list ap;
 
 	if (snprintf(tmp, sizeof tmp, "fatal: %s: ", strerror(errno)) < 0)

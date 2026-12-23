@@ -29,11 +29,11 @@
 char *
 osdep_get_name(int fd, __unused char *tty)
 {
-	FILE  *f;
-	char  *path, *buf;
+	FILE *f;
+	char *path, *buf;
 	size_t len;
-	int    ch;
-	pid_t  pgrp;
+	int ch;
+	pid_t pgrp;
 
 	if ((pgrp = tcgetpgrp(fd)) == -1)
 		return (NULL);
@@ -64,9 +64,9 @@ char *
 osdep_get_cwd(int fd)
 {
 	static char target[MAXPATHLEN + 1];
-	char	   *path;
-	pid_t	    pgrp, sid;
-	ssize_t	    n;
+	char *path;
+	pid_t pgrp, sid;
+	ssize_t n;
 
 	if ((pgrp = tcgetpgrp(fd)) == -1)
 		return (NULL);

@@ -30,30 +30,32 @@
 static enum cmd_retval cmd_select_pane_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_select_pane_entry = {
-    .name = "select-pane",
-    .description = "Select or mark a pane.",
-    .alias = "selectp",
+	.name = "select-pane",
+	.description = "Select or mark a pane.",
+	.alias = "selectp",
 
-    .args = {"DdegLlMmnP:RT:t:UZ", 0, 0, NULL}, /* -P and -g deprecated */
-    .usage = "[-DdeLlMmnRUZ] [-T title] " CMD_TARGET_PANE_USAGE,
+	.args = {"DdegLlMmnP:RT:t:UZ", 0, 0, NULL}, /* -P and -g deprecated */
+	.usage = "[-DdeLlMmnRUZ] [-T title] " CMD_TARGET_PANE_USAGE,
 
-    .target = {'t', CMD_FIND_PANE, 0},
+	.target = {'t', CMD_FIND_PANE, 0},
 
-    .flags = 0,
-    .exec = cmd_select_pane_exec};
+	.flags = 0,
+	.exec = cmd_select_pane_exec
+};
 
 const struct cmd_entry cmd_last_pane_entry = {
-    .name = "last-pane",
-    .description = "Select the previously active pane.",
-    .alias = "lastp",
+	.name = "last-pane",
+	.description = "Select the previously active pane.",
+	.alias = "lastp",
 
-    .args = {"det:Z", 0, 0, NULL},
-    .usage = "[-deZ] " CMD_TARGET_WINDOW_USAGE,
+	.args = {"det:Z", 0, 0, NULL},
+	.usage = "[-deZ] " CMD_TARGET_WINDOW_USAGE,
 
-    .target = {'t', CMD_FIND_WINDOW, 0},
+	.target = {'t', CMD_FIND_WINDOW, 0},
 
-    .flags = 0,
-    .exec = cmd_select_pane_exec};
+	.flags = 0,
+	.exec = cmd_select_pane_exec
+};
 
 static void
 cmd_select_pane_redraw(struct window *w)
@@ -83,13 +85,13 @@ cmd_select_pane_redraw(struct window *w)
 static enum cmd_retval
 cmd_select_pane_marked_pane(struct cmd *self, struct cmdq_item *item)
 {
-	struct args	      *args = cmd_get_args(self);
+	struct args *args = cmd_get_args(self);
 	struct cmd_find_state *target = cmdq_get_target(item);
-	struct event_payload  *ep;
-	struct cmd_find_state  fs;
-	struct winlink	      *wl = target->wl;
-	struct window_pane    *wp = target->wp, *lwp = NULL, *mwp;
-	struct session	      *s = target->s;
+	struct event_payload *ep;
+	struct cmd_find_state fs;
+	struct winlink *wl = target->wl;
+	struct window_pane *wp = target->wp, *lwp = NULL, *mwp;
+	struct session *s = target->s;
 
 	if (args_has(args, 'm') && !window_pane_is_visible(wp))
 		return (CMD_RETURN_NORMAL);
@@ -128,13 +130,13 @@ cmd_select_pane_marked_pane(struct cmd *self, struct cmdq_item *item)
 
 	if (lwp != NULL) {
 		lwp->flags |=
-		    (PANE_REDRAW | PANE_STYLECHANGED | PANE_THEMECHANGED);
+			(PANE_REDRAW | PANE_STYLECHANGED | PANE_THEMECHANGED);
 		server_redraw_window_borders(lwp->window);
 		server_status_window(lwp->window);
 	}
 	if (mwp != NULL) {
 		mwp->flags |=
-		    (PANE_REDRAW | PANE_STYLECHANGED | PANE_THEMECHANGED);
+			(PANE_REDRAW | PANE_STYLECHANGED | PANE_THEMECHANGED);
 		server_redraw_window_borders(mwp->window);
 		server_status_window(mwp->window);
 	}
@@ -144,21 +146,21 @@ cmd_select_pane_marked_pane(struct cmd *self, struct cmdq_item *item)
 static enum cmd_retval
 cmd_select_pane_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args	       *args = cmd_get_args(self);
+	struct args *args = cmd_get_args(self);
 	const struct cmd_entry *entry = cmd_get_entry(self);
-	struct cmd_find_state  *current = cmdq_get_current(item);
-	struct cmd_find_state  *target = cmdq_get_target(item);
-	struct event_payload   *ep;
-	struct cmd_find_state	fs;
-	struct winlink	       *wl = target->wl;
-	struct window	       *w = wl->window;
-	struct session	       *s = target->s;
-	struct window_pane     *wp = target->wp, *lastwp;
-	struct options	       *oo = wp->options;
-	char		       *title;
-	const char	       *style, *Tflag;
-	struct options_entry   *o;
-	int			visible, Zflag = args_has(args, 'Z');
+	struct cmd_find_state *current = cmdq_get_current(item);
+	struct cmd_find_state *target = cmdq_get_target(item);
+	struct event_payload *ep;
+	struct cmd_find_state fs;
+	struct winlink *wl = target->wl;
+	struct window *w = wl->window;
+	struct session *s = target->s;
+	struct window_pane *wp = target->wp, *lastwp;
+	struct options *oo = wp->options;
+	char *title;
+	const char *style, *Tflag;
+	struct options_entry *o;
+	int visible, Zflag = args_has(args, 'Z');
 
 	if (entry == &cmd_last_pane_entry || args_has(args, 'l')) {
 		/*
@@ -213,7 +215,7 @@ cmd_select_pane_exec(struct cmd *self, struct cmdq_item *item)
 		}
 		options_set_string(oo, "window-active-style", 0, "%s", style);
 		wp->flags |=
-		    (PANE_REDRAW | PANE_STYLECHANGED | PANE_THEMECHANGED);
+			(PANE_REDRAW | PANE_STYLECHANGED | PANE_THEMECHANGED);
 	}
 	if (args_has(args, 'g')) {
 		cmdq_print(item, "%s", options_get_string(oo, "window-style"));

@@ -25,7 +25,7 @@
 
 struct menu_data {
 	struct window *w;
-	int	       flags;
+	int flags;
 
 	char *style;
 	char *border_style;
@@ -34,21 +34,21 @@ struct menu_data {
 	struct grid_cell style_gc;
 	struct grid_cell border_style_gc;
 	struct grid_cell selected_style_gc;
-	enum box_lines	 border_lines;
+	enum box_lines border_lines;
 
 	struct cmd_find_state fs;
-	key_code	      key;
-	struct mouse_event    m;
-	struct screen	      s;
+	key_code key;
+	struct mouse_event m;
+	struct screen s;
 
 	u_int px;
 	u_int py;
 
 	struct menu *menu;
-	int	     choice;
+	int choice;
 
 	menu_choice_cb cb;
-	void	      *data;
+	void *data;
 };
 
 void
@@ -64,9 +64,13 @@ menu_get_size(struct menu *menu, enum box_lines lines, u_int *sx, u_int *sy)
 }
 
 void
-menu_add_items(struct menu *menu, const struct menu_item *items,
-	       struct cmdq_item *qitem, struct client *c,
-	       struct cmd_find_state *fs)
+menu_add_items(
+	struct menu *menu,
+	const struct menu_item *items,
+	struct cmdq_item *qitem,
+	struct client *c,
+	struct cmd_find_state *fs
+)
 {
 	const struct menu_item *loop;
 
@@ -75,16 +79,20 @@ menu_add_items(struct menu *menu, const struct menu_item *items,
 }
 
 void
-menu_add_item(struct menu *menu, const struct menu_item *item,
-	      struct cmdq_item *qitem, struct client *c,
-	      struct cmd_find_state *fs)
+menu_add_item(
+	struct menu *menu,
+	const struct menu_item *item,
+	struct cmdq_item *qitem,
+	struct client *c,
+	struct cmd_find_state *fs
+)
 {
 	struct menu_item *new_item;
-	const char	 *key = NULL, *cmd, *suffix = "";
-	char		 *s, *trimmed, *name;
-	u_int		  width, max_width;
-	int		  line;
-	size_t		  keylen, slen;
+	const char *key = NULL, *cmd, *suffix = "";
+	char *s, *trimmed, *name;
+	u_int width, max_width;
+	int line;
+	size_t keylen, slen;
 
 	line = (item == NULL || item->name == NULL || *item->name == '\0');
 	if (line && menu->count == 0)
@@ -92,8 +100,9 @@ menu_add_item(struct menu *menu, const struct menu_item *item,
 	if (line && menu->items[menu->count - 1].name == NULL)
 		return;
 
-	menu->items =
-	    xreallocarray(menu->items, menu->count + 1, sizeof *menu->items);
+	menu->items = xreallocarray(
+		menu->items, menu->count + 1, sizeof *menu->items
+	);
 	new_item = &menu->items[menu->count++];
 	memset(new_item, 0, sizeof *new_item);
 
@@ -133,8 +142,10 @@ menu_add_item(struct menu *menu, const struct menu_item *item,
 	}
 	trimmed = format_trim_right(s, max_width);
 	if (key != NULL) {
-		xasprintf(&name, "%s%s#[default] #[align=right](%s)", trimmed,
-			  suffix, key);
+		xasprintf(
+			&name, "%s%s#[default] #[align=right](%s)", trimmed,
+			suffix, key
+		);
 	} else
 		xasprintf(&name, "%s%s", trimmed, suffix);
 	free(trimmed);
@@ -195,12 +206,12 @@ menu_free(struct menu *menu)
 static void
 menu_reapply_styles(struct menu_data *md)
 {
-	struct options	   *o = md->w->options;
-	struct session	   *s = NULL;
-	struct winlink	   *wl = NULL;
+	struct options *o = md->w->options;
+	struct session *s = NULL;
+	struct winlink *wl = NULL;
 	struct window_pane *wp = NULL;
 	struct format_tree *ft;
-	struct style	    sytmp;
+	struct style sytmp;
 
 	/* The pane (or session) the menu was opened for may be gone. */
 	if (cmd_find_valid_state(&md->fs)) {
@@ -228,8 +239,9 @@ menu_reapply_styles(struct menu_data *md)
 	style_apply(&md->selected_style_gc, o, "menu-selected-style", ft);
 	if (md->selected_style != NULL) {
 		style_set(&sytmp, &grid_default_cell);
-		if (style_parse(&sytmp, &md->selected_style_gc,
-				md->selected_style) == 0) {
+		if (style_parse(
+			    &sytmp, &md->selected_style_gc, md->selected_style
+		    ) == 0) {
 			md->selected_style_gc.fg = sytmp.gc.fg;
 			md->selected_style_gc.bg = sytmp.gc.bg;
 		}
@@ -241,8 +253,9 @@ menu_reapply_styles(struct menu_data *md)
 	style_apply(&md->border_style_gc, o, "menu-border-style", ft);
 	if (md->border_style != NULL) {
 		style_set(&sytmp, &grid_default_cell);
-		if (style_parse(&sytmp, &md->border_style_gc,
-				md->border_style) == 0) {
+		if (style_parse(
+			    &sytmp, &md->border_style_gc, md->border_style
+		    ) == 0) {
 			md->border_style_gc.fg = sytmp.gc.fg;
 			md->border_style_gc.bg = sytmp.gc.bg;
 		}
@@ -254,8 +267,8 @@ menu_reapply_styles(struct menu_data *md)
 void
 menu_update(struct menu_data *md)
 {
-	struct screen	       *s = &md->s;
-	struct menu	       *menu = md->menu;
+	struct screen *s = &md->s;
+	struct menu *menu = md->menu;
 	struct screen_write_ctx ctx;
 
 	menu_reapply_styles(md);
@@ -264,14 +277,16 @@ menu_update(struct menu_data *md)
 	screen_write_clearscreen(&ctx, 8);
 
 	if (md->border_lines != BOX_LINES_NONE) {
-		screen_write_box(&ctx, menu_width(md), menu_height(md),
-				 md->border_lines, &md->border_style_gc,
-				 menu->title);
+		screen_write_box(
+			&ctx, menu_width(md), menu_height(md), md->border_lines,
+			&md->border_style_gc, menu->title
+		);
 	}
 
-	screen_write_menu(&ctx, menu, md->choice, md->border_lines,
-			  &md->style_gc, &md->border_style_gc,
-			  &md->selected_style_gc);
+	screen_write_menu(
+		&ctx, menu, md->choice, md->border_lines, &md->style_gc,
+		&md->border_style_gc, &md->selected_style_gc
+	);
 	screen_write_stop(&ctx);
 }
 
@@ -362,20 +377,20 @@ menu_y(struct menu_data *md)
 int
 menu_key(struct client *c, struct menu_data *md, struct key_event *event)
 {
-	struct menu	       *menu = md->menu;
-	struct mouse_event     *m = &event->m;
-	u_int			i;
-	int			n = menu->count, old = md->choice;
-	int			move;
-	const char	       *name = NULL;
+	struct menu *menu = md->menu;
+	struct mouse_event *m = &event->m;
+	u_int i;
+	int n = menu->count, old = md->choice;
+	int move;
+	const char *name = NULL;
 	const struct menu_item *item;
-	struct key_event	saved_event;
-	struct cmdq_state      *state;
-	struct cmdq_item       *qitem;
-	char		       *error;
-	key_code		key;
-	u_int			border;
-	menu_choice_cb		cb;
+	struct key_event saved_event;
+	struct cmdq_state *state;
+	struct cmdq_item *qitem;
+	char *error;
+	key_code key;
+	u_int border;
+	menu_choice_cb cb;
 
 	if (KEYC_IS_MOUSE(event->key)) {
 		/*
@@ -604,19 +619,30 @@ menu_resize(struct menu_data *md, struct window *w)
 }
 
 int
-menu_display(struct menu *menu, int flags, int starting_choice,
-	     struct cmdq_item *item, u_int px, u_int py, struct client *c,
-	     enum box_lines lines, const char *style,
-	     const char *selected_style, const char *border_style,
-	     struct cmd_find_state *fs, menu_choice_cb cb, void *data)
+menu_display(
+	struct menu *menu,
+	int flags,
+	int starting_choice,
+	struct cmdq_item *item,
+	u_int px,
+	u_int py,
+	struct client *c,
+	enum box_lines lines,
+	const char *style,
+	const char *selected_style,
+	const char *border_style,
+	struct cmd_find_state *fs,
+	menu_choice_cb cb,
+	void *data
+)
 {
 	struct menu_data *md;
 	struct key_event *event = NULL;
-	int		  choice;
-	const char	 *name;
-	u_int		  sx, sy;
-	struct window	 *w;
-	struct options	 *o;
+	int choice;
+	const char *name;
+	u_int sx, sy;
+	struct window *w;
+	struct options *o;
 
 	if (item != NULL)
 		event = cmdq_get_event(item);

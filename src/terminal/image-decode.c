@@ -34,10 +34,10 @@
 u_char *
 image_base64_decode(const char *data, size_t size, size_t limit, size_t *osize)
 {
-	char   *copy;
+	char *copy;
 	u_char *o;
-	size_t	needed, padded, padding;
-	int	n;
+	size_t needed, padded, padding;
+	int n;
 
 	if (size > SIZE_MAX - 3)
 		return (NULL);
@@ -70,11 +70,15 @@ image_base64_decode(const char *data, size_t size, size_t limit, size_t *osize)
 
 /* Decompress a payload. */
 static u_char *
-image_zlib_decode(const u_char *data, size_t size, size_t expected,
-		  size_t limit)
+image_zlib_decode(
+	const u_char *data,
+	size_t size,
+	size_t expected,
+	size_t limit
+)
 {
 	u_char *r;
-	uLongf	rsize;
+	uLongf rsize;
 
 	if (expected == 0 || expected > limit || size > limit ||
 	    expected > ULONG_MAX || size > ULONG_MAX)
@@ -92,11 +96,18 @@ image_zlib_decode(const u_char *data, size_t size, size_t expected,
 /* Decode PNG data into RGBA pixels. */
 #ifdef HAVE_LIBPNG
 u_char *
-image_png_decode(const u_char *data, size_t size, size_t limit, int z,
-		 size_t expected, u_int *width, u_int *height)
+image_png_decode(
+	const u_char *data,
+	size_t size,
+	size_t limit,
+	int z,
+	size_t expected,
+	u_int *width,
+	u_int *height
+)
 {
 	png_image pi;
-	u_char	 *r = NULL, *p = NULL;
+	u_char *r = NULL, *p = NULL;
 
 	if (size == 0 || size > limit)
 		return (NULL);
@@ -135,10 +146,15 @@ out:
 }
 #else
 u_char *
-image_png_decode(__unused const u_char *data, __unused size_t size,
-		 __unused size_t limit, __unused int z,
-		 __unused size_t expected, __unused u_int *width,
-		 __unused u_int *height)
+image_png_decode(
+	__unused const u_char *data,
+	__unused size_t size,
+	__unused size_t limit,
+	__unused int z,
+	__unused size_t expected,
+	__unused u_int *width,
+	__unused u_int *height
+)
 {
 	return (NULL);
 }
@@ -146,12 +162,19 @@ image_png_decode(__unused const u_char *data, __unused size_t size,
 
 /* Decode raw RGB or RGBA data. */
 u_char *
-image_raw_decode(const u_char *data, size_t size, size_t limit, u_int format,
-		 u_int width, u_int height, int z)
+image_raw_decode(
+	const u_char *data,
+	size_t size,
+	size_t limit,
+	u_int format,
+	u_int width,
+	u_int height,
+	int z
+)
 {
 	u_char *r = NULL, *o;
-	size_t	expected, i, j;
-	u_int	bytes;
+	size_t expected, i, j;
+	u_int bytes;
 
 	if (format != 24 && format != 32)
 		return (NULL);

@@ -31,8 +31,8 @@
 
 #include "compat.h"
 
-char		  *osdep_get_name(int, char *);
-char		  *osdep_get_cwd(int);
+char *osdep_get_name(int, char *);
+char *osdep_get_cwd(int);
 struct event_base *osdep_event_init(void);
 
 char *
@@ -40,20 +40,21 @@ osdep_get_name(int fd, __unused char *tty)
 {
 #if MAC_OS_X_VERSION_MIN_REQUIRED >= 1070
 	struct proc_bsdshortinfo bsdinfo;
-	pid_t			 pgrp;
-	int			 ret;
+	pid_t pgrp;
+	int ret;
 
 	if ((pgrp = tcgetpgrp(fd)) == -1)
 		return (NULL);
 
-	ret = proc_pidinfo(pgrp, PROC_PIDT_SHORTBSDINFO, 0, &bsdinfo,
-			   sizeof bsdinfo);
+	ret = proc_pidinfo(
+		pgrp, PROC_PIDT_SHORTBSDINFO, 0, &bsdinfo, sizeof bsdinfo
+	);
 	if (ret == sizeof bsdinfo && *bsdinfo.pbsi_comm != '\0')
 		return (strdup(bsdinfo.pbsi_comm));
 	return (NULL);
 #else
-	int		  mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PID, 0};
-	size_t		  size;
+	int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PID, 0};
+	size_t size;
 	struct kinfo_proc kp;
 
 	if ((mib[3] = tcgetpgrp(fd)) == -1)
@@ -73,19 +74,22 @@ char *
 osdep_get_cwd(int fd)
 {
 #if MAC_OS_X_VERSION_MIN_REQUIRED >= 1050
-	static char		  wd[PATH_MAX];
+	static char wd[PATH_MAX];
 	struct proc_vnodepathinfo pathinfo;
-	pid_t			  pgrp, sid;
-	int			  ret;
+	pid_t pgrp, sid;
+	int ret;
 
 	if ((pgrp = tcgetpgrp(fd)) == -1)
 		return (NULL);
 
-	ret = proc_pidinfo(pgrp, PROC_PIDVNODEPATHINFO, 0, &pathinfo,
-			   sizeof pathinfo);
+	ret = proc_pidinfo(
+		pgrp, PROC_PIDVNODEPATHINFO, 0, &pathinfo, sizeof pathinfo
+	);
 	if (ret != sizeof pathinfo && ioctl(fd, TIOCGSID, &sid) != -1) {
-		ret = proc_pidinfo(sid, PROC_PIDVNODEPATHINFO, 0, &pathinfo,
-				   sizeof pathinfo);
+		ret = proc_pidinfo(
+			sid, PROC_PIDVNODEPATHINFO, 0, &pathinfo,
+			sizeof pathinfo
+		);
 	}
 	if (ret == sizeof pathinfo) {
 		strlcpy(wd, pathinfo.pvi_cdir.vip_path, sizeof wd);

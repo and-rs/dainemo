@@ -29,25 +29,27 @@
 #define STYLE_ATTR_MASK (~0)
 
 /* Default style. */
-static struct style style_default = {{{{' '}, 0, 1, 1}, 0, 0, 8, 8, 0, 0},
-				     0,
-				     0,
+static struct style style_default = {
+	{{{' '}, 0, 1, 1}, 0, 0, 8, 8, 0, 0},
+	0,
+	0,
 
-				     8,
-				     STYLE_ALIGN_DEFAULT,
-				     STYLE_LIST_OFF,
+	8,
+	STYLE_ALIGN_DEFAULT,
+	STYLE_LIST_OFF,
 
-				     STYLE_RANGE_NONE,
-				     0,
-				     "",
+	STYLE_RANGE_NONE,
+	0,
+	"",
 
-				     STYLE_WIDTH_DEFAULT,
-				     0,
-				     STYLE_PAD_DEFAULT,
-				     0,
-				     0,
+	STYLE_WIDTH_DEFAULT,
+	0,
+	STYLE_PAD_DEFAULT,
+	0,
+	0,
 
-				     STYLE_DEFAULT_BASE};
+	STYLE_DEFAULT_BASE
+};
 
 /*
  * Global hyperlink set holding the URIs for #[link=...] styles, so a style
@@ -71,11 +73,11 @@ int
 style_parse(struct style *sy, const struct grid_cell *base, const char *in)
 {
 	struct style saved;
-	const char   delimiters[] = " ,\n", *errstr;
-	char	     tmp[MAX_HYPERLINK_URI + 32], *found;
-	int	     value;
-	size_t	     end;
-	u_int	     n;
+	const char delimiters[] = " ,\n", *errstr;
+	char tmp[MAX_HYPERLINK_URI + 32], *found;
+	int value;
+	size_t end;
+	u_int n;
 
 	if (*in == '\0')
 		return (0);
@@ -283,8 +285,9 @@ style_parse(struct style *sy, const struct grid_cell *base, const char *in)
 			else {
 				if (style_hyperlinks == NULL)
 					style_hyperlinks = hyperlinks_init();
-				sy->link = hyperlinks_put(style_hyperlinks,
-							  tmp + 5, tmp + 5);
+				sy->link = hyperlinks_put(
+					style_hyperlinks, tmp + 5, tmp + 5
+				);
 			}
 		} else {
 			if ((value = attributes_fromstring(tmp)) == -1)
@@ -307,10 +310,10 @@ const char *
 style_tostring(struct style *sy)
 {
 	struct grid_cell *gc = &sy->gc;
-	int		  off = 0;
-	const char	 *comma = "", *tmp = "", *uri;
-	static char	  s[MAX_HYPERLINK_URI + 2048];
-	char		  b[21];
+	int off = 0;
+	const char *comma = "", *tmp = "", *uri;
+	static char s[MAX_HYPERLINK_URI + 2048];
+	char b[21];
 
 	*s = '\0';
 
@@ -323,8 +326,9 @@ style_tostring(struct style *sy)
 			tmp = "left-marker";
 		else if (sy->list == STYLE_LIST_RIGHT_MARKER)
 			tmp = "right-marker";
-		off +=
-		    xsnprintf(s + off, sizeof s - off, "%slist=%s", comma, tmp);
+		off += xsnprintf(
+			s + off, sizeof s - off, "%slist=%s", comma, tmp
+		);
 		comma = ",";
 	}
 	if (sy->range_type != STYLE_RANGE_NONE) {
@@ -339,15 +343,17 @@ style_tostring(struct style *sy)
 			snprintf(b, sizeof b, "window|%u", sy->range_argument);
 			tmp = b;
 		} else if (sy->range_type == STYLE_RANGE_SESSION) {
-			snprintf(b, sizeof b, "session|$%u",
-				 sy->range_argument);
+			snprintf(
+				b, sizeof b, "session|$%u", sy->range_argument
+			);
 			tmp = b;
 		} else if (sy->range_type == STYLE_RANGE_USER) {
 			snprintf(b, sizeof b, "user|%s", sy->range_string);
 			tmp = b;
 		}
-		off += xsnprintf(s + off, sizeof s - off, "%srange=%s", comma,
-				 tmp);
+		off += xsnprintf(
+			s + off, sizeof s - off, "%srange=%s", comma, tmp
+		);
 		comma = ",";
 	}
 	if (sy->align != STYLE_ALIGN_DEFAULT) {
@@ -359,8 +365,9 @@ style_tostring(struct style *sy)
 			tmp = "right";
 		else if (sy->align == STYLE_ALIGN_ABSOLUTE_CENTRE)
 			tmp = "absolute-centre";
-		off += xsnprintf(s + off, sizeof s - off, "%salign=%s", comma,
-				 tmp);
+		off += xsnprintf(
+			s + off, sizeof s - off, "%salign=%s", comma, tmp
+		);
 		comma = ",";
 	}
 	if (sy->default_type != STYLE_DEFAULT_BASE) {
@@ -374,47 +381,63 @@ style_tostring(struct style *sy)
 		comma = ",";
 	}
 	if (sy->fill != 8) {
-		off += xsnprintf(s + off, sizeof s - off, "%sfill=%s", comma,
-				 colour_tostring(sy->fill));
+		off += xsnprintf(
+			s + off, sizeof s - off, "%sfill=%s", comma,
+			colour_tostring(sy->fill)
+		);
 		comma = ",";
 	}
 	if (sy->dim != 0) {
-		off += xsnprintf(s + off, sizeof s - off, "%sdim=%d%%", comma,
-				 sy->dim);
+		off += xsnprintf(
+			s + off, sizeof s - off, "%sdim=%d%%", comma, sy->dim
+		);
 		comma = ",";
 	}
 	if (gc->fg != 8) {
-		off += xsnprintf(s + off, sizeof s - off, "%sfg=%s", comma,
-				 colour_tostring(gc->fg));
+		off += xsnprintf(
+			s + off, sizeof s - off, "%sfg=%s", comma,
+			colour_tostring(gc->fg)
+		);
 		comma = ",";
 	}
 	if (gc->bg != 8) {
-		off += xsnprintf(s + off, sizeof s - off, "%sbg=%s", comma,
-				 colour_tostring(gc->bg));
+		off += xsnprintf(
+			s + off, sizeof s - off, "%sbg=%s", comma,
+			colour_tostring(gc->bg)
+		);
 		comma = ",";
 	}
 	if (gc->us != 8) {
-		off += xsnprintf(s + off, sizeof s - off, "%sus=%s", comma,
-				 colour_tostring(gc->us));
+		off += xsnprintf(
+			s + off, sizeof s - off, "%sus=%s", comma,
+			colour_tostring(gc->us)
+		);
 		comma = ",";
 	}
 	if (gc->attr != 0) {
-		off += xsnprintf(s + off, sizeof s - off, "%s%s", comma,
-				 attributes_tostring(gc->attr));
+		off += xsnprintf(
+			s + off, sizeof s - off, "%s%s", comma,
+			attributes_tostring(gc->attr)
+		);
 		comma = ",";
 	}
 	if (sy->width >= 0) {
 		if (sy->width_percentage)
-			off += xsnprintf(s + off, sizeof s - off,
-					 "%swidth=%u%%", comma, sy->width);
+			off += xsnprintf(
+				s + off, sizeof s - off, "%swidth=%u%%", comma,
+				sy->width
+			);
 		else
-			off += xsnprintf(s + off, sizeof s - off, "%swidth=%u",
-					 comma, sy->width);
+			off += xsnprintf(
+				s + off, sizeof s - off, "%swidth=%u", comma,
+				sy->width
+			);
 		comma = ",";
 	}
 	if (sy->pad >= 0) {
-		off += xsnprintf(s + off, sizeof s - off, "%spad=%u", comma,
-				 sy->pad);
+		off += xsnprintf(
+			s + off, sizeof s - off, "%spad=%u", comma, sy->pad
+		);
 		comma = ",";
 	}
 	uri = style_link(sy);
@@ -442,10 +465,14 @@ style_link(struct style *sy)
 
 /* Apply a style on top of the given style. */
 struct style *
-style_add(struct grid_cell *gc, struct options *oo, const char *name,
-	  struct format_tree *ft)
+style_add(
+	struct grid_cell *gc,
+	struct options *oo,
+	const char *name,
+	struct format_tree *ft
+)
 {
-	struct style	   *sy;
+	struct style *sy;
 	struct format_tree *ft0 = NULL;
 
 	if (ft == NULL)
@@ -469,8 +496,12 @@ style_add(struct grid_cell *gc, struct options *oo, const char *name,
 
 /* Apply a style on top of the default style. */
 void
-style_apply(struct grid_cell *gc, struct options *oo, const char *name,
-	    struct format_tree *ft)
+style_apply(
+	struct grid_cell *gc,
+	struct options *oo,
+	const char *name,
+	struct format_tree *ft
+)
 {
 	memcpy(gc, &grid_default_cell, sizeof *gc);
 	style_add(gc, oo, name, ft);
@@ -478,8 +509,11 @@ style_apply(struct grid_cell *gc, struct options *oo, const char *name,
 
 /* Parse a single colour into a style */
 int
-style_parse_colour(struct style *sy, const struct grid_cell *base,
-		   const char *s)
+style_parse_colour(
+	struct style *sy,
+	const struct grid_cell *base,
+	const char *s
+)
 {
 	int c;
 
@@ -516,13 +550,15 @@ style_copy(struct style *dst, struct style *src)
 
 /* Set scrollbar style from an option. */
 void
-style_set_scrollbar_style_from_option(struct style   *sb_style,
-				      struct options *oo)
+style_set_scrollbar_style_from_option(
+	struct style *sb_style,
+	struct options *oo
+)
 {
 	const struct options_table_entry *oe;
-	struct options_entry		 *o;
-	const char			 *s;
-	char				 *style, *expanded;
+	struct options_entry *o;
+	const char *s;
+	char *style, *expanded;
 
 	style_set(sb_style, &grid_default_cell);
 	o = options_get(oo, "pane-scrollbars-style");

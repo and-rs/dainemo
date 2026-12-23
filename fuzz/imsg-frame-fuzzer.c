@@ -88,12 +88,12 @@ int
 LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 {
 	struct imsgbuf writer, reader;
-	struct imsg    imsg;
-	struct ibuf   *msg;
-	uint32_t       maxsize, type, peerid;
-	size_t	       i, j, plen;
-	int	       socks[2];
-	u_char	       op;
+	struct imsg imsg;
+	struct ibuf *msg;
+	uint32_t maxsize, type, peerid;
+	size_t i, j, plen;
+	int socks[2];
+	u_char op;
 
 	if (size < 4 || size > FUZZER_MAXLEN)
 		return (0);
@@ -133,11 +133,14 @@ LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 				plen = size - i;
 			peerid = (uint32_t)plen << 8 | type; /* fuzzable id */
 			if ((op & 0x07) == 0) {
-				imsg_compose(&writer, type, peerid, -1, -1,
-					     data + i, plen);
+				imsg_compose(
+					&writer, type, peerid, -1, -1, data + i,
+					plen
+				);
 			} else {
-				msg = imsg_create(&writer, type, peerid, -1,
-						  plen);
+				msg = imsg_create(
+					&writer, type, peerid, -1, plen
+				);
 				if (msg != NULL) {
 					if (plen != 0)
 						imsg_add(msg, data + i, plen);

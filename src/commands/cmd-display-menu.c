@@ -27,48 +27,50 @@
  * Display a menu on a client.
  */
 
-static enum args_parse_type cmd_display_menu_args_parse(struct args *, u_int,
-							char **);
+static enum args_parse_type
+cmd_display_menu_args_parse(struct args *, u_int, char **);
 static enum cmd_retval cmd_display_menu_exec(struct cmd *, struct cmdq_item *);
 static enum cmd_retval cmd_display_popup_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_display_menu_entry = {
-    .name = "display-menu",
-    .description = "Display an interactive menu.",
-    .alias = "menu",
+	.name = "display-menu",
+	.description = "Display an interactive menu.",
+	.alias = "menu",
 
-    .args = {"b:c:C:H:s:S:MOt:T:x:y:", 1, -1, cmd_display_menu_args_parse},
-    .usage = "[-MO] [-b border-lines] [-c target-client] "
-	     "[-C starting-choice] [-H selected-style] [-s style] "
-	     "[-S border-style] " CMD_TARGET_PANE_USAGE " [-T title] "
-	     "[-x position] [-y position] name [key] [command] ...",
+	.args = {"b:c:C:H:s:S:MOt:T:x:y:", 1, -1, cmd_display_menu_args_parse},
+	.usage = "[-MO] [-b border-lines] [-c target-client] "
+		 "[-C starting-choice] [-H selected-style] [-s style] "
+		 "[-S border-style] " CMD_TARGET_PANE_USAGE " [-T title] "
+		 "[-x position] [-y position] name [key] [command] ...",
 
-    .target = {'t', CMD_FIND_PANE, 0},
+	.target = {'t', CMD_FIND_PANE, 0},
 
-    .flags = CMD_AFTERHOOK | CMD_CLIENT_CFLAG,
-    .exec = cmd_display_menu_exec};
+	.flags = CMD_AFTERHOOK | CMD_CLIENT_CFLAG,
+	.exec = cmd_display_menu_exec
+};
 
 const struct cmd_entry cmd_display_popup_entry = {
-    .name = "display-popup",
-    .description = "Create a floating pane (compatibility command).",
-    .alias = "popup",
+	.name = "display-popup",
+	.description = "Create a floating pane (compatibility command).",
+	.alias = "popup",
 
-    .args = {"Bb:Cc:d:e:Eh:ks:S:t:T:w:x:y:", 0, -1, NULL},
-    .usage = "[-BCEk] [-b border-lines] [-c target-client] "
-	     "[-d start-directory] [-e environment] [-h height] "
-	     "[-s style] [-S border-style] " CMD_TARGET_PANE_USAGE
-	     " [-T title] [-w width] [-x position] [-y position] "
-	     "[shell-command [argument ...]]",
+	.args = {"Bb:Cc:d:e:Eh:ks:S:t:T:w:x:y:", 0, -1, NULL},
+	.usage = "[-BCEk] [-b border-lines] [-c target-client] "
+		 "[-d start-directory] [-e environment] [-h height] "
+		 "[-s style] [-S border-style] " CMD_TARGET_PANE_USAGE
+		 " [-T title] [-w width] [-x position] [-y position] "
+		 "[shell-command [argument ...]]",
 
-    .target = {'t', CMD_FIND_PANE, 0},
+	.target = {'t', CMD_FIND_PANE, 0},
 
-    .flags = CMD_AFTERHOOK | CMD_CLIENT_CFLAG,
-    .exec = cmd_display_popup_exec};
+	.flags = CMD_AFTERHOOK | CMD_CLIENT_CFLAG,
+	.exec = cmd_display_popup_exec
+};
 
 static enum args_parse_type
 cmd_display_menu_args_parse(struct args *args, u_int idx, __unused char **cause)
 {
-	u_int		     i = 0;
+	u_int i = 0;
 	enum args_parse_type type = ARGS_PARSE_STRING;
 
 	for (;;) {
@@ -90,9 +92,13 @@ cmd_display_menu_args_parse(struct args *args, u_int idx, __unused char **cause)
 }
 
 static void
-cmd_display_menu_set_mouse_pos(struct client *tc, struct mouse_event *m,
-			       struct format_tree *ft, long *mouse_x,
-			       long *mouse_y)
+cmd_display_menu_set_mouse_pos(
+	struct client *tc,
+	struct mouse_event *m,
+	struct format_tree *ft,
+	long *mouse_x,
+	long *mouse_y
+)
 {
 	u_int ox, oy, sx, sy;
 
@@ -123,16 +129,21 @@ cmd_display_menu_set_mouse_pos(struct client *tc, struct mouse_event *m,
 }
 
 static void
-cmd_display_menu_set_status_pos(struct client *tc, struct cmdq_item *item,
-				struct format_tree *ft, u_int w, u_int h)
+cmd_display_menu_set_status_pos(
+	struct client *tc,
+	struct cmdq_item *item,
+	struct format_tree *ft,
+	u_int w,
+	u_int h
+)
 {
-	struct mouse_event  *m = &cmdq_get_event(item)->m;
-	struct winlink	    *wl = cmdq_get_target(item)->wl;
-	struct window	    *window = wl->window;
+	struct mouse_event *m = &cmdq_get_event(item)->m;
+	struct winlink *wl = cmdq_get_target(item)->wl;
+	struct window *window = wl->window;
 	struct style_ranges *ranges;
-	struct style_range  *sr = NULL, *clicked;
-	u_int		     line, lines, ox, oy, sx, sy, x, y, sidey;
-	int		     position, side;
+	struct style_range *sr = NULL, *clicked;
+	u_int line, lines, ox, oy, sx, sy, x, y, sidey;
+	int position, side;
 
 	tty_window_offset(&tc->tty, &ox, &oy, &sx, &sy);
 	if (m->valid)
@@ -157,8 +168,10 @@ cmd_display_menu_set_status_pos(struct client *tc, struct cmdq_item *item,
 		else
 			y = window->sy;
 		if (sr != NULL) {
-			format_add(ft, "popup_window_status_line_x", "%u",
-				   sr->start + ox);
+			format_add(
+				ft, "popup_window_status_line_x", "%u",
+				sr->start + ox
+			);
 			format_add(ft, "popup_window_status_line_y", "%u", y);
 		}
 		format_add(ft, "popup_status_line_y", "%u", y);
@@ -198,18 +211,24 @@ cmd_display_menu_set_status_pos(struct client *tc, struct cmdq_item *item,
 }
 
 static int
-cmd_display_menu_get_menu_pos(struct client *tc, struct cmdq_item *item,
-			      struct args *args, u_int *px, u_int *py, u_int w,
-			      u_int h)
+cmd_display_menu_get_menu_pos(
+	struct client *tc,
+	struct cmdq_item *item,
+	struct args *args,
+	u_int *px,
+	u_int *py,
+	u_int w,
+	u_int h
+)
 {
 	struct cmd_find_state *target = cmdq_get_target(item);
-	struct key_event      *event = cmdq_get_event(item);
-	struct window	      *window = target->w;
-	struct window_pane    *wp = target->wp;
-	const char	      *xp, *yp;
-	char		      *p;
-	long		       n, max_x, max_y, mouse_x = 0, mouse_y = 0;
-	struct format_tree    *ft;
+	struct key_event *event = cmdq_get_event(item);
+	struct window *window = target->w;
+	struct window_pane *wp = target->wp;
+	const char *xp, *yp;
+	char *p;
+	long n, max_x, max_y, mouse_x = 0, mouse_y = 0;
+	struct format_tree *ft;
 
 	if (event->m.valid)
 		window = tc->session->curw->window;
@@ -330,29 +349,29 @@ cmd_display_menu_get_menu_pos(struct client *tc, struct cmdq_item *item,
 static enum cmd_retval
 cmd_display_menu_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args	      *args = cmd_get_args(self);
+	struct args *args = cmd_get_args(self);
 	struct cmd_find_state *target = cmdq_get_target(item);
-	struct key_event      *event = cmdq_get_event(item);
-	struct client	      *tc = cmdq_get_target_client(item);
-	struct menu	      *menu = NULL;
-	struct menu_item       menu_item;
-	const char	      *key, *name, *value;
-	const char	      *style = args_get(args, 's');
-	const char	      *border_style = args_get(args, 'S');
-	const char	      *selected_style = args_get(args, 'H');
-	enum box_lines	       lines = BOX_LINES_DEFAULT;
-	char		      *title, *cause = NULL;
-	int		       flags = 0, starting_choice = 0;
-	u_int		       px, py, sx, sy, i, count = args_count(args);
-	struct options	      *o = target->w->options;
-	struct options_entry  *oe;
+	struct key_event *event = cmdq_get_event(item);
+	struct client *tc = cmdq_get_target_client(item);
+	struct menu *menu = NULL;
+	struct menu_item menu_item;
+	const char *key, *name, *value;
+	const char *style = args_get(args, 's');
+	const char *border_style = args_get(args, 'S');
+	const char *selected_style = args_get(args, 'H');
+	enum box_lines lines = BOX_LINES_DEFAULT;
+	char *title, *cause = NULL;
+	int flags = 0, starting_choice = 0;
+	u_int px, py, sx, sy, i, count = args_count(args);
+	struct options *o = target->w->options;
+	struct options_entry *oe;
 
 	if (args_has(args, 'C')) {
 		if (strcmp(args_get(args, 'C'), "-") == 0)
 			starting_choice = -1;
 		else {
 			starting_choice =
-			    args_strtonum(args, 'C', 0, UINT_MAX, &cause);
+				args_strtonum(args, 'C', 0, UINT_MAX, &cause);
 			if (cause != NULL) {
 				cmdq_error(item, "starting choice %s", cause);
 				goto fail;
@@ -396,8 +415,9 @@ cmd_display_menu_exec(struct cmd *self, struct cmdq_item *item)
 	value = args_get(args, 'b');
 	if (value != NULL) {
 		oe = options_get(o, "menu-border-lines");
-		lines =
-		    options_find_choice(options_table_entry(oe), value, &cause);
+		lines = options_find_choice(
+			options_table_entry(oe), value, &cause
+		);
 		if (lines == -1) {
 			cmdq_error(item, "menu-border-lines %s", cause);
 			goto fail;
@@ -412,9 +432,10 @@ cmd_display_menu_exec(struct cmd *self, struct cmdq_item *item)
 		flags |= MENU_STAYOPEN;
 	if (!event->m.valid && !args_has(args, 'M'))
 		flags |= MENU_NOMOUSE;
-	if (menu_display(menu, flags, starting_choice, item, px, py, tc, lines,
-			 style, selected_style, border_style, target, NULL,
-			 NULL) != 0)
+	if (menu_display(
+		    menu, flags, starting_choice, item, px, py, tc, lines,
+		    style, selected_style, border_style, target, NULL, NULL
+	    ) != 0)
 		goto out;
 	return (CMD_RETURN_NORMAL);
 
@@ -447,25 +468,25 @@ cmd_display_popup_get_lines(const char *value, char **cause)
 static enum cmd_retval
 cmd_display_popup_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args	      *args = cmd_get_args(self);
+	struct args *args = cmd_get_args(self);
 	struct cmd_find_state *target = cmdq_get_target(item);
-	struct session	      *s = target->s;
-	struct client	      *tc = cmdq_get_target_client(item);
-	struct winlink	      *wl = target->wl;
-	struct window	      *w = wl->window;
-	struct window_pane    *wp = target->wp, *new_wp = NULL;
-	struct spawn_context   sc = {0};
-	struct layout_cell    *lc = NULL;
+	struct session *s = target->s;
+	struct client *tc = cmdq_get_target_client(item);
+	struct winlink *wl = target->wl;
+	struct window *w = wl->window;
+	struct window_pane *wp = target->wp, *new_wp = NULL;
+	struct spawn_context sc = {0};
+	struct layout_cell *lc = NULL;
 	struct layout_geometry lg;
-	struct event_payload  *ep;
-	struct cmd_find_state  fs;
-	const char	      *value, *style = args_get(args, 's');
-	const char	      *border_style = args_get(args, 'S');
-	char		      *cause = NULL, *title = NULL;
-	enum pane_lines	       lines = PANE_LINES_SINGLE;
-	u_int		       px, py, sx, sy, count = args_count(args);
-	struct args_value     *av;
-	long long	       ll;
+	struct event_payload *ep;
+	struct cmd_find_state fs;
+	const char *value, *style = args_get(args, 's');
+	const char *border_style = args_get(args, 'S');
+	char *cause = NULL, *title = NULL;
+	enum pane_lines lines = PANE_LINES_SINGLE;
+	u_int px, py, sx, sy, count = args_count(args);
+	struct args_value *av;
+	long long ll;
 
 	if (args_has(args, 'C')) {
 		if (w->modal != NULL)
@@ -571,47 +592,59 @@ cmd_display_popup_exec(struct cmd *self, struct cmdq_item *item)
 	options_set_number(new_wp->options, "pane-border-lines", lines);
 	if (args_has(args, 'E') > 1) {
 		if (args_has(args, 'k'))
-			options_set_number(new_wp->options, "remain-on-exit",
-					   4);
+			options_set_number(
+				new_wp->options, "remain-on-exit", 4
+			);
 		else
-			options_set_number(new_wp->options, "remain-on-exit",
-					   2);
+			options_set_number(
+				new_wp->options, "remain-on-exit", 2
+			);
 	} else if (args_has(args, 'E'))
 		options_set_number(new_wp->options, "remain-on-exit", 0);
 	else if (args_has(args, 'k'))
 		options_set_number(new_wp->options, "remain-on-exit", 3);
 	else
 		options_set_number(new_wp->options, "remain-on-exit", 1);
-	options_set_string(new_wp->options, "remain-on-exit-format", 0, "%s",
-			   "");
+	options_set_string(
+		new_wp->options, "remain-on-exit-format", 0, "%s", ""
+	);
 
 	if (style != NULL) {
-		if (options_set_string(new_wp->options, "window-style", 0, "%s",
-				       style) == NULL) {
+		if (options_set_string(
+			    new_wp->options, "window-style", 0, "%s", style
+		    ) == NULL) {
 			cmdq_error(item, "bad style: %s", style);
 			goto fail;
 		}
-		options_set_string(new_wp->options, "window-active-style", 0,
-				   "%s", style);
+		options_set_string(
+			new_wp->options, "window-active-style", 0, "%s", style
+		);
 		new_wp->flags |=
-		    (PANE_REDRAW | PANE_STYLECHANGED | PANE_THEMECHANGED);
+			(PANE_REDRAW | PANE_STYLECHANGED | PANE_THEMECHANGED);
 	}
 	if (border_style != NULL) {
-		if (options_set_string(new_wp->options, "pane-border-style", 0,
-				       "%s", border_style) == NULL) {
+		if (options_set_string(
+			    new_wp->options, "pane-border-style", 0, "%s",
+			    border_style
+		    ) == NULL) {
 			cmdq_error(item, "bad border style: %s", border_style);
 			goto fail;
 		}
-		options_set_string(new_wp->options, "pane-active-border-style",
-				   0, "%s", border_style);
+		options_set_string(
+			new_wp->options, "pane-active-border-style", 0, "%s",
+			border_style
+		);
 	}
 	if (args_has(args, 'T'))
 		title = format_single_from_target(item, args_get(args, 'T'));
 	if (title != NULL) {
-		options_set_number(new_wp->options, "pane-border-status",
-				   PANE_STATUS_TOP);
-		options_set_string(new_wp->options, "pane-border-format", 0,
-				   "%s", "#{pane_title}");
+		options_set_number(
+			new_wp->options, "pane-border-status", PANE_STATUS_TOP
+		);
+		options_set_string(
+			new_wp->options, "pane-border-format", 0, "%s",
+			"#{pane_title}"
+		);
 		screen_set_title(&new_wp->base, title, 0);
 		ep = event_payload_create();
 		cmd_find_from_pane(&fs, new_wp, 0);

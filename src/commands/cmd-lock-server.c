@@ -26,46 +26,49 @@
 
 static enum cmd_retval cmd_lock_server_exec(struct cmd *, struct cmdq_item *);
 
-const struct cmd_entry cmd_lock_server_entry = {.name = "lock-server",
-						.description =
-						    "Lock every client.",
-						.alias = "lock",
+const struct cmd_entry cmd_lock_server_entry = {
+	.name = "lock-server",
+	.description = "Lock every client.",
+	.alias = "lock",
 
-						.args = {"", 0, 0, NULL},
-						.usage = "",
+	.args = {"", 0, 0, NULL},
+	.usage = "",
 
-						.flags = CMD_AFTERHOOK,
-						.exec = cmd_lock_server_exec};
+	.flags = CMD_AFTERHOOK,
+	.exec = cmd_lock_server_exec
+};
 
 const struct cmd_entry cmd_lock_session_entry = {
-    .name = "lock-session",
-    .description = "Lock every client attached to a session.",
-    .alias = "locks",
+	.name = "lock-session",
+	.description = "Lock every client attached to a session.",
+	.alias = "locks",
 
-    .args = {"t:", 0, 0, NULL},
-    .usage = CMD_TARGET_SESSION_USAGE,
+	.args = {"t:", 0, 0, NULL},
+	.usage = CMD_TARGET_SESSION_USAGE,
 
-    .target = {'t', CMD_FIND_SESSION, 0},
+	.target = {'t', CMD_FIND_SESSION, 0},
 
-    .flags = CMD_AFTERHOOK,
-    .exec = cmd_lock_server_exec};
+	.flags = CMD_AFTERHOOK,
+	.exec = cmd_lock_server_exec
+};
 
 const struct cmd_entry cmd_lock_client_entry = {
-    .name = "lock-client",
-    .description = "Lock a client.",
-    .alias = "lockc",
+	.name = "lock-client",
+	.description = "Lock a client.",
+	.alias = "lockc",
 
-    .args = {"t:", 0, 0, NULL},
-    .usage = CMD_TARGET_CLIENT_USAGE,
+	.args = {"t:", 0, 0, NULL},
+	.usage = CMD_TARGET_CLIENT_USAGE,
 
-    .flags = CMD_AFTERHOOK | CMD_CLIENT_TFLAG,
-    .exec = cmd_lock_server_exec};
+	.flags = CMD_AFTERHOOK | CMD_CLIENT_TFLAG,
+	.exec = cmd_lock_server_exec
+};
 
 static enum cmd_retval
 cmd_lock_server_exec(struct cmd *self, struct cmdq_item *item)
 {
 	struct cmd_find_state *target = cmdq_get_target(item);
-	struct client	      *tc = cmdq_get_target_client(item);
+	struct client *tc = cmdq_get_target_client(item);
 
 	if (cmd_get_entry(self) == &cmd_lock_server_entry)
 		server_lock();

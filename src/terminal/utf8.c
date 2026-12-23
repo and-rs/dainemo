@@ -28,9 +28,9 @@
 #include "tmux.h"
 
 struct utf8_width_item {
-	int   wc;
+	int wc;
 	u_int width;
-	int   allocated;
+	int allocated;
 
 	RB_ENTRY(utf8_width_item) entry;
 };
@@ -49,7 +49,7 @@ RB_GENERATE_STATIC(utf8_width_tree, utf8_width_item, entry, utf8_width_cmp);
 static struct utf8_width_tree utf8_width_tree = RB_INITIALIZER(utf8_width_tree);
 
 static struct {
-	u_int  key;
+	u_int key;
 	u_char width;
 } utf8_width_cache[256];
 
@@ -57,92 +57,93 @@ static int utf8_ambiguous_wide;
 static int utf8_cluster_width = UNICODE_CLUSTER_SEPARATE;
 
 static struct utf8_width_item utf8_default_width_cache[] = {
-    {.wc = 0x0270A, .width = 2}, {.wc = 0x0270B, .width = 2},
-    {.wc = 0x1F1E6, .width = 1}, {.wc = 0x1F1E7, .width = 1},
-    {.wc = 0x1F1E8, .width = 1}, {.wc = 0x1F1E9, .width = 1},
-    {.wc = 0x1F1EA, .width = 1}, {.wc = 0x1F1EB, .width = 1},
-    {.wc = 0x1F1EC, .width = 1}, {.wc = 0x1F1ED, .width = 1},
-    {.wc = 0x1F1EE, .width = 1}, {.wc = 0x1F1EF, .width = 1},
-    {.wc = 0x1F1F0, .width = 1}, {.wc = 0x1F1F1, .width = 1},
-    {.wc = 0x1F1F2, .width = 1}, {.wc = 0x1F1F3, .width = 1},
-    {.wc = 0x1F1F4, .width = 1}, {.wc = 0x1F1F5, .width = 1},
-    {.wc = 0x1F1F6, .width = 1}, {.wc = 0x1F1F7, .width = 1},
-    {.wc = 0x1F1F8, .width = 1}, {.wc = 0x1F1F9, .width = 1},
-    {.wc = 0x1F1FA, .width = 1}, {.wc = 0x1F1FB, .width = 1},
-    {.wc = 0x1F1FC, .width = 1}, {.wc = 0x1F1FD, .width = 1},
-    {.wc = 0x1F1FE, .width = 1}, {.wc = 0x1F1FF, .width = 1},
-    {.wc = 0x1F385, .width = 2}, {.wc = 0x1F3C2, .width = 2},
-    {.wc = 0x1F3C3, .width = 2}, {.wc = 0x1F3C4, .width = 2},
-    {.wc = 0x1F3C7, .width = 2}, {.wc = 0x1F3CA, .width = 2},
-    {.wc = 0x1F3FB, .width = 2}, {.wc = 0x1F3FC, .width = 2},
-    {.wc = 0x1F3FD, .width = 2}, {.wc = 0x1F3FE, .width = 2},
-    {.wc = 0x1F3FF, .width = 2}, {.wc = 0x1F442, .width = 2},
-    {.wc = 0x1F443, .width = 2}, {.wc = 0x1F446, .width = 2},
-    {.wc = 0x1F447, .width = 2}, {.wc = 0x1F448, .width = 2},
-    {.wc = 0x1F449, .width = 2}, {.wc = 0x1F44A, .width = 2},
-    {.wc = 0x1F44B, .width = 2}, {.wc = 0x1F44C, .width = 2},
-    {.wc = 0x1F44D, .width = 2}, {.wc = 0x1F44E, .width = 2},
-    {.wc = 0x1F44F, .width = 2}, {.wc = 0x1F450, .width = 2},
-    {.wc = 0x1F466, .width = 2}, {.wc = 0x1F467, .width = 2},
-    {.wc = 0x1F468, .width = 2}, {.wc = 0x1F469, .width = 2},
-    {.wc = 0x1F46A, .width = 2}, {.wc = 0x1F46B, .width = 2},
-    {.wc = 0x1F46C, .width = 2}, {.wc = 0x1F46D, .width = 2},
-    {.wc = 0x1F46E, .width = 2}, {.wc = 0x1F46F, .width = 2},
-    {.wc = 0x1F470, .width = 2}, {.wc = 0x1F471, .width = 2},
-    {.wc = 0x1F472, .width = 2}, {.wc = 0x1F473, .width = 2},
-    {.wc = 0x1F474, .width = 2}, {.wc = 0x1F475, .width = 2},
-    {.wc = 0x1F476, .width = 2}, {.wc = 0x1F477, .width = 2},
-    {.wc = 0x1F478, .width = 2}, {.wc = 0x1F47C, .width = 2},
-    {.wc = 0x1F481, .width = 2}, {.wc = 0x1F482, .width = 2},
-    {.wc = 0x1F483, .width = 2}, {.wc = 0x1F485, .width = 2},
-    {.wc = 0x1F486, .width = 2}, {.wc = 0x1F487, .width = 2},
-    {.wc = 0x1F48F, .width = 2}, {.wc = 0x1F491, .width = 2},
-    {.wc = 0x1F4AA, .width = 2}, {.wc = 0x1F57A, .width = 2},
-    {.wc = 0x1F595, .width = 2}, {.wc = 0x1F596, .width = 2},
-    {.wc = 0x1F645, .width = 2}, {.wc = 0x1F646, .width = 2},
-    {.wc = 0x1F647, .width = 2}, {.wc = 0x1F64B, .width = 2},
-    {.wc = 0x1F64C, .width = 2}, {.wc = 0x1F64D, .width = 2},
-    {.wc = 0x1F64E, .width = 2}, {.wc = 0x1F64F, .width = 2},
-    {.wc = 0x1F6A3, .width = 2}, {.wc = 0x1F6B4, .width = 2},
-    {.wc = 0x1F6B5, .width = 2}, {.wc = 0x1F6B6, .width = 2},
-    {.wc = 0x1F6C0, .width = 2}, {.wc = 0x1F6CC, .width = 2},
-    {.wc = 0x1F90C, .width = 2}, {.wc = 0x1F90F, .width = 2},
-    {.wc = 0x1F918, .width = 2}, {.wc = 0x1F919, .width = 2},
-    {.wc = 0x1F91A, .width = 2}, {.wc = 0x1F91B, .width = 2},
-    {.wc = 0x1F91C, .width = 2}, {.wc = 0x1F91D, .width = 2},
-    {.wc = 0x1F91E, .width = 2}, {.wc = 0x1F91F, .width = 2},
-    {.wc = 0x1F926, .width = 2}, {.wc = 0x1F930, .width = 2},
-    {.wc = 0x1F931, .width = 2}, {.wc = 0x1F932, .width = 2},
-    {.wc = 0x1F933, .width = 2}, {.wc = 0x1F934, .width = 2},
-    {.wc = 0x1F935, .width = 2}, {.wc = 0x1F936, .width = 2},
-    {.wc = 0x1F937, .width = 2}, {.wc = 0x1F938, .width = 2},
-    {.wc = 0x1F939, .width = 2}, {.wc = 0x1F93C, .width = 2},
-    {.wc = 0x1F93D, .width = 2}, {.wc = 0x1F93E, .width = 2},
-    {.wc = 0x1F977, .width = 2}, {.wc = 0x1F9B5, .width = 2},
-    {.wc = 0x1F9B6, .width = 2}, {.wc = 0x1F9B8, .width = 2},
-    {.wc = 0x1F9B9, .width = 2}, {.wc = 0x1F9BB, .width = 2},
-    {.wc = 0x1F9CD, .width = 2}, {.wc = 0x1F9CE, .width = 2},
-    {.wc = 0x1F9CF, .width = 2}, {.wc = 0x1F9D1, .width = 2},
-    {.wc = 0x1F9D2, .width = 2}, {.wc = 0x1F9D3, .width = 2},
-    {.wc = 0x1F9D4, .width = 2}, {.wc = 0x1F9D5, .width = 2},
-    {.wc = 0x1F9D6, .width = 2}, {.wc = 0x1F9D7, .width = 2},
-    {.wc = 0x1F9D8, .width = 2}, {.wc = 0x1F9D9, .width = 2},
-    {.wc = 0x1F9DA, .width = 2}, {.wc = 0x1F9DB, .width = 2},
-    {.wc = 0x1F9DC, .width = 2}, {.wc = 0x1F9DD, .width = 2},
-    {.wc = 0x1FAC3, .width = 2}, {.wc = 0x1FAC4, .width = 2},
-    {.wc = 0x1FAC5, .width = 2}, {.wc = 0x1FAF0, .width = 2},
-    {.wc = 0x1FAF1, .width = 2}, {.wc = 0x1FAF2, .width = 2},
-    {.wc = 0x1FAF3, .width = 2}, {.wc = 0x1FAF4, .width = 2},
-    {.wc = 0x1FAF5, .width = 2}, {.wc = 0x1FAF6, .width = 2},
-    {.wc = 0x1FAF7, .width = 2}, {.wc = 0x1FAF8, .width = 2},
-    {.wc = 0x1FAF9, .width = 2}, {.wc = 0x1FAFA, .width = 2}};
+	{.wc = 0x0270A, .width = 2}, {.wc = 0x0270B, .width = 2},
+	{.wc = 0x1F1E6, .width = 1}, {.wc = 0x1F1E7, .width = 1},
+	{.wc = 0x1F1E8, .width = 1}, {.wc = 0x1F1E9, .width = 1},
+	{.wc = 0x1F1EA, .width = 1}, {.wc = 0x1F1EB, .width = 1},
+	{.wc = 0x1F1EC, .width = 1}, {.wc = 0x1F1ED, .width = 1},
+	{.wc = 0x1F1EE, .width = 1}, {.wc = 0x1F1EF, .width = 1},
+	{.wc = 0x1F1F0, .width = 1}, {.wc = 0x1F1F1, .width = 1},
+	{.wc = 0x1F1F2, .width = 1}, {.wc = 0x1F1F3, .width = 1},
+	{.wc = 0x1F1F4, .width = 1}, {.wc = 0x1F1F5, .width = 1},
+	{.wc = 0x1F1F6, .width = 1}, {.wc = 0x1F1F7, .width = 1},
+	{.wc = 0x1F1F8, .width = 1}, {.wc = 0x1F1F9, .width = 1},
+	{.wc = 0x1F1FA, .width = 1}, {.wc = 0x1F1FB, .width = 1},
+	{.wc = 0x1F1FC, .width = 1}, {.wc = 0x1F1FD, .width = 1},
+	{.wc = 0x1F1FE, .width = 1}, {.wc = 0x1F1FF, .width = 1},
+	{.wc = 0x1F385, .width = 2}, {.wc = 0x1F3C2, .width = 2},
+	{.wc = 0x1F3C3, .width = 2}, {.wc = 0x1F3C4, .width = 2},
+	{.wc = 0x1F3C7, .width = 2}, {.wc = 0x1F3CA, .width = 2},
+	{.wc = 0x1F3FB, .width = 2}, {.wc = 0x1F3FC, .width = 2},
+	{.wc = 0x1F3FD, .width = 2}, {.wc = 0x1F3FE, .width = 2},
+	{.wc = 0x1F3FF, .width = 2}, {.wc = 0x1F442, .width = 2},
+	{.wc = 0x1F443, .width = 2}, {.wc = 0x1F446, .width = 2},
+	{.wc = 0x1F447, .width = 2}, {.wc = 0x1F448, .width = 2},
+	{.wc = 0x1F449, .width = 2}, {.wc = 0x1F44A, .width = 2},
+	{.wc = 0x1F44B, .width = 2}, {.wc = 0x1F44C, .width = 2},
+	{.wc = 0x1F44D, .width = 2}, {.wc = 0x1F44E, .width = 2},
+	{.wc = 0x1F44F, .width = 2}, {.wc = 0x1F450, .width = 2},
+	{.wc = 0x1F466, .width = 2}, {.wc = 0x1F467, .width = 2},
+	{.wc = 0x1F468, .width = 2}, {.wc = 0x1F469, .width = 2},
+	{.wc = 0x1F46A, .width = 2}, {.wc = 0x1F46B, .width = 2},
+	{.wc = 0x1F46C, .width = 2}, {.wc = 0x1F46D, .width = 2},
+	{.wc = 0x1F46E, .width = 2}, {.wc = 0x1F46F, .width = 2},
+	{.wc = 0x1F470, .width = 2}, {.wc = 0x1F471, .width = 2},
+	{.wc = 0x1F472, .width = 2}, {.wc = 0x1F473, .width = 2},
+	{.wc = 0x1F474, .width = 2}, {.wc = 0x1F475, .width = 2},
+	{.wc = 0x1F476, .width = 2}, {.wc = 0x1F477, .width = 2},
+	{.wc = 0x1F478, .width = 2}, {.wc = 0x1F47C, .width = 2},
+	{.wc = 0x1F481, .width = 2}, {.wc = 0x1F482, .width = 2},
+	{.wc = 0x1F483, .width = 2}, {.wc = 0x1F485, .width = 2},
+	{.wc = 0x1F486, .width = 2}, {.wc = 0x1F487, .width = 2},
+	{.wc = 0x1F48F, .width = 2}, {.wc = 0x1F491, .width = 2},
+	{.wc = 0x1F4AA, .width = 2}, {.wc = 0x1F57A, .width = 2},
+	{.wc = 0x1F595, .width = 2}, {.wc = 0x1F596, .width = 2},
+	{.wc = 0x1F645, .width = 2}, {.wc = 0x1F646, .width = 2},
+	{.wc = 0x1F647, .width = 2}, {.wc = 0x1F64B, .width = 2},
+	{.wc = 0x1F64C, .width = 2}, {.wc = 0x1F64D, .width = 2},
+	{.wc = 0x1F64E, .width = 2}, {.wc = 0x1F64F, .width = 2},
+	{.wc = 0x1F6A3, .width = 2}, {.wc = 0x1F6B4, .width = 2},
+	{.wc = 0x1F6B5, .width = 2}, {.wc = 0x1F6B6, .width = 2},
+	{.wc = 0x1F6C0, .width = 2}, {.wc = 0x1F6CC, .width = 2},
+	{.wc = 0x1F90C, .width = 2}, {.wc = 0x1F90F, .width = 2},
+	{.wc = 0x1F918, .width = 2}, {.wc = 0x1F919, .width = 2},
+	{.wc = 0x1F91A, .width = 2}, {.wc = 0x1F91B, .width = 2},
+	{.wc = 0x1F91C, .width = 2}, {.wc = 0x1F91D, .width = 2},
+	{.wc = 0x1F91E, .width = 2}, {.wc = 0x1F91F, .width = 2},
+	{.wc = 0x1F926, .width = 2}, {.wc = 0x1F930, .width = 2},
+	{.wc = 0x1F931, .width = 2}, {.wc = 0x1F932, .width = 2},
+	{.wc = 0x1F933, .width = 2}, {.wc = 0x1F934, .width = 2},
+	{.wc = 0x1F935, .width = 2}, {.wc = 0x1F936, .width = 2},
+	{.wc = 0x1F937, .width = 2}, {.wc = 0x1F938, .width = 2},
+	{.wc = 0x1F939, .width = 2}, {.wc = 0x1F93C, .width = 2},
+	{.wc = 0x1F93D, .width = 2}, {.wc = 0x1F93E, .width = 2},
+	{.wc = 0x1F977, .width = 2}, {.wc = 0x1F9B5, .width = 2},
+	{.wc = 0x1F9B6, .width = 2}, {.wc = 0x1F9B8, .width = 2},
+	{.wc = 0x1F9B9, .width = 2}, {.wc = 0x1F9BB, .width = 2},
+	{.wc = 0x1F9CD, .width = 2}, {.wc = 0x1F9CE, .width = 2},
+	{.wc = 0x1F9CF, .width = 2}, {.wc = 0x1F9D1, .width = 2},
+	{.wc = 0x1F9D2, .width = 2}, {.wc = 0x1F9D3, .width = 2},
+	{.wc = 0x1F9D4, .width = 2}, {.wc = 0x1F9D5, .width = 2},
+	{.wc = 0x1F9D6, .width = 2}, {.wc = 0x1F9D7, .width = 2},
+	{.wc = 0x1F9D8, .width = 2}, {.wc = 0x1F9D9, .width = 2},
+	{.wc = 0x1F9DA, .width = 2}, {.wc = 0x1F9DB, .width = 2},
+	{.wc = 0x1F9DC, .width = 2}, {.wc = 0x1F9DD, .width = 2},
+	{.wc = 0x1FAC3, .width = 2}, {.wc = 0x1FAC4, .width = 2},
+	{.wc = 0x1FAC5, .width = 2}, {.wc = 0x1FAF0, .width = 2},
+	{.wc = 0x1FAF1, .width = 2}, {.wc = 0x1FAF2, .width = 2},
+	{.wc = 0x1FAF3, .width = 2}, {.wc = 0x1FAF4, .width = 2},
+	{.wc = 0x1FAF5, .width = 2}, {.wc = 0x1FAF6, .width = 2},
+	{.wc = 0x1FAF7, .width = 2}, {.wc = 0x1FAF8, .width = 2},
+	{.wc = 0x1FAF9, .width = 2}, {.wc = 0x1FAFA, .width = 2}
+};
 
 struct utf8_item {
 	RB_ENTRY(utf8_item) index_entry;
 	u_int index;
 
 	RB_ENTRY(utf8_item) data_entry;
-	char   data[UTF8_SIZE];
+	char data[UTF8_SIZE];
 	u_char size;
 };
 
@@ -172,7 +173,7 @@ RB_HEAD(utf8_index_tree, utf8_item);
 RB_GENERATE_STATIC(utf8_index_tree, utf8_item, index_entry, utf8_index_cmp);
 static struct utf8_index_tree utf8_index_tree = RB_INITIALIZER(utf8_index_tree);
 
-static int   utf8_no_width;
+static int utf8_no_width;
 static u_int utf8_next_index;
 
 #define UTF8_GET_SIZE(uc) (((uc) >> 24) & 0x1f)
@@ -240,11 +241,11 @@ utf8_insert_width_cache(int wc, u_int width)
 static void
 utf8_add_to_width_cache(const char *s)
 {
-	char		 *copy, *cp, *endptr;
-	u_int		  width;
-	const char	 *errstr;
+	char *copy, *cp, *endptr;
+	u_int width;
+	const char *errstr;
 	struct utf8_data *ud;
-	int		  wc, wc_start, wc_end;
+	int wc, wc_start, wc_end;
 #ifndef HAVE_UTF8PROC
 	wchar_t tmp;
 #endif
@@ -335,11 +336,11 @@ utf8_add_to_width_cache(const char *s)
 void
 utf8_update_width_cache(void)
 {
-	struct utf8_width_item	  *uw, *uw1;
-	struct options		  *oo = global_options;
-	struct options_entry	  *o;
+	struct utf8_width_item *uw, *uw1;
+	struct options *oo = global_options;
+	struct options_entry *o;
 	struct options_array_item *a;
-	u_int			   i;
+	u_int i;
 
 	memset(utf8_width_cache, 0, sizeof utf8_width_cache);
 	RB_FOREACH_SAFE(uw, utf8_width_tree, &utf8_width_tree, uw1)
@@ -356,8 +357,10 @@ utf8_update_width_cache(void)
 	utf8_cluster_width = options_get_number(oo, "unicode-cluster-width");
 
 	for (i = 0; i < nitems(utf8_default_width_cache); i++) {
-		RB_INSERT(utf8_width_tree, &utf8_width_tree,
-			  &utf8_default_width_cache[i]);
+		RB_INSERT(
+			utf8_width_tree, &utf8_width_tree,
+			&utf8_default_width_cache[i]
+		);
 	}
 
 	o = options_get(oo, "codepoint-widths");
@@ -377,8 +380,9 @@ utf8_put_item(const u_char *data, size_t size, u_int *index)
 	ui = utf8_item_by_data(data, size);
 	if (ui != NULL) {
 		*index = ui->index;
-		log_debug("%s: found %.*s = %u", __func__, (int)size, data,
-			  *index);
+		log_debug(
+			"%s: found %.*s = %u", __func__, (int)size, data, *index
+		);
 		return (0);
 	}
 
@@ -411,13 +415,16 @@ utf8_from_data(const struct utf8_data *ud, utf8_char *uc)
 		goto fail;
 	if (ud->size <= 3) {
 		index =
-		    (((utf8_char)ud->data[2] << 16) |
-		     ((utf8_char)ud->data[1] << 8) | ((utf8_char)ud->data[0]));
+			(((utf8_char)ud->data[2] << 16) |
+			 ((utf8_char)ud->data[1] << 8) |
+			 ((utf8_char)ud->data[0]));
 	} else if (utf8_put_item(ud->data, ud->size, &index) != 0)
 		goto fail;
 	*uc = UTF8_SET_SIZE(ud->size) | UTF8_SET_WIDTH(ud->width) | index;
-	log_debug("%s: (%d %d %.*s) -> %08x", __func__, ud->width, ud->size,
-		  (int)ud->size, ud->data, *uc);
+	log_debug(
+		"%s: (%d %d %.*s) -> %08x", __func__, ud->width, ud->size,
+		(int)ud->size, ud->data, *uc
+	);
 	return (UTF8_DONE);
 
 fail:
@@ -435,7 +442,7 @@ void
 utf8_to_data(utf8_char uc, struct utf8_data *ud)
 {
 	struct utf8_item *ui;
-	u_int		  index;
+	u_int index;
 
 	memset(ud, 0, sizeof *ud);
 	ud->size = ud->have = UTF8_GET_SIZE(uc);
@@ -453,8 +460,10 @@ utf8_to_data(utf8_char uc, struct utf8_data *ud)
 			memcpy(ud->data, ui->data, ud->size);
 	}
 
-	log_debug("%s: %08x -> (%d %d %.*s)", __func__, uc, ud->width, ud->size,
-		  (int)ud->size, ud->data);
+	log_debug(
+		"%s: %08x -> (%d %d %.*s)", __func__, uc, ud->width, ud->size,
+		(int)ud->size, ud->data
+	);
 }
 
 /* Get UTF-8 character from a single ASCII character. */
@@ -505,66 +514,66 @@ utf8_copy(struct utf8_data *to, const struct utf8_data *from)
 
 /* Ambiguous ranges from EastAsianWidth.txt (Unicode 18.0.0). */
 static const struct utf8_range utf8_ambiguous_ranges[] = {
-    {0x000A1, 0x000A1}, {0x000A4, 0x000A4},   {0x000A7, 0x000A8},
-    {0x000AA, 0x000AA}, {0x000AD, 0x000AE},   {0x000B0, 0x000B4},
-    {0x000B6, 0x000BA}, {0x000BC, 0x000BF},   {0x000C6, 0x000C6},
-    {0x000D0, 0x000D0}, {0x000D7, 0x000D8},   {0x000DE, 0x000E1},
-    {0x000E6, 0x000E6}, {0x000E8, 0x000EA},   {0x000EC, 0x000ED},
-    {0x000F0, 0x000F0}, {0x000F2, 0x000F3},   {0x000F7, 0x000FA},
-    {0x000FC, 0x000FC}, {0x000FE, 0x000FE},   {0x00101, 0x00101},
-    {0x00111, 0x00111}, {0x00113, 0x00113},   {0x0011B, 0x0011B},
-    {0x00126, 0x00127}, {0x0012B, 0x0012B},   {0x00131, 0x00133},
-    {0x00138, 0x00138}, {0x0013F, 0x00142},   {0x00144, 0x00144},
-    {0x00148, 0x0014B}, {0x0014D, 0x0014D},   {0x00152, 0x00153},
-    {0x00166, 0x00167}, {0x0016B, 0x0016B},   {0x001CE, 0x001CE},
-    {0x001D0, 0x001D0}, {0x001D2, 0x001D2},   {0x001D4, 0x001D4},
-    {0x001D6, 0x001D6}, {0x001D8, 0x001D8},   {0x001DA, 0x001DA},
-    {0x001DC, 0x001DC}, {0x00251, 0x00251},   {0x00261, 0x00261},
-    {0x002C4, 0x002C4}, {0x002C7, 0x002C7},   {0x002C9, 0x002CB},
-    {0x002CD, 0x002CD}, {0x002D0, 0x002D0},   {0x002D8, 0x002DB},
-    {0x002DD, 0x002DD}, {0x002DF, 0x002DF},   {0x00300, 0x0036F},
-    {0x00391, 0x003A1}, {0x003A3, 0x003A9},   {0x003B1, 0x003C1},
-    {0x003C3, 0x003C9}, {0x00401, 0x00401},   {0x00410, 0x0044F},
-    {0x00451, 0x00451}, {0x02010, 0x02010},   {0x02013, 0x02016},
-    {0x02018, 0x02019}, {0x0201C, 0x0201D},   {0x02020, 0x02022},
-    {0x02024, 0x02027}, {0x02030, 0x02030},   {0x02032, 0x02033},
-    {0x02035, 0x02035}, {0x0203B, 0x0203B},   {0x0203E, 0x0203E},
-    {0x02074, 0x02074}, {0x0207F, 0x0207F},   {0x02081, 0x02084},
-    {0x020AC, 0x020AC}, {0x02103, 0x02103},   {0x02105, 0x02105},
-    {0x02109, 0x02109}, {0x02113, 0x02113},   {0x02116, 0x02116},
-    {0x02121, 0x02122}, {0x02126, 0x02126},   {0x0212B, 0x0212B},
-    {0x02153, 0x02154}, {0x0215B, 0x0215E},   {0x02160, 0x0216B},
-    {0x02170, 0x02179}, {0x02189, 0x02189},   {0x02190, 0x02199},
-    {0x021B8, 0x021B9}, {0x021D2, 0x021D2},   {0x021D4, 0x021D4},
-    {0x021E7, 0x021E7}, {0x02200, 0x02200},   {0x02202, 0x02203},
-    {0x02207, 0x02208}, {0x0220B, 0x0220B},   {0x0220F, 0x0220F},
-    {0x02211, 0x02211}, {0x02215, 0x02215},   {0x0221A, 0x0221A},
-    {0x0221D, 0x02220}, {0x02223, 0x02223},   {0x02225, 0x02225},
-    {0x02227, 0x0222C}, {0x0222E, 0x0222E},   {0x02234, 0x02237},
-    {0x0223C, 0x0223D}, {0x02248, 0x02248},   {0x0224C, 0x0224C},
-    {0x02252, 0x02252}, {0x02260, 0x02261},   {0x02264, 0x02267},
-    {0x0226A, 0x0226B}, {0x0226E, 0x0226F},   {0x02282, 0x02283},
-    {0x02286, 0x02287}, {0x02295, 0x02295},   {0x02299, 0x02299},
-    {0x022A5, 0x022A5}, {0x022BF, 0x022BF},   {0x02312, 0x02312},
-    {0x02460, 0x024E9}, {0x024EB, 0x0254B},   {0x02550, 0x02573},
-    {0x02580, 0x0258F}, {0x02592, 0x02595},   {0x025A0, 0x025A1},
-    {0x025A3, 0x025A9}, {0x025B2, 0x025B3},   {0x025B6, 0x025B7},
-    {0x025BC, 0x025BD}, {0x025C0, 0x025C1},   {0x025C6, 0x025C8},
-    {0x025CB, 0x025CB}, {0x025CE, 0x025D1},   {0x025E2, 0x025E5},
-    {0x025EF, 0x025EF}, {0x02605, 0x02606},   {0x02609, 0x02609},
-    {0x0260E, 0x0260F}, {0x0261C, 0x0261C},   {0x0261E, 0x0261E},
-    {0x02640, 0x02640}, {0x02642, 0x02642},   {0x02660, 0x02661},
-    {0x02663, 0x02665}, {0x02667, 0x0266A},   {0x0266C, 0x0266D},
-    {0x0266F, 0x0266F}, {0x0269E, 0x0269F},   {0x026BF, 0x026BF},
-    {0x026C6, 0x026CD}, {0x026CF, 0x026D3},   {0x026D5, 0x026E1},
-    {0x026E3, 0x026E3}, {0x026E8, 0x026E9},   {0x026EB, 0x026F1},
-    {0x026F4, 0x026F4}, {0x026F6, 0x026F9},   {0x026FB, 0x026FC},
-    {0x026FE, 0x026FF}, {0x0273D, 0x0273D},   {0x02776, 0x0277F},
-    {0x02B56, 0x02B59}, {0x03248, 0x0324F},   {0x0E000, 0x0F8FF},
-    {0x0FE00, 0x0FE0F}, {0x0FFFD, 0x0FFFD},   {0x1F100, 0x1F10A},
-    {0x1F110, 0x1F12D}, {0x1F130, 0x1F169},   {0x1F170, 0x1F18D},
-    {0x1F18F, 0x1F190}, {0x1F19B, 0x1F1AC},   {0xE0100, 0xE01EF},
-    {0xF0000, 0xFFFFD}, {0x100000, 0x10FFFD},
+	{0x000A1, 0x000A1}, {0x000A4, 0x000A4},   {0x000A7, 0x000A8},
+	{0x000AA, 0x000AA}, {0x000AD, 0x000AE},   {0x000B0, 0x000B4},
+	{0x000B6, 0x000BA}, {0x000BC, 0x000BF},   {0x000C6, 0x000C6},
+	{0x000D0, 0x000D0}, {0x000D7, 0x000D8},   {0x000DE, 0x000E1},
+	{0x000E6, 0x000E6}, {0x000E8, 0x000EA},   {0x000EC, 0x000ED},
+	{0x000F0, 0x000F0}, {0x000F2, 0x000F3},   {0x000F7, 0x000FA},
+	{0x000FC, 0x000FC}, {0x000FE, 0x000FE},   {0x00101, 0x00101},
+	{0x00111, 0x00111}, {0x00113, 0x00113},   {0x0011B, 0x0011B},
+	{0x00126, 0x00127}, {0x0012B, 0x0012B},   {0x00131, 0x00133},
+	{0x00138, 0x00138}, {0x0013F, 0x00142},   {0x00144, 0x00144},
+	{0x00148, 0x0014B}, {0x0014D, 0x0014D},   {0x00152, 0x00153},
+	{0x00166, 0x00167}, {0x0016B, 0x0016B},   {0x001CE, 0x001CE},
+	{0x001D0, 0x001D0}, {0x001D2, 0x001D2},   {0x001D4, 0x001D4},
+	{0x001D6, 0x001D6}, {0x001D8, 0x001D8},   {0x001DA, 0x001DA},
+	{0x001DC, 0x001DC}, {0x00251, 0x00251},   {0x00261, 0x00261},
+	{0x002C4, 0x002C4}, {0x002C7, 0x002C7},   {0x002C9, 0x002CB},
+	{0x002CD, 0x002CD}, {0x002D0, 0x002D0},   {0x002D8, 0x002DB},
+	{0x002DD, 0x002DD}, {0x002DF, 0x002DF},   {0x00300, 0x0036F},
+	{0x00391, 0x003A1}, {0x003A3, 0x003A9},   {0x003B1, 0x003C1},
+	{0x003C3, 0x003C9}, {0x00401, 0x00401},   {0x00410, 0x0044F},
+	{0x00451, 0x00451}, {0x02010, 0x02010},   {0x02013, 0x02016},
+	{0x02018, 0x02019}, {0x0201C, 0x0201D},   {0x02020, 0x02022},
+	{0x02024, 0x02027}, {0x02030, 0x02030},   {0x02032, 0x02033},
+	{0x02035, 0x02035}, {0x0203B, 0x0203B},   {0x0203E, 0x0203E},
+	{0x02074, 0x02074}, {0x0207F, 0x0207F},   {0x02081, 0x02084},
+	{0x020AC, 0x020AC}, {0x02103, 0x02103},   {0x02105, 0x02105},
+	{0x02109, 0x02109}, {0x02113, 0x02113},   {0x02116, 0x02116},
+	{0x02121, 0x02122}, {0x02126, 0x02126},   {0x0212B, 0x0212B},
+	{0x02153, 0x02154}, {0x0215B, 0x0215E},   {0x02160, 0x0216B},
+	{0x02170, 0x02179}, {0x02189, 0x02189},   {0x02190, 0x02199},
+	{0x021B8, 0x021B9}, {0x021D2, 0x021D2},   {0x021D4, 0x021D4},
+	{0x021E7, 0x021E7}, {0x02200, 0x02200},   {0x02202, 0x02203},
+	{0x02207, 0x02208}, {0x0220B, 0x0220B},   {0x0220F, 0x0220F},
+	{0x02211, 0x02211}, {0x02215, 0x02215},   {0x0221A, 0x0221A},
+	{0x0221D, 0x02220}, {0x02223, 0x02223},   {0x02225, 0x02225},
+	{0x02227, 0x0222C}, {0x0222E, 0x0222E},   {0x02234, 0x02237},
+	{0x0223C, 0x0223D}, {0x02248, 0x02248},   {0x0224C, 0x0224C},
+	{0x02252, 0x02252}, {0x02260, 0x02261},   {0x02264, 0x02267},
+	{0x0226A, 0x0226B}, {0x0226E, 0x0226F},   {0x02282, 0x02283},
+	{0x02286, 0x02287}, {0x02295, 0x02295},   {0x02299, 0x02299},
+	{0x022A5, 0x022A5}, {0x022BF, 0x022BF},   {0x02312, 0x02312},
+	{0x02460, 0x024E9}, {0x024EB, 0x0254B},   {0x02550, 0x02573},
+	{0x02580, 0x0258F}, {0x02592, 0x02595},   {0x025A0, 0x025A1},
+	{0x025A3, 0x025A9}, {0x025B2, 0x025B3},   {0x025B6, 0x025B7},
+	{0x025BC, 0x025BD}, {0x025C0, 0x025C1},   {0x025C6, 0x025C8},
+	{0x025CB, 0x025CB}, {0x025CE, 0x025D1},   {0x025E2, 0x025E5},
+	{0x025EF, 0x025EF}, {0x02605, 0x02606},   {0x02609, 0x02609},
+	{0x0260E, 0x0260F}, {0x0261C, 0x0261C},   {0x0261E, 0x0261E},
+	{0x02640, 0x02640}, {0x02642, 0x02642},   {0x02660, 0x02661},
+	{0x02663, 0x02665}, {0x02667, 0x0266A},   {0x0266C, 0x0266D},
+	{0x0266F, 0x0266F}, {0x0269E, 0x0269F},   {0x026BF, 0x026BF},
+	{0x026C6, 0x026CD}, {0x026CF, 0x026D3},   {0x026D5, 0x026E1},
+	{0x026E3, 0x026E3}, {0x026E8, 0x026E9},   {0x026EB, 0x026F1},
+	{0x026F4, 0x026F4}, {0x026F6, 0x026F9},   {0x026FB, 0x026FC},
+	{0x026FE, 0x026FF}, {0x0273D, 0x0273D},   {0x02776, 0x0277F},
+	{0x02B56, 0x02B59}, {0x03248, 0x0324F},   {0x0E000, 0x0F8FF},
+	{0x0FE00, 0x0FE0F}, {0x0FFFD, 0x0FFFD},   {0x1F100, 0x1F10A},
+	{0x1F110, 0x1F12D}, {0x1F130, 0x1F169},   {0x1F170, 0x1F18D},
+	{0x1F18F, 0x1F190}, {0x1F19B, 0x1F1AC},   {0xE0100, 0xE01EF},
+	{0xF0000, 0xFFFFD}, {0x100000, 0x10FFFD},
 };
 
 /* Are characters with ambiguous East Asian width two columns wide? */
@@ -586,7 +595,7 @@ static int
 utf8_range_cmp(const void *key, const void *value)
 {
 	const struct utf8_range *range = value;
-	int			 wc = *(const int *)key;
+	int wc = *(const int *)key;
 
 	if (wc < range->first)
 		return (-1);
@@ -607,7 +616,7 @@ static enum utf8_state
 utf8_width(struct utf8_data *ud, int *width)
 {
 	struct utf8_width_item *uw;
-	int			wc;
+	int wc;
 
 	if (utf8_towc(ud, &wc) != UTF8_DONE)
 		return (UTF8_ERROR);
@@ -657,8 +666,10 @@ utf8_towc(const struct utf8_data *ud, int *wc)
 #endif
 	switch (n) {
 	case -1:
-		log_debug("UTF-8 %.*s, mbtowc() %d", (int)ud->size, ud->data,
-			  errno);
+		log_debug(
+			"UTF-8 %.*s, mbtowc() %d", (int)ud->size, ud->data,
+			errno
+		);
 		mbtowc(NULL, NULL, MB_CUR_MAX);
 		return (UTF8_ERROR);
 	case 0:
@@ -673,7 +684,7 @@ enum utf8_state
 utf8_next_codepoint(const struct utf8_data *ud, u_int *offset, int *wc)
 {
 	struct utf8_data tmp;
-	u_char		 ch;
+	u_char ch;
 
 	if (*offset >= ud->size)
 		return (UTF8_ERROR);
@@ -700,7 +711,7 @@ int
 utf8_has_whitespace(const struct utf8_data *ud)
 {
 	u_int offset = 0;
-	int   wc;
+	int wc;
 
 	while (offset < ud->size) {
 		if (utf8_next_codepoint(ud, &offset, &wc) != UTF8_DONE)
@@ -798,7 +809,7 @@ enum utf8_state
 utf8_append(struct utf8_data *ud, u_char ch)
 {
 	u_int key, n;
-	int   width;
+	int width;
 
 	if (ud->have >= ud->size)
 		fatalx("UTF-8 character overflow");
@@ -836,7 +847,7 @@ utf8_append(struct utf8_data *ud, u_char ch)
 enum utf8_state
 utf8_read(struct utf8_data *ud, const char **s)
 {
-	const char     *cp = *s;
+	const char *cp = *s;
 	enum utf8_state more;
 
 	more = utf8_open(ud, *cp);
@@ -856,9 +867,9 @@ size_t
 utf8_strvis(char *dst, const char *src, size_t len, int flag)
 {
 	struct utf8_data ud;
-	const char	*start = dst, *end = src + len;
-	enum utf8_state	 more;
-	size_t		 i;
+	const char *start = dst, *end = src + len;
+	enum utf8_state more;
+	size_t i;
 
 	while (src < end) {
 		if ((more = utf8_open(&ud, *src)) == UTF8_MORE) {
@@ -892,7 +903,7 @@ utf8_strvis(char *dst, const char *src, size_t len, int flag)
 size_t
 utf8_stravis(char **dst, const char *src, int flag)
 {
-	char  *buf;
+	char *buf;
 	size_t len;
 
 	buf = xreallocarray(NULL, 4, strlen(src) + 1);
@@ -906,7 +917,7 @@ utf8_stravis(char **dst, const char *src, int flag)
 size_t
 utf8_stravisx(char **dst, const char *src, size_t srclen, int flag)
 {
-	char  *buf;
+	char *buf;
 	size_t len;
 
 	buf = xreallocarray(NULL, 4, srclen + 1);
@@ -940,10 +951,10 @@ utf8_isvalid(const char *s)
 char *
 utf8_sanitize(const char *src)
 {
-	char		*dst = NULL;
-	size_t		 n = 0;
+	char *dst = NULL;
+	size_t n = 0;
 	struct utf8_data ud;
-	u_int		 i, w;
+	u_int i, w;
 
 	while (*src != '\0') {
 		dst = xreallocarray(dst, n + 1, sizeof *dst);
@@ -982,7 +993,7 @@ size_t
 utf8_cellwidth(const struct utf8_data *s, ssize_t n, u_int *width)
 {
 	struct utf8_data cell;
-	ssize_t		 i;
+	ssize_t i;
 
 	if (n == 0 || s->size == 0) {
 		*width = 0;
@@ -1013,7 +1024,7 @@ u_int
 utf8_strwidth(const struct utf8_data *s, ssize_t n)
 {
 	size_t used;
-	u_int  width = 0, cw;
+	u_int width = 0, cw;
 
 	while ((used = utf8_cellwidth(s, n, &cw)) != 0) {
 		width += cw;
@@ -1032,7 +1043,7 @@ struct utf8_data *
 utf8_fromcstr(const char *src)
 {
 	struct utf8_data *dst;
-	size_t		  n = 0;
+	size_t n = 0;
 
 	dst = xreallocarray(NULL, strlen(src) + 1, sizeof *dst);
 	while (*src != '\0') {
@@ -1052,7 +1063,7 @@ utf8_fromcstr(const char *src)
 char *
 utf8_tocstr(struct utf8_data *src)
 {
-	char  *dst = NULL;
+	char *dst = NULL;
 	size_t n = 0;
 
 	for (; src->size != 0; src++) {
@@ -1070,7 +1081,7 @@ u_int
 utf8_cstrwidth(const char *s)
 {
 	struct utf8_data tmp;
-	u_int		 width;
+	u_int width;
 
 	width = 0;
 	while (*s != '\0') {
@@ -1091,8 +1102,8 @@ char *
 utf8_padcstr(const char *s, u_int width)
 {
 	size_t slen;
-	char  *out;
-	u_int  n, i;
+	char *out;
+	u_int n, i;
 
 	n = utf8_cstrwidth(s);
 	if (n >= width)
@@ -1112,8 +1123,8 @@ char *
 utf8_rpadcstr(const char *s, u_int width)
 {
 	size_t slen;
-	char  *out;
-	u_int  n, i;
+	char *out;
+	u_int n, i;
 
 	n = utf8_cstrwidth(s);
 	if (n >= width)
@@ -1133,7 +1144,7 @@ int
 utf8_cstrhas(const char *s, const struct utf8_data *ud)
 {
 	struct utf8_data *copy, *loop;
-	int		  found = 0;
+	int found = 0;
 
 	copy = utf8_fromcstr(s);
 	for (loop = copy; loop->size != 0; loop++) {

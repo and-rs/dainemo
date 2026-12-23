@@ -30,7 +30,7 @@
 int
 window_position_is_visible(struct visible_ranges *r, u_int px)
 {
-	u_int		      i;
+	u_int i;
 	struct visible_range *ri;
 
 	if (r == NULL)
@@ -48,8 +48,8 @@ static void
 window_visible_ranges_remove(struct visible_ranges *r, int px, u_int width)
 {
 	struct visible_range *ri;
-	u_int		      i;
-	int		      start, end, right = px + width;
+	u_int i;
+	int start, end, right = px + width;
 
 	if (width == 0)
 		return;
@@ -84,15 +84,20 @@ window_visible_ranges_remove(struct visible_ranges *r, int px, u_int width)
  * base_wp that are unobstructed. All ranges are in window coordinates.
  */
 struct visible_ranges *
-window_visible_ranges(struct window_pane *base_wp, int px, int py, u_int width,
-		      struct visible_ranges *r)
+window_visible_ranges(
+	struct window_pane *base_wp,
+	int px,
+	int py,
+	u_int width,
+	struct visible_ranges *r
+)
 {
-	struct window_pane	    *wp;
-	struct window		    *w;
-	struct menu_data	    *md;
+	struct window_pane *wp;
+	struct window *w;
+	struct menu_data *md;
 	static struct visible_ranges sr = {NULL, 0, 0};
-	int			     found_self, sb_w, sb_pos;
-	int			     lb, rb, tb, bb, no_border;
+	int found_self, sb_w, sb_pos;
+	int lb, rb, tb, bb, no_border;
 
 	if (py < 0 || width == 0)
 		goto empty;

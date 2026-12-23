@@ -26,7 +26,7 @@
 char *
 osdep_get_name(int fd, __unused char *tty)
 {
-	pid_t	  tid;
+	pid_t tid;
 	team_info tinfo;
 
 	if ((tid = tcgetpgrp(fd)) == -1)

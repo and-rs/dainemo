@@ -31,8 +31,8 @@
  * Runs a command without a window.
  */
 
-static enum args_parse_type cmd_run_shell_args_parse(struct args *, u_int,
-						     char **);
+static enum args_parse_type
+cmd_run_shell_args_parse(struct args *, u_int, char **);
 static enum cmd_retval cmd_run_shell_exec(struct cmd *, struct cmdq_item *);
 
 static void cmd_run_shell_timer(int, short, void *);
@@ -41,37 +41,38 @@ static void cmd_run_shell_free(void *);
 static void cmd_run_shell_print(struct job *, const char *);
 
 const struct cmd_entry cmd_run_shell_entry = {
-    .name = "run-shell",
-    .description = "Run a shell command.",
-    .alias = "run",
+	.name = "run-shell",
+	.description = "Run a shell command.",
+	.alias = "run",
 
-    .args = {"bc:Cd:En:s:t:", 0, -1, cmd_run_shell_args_parse},
-    .usage =
-	"[-bCE] [-c start-directory] [-d delay] [-n name] " CMD_TARGET_PANE_USAGE
-	" [shell-command [argument ...]]",
+	.args = {"bc:Cd:En:s:t:", 0, -1, cmd_run_shell_args_parse},
+	.usage =
+		"[-bCE] [-c start-directory] [-d delay] [-n name] " CMD_TARGET_PANE_USAGE
+		" [shell-command [argument ...]]",
 
-    .target = {'t', CMD_FIND_PANE, CMD_FIND_CANFAIL},
+	.target = {'t', CMD_FIND_PANE, CMD_FIND_CANFAIL},
 
-    .flags = CMD_DEFERGUARD,
-    .exec = cmd_run_shell_exec};
+	.flags = CMD_DEFERGUARD,
+	.exec = cmd_run_shell_exec
+};
 
 struct cmd_run_shell_data {
-	struct client		  *client;
-	char			  *cmd;
+	struct client *client;
+	char *cmd;
 	struct args_command_state *state;
-	char			  *cwd;
-	struct cmdq_item	  *item;
-	struct session		  *s;
-	int			   wp_id;
-	char			  *name;
-	struct event		   timer;
-	int			   flags;
+	char *cwd;
+	struct cmdq_item *item;
+	struct session *s;
+	int wp_id;
+	char *name;
+	struct event timer;
+	int flags;
 
 	TAILQ_ENTRY(cmd_run_shell_data) entry;
 };
 
-static TAILQ_HEAD(, cmd_run_shell_data)
-    cmd_run_shell_timers = TAILQ_HEAD_INITIALIZER(cmd_run_shell_timers);
+static TAILQ_HEAD(, cmd_run_shell_data) cmd_run_shell_timers =
+	TAILQ_HEAD_INITIALIZER(cmd_run_shell_timers);
 
 static void
 cmd_run_shell_cancel(const char *name)
@@ -91,8 +92,11 @@ cmd_run_shell_cancel(const char *name)
 }
 
 static enum args_parse_type
-cmd_run_shell_args_parse(struct args *args, __unused u_int idx,
-			 __unused char **cause)
+cmd_run_shell_args_parse(
+	struct args *args,
+	__unused u_int idx,
+	__unused char **cause
+)
 {
 	if (args_has(args, 'C'))
 		return (ARGS_PARSE_COMMANDS_OR_STRING);
@@ -103,9 +107,9 @@ static void
 cmd_run_shell_print(struct job *job, const char *msg)
 {
 	struct cmd_run_shell_data *cdata = job_get_data(job);
-	struct window_pane	  *wp = NULL;
-	struct cmd_find_state	   fs;
-	int			   r;
+	struct window_pane *wp = NULL;
+	struct cmd_find_state fs;
+	int r;
 
 	if (cdata->wp_id != -1)
 		wp = window_pane_find_by_id(cdata->wp_id);
@@ -131,20 +135,20 @@ cmd_run_shell_print(struct job *job, const char *msg)
 static enum cmd_retval
 cmd_run_shell_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		  *args = cmd_get_args(self);
-	struct cmd_find_state	  *target = cmdq_get_target(item);
+	struct args *args = cmd_get_args(self);
+	struct cmd_find_state *target = cmdq_get_target(item);
 	struct cmd_run_shell_data *cdata;
-	struct client		  *c = cmdq_get_client(item);
-	struct client		  *tc = cmdq_get_target_client(item);
-	struct session		  *s = target->s;
-	struct window_pane	  *wp = target->wp;
-	const char		  *delay, *cmd;
-	struct format_tree	  *ft;
-	double			   d;
-	struct timeval		   tv;
-	char			  *end, *name = NULL, key[16];
-	u_int			   i;
-	int			   wait = !args_has(args, 'b');
+	struct client *c = cmdq_get_client(item);
+	struct client *tc = cmdq_get_target_client(item);
+	struct session *s = target->s;
+	struct window_pane *wp = target->wp;
+	const char *delay, *cmd;
+	struct format_tree *ft;
+	double d;
+	struct timeval tv;
+	char *end, *name = NULL, key[16];
+	u_int i;
+	int wait = !args_has(args, 'b');
 
 	if (args_has(args, 'n')) {
 		name = format_single_from_target(item, args_get(args, 'n'));
@@ -185,8 +189,9 @@ cmd_run_shell_exec(struct cmd *self, struct cmdq_item *item)
 			format_free(ft);
 		}
 	} else if (args_count(args) != 0) {
-		cdata->state =
-		    args_make_commands_prepare(self, item, 0, NULL, wait, 1);
+		cdata->state = args_make_commands_prepare(
+			self, item, 0, NULL, wait, 1
+		);
 	}
 
 	if (args_has(args, 't') && wp != NULL)
@@ -205,7 +210,7 @@ cmd_run_shell_exec(struct cmd *self, struct cmdq_item *item)
 		cdata->client->references++;
 	if (args_has(args, 'c'))
 		cdata->cwd =
-		    format_single_from_target(item, args_get(args, 'c'));
+			format_single_from_target(item, args_get(args, 'c'));
 	else
 		cdata->cwd = xstrdup(server_client_get_cwd(c, s));
 
@@ -238,11 +243,11 @@ static void
 cmd_run_shell_timer(__unused int fd, __unused short events, void *arg)
 {
 	struct cmd_run_shell_data *cdata = arg;
-	struct client		  *c = cdata->client;
-	const char		  *cmd = cdata->cmd;
-	struct cmdq_item	  *item = cdata->item, *new_item;
-	struct cmd_list		  *cmdlist;
-	char			  *error;
+	struct client *c = cdata->client;
+	const char *cmd = cdata->cmd;
+	struct cmdq_item *item = cdata->item, *new_item;
+	struct cmd_list *cmdlist;
+	char *error;
 
 	if (cdata->name != NULL) {
 		TAILQ_REMOVE(&cmd_run_shell_timers, cdata, entry);
@@ -261,12 +266,15 @@ cmd_run_shell_timer(__unused int fd, __unused short events, void *arg)
 			    cmd_run_shell_callback, cmd_run_shell_free, cdata,
 			    cdata->flags, -1, -1) == NULL) {
 			if (cdata->item == NULL)
-				status_message_set(c, -1, 1, 0, 0,
-						   "failed to run command: %s",
-						   cmd);
+				status_message_set(
+					c, -1, 1, 0, 0,
+					"failed to run command: %s", cmd
+				);
 			else {
-				cmdq_error(cdata->item,
-					   "failed to run command: %s", cmd);
+				cmdq_error(
+					cdata->item,
+					"failed to run command: %s", cmd
+				);
 				cmdq_continue(cdata->item);
 			}
 			cmd_run_shell_free(cdata);
@@ -301,11 +309,11 @@ static void
 cmd_run_shell_callback(struct job *job)
 {
 	struct cmd_run_shell_data *cdata = job_get_data(job);
-	struct bufferevent	  *event = job_get_event(job);
-	struct cmdq_item	  *item = cdata->item;
-	char			  *cmd = cdata->cmd, *msg = NULL, *line;
-	size_t			   size;
-	int			   retcode, status;
+	struct bufferevent *event = job_get_event(job);
+	struct cmdq_item *item = cdata->item;
+	char *cmd = cdata->cmd, *msg = NULL, *line;
+	size_t size;
+	int retcode, status;
 
 	do {
 		line = evbuffer_readln(event->input, NULL, EVBUFFER_EOL_LF);

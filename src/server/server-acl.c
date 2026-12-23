@@ -58,8 +58,9 @@ RB_GENERATE_STATIC(server_acl_entries, server_acl_entry, entry, server_acl_cmp);
 static struct server_acl_entry *
 server_acl_entry_find(id_t id, int flags)
 {
-	struct server_acl_entry find = {.id = id,
-					.flags = flags & SERVER_ACL_IS_GROUP};
+	struct server_acl_entry find = {
+		.id = id, .flags = flags & SERVER_ACL_IS_GROUP
+	};
 
 	return (RB_FIND(server_acl_entries, &server_acl_entries, &find));
 }
@@ -68,8 +69,8 @@ static struct server_acl_entry *
 server_acl_check(struct client *c)
 {
 	struct server_acl_entry *entry;
-	uid_t			 uid;
-	gid_t			 gid;
+	uid_t uid;
+	gid_t gid;
 
 	uid = proc_get_peer_uid(c->peer);
 	if (uid == (uid_t)-1)
@@ -90,7 +91,7 @@ static void
 server_acl_update(void)
 {
 	struct server_acl_entry *entry;
-	struct client		*c;
+	struct client *c;
 
 	TAILQ_FOREACH(c, &clients, entry)
 	{
@@ -131,10 +132,10 @@ void
 server_acl_display(struct cmdq_item *item)
 {
 	struct server_acl_entry *loop;
-	struct passwd		*pw;
-	struct group		*gr;
-	const char		*name;
-	char			 type;
+	struct passwd *pw;
+	struct group *gr;
+	const char *name;
+	char type;
 
 	RB_FOREACH(loop, server_acl_entries, &server_acl_entries)
 	{

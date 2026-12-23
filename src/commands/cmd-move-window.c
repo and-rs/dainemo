@@ -29,49 +29,53 @@
 static enum cmd_retval cmd_move_window_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_move_window_entry = {
-    .name = "move-window",
-    .description = "Move a window between sessions.",
-    .alias = "movew",
+	.name = "move-window",
+	.description = "Move a window between sessions.",
+	.alias = "movew",
 
-    .args = {"abdkrs:t:", 0, 0, NULL},
-    .usage = "[-abdkr] " CMD_SRCDST_WINDOW_USAGE,
+	.args = {"abdkrs:t:", 0, 0, NULL},
+	.usage = "[-abdkr] " CMD_SRCDST_WINDOW_USAGE,
 
-    .source = {'s', CMD_FIND_WINDOW, 0},
-    /* -t is special */
+	.source = {'s', CMD_FIND_WINDOW, 0},
+	/* -t is special */
 
-    .flags = 0,
-    .exec = cmd_move_window_exec};
+	.flags = 0,
+	.exec = cmd_move_window_exec
+};
 
 const struct cmd_entry cmd_link_window_entry = {
-    .name = "link-window",
-    .description = "Link a window into another session.",
-    .alias = "linkw",
+	.name = "link-window",
+	.description = "Link a window into another session.",
+	.alias = "linkw",
 
-    .args = {"abdks:t:", 0, 0, NULL},
-    .usage = "[-abdk] " CMD_SRCDST_WINDOW_USAGE,
+	.args = {"abdks:t:", 0, 0, NULL},
+	.usage = "[-abdk] " CMD_SRCDST_WINDOW_USAGE,
 
-    .source = {'s', CMD_FIND_WINDOW, 0},
-    /* -t is special */
+	.source = {'s', CMD_FIND_WINDOW, 0},
+	/* -t is special */
 
-    .flags = 0,
-    .exec = cmd_move_window_exec};
+	.flags = 0,
+	.exec = cmd_move_window_exec
+};
 
 static enum cmd_retval
 cmd_move_window_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args	      *args = cmd_get_args(self);
+	struct args *args = cmd_get_args(self);
 	struct cmd_find_state *source = cmdq_get_source(item);
-	struct cmd_find_state  target;
-	const char	      *tflag = args_get(args, 't');
-	struct session	      *src = source->s;
-	struct session	      *dst;
-	struct winlink	      *wl = source->wl;
-	char		      *cause;
-	int		       idx, kflag, dflag, sflag, before;
+	struct cmd_find_state target;
+	const char *tflag = args_get(args, 't');
+	struct session *src = source->s;
+	struct session *dst;
+	struct winlink *wl = source->wl;
+	char *cause;
+	int idx, kflag, dflag, sflag, before;
 
 	if (args_has(args, 'r')) {
-		if (cmd_find_target(&target, item, tflag, CMD_FIND_SESSION,
-				    CMD_FIND_QUIET) != 0)
+		if (cmd_find_target(
+			    &target, item, tflag, CMD_FIND_SESSION,
+			    CMD_FIND_QUIET
+		    ) != 0)
 			return (CMD_RETURN_ERROR);
 
 		session_renumber_windows(target.s);
@@ -80,8 +84,9 @@ cmd_move_window_exec(struct cmd *self, struct cmdq_item *item)
 
 		return (CMD_RETURN_NORMAL);
 	}
-	if (cmd_find_target(&target, item, tflag, CMD_FIND_WINDOW,
-			    CMD_FIND_WINDOW_INDEX) != 0)
+	if (cmd_find_target(
+		    &target, item, tflag, CMD_FIND_WINDOW, CMD_FIND_WINDOW_INDEX
+	    ) != 0)
 		return (CMD_RETURN_ERROR);
 	dst = target.s;
 	idx = target.idx;

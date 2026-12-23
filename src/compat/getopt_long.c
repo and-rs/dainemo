@@ -117,11 +117,11 @@ struct option {
 	int val;
 };
 
-int   opterr = 1;   /* if error message should be printed */
-int   optind = 1;   /* index into parent argv vector */
-int   optopt = '?'; /* character checked for validity */
-int   optreset;	    /* reset getopt */
-char *optarg;	    /* argument associated with option */
+int opterr = 1;   /* if error message should be printed */
+int optind = 1;   /* index into parent argv vector */
+int optopt = '?'; /* character checked for validity */
+int optreset;     /* reset getopt */
+char *optarg;     /* argument associated with option */
 
 #define PRINT_ERROR	((opterr) && (*options != ':'))
 
@@ -136,11 +136,22 @@ char *optarg;	    /* argument associated with option */
 
 #define EMSG		(char *)""
 
-static int  getopt_internal(int, char *const *, const char *,
-			    const struct option *, int *, int);
-static int  parse_long_options(char *const *, const char *,
-			       const struct option *, int *, int);
-static int  gcd(int, int);
+static int getopt_internal(
+	int,
+	char *const *,
+	const char *,
+	const struct option *,
+	int *,
+	int
+);
+static int parse_long_options(
+	char *const *,
+	const char *,
+	const struct option *,
+	int *,
+	int
+);
+static int gcd(int, int);
 static void permute_args(int, int, int, char *const *);
 
 static char *place = EMSG; /* option letter processing */
@@ -181,10 +192,14 @@ gcd(int a, int b)
  * in each block).
  */
 static void
-permute_args(int panonopt_start, int panonopt_end, int opt_end,
-	     char *const *nargv)
+permute_args(
+	int panonopt_start,
+	int panonopt_end,
+	int opt_end,
+	char *const *nargv
+)
 {
-	int   cstart, cyclelen, i, j, ncycle, nnonopts, nopts, pos;
+	int cstart, cyclelen, i, j, ncycle, nnonopts, nopts, pos;
 	char *swap;
 
 	/*
@@ -218,12 +233,17 @@ permute_args(int panonopt_start, int panonopt_end, int opt_end,
  * Returns -1 if short_too is set and the option does not match long_options.
  */
 static int
-parse_long_options(char *const *nargv, const char *options,
-		   const struct option *long_options, int *idx, int short_too)
+parse_long_options(
+	char *const *nargv,
+	const char *options,
+	const struct option *long_options,
+	int *idx,
+	int short_too
+)
 {
-	char  *current_argv, *has_equal;
+	char *current_argv, *has_equal;
 	size_t current_argv_len;
-	int    i, match;
+	int i, match;
 
 	current_argv = place;
 	match = -1;
@@ -334,12 +354,18 @@ parse_long_options(char *const *nargv, const char *options,
  *	Parse argc/argv argument vector.  Called by user level routines.
  */
 static int
-getopt_internal(int nargc, char *const *nargv, const char *options,
-		const struct option *long_options, int *idx, int flags)
+getopt_internal(
+	int nargc,
+	char *const *nargv,
+	const char *options,
+	const struct option *long_options,
+	int *idx,
+	int flags
+)
 {
 	const char *oli; /* option letter list index */
-	int	    optchar, short_too;
-	static int  posixly_correct = -1;
+	int optchar, short_too;
+	static int posixly_correct = -1;
 
 	if (options == NULL)
 		return (-1);
@@ -374,8 +400,9 @@ start:
 			place = EMSG;
 			if (nonopt_end != -1) {
 				/* do permutation, if we have to */
-				permute_args(nonopt_start, nonopt_end, optind,
-					     nargv);
+				permute_args(
+					nonopt_start, nonopt_end, optind, nargv
+				);
 				optind -= nonopt_end - nonopt_start;
 			} else if (nonopt_start != -1) {
 				/*
@@ -409,10 +436,11 @@ start:
 			if (nonopt_start == -1)
 				nonopt_start = optind;
 			else if (nonopt_end != -1) {
-				permute_args(nonopt_start, nonopt_end, optind,
-					     nargv);
+				permute_args(
+					nonopt_start, nonopt_end, optind, nargv
+				);
 				nonopt_start =
-				    optind - (nonopt_end - nonopt_start);
+					optind - (nonopt_end - nonopt_start);
 				nonopt_end = -1;
 			}
 			optind++;
@@ -433,8 +461,9 @@ start:
 			 * non-options, we have to permute.
 			 */
 			if (nonopt_end != -1) {
-				permute_args(nonopt_start, nonopt_end, optind,
-					     nargv);
+				permute_args(
+					nonopt_start, nonopt_end, optind, nargv
+				);
 				optind -= nonopt_end - nonopt_start;
 			}
 			nonopt_start = nonopt_end = -1;
@@ -456,8 +485,9 @@ start:
 		else if (*place != ':' && strchr(options, *place) != NULL)
 			short_too = 1; /* could be short option too */
 
-		optchar = parse_long_options(nargv, options, long_options, idx,
-					     short_too);
+		optchar = parse_long_options(
+			nargv, options, long_options, idx, short_too
+		);
 		if (optchar != -1) {
 			place = EMSG;
 			return (optchar);
@@ -493,8 +523,9 @@ start:
 			return (BADARG);
 		} else /* white space */
 			place = nargv[optind];
-		optchar =
-		    parse_long_options(nargv, options, long_options, idx, 0);
+		optchar = parse_long_options(
+			nargv, options, long_options, idx, 0
+		);
 		place = EMSG;
 		return (optchar);
 	}
@@ -505,7 +536,7 @@ start:
 		optarg = NULL;
 		if (*place) /* no white space */
 			optarg = place;
-		else if (oli[1] != ':') {	 /* arg not optional */
+		else if (oli[1] != ':') {        /* arg not optional */
 			if (++optind >= nargc) { /* no arg */
 				place = EMSG;
 				if (PRINT_ERROR)

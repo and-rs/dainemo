@@ -27,35 +27,36 @@
  * Respawn a window (restart the command). Kill existing if -k given.
  */
 
-static enum cmd_retval cmd_respawn_window_exec(struct cmd *,
-					       struct cmdq_item *);
+static enum cmd_retval
+cmd_respawn_window_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_respawn_window_entry = {
-    .name = "respawn-window",
-    .description = "Restart every pane in a window.",
-    .alias = "respawnw",
+	.name = "respawn-window",
+	.description = "Restart every pane in a window.",
+	.alias = "respawnw",
 
-    .args = {"c:e:Ekt:", 0, -1, NULL},
-    .usage =
-	"[-Ek] [-c start-directory] [-e environment] " CMD_TARGET_WINDOW_USAGE
-	" [shell-command [argument ...]]",
+	.args = {"c:e:Ekt:", 0, -1, NULL},
+	.usage =
+		"[-Ek] [-c start-directory] [-e environment] " CMD_TARGET_WINDOW_USAGE
+		" [shell-command [argument ...]]",
 
-    .target = {'t', CMD_FIND_WINDOW, 0},
+	.target = {'t', CMD_FIND_WINDOW, 0},
 
-    .flags = 0,
-    .exec = cmd_respawn_window_exec};
+	.flags = 0,
+	.exec = cmd_respawn_window_exec
+};
 
 static enum cmd_retval
 cmd_respawn_window_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args	      *args = cmd_get_args(self);
+	struct args *args = cmd_get_args(self);
 	struct cmd_find_state *target = cmdq_get_target(item);
-	struct spawn_context   sc = {0};
-	struct client	      *tc = cmdq_get_target_client(item);
-	struct session	      *s = target->s;
-	struct winlink	      *wl = target->wl;
-	char		      *cause = NULL;
-	struct args_value     *av;
+	struct spawn_context sc = {0};
+	struct client *tc = cmdq_get_target_client(item);
+	struct session *s = target->s;
+	struct winlink *wl = target->wl;
+	char *cause = NULL;
+	struct args_value *av;
 
 	sc.item = item;
 	sc.s = s;

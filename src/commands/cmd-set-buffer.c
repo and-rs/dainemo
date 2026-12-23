@@ -30,37 +30,39 @@
 static enum cmd_retval cmd_set_buffer_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_set_buffer_entry = {
-    .name = "set-buffer",
-    .description = "Create or modify a paste buffer.",
-    .alias = "setb",
+	.name = "set-buffer",
+	.description = "Create or modify a paste buffer.",
+	.alias = "setb",
 
-    .args = {"ab:t:n:w", 0, 1, NULL},
-    .usage = "[-aw] " CMD_BUFFER_USAGE
-	     " [-n new-buffer-name] " CMD_TARGET_CLIENT_USAGE " [data]",
+	.args = {"ab:t:n:w", 0, 1, NULL},
+	.usage = "[-aw] " CMD_BUFFER_USAGE
+		 " [-n new-buffer-name] " CMD_TARGET_CLIENT_USAGE " [data]",
 
-    .flags = CMD_AFTERHOOK | CMD_CLIENT_TFLAG | CMD_CLIENT_CANFAIL,
-    .exec = cmd_set_buffer_exec};
+	.flags = CMD_AFTERHOOK | CMD_CLIENT_TFLAG | CMD_CLIENT_CANFAIL,
+	.exec = cmd_set_buffer_exec
+};
 
-const struct cmd_entry cmd_delete_buffer_entry = {.name = "delete-buffer",
-						  .description =
-						      "Delete a paste buffer.",
-						  .alias = "deleteb",
+const struct cmd_entry cmd_delete_buffer_entry = {
+	.name = "delete-buffer",
+	.description = "Delete a paste buffer.",
+	.alias = "deleteb",
 
-						  .args = {"b:", 0, 0, NULL},
-						  .usage = CMD_BUFFER_USAGE,
+	.args = {"b:", 0, 0, NULL},
+	.usage = CMD_BUFFER_USAGE,
 
-						  .flags = CMD_AFTERHOOK,
-						  .exec = cmd_set_buffer_exec};
+	.flags = CMD_AFTERHOOK,
+	.exec = cmd_set_buffer_exec
+};
 
 static enum cmd_retval
 cmd_set_buffer_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args	    *args = cmd_get_args(self);
-	struct client	    *tc = cmdq_get_target_client(item);
+	struct args *args = cmd_get_args(self);
+	struct client *tc = cmdq_get_target_client(item);
 	struct paste_buffer *pb = NULL;
-	char		    *bufname = NULL, *bufdata = NULL, *cause = NULL;
-	const char	    *olddata;
-	size_t		     bufsize = 0, newsize;
+	char *bufname = NULL, *bufdata = NULL, *cause = NULL;
+	const char *olddata;
+	size_t bufsize = 0, newsize;
 
 	if (args_get(args, 'b') != NULL) {
 		bufname = xstrdup(args_get(args, 'b'));

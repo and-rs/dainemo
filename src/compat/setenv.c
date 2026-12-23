@@ -35,7 +35,7 @@ int
 unsetenv(const char *name)
 {
 	char **envptr;
-	int    namelen;
+	int namelen;
 
 	namelen = strlen(name);
 	for (envptr = environ; *envptr != NULL; envptr++) {

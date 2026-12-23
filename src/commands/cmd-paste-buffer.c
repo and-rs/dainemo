@@ -30,23 +30,24 @@
 static enum cmd_retval cmd_paste_buffer_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_paste_buffer_entry = {
-    .name = "paste-buffer",
-    .description = "Paste a buffer into a pane.",
-    .alias = "pasteb",
+	.name = "paste-buffer",
+	.description = "Paste a buffer into a pane.",
+	.alias = "pasteb",
 
-    .args = {"db:prSs:t:", 0, 0, NULL},
-    .usage =
-	"[-dprS] [-s separator] " CMD_BUFFER_USAGE " " CMD_TARGET_PANE_USAGE,
+	.args = {"db:prSs:t:", 0, 0, NULL},
+	.usage = "[-dprS] [-s separator] " CMD_BUFFER_USAGE
+		 " " CMD_TARGET_PANE_USAGE,
 
-    .target = {'t', CMD_FIND_PANE, 0},
+	.target = {'t', CMD_FIND_PANE, 0},
 
-    .flags = CMD_AFTERHOOK,
-    .exec = cmd_paste_buffer_exec};
+	.flags = CMD_AFTERHOOK,
+	.exec = cmd_paste_buffer_exec
+};
 
 static void
 cmd_paste_buffer_paste(struct window_pane *wp, const char *buf, size_t len)
 {
-	char  *cp;
+	char *cp;
 	size_t n;
 
 	n = utf8_stravisx(&cp, buf, len, VIS_SAFE | VIS_NOSLASH);
@@ -57,13 +58,13 @@ cmd_paste_buffer_paste(struct window_pane *wp, const char *buf, size_t len)
 static enum cmd_retval
 cmd_paste_buffer_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args	      *args = cmd_get_args(self);
+	struct args *args = cmd_get_args(self);
 	struct cmd_find_state *target = cmdq_get_target(item);
-	struct window_pane    *wp = target->wp;
-	struct paste_buffer   *pb;
-	const char	      *sepstr, *bufname, *bufdata, *bufend, *line;
-	size_t		       seplen, bufsize, len;
-	int		       bracket = args_has(args, 'p');
+	struct window_pane *wp = target->wp;
+	struct paste_buffer *pb;
+	const char *sepstr, *bufname, *bufdata, *bufend, *line;
+	size_t seplen, bufsize, len;
+	int bracket = args_has(args, 'p');
 
 	if (window_pane_exited(wp)) {
 		cmdq_error(item, "target pane has exited");

@@ -27,12 +27,12 @@
 static void
 window_set_fill_cell(struct window *w, int inside, struct grid_cell *gc)
 {
-	struct format_tree     *ft;
-	struct screen		s;
+	struct format_tree *ft;
+	struct screen s;
 	struct screen_write_ctx ctx;
-	struct grid_cell	new_gc;
-	const char	       *value;
-	char		       *expanded;
+	struct grid_cell new_gc;
+	const char *value;
+	char *expanded;
 
 	memcpy(gc, &grid_default_cell, sizeof *gc);
 	gc->attr |= GRID_ATTR_CHARSET;
@@ -94,8 +94,12 @@ window_get_fill_cell(struct window *w, int inside, struct grid_cell *gc)
 
 /* Get border cell. */
 void
-window_get_border_cell(struct window_pane *wp, enum pane_lines pane_lines,
-		       int cell_type, struct grid_cell *gc)
+window_get_border_cell(
+	struct window_pane *wp,
+	enum pane_lines pane_lines,
+	int cell_type,
+	struct grid_cell *gc
+)
 {
 	u_int idx;
 
@@ -154,8 +158,11 @@ window_get_border_cell(struct window_pane *wp, enum pane_lines pane_lines,
 
 /* Get pane border cell. */
 void
-window_pane_get_border_cell(struct window_pane *wp, int cell_type,
-			    struct grid_cell *gc)
+window_pane_get_border_cell(
+	struct window_pane *wp,
+	int cell_type,
+	struct grid_cell *gc
+)
 {
 	enum pane_lines pane_lines = window_pane_get_pane_lines(wp);
 
@@ -164,16 +171,20 @@ window_pane_get_border_cell(struct window_pane *wp, int cell_type,
 
 /* Get pane border style. */
 void
-window_pane_get_border_style(struct window_pane *wp, struct client *c,
-			     struct grid_cell *gc, u_int *dim)
+window_pane_get_border_style(
+	struct window_pane *wp,
+	struct client *c,
+	struct grid_cell *gc,
+	u_int *dim
+)
 {
-	struct session	   *s = c->session;
+	struct session *s = c->session;
 	struct format_tree *ft;
-	struct style	   *sy;
-	const char	   *option;
-	struct grid_cell   *saved;
-	u_int		   *saved_dim;
-	int		   *flag;
+	struct style *sy;
+	const char *option;
+	struct grid_cell *saved;
+	u_int *saved_dim;
+	int *flag;
 
 	if (wp == c->session->curw->window->active) {
 		flag = &wp->active_border_gc_set;
@@ -202,20 +213,24 @@ window_pane_get_border_style(struct window_pane *wp, struct client *c,
 
 /* Build pane status line. */
 int
-window_make_pane_status(struct window_pane *wp, struct client *c, u_int width,
-			struct redraw_span *span)
+window_make_pane_status(
+	struct window_pane *wp,
+	struct client *c,
+	u_int width,
+	struct redraw_span *span
+)
 {
-	struct window		*w = wp->window;
-	struct grid_cell	 gc;
-	const char		*fmt;
-	struct format_tree	*ft;
+	struct window *w = wp->window;
+	struct grid_cell gc;
+	const char *fmt;
+	struct format_tree *ft;
 	struct style_line_entry *sle = &wp->border_status_line;
-	struct screen_write_ctx	 ctx;
-	struct screen		*s = &wp->status_screen, old;
-	char			*expanded;
-	u_int			 i, old_dim = wp->status_dim;
-	enum pane_lines		 pane_lines;
-	int			 pane_status, cell_type, border_type;
+	struct screen_write_ctx ctx;
+	struct screen *s = &wp->status_screen, old;
+	char *expanded;
+	u_int i, old_dim = wp->status_dim;
+	enum pane_lines pane_lines;
+	int pane_status, cell_type, border_type;
 
 	pane_status = window_pane_get_pane_status(wp);
 	if (pane_status == PANE_STATUS_OFF || width == 0)

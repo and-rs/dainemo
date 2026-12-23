@@ -35,7 +35,7 @@ int
 LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 {
 	struct format_tree *ft;
-	char		   *buf, *expanded;
+	char *buf, *expanded;
 
 	if (size > 2048 || size == 0)
 		return 0;

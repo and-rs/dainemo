@@ -394,7 +394,7 @@ int b64_pton(const char *, u_char *, size_t);
 
 #ifndef HAVE_FDFORKPTY
 /* fdforkpty.c */
-int   getptmfd(void);
+int getptmfd(void);
 pid_t fdforkpty(int, int *, char *, struct termios *, struct winsize *);
 #endif
 
@@ -469,12 +469,12 @@ int utf8proc_wctomb(char *, int);
 #endif
 
 /* getopt.c */
-extern int   BSDopterr;
-extern int   BSDoptind;
-extern int   BSDoptopt;
-extern int   BSDoptreset;
+extern int BSDopterr;
+extern int BSDoptind;
+extern int BSDoptopt;
+extern int BSDoptreset;
 extern char *BSDoptarg;
-int	     BSDgetopt(int, char *const *, const char *);
+int BSDgetopt(int, char *const *, const char *);
 #define getopt(ac, av, o)  BSDgetopt(ac, av, o)
 #define opterr             BSDopterr
 #define optind             BSDoptind

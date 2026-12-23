@@ -32,48 +32,48 @@ struct prompt_completion_label {
 };
 
 struct prompt_completion {
-	char			      *word;
+	char *word;
 	struct prompt_completion_label label[2]; /* normal and selected */
 };
 
 struct prompt {
-	struct client	     *c;
-	char		     *string;
-	struct utf8_data     *buffer;
+	struct client *c;
+	char *string;
+	struct utf8_data *buffer;
 	struct cmd_find_state state;
-	char		     *last;
-	size_t		      index;
+	char *last;
+	size_t index;
 
 	prompt_input_cb inputcb;
-	prompt_free_cb	freecb;
-	void	       *data;
+	prompt_free_cb freecb;
+	void *data;
 
-	char			*message_format;
-	char			*completion_format;
-	int			 keys;
-	char			*word_separators;
-	struct grid_cell	 style;
-	struct grid_cell	 command_style;
-	char			*style_str;
-	char			*command_style_str;
+	char *message_format;
+	char *completion_format;
+	int keys;
+	char *word_separators;
+	struct grid_cell style;
+	struct grid_cell command_style;
+	char *style_str;
+	char *command_style_str;
 	enum screen_cursor_style cstyle;
 	enum screen_cursor_style command_cstyle;
-	int			 ccolour;
-	int			 command_ccolour;
-	int			 cmode;
-	int			 command_cmode;
+	int ccolour;
+	int command_ccolour;
+	int cmode;
+	int command_cmode;
 
 	enum prompt_type type;
-	int		 flags;
-	int		 closed;
+	int flags;
+	int closed;
 
-	u_int		  hindex[PROMPT_NTYPES];
+	u_int hindex[PROMPT_NTYPES];
 	struct utf8_data *copied;
 
 	struct prompt_completion *complete_list;
-	u_int			  complete_size;
-	size_t			  complete_offset;
-	u_int			  complete_index; /* zero for none */
+	u_int complete_size;
+	size_t complete_offset;
+	u_int complete_index; /* zero for none */
 };
 
 struct prompt_layout {
@@ -91,15 +91,15 @@ struct prompt_layout {
 	u_int input_width;
 	u_int completion_start;
 	u_int completion_width;
-	int   completion_only;
+	int completion_only;
 };
 
-static int		   prompt_complete(struct prompt *);
-static void		   prompt_clear_complete(struct prompt *);
+static int prompt_complete(struct prompt *);
+static void prompt_clear_complete(struct prompt *);
 static struct format_tree *prompt_format_tree(struct prompt *);
 static char *prompt_expand1(struct prompt *, struct format_tree *);
-static void  prompt_effective_style(struct prompt *, struct style *,
-				    struct format_tree *);
+static void
+prompt_effective_style(struct prompt *, struct style *, struct format_tree *);
 
 /* Get prompt flags as a string. */
 static const char *
@@ -143,9 +143,9 @@ prompt_flags_to_string(int flags)
 void
 prompt_set_options(struct prompt_create_data *pd, struct session *s)
 {
-	struct options	*oo;
+	struct options *oo;
 	struct grid_cell gc;
-	u_int		 n;
+	u_int n;
 
 	if (s != NULL)
 		oo = s->options;
@@ -166,7 +166,7 @@ prompt_set_options(struct prompt_create_data *pd, struct session *s)
 	pd->command_ccolour = gc.fg;
 	pd->message_format = options_get_string(oo, "message-format");
 	pd->completion_format =
-	    options_get_string(oo, "prompt-completion-format");
+		options_get_string(oo, "prompt-completion-format");
 	pd->keys = options_get_number(oo, "status-keys");
 	pd->word_separators = options_get_string(oo, "word-separators");
 }
@@ -176,7 +176,7 @@ static struct format_tree *
 prompt_create_format(struct prompt *pr, int flags)
 {
 	struct cmd_find_state *fs = &pr->state;
-	struct format_tree    *ft;
+	struct format_tree *ft;
 
 	ft = format_create(pr->c, NULL, FORMAT_NONE, flags);
 	if (cmd_find_valid_state(fs))
@@ -190,10 +190,10 @@ prompt_create_format(struct prompt *pr, int flags)
 struct prompt *
 prompt_create(const struct prompt_create_data *pd)
 {
-	struct prompt	   *pr;
+	struct prompt *pr;
 	struct format_tree *ft;
-	const char	   *input = pd->input;
-	char		   *tmp;
+	const char *input = pd->input;
+	char *tmp;
 
 	pr = xcalloc(1, sizeof *pr);
 	pr->c = pd->c;
@@ -274,8 +274,12 @@ prompt_free(struct prompt *pr)
  * still open.
  */
 static int
-prompt_fire_callback(struct prompt *pr, const char *s,
-		     enum prompt_key_result type, int *redraw)
+prompt_fire_callback(
+	struct prompt *pr,
+	const char *s,
+	enum prompt_key_result type,
+	int *redraw
+)
 {
 	enum prompt_result result;
 
@@ -309,7 +313,7 @@ void
 prompt_update(struct prompt *pr, const char *msg, const char *input)
 {
 	struct format_tree *ft;
-	char		   *tmp;
+	char *tmp;
 
 	ft = prompt_create_format(pr, 0);
 
@@ -356,9 +360,16 @@ prompt_draw_space(struct screen_write_ctx *ctx, const struct grid_cell *base)
 
 /* Draw whole cells within the visible columns. Stop at the right edge. */
 static int
-prompt_redraw_cell(struct screen_write_ctx *ctx, u_int offset, u_int pwidth,
-		   u_int *width, struct grid_cell *gc,
-		   const struct utf8_data *ud, size_t n, u_int cw)
+prompt_redraw_cell(
+	struct screen_write_ctx *ctx,
+	u_int offset,
+	u_int pwidth,
+	u_int *width,
+	struct grid_cell *gc,
+	const struct utf8_data *ud,
+	size_t n,
+	u_int cw
+)
 {
 	u_char ch;
 	size_t i;
@@ -419,8 +430,11 @@ prompt_complete_label(struct prompt *pr, u_int i)
 
 /* Trim a completion label to whole characters and return its visible width. */
 static u_int
-prompt_trim_complete(struct prompt_completion_label *match, u_int avail,
-		     char **label)
+prompt_trim_complete(
+	struct prompt_completion_label *match,
+	u_int avail,
+	char **label
+)
 {
 	*label = format_trim_left(match->text, avail);
 	return (format_width(*label));
@@ -428,14 +442,18 @@ prompt_trim_complete(struct prompt_completion_label *match, u_int avail,
 
 /* Draw the stored completion matches. */
 static void
-prompt_draw_complete(struct prompt *pr, struct screen_write_ctx *ctx,
-		     struct prompt_layout *pl, u_int py,
-		     const struct grid_cell *base)
+prompt_draw_complete(
+	struct prompt *pr,
+	struct screen_write_ctx *ctx,
+	struct prompt_layout *pl,
+	u_int py,
+	const struct grid_cell *base
+)
 {
 	struct prompt_completion_label *match;
-	char			       *label;
-	u_int				avail = pl->completion_width;
-	u_int				cx = pl->cursor_x, i, width;
+	char *label;
+	u_int avail = pl->completion_width;
+	u_int cx = pl->cursor_x, i, width;
 
 	for (i = pl->completion_start; i < pr->complete_size && avail; i++) {
 		match = prompt_complete_label(pr, i);
@@ -469,8 +487,8 @@ static struct format_tree *
 prompt_format_tree(struct prompt *pr)
 {
 	struct format_tree *ft;
-	char		   *tmp;
-	int		    flags = 0;
+	char *tmp;
+	int flags = 0;
 
 	if (pr->c != NULL)
 		flags = FORMAT_STATUS;
@@ -503,12 +521,15 @@ prompt_expand1(struct prompt *pr, struct format_tree *ft)
 
 /* Get the effective message style for the current prompt. */
 static void
-prompt_effective_style(struct prompt *pr, struct style *sy,
-		       struct format_tree *ft)
+prompt_effective_style(
+	struct prompt *pr,
+	struct style *sy,
+	struct format_tree *ft
+)
 {
-	const char	 *s;
+	const char *s;
 	struct grid_cell *gc;
-	char		 *expanded;
+	char *expanded;
 
 	if (pr->flags & PROMPT_COMMANDMODE) {
 		s = pr->command_style_str;
@@ -529,13 +550,19 @@ prompt_effective_style(struct prompt *pr, struct style *sy,
 
 /* Work out where the editable prompt content appears. */
 static void
-prompt_layout(struct prompt *pr, const struct utf8_data *input, u_int ax,
-	      u_int aw, struct prompt_layout *pl, char **expanded,
-	      struct style *sy)
+prompt_layout(
+	struct prompt *pr,
+	const struct utf8_data *input,
+	u_int ax,
+	u_int aw,
+	struct prompt_layout *pl,
+	char **expanded,
+	struct style *sy
+)
 {
-	char		   *local = NULL;
+	char *local = NULL;
 	struct format_tree *ft;
-	u_int		    pcursor, pwidth, end, width, offset, avail, i, mw;
+	u_int pcursor, pwidth, end, width, offset, avail, i, mw;
 
 	memset(pl, 0, sizeof *pl);
 	pl->area_x = ax;
@@ -662,19 +689,24 @@ prompt_layout(struct prompt *pr, const struct utf8_data *input, u_int ax,
 
 /* Replace a word in the input buffer and move the cursor to its end. */
 static void
-prompt_replace_complete(struct prompt *pr, size_t first, size_t last,
-			const char *word)
+prompt_replace_complete(
+	struct prompt *pr,
+	size_t first,
+	size_t last,
+	const char *word
+)
 {
 	struct utf8_data *ud;
-	size_t		  size, length, tail;
+	size_t size, length, tail;
 
 	size = utf8_strlen(pr->buffer);
 	ud = utf8_fromcstr(word);
 	length = utf8_strlen(ud);
 	tail = size - last + 1; /* with terminator */
 	if (length > last - first) {
-		pr->buffer = xreallocarray(pr->buffer, first + length + tail,
-					   sizeof *pr->buffer);
+		pr->buffer = xreallocarray(
+			pr->buffer, first + length + tail, sizeof *pr->buffer
+		);
 	}
 	memmove(pr->buffer + first + length, pr->buffer + last,
 		tail * sizeof *pr->buffer);
@@ -697,12 +729,16 @@ prompt_accept_complete(struct prompt *pr, u_int i)
 
 /* Choose a completion from a mouse position. */
 static enum prompt_key_result
-prompt_mouse_complete(struct prompt *pr, struct prompt_layout *pl, u_int x,
-		      int *redraw)
+prompt_mouse_complete(
+	struct prompt *pr,
+	struct prompt_layout *pl,
+	u_int x,
+	int *redraw
+)
 {
 	struct prompt_completion_label *match;
-	char			       *label;
-	u_int				clicked, end, i, start, width;
+	char *label;
+	u_int clicked, end, i, start, width;
 
 	if (x < pl->cursor_x)
 		return (PROMPT_KEY_NOT_HANDLED);
@@ -723,7 +759,8 @@ prompt_mouse_complete(struct prompt *pr, struct prompt_layout *pl, u_int x,
 			continue;
 		if (end > pl->completion_width) {
 			width = prompt_trim_complete(
-			    match, pl->completion_width - start, &label);
+				match, pl->completion_width - start, &label
+			);
 			free(label);
 			if (clicked - start >= width)
 				break;
@@ -757,16 +794,16 @@ void
 prompt_draw(struct prompt *pr, struct prompt_draw_data *pd)
 {
 	struct screen_write_ctx *ctx = pd->ctx;
-	u_int			 ax = pd->area_x, py = pd->prompt_line, *cx;
-	u_int			 aw = pd->area_width;
-	struct grid_cell	 gc;
-	struct prompt_layout	 pl;
-	struct style		 sy;
-	const struct utf8_data	*input;
-	struct utf8_data	*copy;
-	u_int			 width, cw;
-	size_t			 i, n;
-	char			*expanded;
+	u_int ax = pd->area_x, py = pd->prompt_line, *cx;
+	u_int aw = pd->area_width;
+	struct grid_cell gc;
+	struct prompt_layout pl;
+	struct style sy;
+	const struct utf8_data *input;
+	struct utf8_data *copy;
+	u_int width, cw;
+	size_t i, n;
+	char *expanded;
 
 	prompt_set_cursor(pr, ctx->s);
 	input = prompt_display_buffer(pr, &copy);
@@ -787,16 +824,18 @@ prompt_draw(struct prompt *pr, struct prompt_draw_data *pd)
 	if (pl.content_width != 0) {
 		screen_write_cursormove(ctx, pl.content_x, py, 0);
 		if (pl.label_width != 0)
-			format_draw(ctx, &gc, pl.label_width, expanded, NULL,
-				    0);
+			format_draw(
+				ctx, &gc, pl.label_width, expanded, NULL, 0
+			);
 
 		screen_write_cursormove(ctx, pl.input_x, py, 0);
 		width = 0;
 		for (i = 0; input[i].size != 0; i += n) {
 			n = utf8_cellwidth(&input[i], -1, &cw);
-			if (!prompt_redraw_cell(ctx, pl.input_offset,
-						pl.input_width, &width, &gc,
-						&input[i], n, cw))
+			if (!prompt_redraw_cell(
+				    ctx, pl.input_offset, pl.input_width,
+				    &width, &gc, &input[i], n, cw
+			    ))
 				break;
 		}
 
@@ -810,14 +849,14 @@ prompt_draw(struct prompt *pr, struct prompt_draw_data *pd)
 enum prompt_key_result
 prompt_mouse(struct prompt *pr, u_int x, u_int ax, u_int aw, int *redraw)
 {
-	enum prompt_key_result	result;
-	struct prompt_layout	pl;
-	struct style		sy;
-	char		       *expanded;
+	enum prompt_key_result result;
+	struct prompt_layout pl;
+	struct style sy;
+	char *expanded;
 	const struct utf8_data *input;
-	struct utf8_data       *copy;
-	u_int			pwidth, width, target, cw;
-	size_t			idx;
+	struct utf8_data *copy;
+	u_int pwidth, width, target, cw;
+	size_t idx;
 
 	if (x < ax || x >= ax + aw)
 		return (PROMPT_KEY_NOT_HANDLED);
@@ -936,8 +975,12 @@ prompt_keypad_key(key_code key)
  * between insert and command mode).
  */
 static int
-prompt_translate_key(struct prompt *pr, key_code key, key_code *new_key,
-		     int *redraw)
+prompt_translate_key(
+	struct prompt *pr,
+	key_code key,
+	key_code *new_key,
+	int *redraw
+)
 {
 	if (~pr->flags & PROMPT_COMMANDMODE) {
 		switch (key) {
@@ -1088,11 +1131,11 @@ static int
 prompt_paste(struct prompt *pr)
 {
 	struct paste_buffer *pb;
-	const char	    *bufdata;
-	size_t		     size, n, bufsize;
-	u_int		     i;
-	struct utf8_data    *ud, *udp;
-	enum utf8_state	     more;
+	const char *bufdata;
+	size_t size, n, bufsize;
+	u_int i;
+	struct utf8_data *ud, *udp;
+	enum utf8_state more;
 
 	size = utf8_strlen(pr->buffer);
 	if (pr->copied != NULL) {
@@ -1124,8 +1167,9 @@ prompt_paste(struct prompt *pr)
 		n = udp - ud;
 	}
 	if (n != 0) {
-		pr->buffer =
-		    xreallocarray(pr->buffer, size + n + 1, sizeof *pr->buffer);
+		pr->buffer = xreallocarray(
+			pr->buffer, size + n + 1, sizeof *pr->buffer
+		);
 		if (pr->index == size) {
 			memcpy(pr->buffer + pr->index, ud,
 			       n * sizeof *pr->buffer);
@@ -1147,11 +1191,15 @@ prompt_paste(struct prompt *pr)
 
 /* Prompt forward to the next beginning of a word. */
 static void
-prompt_forward_word(struct prompt *pr, size_t size, int vi,
-		    const char *separators)
+prompt_forward_word(
+	struct prompt *pr,
+	size_t size,
+	int vi,
+	const char *separators
+)
 {
 	size_t idx = pr->index;
-	int    word_is_separators;
+	int word_is_separators;
 
 	/* In emacs mode, skip until the first non-whitespace character. */
 	if (!vi) {
@@ -1183,7 +1231,7 @@ prompt_forward_word(struct prompt *pr, size_t size, int vi,
 		}
 	} while (idx != size &&
 		 word_is_separators ==
-		     prompt_in_list(separators, &pr->buffer[idx]));
+			 prompt_in_list(separators, &pr->buffer[idx]));
 
 	pr->index = idx;
 }
@@ -1193,7 +1241,7 @@ static void
 prompt_end_word(struct prompt *pr, size_t size, const char *separators)
 {
 	size_t idx = pr->index;
-	int    word_is_separators;
+	int word_is_separators;
 
 	/* Can't move forward if we're already at the end. */
 	if (idx == size)
@@ -1218,7 +1266,7 @@ prompt_end_word(struct prompt *pr, size_t size, const char *separators)
 			break;
 	} while (!prompt_space(&pr->buffer[idx]) &&
 		 word_is_separators ==
-		     prompt_in_list(separators, &pr->buffer[idx]));
+			 prompt_in_list(separators, &pr->buffer[idx]));
 
 	/* Back up to the previous character to stop at the end of the word. */
 	pr->index = idx - 1;
@@ -1229,7 +1277,7 @@ static void
 prompt_backward_word(struct prompt *pr, const char *separators)
 {
 	size_t idx = pr->index;
-	int    word_is_separators;
+	int word_is_separators;
 
 	/* Find non-whitespace. */
 	while (idx != 0) {
@@ -1244,7 +1292,7 @@ prompt_backward_word(struct prompt *pr, const char *separators)
 		--idx;
 		if (prompt_space(&pr->buffer[idx]) ||
 		    word_is_separators !=
-			prompt_in_list(separators, &pr->buffer[idx])) {
+			    prompt_in_list(separators, &pr->buffer[idx])) {
 			/* Go back to the word. */
 			idx++;
 			break;
@@ -1321,12 +1369,12 @@ prompt_cycle_complete(struct prompt *pr, int backwards)
 enum prompt_key_result
 prompt_key(struct prompt *pr, key_code key, int *redraw)
 {
-	char		      *s, *cp, prefix = '=';
-	const char	      *histstr, *ks;
-	size_t		       size, idx;
-	struct utf8_data       tmp;
+	char *s, *cp, prefix = '=';
+	const char *histstr, *ks;
+	size_t size, idx;
+	struct utf8_data tmp;
 	enum prompt_key_result result = PROMPT_KEY_HANDLED;
-	int		       word_is_separators;
+	int word_is_separators;
 
 	pr->closed = 0;
 
@@ -1438,7 +1486,7 @@ process_key:
 				memmove(pr->buffer + pr->index - 1,
 					pr->buffer + pr->index,
 					(size + 1 - pr->index) *
-					    sizeof *pr->buffer);
+						sizeof *pr->buffer);
 				pr->index--;
 			}
 			goto changed;
@@ -1472,15 +1520,16 @@ process_key:
 				break;
 		}
 		word_is_separators =
-		    prompt_in_list(pr->word_separators, &pr->buffer[idx]);
+			prompt_in_list(pr->word_separators, &pr->buffer[idx]);
 
 		/* Find the character before the beginning of the word. */
 		while (idx != 0) {
 			idx--;
 			if (prompt_space(&pr->buffer[idx]) ||
-			    word_is_separators !=
-				prompt_in_list(pr->word_separators,
-					       &pr->buffer[idx])) {
+			    word_is_separators != prompt_in_list(
+							  pr->word_separators,
+							  &pr->buffer[idx]
+						  )) {
 				/* Go back to the word. */
 				idx++;
 				break;
@@ -1673,17 +1722,17 @@ prompt_complete_add(char ***list, u_int *size, const char *s)
 static char **
 prompt_complete_commands(u_int *size, const char *s, int at_start)
 {
-	char				**list = NULL, *tmp;
-	const char			**layout, *value, *cp;
-	const struct cmd_entry		**cmdent;
+	char **list = NULL, *tmp;
+	const char **layout, *value, *cp;
+	const struct cmd_entry **cmdent;
 	const struct options_table_entry *oe;
-	size_t				  slen = strlen(s), valuelen;
-	struct options_entry		 *o;
-	struct options_array_item	 *a;
+	size_t slen = strlen(s), valuelen;
+	struct options_entry *o;
+	struct options_array_item *a;
 	const char *layouts[] = {"even-horizontal", "even-vertical",
 				 "main-horizontal", "main-horizontal-mirrored",
 				 "main-vertical",   "main-vertical-mirrored",
-				 "tiled",	    NULL};
+				 "tiled",           NULL};
 
 	*size = 0;
 	for (cmdent = cmd_table; *cmdent != NULL; cmdent++) {
@@ -1726,8 +1775,8 @@ prompt_complete_commands(u_int *size, const char *s, int at_start)
 static char *
 prompt_complete_prefix(char **list, u_int size, size_t len)
 {
-	char  *out;
-	u_int  i;
+	char *out;
+	u_int i;
 	size_t j;
 
 	if (list == NULL || size == 0)
@@ -1775,14 +1824,18 @@ prompt_clear_complete(struct prompt *pr)
 
 /* Format and store each match for drawing and selection. */
 static void
-prompt_store_complete(struct prompt *pr, char **list, u_int size,
-		      const char *prefix)
+prompt_store_complete(
+	struct prompt *pr,
+	char **list,
+	u_int size,
+	const char *prefix
+)
 {
-	struct prompt_completion       *match;
+	struct prompt_completion *match;
 	struct prompt_completion_label *label;
-	struct format_tree	       *ft;
-	size_t				len = strlen(prefix);
-	u_int				i, selected;
+	struct format_tree *ft;
+	size_t len = strlen(prefix);
+	u_int i, selected;
 
 	pr->complete_list = xcalloc(size, sizeof *pr->complete_list);
 	pr->complete_size = size;
@@ -1809,10 +1862,10 @@ static int
 prompt_complete(struct prompt *pr)
 {
 	struct utf8_data *first, *last, *ud;
-	char		  word[64], **list, *out;
-	size_t		  used = 0, idx = pr->index, offset;
-	u_int		  size, i;
-	int		  at_end, changed;
+	char word[64], **list, *out;
+	size_t used = 0, idx = pr->index, offset;
+	u_int size, i;
+	int at_end, changed;
 
 	if (pr->type != PROMPT_TYPE_COMMAND)
 		return (0);

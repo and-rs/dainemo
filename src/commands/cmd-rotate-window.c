@@ -29,17 +29,18 @@
 static enum cmd_retval cmd_rotate_window_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_rotate_window_entry = {
-    .name = "rotate-window",
-    .description = "Rotate panes in a window.",
-    .alias = "rotatew",
+	.name = "rotate-window",
+	.description = "Rotate panes in a window.",
+	.alias = "rotatew",
 
-    .args = {"Dt:UZ", 0, 0, NULL},
-    .usage = "[-DUZ] " CMD_TARGET_WINDOW_USAGE,
+	.args = {"Dt:UZ", 0, 0, NULL},
+	.usage = "[-DUZ] " CMD_TARGET_WINDOW_USAGE,
 
-    .target = {'t', CMD_FIND_WINDOW, 0},
+	.target = {'t', CMD_FIND_WINDOW, 0},
 
-    .flags = 0,
-    .exec = cmd_rotate_window_exec};
+	.flags = 0,
+	.exec = cmd_rotate_window_exec
+};
 
 struct cmd_rotate_window_slot {
 	struct layout_cell *cell;
@@ -49,14 +50,14 @@ struct cmd_rotate_window_slot {
 static enum cmd_retval
 cmd_rotate_window_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		      *args = cmd_get_args(self);
-	struct cmd_find_state	      *current = cmdq_get_current(item);
-	struct winlink		      *wl = cmdq_get_target(item)->wl;
-	struct window		      *w = wl->window;
-	struct window_pane	      *wp, *first = NULL, *previous;
-	struct layout_cell	      *lc, *active;
+	struct args *args = cmd_get_args(self);
+	struct cmd_find_state *current = cmdq_get_current(item);
+	struct winlink *wl = cmdq_get_target(item)->wl;
+	struct window *w = wl->window;
+	struct window_pane *wp, *first = NULL, *previous;
+	struct layout_cell *lc, *active;
 	struct cmd_rotate_window_slot *slots;
-	u_int			       i, n;
+	u_int i, n;
 
 	window_push_zoom(w, 0, args_has(args, 'Z'));
 	active = w->active->layout_cell;

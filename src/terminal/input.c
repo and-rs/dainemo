@@ -57,14 +57,14 @@ enum input_end_type { INPUT_END_ST, INPUT_END_BEL };
 
 /* Request sent by a pane. */
 struct input_request {
-	struct client	 *c;
+	struct client *c;
 	struct input_ctx *ictx;
 
 	enum input_request_type type;
-	uint64_t		t;
-	enum input_end_type	end;
+	uint64_t t;
+	enum input_end_type end;
 
-	int   idx;
+	int idx;
 	char *reply;
 
 	TAILQ_ENTRY(input_request) entry;
@@ -75,31 +75,31 @@ struct input_request {
 /* Input parser cell. */
 struct input_cell {
 	struct grid_cell cell;
-	int		 set;
-	int		 g0set; /* 1 if ACS */
-	int		 g1set; /* 1 if ACS */
+	int set;
+	int g0set; /* 1 if ACS */
+	int g1set; /* 1 if ACS */
 };
 
 /* Input parser argument. */
 struct input_param {
 	enum { INPUT_MISSING, INPUT_NUMBER, INPUT_STRING } type;
 	union {
-		int   num;
+		int num;
 		char *str;
 	};
 };
 
 /* Input parser context. */
 struct input_ctx {
-	struct window_pane     *wp;
+	struct window_pane *wp;
 	struct screen_write_ctx ctx;
-	struct colour_palette  *palette;
+	struct colour_palette *palette;
 
 	struct input_cell cell;
 	struct input_cell old_cell;
-	u_int		  old_cx;
-	u_int		  old_cy;
-	int		  old_mode;
+	u_int old_cx;
+	u_int old_cy;
+	int old_mode;
 
 	u_char interm_buf[4];
 	size_t interm_len;
@@ -108,34 +108,34 @@ struct input_ctx {
 	size_t param_len;
 
 #define INPUT_BUF_START 32
-	u_char		   *input_buf;
-	size_t		    input_len;
-	size_t		    input_space;
+	u_char *input_buf;
+	size_t input_len;
+	size_t input_space;
 	enum input_end_type input_end;
 
 	struct input_param param_list[24];
-	u_int		   param_list_len;
+	u_int param_list_len;
 
 	struct utf8_data utf8data;
-	int		 utf8started;
+	int utf8started;
 
-	int		 ch;
+	int ch;
 	struct utf8_data last;
 
 	const struct input_state *state;
-	int			  flags;
+	int flags;
 #define INPUT_DISCARD 0x1
 #define INPUT_LAST 0x2
 
 	struct input_requests requests;
-	u_int		      request_count;
-	struct event	      request_timer;
+	u_int request_count;
+	struct event request_timer;
 
 	/* Input since the last ground state, for capture-pane -P. */
 #define INPUT_GROUND_START 64
-	u_char	    *since_ground_buf;
-	size_t	     since_ground_len;
-	size_t	     since_ground_space;
+	u_char *since_ground_buf;
+	size_t since_ground_len;
+	size_t since_ground_space;
 	struct event ground_timer;
 
 #ifdef ENABLE_IMAGES
@@ -145,35 +145,35 @@ struct input_ctx {
 
 /* Helper functions. */
 struct input_transition;
-static void		     input_request_timer_callback(int, short, void *);
-static void		     input_start_request_timer(struct input_ctx *);
-static struct input_request *input_make_request(struct input_ctx *,
-						enum input_request_type);
-static void		     input_free_request(struct input_request *);
+static void input_request_timer_callback(int, short, void *);
+static void input_start_request_timer(struct input_ctx *);
+static struct input_request *
+input_make_request(struct input_ctx *, enum input_request_type);
+static void input_free_request(struct input_request *);
 static int input_add_request(struct input_ctx *, enum input_request_type, int);
 static int input_number(char **);
 static int input_split(struct input_ctx *);
 static size_t input_csi_parse(struct input_ctx *, const u_char *, size_t);
-static int    input_get(struct input_ctx *, u_int, int, int);
-static void   input_set_state(struct input_ctx *,
-			      const struct input_transition *);
-static void   input_reset_cell(struct input_ctx *);
-static void   input_report_current_theme(struct input_ctx *);
-static void   input_osc_4(struct input_ctx *, const char *);
-static void   input_osc_7(struct input_ctx *, const char *);
-static void   input_osc_8(struct input_ctx *, const char *);
-static void   input_osc_9(struct input_ctx *, const char *);
-static void   input_osc_9_9(struct input_ctx *, const char *);
-static void   input_osc_10(struct input_ctx *, const char *);
-static void   input_osc_11(struct input_ctx *, const char *);
-static void   input_osc_12(struct input_ctx *, const char *);
-static void   input_osc_52(struct input_ctx *, const char *);
-static void   input_osc_104(struct input_ctx *, const char *);
-static void   input_osc_110(struct input_ctx *, const char *);
-static void   input_osc_111(struct input_ctx *, const char *);
-static void   input_osc_112(struct input_ctx *, const char *);
-static void   input_osc_133(struct input_ctx *, const char *);
-static void   input_osc_7501(struct input_ctx *, const char *);
+static int input_get(struct input_ctx *, u_int, int, int);
+static void
+input_set_state(struct input_ctx *, const struct input_transition *);
+static void input_reset_cell(struct input_ctx *);
+static void input_report_current_theme(struct input_ctx *);
+static void input_osc_4(struct input_ctx *, const char *);
+static void input_osc_7(struct input_ctx *, const char *);
+static void input_osc_8(struct input_ctx *, const char *);
+static void input_osc_9(struct input_ctx *, const char *);
+static void input_osc_9_9(struct input_ctx *, const char *);
+static void input_osc_10(struct input_ctx *, const char *);
+static void input_osc_11(struct input_ctx *, const char *);
+static void input_osc_12(struct input_ctx *, const char *);
+static void input_osc_52(struct input_ctx *, const char *);
+static void input_osc_104(struct input_ctx *, const char *);
+static void input_osc_110(struct input_ctx *, const char *);
+static void input_osc_111(struct input_ctx *, const char *);
+static void input_osc_112(struct input_ctx *, const char *);
+static void input_osc_133(struct input_ctx *, const char *);
+static void input_osc_7501(struct input_ctx *, const char *);
 
 /* Transition entry/exit handlers. */
 static void input_clear(struct input_ctx *);
@@ -187,13 +187,13 @@ static void input_enter_rename(struct input_ctx *);
 static void input_exit_rename(struct input_ctx *);
 
 /* Input state handlers. */
-static int  input_print(struct input_ctx *);
-static int  input_intermediate(struct input_ctx *);
-static int  input_parameter(struct input_ctx *);
-static int  input_input(struct input_ctx *);
-static int  input_c0_dispatch(struct input_ctx *);
-static int  input_esc_dispatch(struct input_ctx *);
-static int  input_csi_dispatch(struct input_ctx *);
+static int input_print(struct input_ctx *);
+static int input_intermediate(struct input_ctx *);
+static int input_parameter(struct input_ctx *);
+static int input_input(struct input_ctx *);
+static int input_c0_dispatch(struct input_ctx *);
+static int input_esc_dispatch(struct input_ctx *);
+static int input_csi_dispatch(struct input_ctx *);
 static void input_csi_dispatch_rm(struct input_ctx *);
 static void input_csi_dispatch_rm_private(struct input_ctx *);
 static void input_csi_dispatch_sm(struct input_ctx *);
@@ -203,18 +203,18 @@ static void input_csi_dispatch_winops(struct input_ctx *);
 static void input_csi_dispatch_sgr_256(struct input_ctx *, int, u_int *);
 static void input_csi_dispatch_sgr_rgb(struct input_ctx *, int, u_int *);
 static void input_csi_dispatch_sgr(struct input_ctx *);
-static int  input_dcs_dispatch(struct input_ctx *);
-static int  input_top_bit_set(struct input_ctx *);
-static int  input_end_bel(struct input_ctx *);
+static int input_dcs_dispatch(struct input_ctx *);
+static int input_top_bit_set(struct input_ctx *);
+static int input_end_bel(struct input_ctx *);
 
 /* Command table comparison function. */
 static int input_table_compare(const void *, const void *);
 
 /* Command table entry. */
 struct input_table_entry {
-	int	    ch;
+	int ch;
 	const char *interm;
-	int	    type;
+	int type;
 };
 
 /* Escape commands. */
@@ -238,14 +238,14 @@ enum input_esc_type {
 
 /* Escape command table. */
 static const struct input_table_entry input_esc_table[] = {
-    {'0', "(", INPUT_ESC_SCSG0_ON},  {'0', ")", INPUT_ESC_SCSG1_ON},
-    {'7', "", INPUT_ESC_DECSC},	     {'8', "", INPUT_ESC_DECRC},
-    {'8', "#", INPUT_ESC_DECALN},    {'=', "", INPUT_ESC_DECKPAM},
-    {'>', "", INPUT_ESC_DECKPNM},    {'B', "(", INPUT_ESC_SCSG0_OFF},
-    {'B', ")", INPUT_ESC_SCSG1_OFF}, {'D', "", INPUT_ESC_IND},
-    {'E', "", INPUT_ESC_NEL},	     {'H', "", INPUT_ESC_HTS},
-    {'M', "", INPUT_ESC_RI},	     {'\\', "", INPUT_ESC_ST},
-    {'c', "", INPUT_ESC_RIS},
+	{'0', "(", INPUT_ESC_SCSG0_ON},  {'0', ")", INPUT_ESC_SCSG1_ON},
+	{'7', "", INPUT_ESC_DECSC},      {'8', "", INPUT_ESC_DECRC},
+	{'8', "#", INPUT_ESC_DECALN},    {'=', "", INPUT_ESC_DECKPAM},
+	{'>', "", INPUT_ESC_DECKPNM},    {'B', "(", INPUT_ESC_SCSG0_OFF},
+	{'B', ")", INPUT_ESC_SCSG1_OFF}, {'D', "", INPUT_ESC_IND},
+	{'E', "", INPUT_ESC_NEL},        {'H', "", INPUT_ESC_HTS},
+	{'M', "", INPUT_ESC_RI},         {'\\', "", INPUT_ESC_ST},
+	{'c', "", INPUT_ESC_RIS},
 };
 
 /* Control (CSI) commands. */
@@ -343,302 +343,339 @@ static const struct input_transition input_state_consume_st_table[];
 
 /* ground state definition. */
 static const struct input_state input_state_ground = {
-    "ground", input_ground, NULL, input_state_ground_table};
+	"ground", input_ground, NULL, input_state_ground_table
+};
 
 /* esc_enter state definition. */
 static const struct input_state input_state_esc_enter = {
-    "esc_enter", input_clear, NULL, input_state_esc_enter_table};
+	"esc_enter", input_clear, NULL, input_state_esc_enter_table
+};
 
 /* esc_intermediate state definition. */
 static const struct input_state input_state_esc_intermediate = {
-    "esc_intermediate", NULL, NULL, input_state_esc_intermediate_table};
+	"esc_intermediate", NULL, NULL, input_state_esc_intermediate_table
+};
 
 /* csi_enter state definition. */
 static const struct input_state input_state_csi_enter = {
-    "csi_enter", input_clear, NULL, input_state_csi_enter_table};
+	"csi_enter", input_clear, NULL, input_state_csi_enter_table
+};
 
 /* csi_parameter state definition. */
 static const struct input_state input_state_csi_parameter = {
-    "csi_parameter", NULL, NULL, input_state_csi_parameter_table};
+	"csi_parameter", NULL, NULL, input_state_csi_parameter_table
+};
 
 /* csi_intermediate state definition. */
 static const struct input_state input_state_csi_intermediate = {
-    "csi_intermediate", NULL, NULL, input_state_csi_intermediate_table};
+	"csi_intermediate", NULL, NULL, input_state_csi_intermediate_table
+};
 
 /* csi_ignore state definition. */
 static const struct input_state input_state_csi_ignore = {
-    "csi_ignore", NULL, NULL, input_state_csi_ignore_table};
+	"csi_ignore", NULL, NULL, input_state_csi_ignore_table
+};
 
 /* dcs_enter state definition. */
 static const struct input_state input_state_dcs_enter = {
-    "dcs_enter", input_enter_dcs, NULL, input_state_dcs_enter_table};
+	"dcs_enter", input_enter_dcs, NULL, input_state_dcs_enter_table
+};
 
 /* dcs_parameter state definition. */
 static const struct input_state input_state_dcs_parameter = {
-    "dcs_parameter", NULL, NULL, input_state_dcs_parameter_table};
+	"dcs_parameter", NULL, NULL, input_state_dcs_parameter_table
+};
 
 /* dcs_intermediate state definition. */
 static const struct input_state input_state_dcs_intermediate = {
-    "dcs_intermediate", NULL, NULL, input_state_dcs_intermediate_table};
+	"dcs_intermediate", NULL, NULL, input_state_dcs_intermediate_table
+};
 
 /* dcs_handler state definition. */
 static const struct input_state input_state_dcs_handler = {
-    "dcs_handler", NULL, NULL, input_state_dcs_handler_table};
+	"dcs_handler", NULL, NULL, input_state_dcs_handler_table
+};
 
 /* dcs_escape state definition. */
 static const struct input_state input_state_dcs_escape = {
-    "dcs_escape", NULL, NULL, input_state_dcs_escape_table};
+	"dcs_escape", NULL, NULL, input_state_dcs_escape_table
+};
 
 /* dcs_ignore state definition. */
 static const struct input_state input_state_dcs_ignore = {
-    "dcs_ignore", NULL, NULL, input_state_dcs_ignore_table};
+	"dcs_ignore", NULL, NULL, input_state_dcs_ignore_table
+};
 
 /* osc_string state definition. */
 static const struct input_state input_state_osc_string = {
-    "osc_string", input_enter_osc, input_exit_osc,
-    input_state_osc_string_table};
+	"osc_string", input_enter_osc, input_exit_osc,
+	input_state_osc_string_table
+};
 
 /* apc_string state definition. */
 static const struct input_state input_state_apc_string = {
-    "apc_string", input_enter_apc, input_exit_apc,
-    input_state_apc_string_table};
+	"apc_string", input_enter_apc, input_exit_apc,
+	input_state_apc_string_table
+};
 
 /* rename_string state definition. */
 static const struct input_state input_state_rename_string = {
-    "rename_string", input_enter_rename, input_exit_rename,
-    input_state_rename_string_table};
+	"rename_string", input_enter_rename, input_exit_rename,
+	input_state_rename_string_table
+};
 
 /* consume_st state definition. */
 static const struct input_state input_state_consume_st = {
-    "consume_st", input_enter_rename, NULL, /* rename also waits for ST */
-    input_state_consume_st_table};
+	"consume_st", input_enter_rename, NULL, /* rename also waits for ST */
+	input_state_consume_st_table
+};
 
 /* ground state table. */
 static const struct input_transition input_state_ground_table[] = {
-    INPUT_STATE_ANYWHERE,
+	INPUT_STATE_ANYWHERE,
 
-    {0x00, 0x17, input_c0_dispatch, NULL},
-    {0x19, 0x19, input_c0_dispatch, NULL},
-    {0x1c, 0x1f, input_c0_dispatch, NULL},
-    {0x20, 0x7e, input_print, NULL},
-    {0x7f, 0x7f, NULL, NULL},
-    {0x80, 0xff, input_top_bit_set, NULL},
+	{0x00, 0x17, input_c0_dispatch, NULL},
+	{0x19, 0x19, input_c0_dispatch, NULL},
+	{0x1c, 0x1f, input_c0_dispatch, NULL},
+	{0x20, 0x7e, input_print, NULL},
+	{0x7f, 0x7f, NULL, NULL},
+	{0x80, 0xff, input_top_bit_set, NULL},
 
-    {-1, -1, NULL, NULL}};
+	{-1, -1, NULL, NULL}
+};
 
 /* esc_enter state table. */
 static const struct input_transition input_state_esc_enter_table[] = {
-    INPUT_STATE_ANYWHERE,
+	INPUT_STATE_ANYWHERE,
 
-    {0x00, 0x17, input_c0_dispatch, NULL},
-    {0x19, 0x19, input_c0_dispatch, NULL},
-    {0x1c, 0x1f, input_c0_dispatch, NULL},
-    {0x20, 0x2f, input_intermediate, &input_state_esc_intermediate},
-    {0x30, 0x4f, input_esc_dispatch, &input_state_ground},
-    {0x50, 0x50, NULL, &input_state_dcs_enter},
-    {0x51, 0x57, input_esc_dispatch, &input_state_ground},
-    {0x58, 0x58, NULL, &input_state_consume_st},
-    {0x59, 0x59, input_esc_dispatch, &input_state_ground},
-    {0x5a, 0x5a, input_esc_dispatch, &input_state_ground},
-    {0x5b, 0x5b, NULL, &input_state_csi_enter},
-    {0x5c, 0x5c, input_esc_dispatch, &input_state_ground},
-    {0x5d, 0x5d, NULL, &input_state_osc_string},
-    {0x5e, 0x5e, NULL, &input_state_consume_st},
-    {0x5f, 0x5f, NULL, &input_state_apc_string},
-    {0x60, 0x6a, input_esc_dispatch, &input_state_ground},
-    {0x6b, 0x6b, NULL, &input_state_rename_string},
-    {0x6c, 0x7e, input_esc_dispatch, &input_state_ground},
-    {0x7f, 0xff, NULL, NULL},
+	{0x00, 0x17, input_c0_dispatch, NULL},
+	{0x19, 0x19, input_c0_dispatch, NULL},
+	{0x1c, 0x1f, input_c0_dispatch, NULL},
+	{0x20, 0x2f, input_intermediate, &input_state_esc_intermediate},
+	{0x30, 0x4f, input_esc_dispatch, &input_state_ground},
+	{0x50, 0x50, NULL, &input_state_dcs_enter},
+	{0x51, 0x57, input_esc_dispatch, &input_state_ground},
+	{0x58, 0x58, NULL, &input_state_consume_st},
+	{0x59, 0x59, input_esc_dispatch, &input_state_ground},
+	{0x5a, 0x5a, input_esc_dispatch, &input_state_ground},
+	{0x5b, 0x5b, NULL, &input_state_csi_enter},
+	{0x5c, 0x5c, input_esc_dispatch, &input_state_ground},
+	{0x5d, 0x5d, NULL, &input_state_osc_string},
+	{0x5e, 0x5e, NULL, &input_state_consume_st},
+	{0x5f, 0x5f, NULL, &input_state_apc_string},
+	{0x60, 0x6a, input_esc_dispatch, &input_state_ground},
+	{0x6b, 0x6b, NULL, &input_state_rename_string},
+	{0x6c, 0x7e, input_esc_dispatch, &input_state_ground},
+	{0x7f, 0xff, NULL, NULL},
 
-    {-1, -1, NULL, NULL}};
+	{-1, -1, NULL, NULL}
+};
 
 /* esc_intermediate state table. */
 static const struct input_transition input_state_esc_intermediate_table[] = {
-    INPUT_STATE_ANYWHERE,
+	INPUT_STATE_ANYWHERE,
 
-    {0x00, 0x17, input_c0_dispatch, NULL},
-    {0x19, 0x19, input_c0_dispatch, NULL},
-    {0x1c, 0x1f, input_c0_dispatch, NULL},
-    {0x20, 0x2f, input_intermediate, NULL},
-    {0x30, 0x7e, input_esc_dispatch, &input_state_ground},
-    {0x7f, 0xff, NULL, NULL},
+	{0x00, 0x17, input_c0_dispatch, NULL},
+	{0x19, 0x19, input_c0_dispatch, NULL},
+	{0x1c, 0x1f, input_c0_dispatch, NULL},
+	{0x20, 0x2f, input_intermediate, NULL},
+	{0x30, 0x7e, input_esc_dispatch, &input_state_ground},
+	{0x7f, 0xff, NULL, NULL},
 
-    {-1, -1, NULL, NULL}};
+	{-1, -1, NULL, NULL}
+};
 
 /* csi_enter state table. */
 static const struct input_transition input_state_csi_enter_table[] = {
-    INPUT_STATE_ANYWHERE,
+	INPUT_STATE_ANYWHERE,
 
-    {0x00, 0x17, input_c0_dispatch, NULL},
-    {0x19, 0x19, input_c0_dispatch, NULL},
-    {0x1c, 0x1f, input_c0_dispatch, NULL},
-    {0x20, 0x2f, input_intermediate, &input_state_csi_intermediate},
-    {0x30, 0x39, input_parameter, &input_state_csi_parameter},
-    {0x3a, 0x3a, input_parameter, &input_state_csi_parameter},
-    {0x3b, 0x3b, input_parameter, &input_state_csi_parameter},
-    {0x3c, 0x3f, input_intermediate, &input_state_csi_parameter},
-    {0x40, 0x7e, input_csi_dispatch, &input_state_ground},
-    {0x7f, 0xff, NULL, NULL},
+	{0x00, 0x17, input_c0_dispatch, NULL},
+	{0x19, 0x19, input_c0_dispatch, NULL},
+	{0x1c, 0x1f, input_c0_dispatch, NULL},
+	{0x20, 0x2f, input_intermediate, &input_state_csi_intermediate},
+	{0x30, 0x39, input_parameter, &input_state_csi_parameter},
+	{0x3a, 0x3a, input_parameter, &input_state_csi_parameter},
+	{0x3b, 0x3b, input_parameter, &input_state_csi_parameter},
+	{0x3c, 0x3f, input_intermediate, &input_state_csi_parameter},
+	{0x40, 0x7e, input_csi_dispatch, &input_state_ground},
+	{0x7f, 0xff, NULL, NULL},
 
-    {-1, -1, NULL, NULL}};
+	{-1, -1, NULL, NULL}
+};
 
 /* csi_parameter state table. */
 static const struct input_transition input_state_csi_parameter_table[] = {
-    INPUT_STATE_ANYWHERE,
+	INPUT_STATE_ANYWHERE,
 
-    {0x00, 0x17, input_c0_dispatch, NULL},
-    {0x19, 0x19, input_c0_dispatch, NULL},
-    {0x1c, 0x1f, input_c0_dispatch, NULL},
-    {0x20, 0x2f, input_intermediate, &input_state_csi_intermediate},
-    {0x30, 0x39, input_parameter, NULL},
-    {0x3a, 0x3a, input_parameter, NULL},
-    {0x3b, 0x3b, input_parameter, NULL},
-    {0x3c, 0x3f, NULL, &input_state_csi_ignore},
-    {0x40, 0x7e, input_csi_dispatch, &input_state_ground},
-    {0x7f, 0xff, NULL, NULL},
+	{0x00, 0x17, input_c0_dispatch, NULL},
+	{0x19, 0x19, input_c0_dispatch, NULL},
+	{0x1c, 0x1f, input_c0_dispatch, NULL},
+	{0x20, 0x2f, input_intermediate, &input_state_csi_intermediate},
+	{0x30, 0x39, input_parameter, NULL},
+	{0x3a, 0x3a, input_parameter, NULL},
+	{0x3b, 0x3b, input_parameter, NULL},
+	{0x3c, 0x3f, NULL, &input_state_csi_ignore},
+	{0x40, 0x7e, input_csi_dispatch, &input_state_ground},
+	{0x7f, 0xff, NULL, NULL},
 
-    {-1, -1, NULL, NULL}};
+	{-1, -1, NULL, NULL}
+};
 
 /* csi_intermediate state table. */
 static const struct input_transition input_state_csi_intermediate_table[] = {
-    INPUT_STATE_ANYWHERE,
+	INPUT_STATE_ANYWHERE,
 
-    {0x00, 0x17, input_c0_dispatch, NULL},
-    {0x19, 0x19, input_c0_dispatch, NULL},
-    {0x1c, 0x1f, input_c0_dispatch, NULL},
-    {0x20, 0x2f, input_intermediate, NULL},
-    {0x30, 0x3f, NULL, &input_state_csi_ignore},
-    {0x40, 0x7e, input_csi_dispatch, &input_state_ground},
-    {0x7f, 0xff, NULL, NULL},
+	{0x00, 0x17, input_c0_dispatch, NULL},
+	{0x19, 0x19, input_c0_dispatch, NULL},
+	{0x1c, 0x1f, input_c0_dispatch, NULL},
+	{0x20, 0x2f, input_intermediate, NULL},
+	{0x30, 0x3f, NULL, &input_state_csi_ignore},
+	{0x40, 0x7e, input_csi_dispatch, &input_state_ground},
+	{0x7f, 0xff, NULL, NULL},
 
-    {-1, -1, NULL, NULL}};
+	{-1, -1, NULL, NULL}
+};
 
 /* csi_ignore state table. */
 static const struct input_transition input_state_csi_ignore_table[] = {
-    INPUT_STATE_ANYWHERE,
+	INPUT_STATE_ANYWHERE,
 
-    {0x00, 0x17, input_c0_dispatch, NULL},
-    {0x19, 0x19, input_c0_dispatch, NULL},
-    {0x1c, 0x1f, input_c0_dispatch, NULL},
-    {0x20, 0x3f, NULL, NULL},
-    {0x40, 0x7e, NULL, &input_state_ground},
-    {0x7f, 0xff, NULL, NULL},
+	{0x00, 0x17, input_c0_dispatch, NULL},
+	{0x19, 0x19, input_c0_dispatch, NULL},
+	{0x1c, 0x1f, input_c0_dispatch, NULL},
+	{0x20, 0x3f, NULL, NULL},
+	{0x40, 0x7e, NULL, &input_state_ground},
+	{0x7f, 0xff, NULL, NULL},
 
-    {-1, -1, NULL, NULL}};
+	{-1, -1, NULL, NULL}
+};
 
 /* dcs_enter state table. */
 static const struct input_transition input_state_dcs_enter_table[] = {
-    INPUT_STATE_ANYWHERE,
+	INPUT_STATE_ANYWHERE,
 
-    {0x00, 0x17, NULL, NULL},
-    {0x19, 0x19, NULL, NULL},
-    {0x1c, 0x1f, NULL, NULL},
-    {0x20, 0x2f, input_intermediate, &input_state_dcs_intermediate},
-    {0x30, 0x39, input_parameter, &input_state_dcs_parameter},
-    {0x3a, 0x3a, NULL, &input_state_dcs_ignore},
-    {0x3b, 0x3b, input_parameter, &input_state_dcs_parameter},
-    {0x3c, 0x3f, input_intermediate, &input_state_dcs_parameter},
-    {0x40, 0x7e, input_input, &input_state_dcs_handler},
-    {0x7f, 0xff, NULL, NULL},
+	{0x00, 0x17, NULL, NULL},
+	{0x19, 0x19, NULL, NULL},
+	{0x1c, 0x1f, NULL, NULL},
+	{0x20, 0x2f, input_intermediate, &input_state_dcs_intermediate},
+	{0x30, 0x39, input_parameter, &input_state_dcs_parameter},
+	{0x3a, 0x3a, NULL, &input_state_dcs_ignore},
+	{0x3b, 0x3b, input_parameter, &input_state_dcs_parameter},
+	{0x3c, 0x3f, input_intermediate, &input_state_dcs_parameter},
+	{0x40, 0x7e, input_input, &input_state_dcs_handler},
+	{0x7f, 0xff, NULL, NULL},
 
-    {-1, -1, NULL, NULL}};
+	{-1, -1, NULL, NULL}
+};
 
 /* dcs_parameter state table. */
 static const struct input_transition input_state_dcs_parameter_table[] = {
-    INPUT_STATE_ANYWHERE,
+	INPUT_STATE_ANYWHERE,
 
-    {0x00, 0x17, NULL, NULL},
-    {0x19, 0x19, NULL, NULL},
-    {0x1c, 0x1f, NULL, NULL},
-    {0x20, 0x2f, input_intermediate, &input_state_dcs_intermediate},
-    {0x30, 0x39, input_parameter, NULL},
-    {0x3a, 0x3a, NULL, &input_state_dcs_ignore},
-    {0x3b, 0x3b, input_parameter, NULL},
-    {0x3c, 0x3f, NULL, &input_state_dcs_ignore},
-    {0x40, 0x7e, input_input, &input_state_dcs_handler},
-    {0x7f, 0xff, NULL, NULL},
+	{0x00, 0x17, NULL, NULL},
+	{0x19, 0x19, NULL, NULL},
+	{0x1c, 0x1f, NULL, NULL},
+	{0x20, 0x2f, input_intermediate, &input_state_dcs_intermediate},
+	{0x30, 0x39, input_parameter, NULL},
+	{0x3a, 0x3a, NULL, &input_state_dcs_ignore},
+	{0x3b, 0x3b, input_parameter, NULL},
+	{0x3c, 0x3f, NULL, &input_state_dcs_ignore},
+	{0x40, 0x7e, input_input, &input_state_dcs_handler},
+	{0x7f, 0xff, NULL, NULL},
 
-    {-1, -1, NULL, NULL}};
+	{-1, -1, NULL, NULL}
+};
 
 /* dcs_intermediate state table. */
 static const struct input_transition input_state_dcs_intermediate_table[] = {
-    INPUT_STATE_ANYWHERE,
+	INPUT_STATE_ANYWHERE,
 
-    {0x00, 0x17, NULL, NULL},
-    {0x19, 0x19, NULL, NULL},
-    {0x1c, 0x1f, NULL, NULL},
-    {0x20, 0x2f, input_intermediate, NULL},
-    {0x30, 0x3f, NULL, &input_state_dcs_ignore},
-    {0x40, 0x7e, input_input, &input_state_dcs_handler},
-    {0x7f, 0xff, NULL, NULL},
+	{0x00, 0x17, NULL, NULL},
+	{0x19, 0x19, NULL, NULL},
+	{0x1c, 0x1f, NULL, NULL},
+	{0x20, 0x2f, input_intermediate, NULL},
+	{0x30, 0x3f, NULL, &input_state_dcs_ignore},
+	{0x40, 0x7e, input_input, &input_state_dcs_handler},
+	{0x7f, 0xff, NULL, NULL},
 
-    {-1, -1, NULL, NULL}};
+	{-1, -1, NULL, NULL}
+};
 
 /* dcs_handler state table. */
 static const struct input_transition input_state_dcs_handler_table[] = {
-    /* No INPUT_STATE_ANYWHERE */
+	/* No INPUT_STATE_ANYWHERE */
 
-    {0x00, 0x1a, input_input, NULL},
-    {0x1b, 0x1b, NULL, &input_state_dcs_escape},
-    {0x1c, 0xff, input_input, NULL},
+	{0x00, 0x1a, input_input, NULL},
+	{0x1b, 0x1b, NULL, &input_state_dcs_escape},
+	{0x1c, 0xff, input_input, NULL},
 
-    {-1, -1, NULL, NULL}};
+	{-1, -1, NULL, NULL}
+};
 
 /* dcs_escape state table. */
 static const struct input_transition input_state_dcs_escape_table[] = {
-    /* No INPUT_STATE_ANYWHERE */
+	/* No INPUT_STATE_ANYWHERE */
 
-    {0x00, 0x5b, input_input, &input_state_dcs_handler},
-    {0x5c, 0x5c, input_dcs_dispatch, &input_state_ground},
-    {0x5d, 0xff, input_input, &input_state_dcs_handler},
+	{0x00, 0x5b, input_input, &input_state_dcs_handler},
+	{0x5c, 0x5c, input_dcs_dispatch, &input_state_ground},
+	{0x5d, 0xff, input_input, &input_state_dcs_handler},
 
-    {-1, -1, NULL, NULL}};
+	{-1, -1, NULL, NULL}
+};
 
 /* dcs_ignore state table. */
 static const struct input_transition input_state_dcs_ignore_table[] = {
-    INPUT_STATE_ANYWHERE,
+	INPUT_STATE_ANYWHERE,
 
-    {0x00, 0x17, NULL, NULL}, {0x19, 0x19, NULL, NULL},
-    {0x1c, 0x1f, NULL, NULL}, {0x20, 0xff, NULL, NULL},
+	{0x00, 0x17, NULL, NULL}, {0x19, 0x19, NULL, NULL},
+	{0x1c, 0x1f, NULL, NULL}, {0x20, 0xff, NULL, NULL},
 
-    {-1, -1, NULL, NULL}};
+	{-1, -1, NULL, NULL}
+};
 
 /* osc_string state table. */
 static const struct input_transition input_state_osc_string_table[] = {
-    INPUT_STATE_ANYWHERE,
+	INPUT_STATE_ANYWHERE,
 
-    {0x00, 0x06, NULL, NULL}, {0x07, 0x07, input_end_bel, &input_state_ground},
-    {0x08, 0x17, NULL, NULL}, {0x19, 0x19, NULL, NULL},
-    {0x1c, 0x1f, NULL, NULL}, {0x20, 0xff, input_input, NULL},
+	{0x00, 0x06, NULL, NULL},
+	{0x07, 0x07, input_end_bel, &input_state_ground},
+	{0x08, 0x17, NULL, NULL},
+	{0x19, 0x19, NULL, NULL},
+	{0x1c, 0x1f, NULL, NULL},
+	{0x20, 0xff, input_input, NULL},
 
-    {-1, -1, NULL, NULL}};
+	{-1, -1, NULL, NULL}
+};
 
 /* apc_string state table. */
 static const struct input_transition input_state_apc_string_table[] = {
-    INPUT_STATE_ANYWHERE,
+	INPUT_STATE_ANYWHERE,
 
-    {0x00, 0x17, NULL, NULL}, {0x19, 0x19, NULL, NULL},
-    {0x1c, 0x1f, NULL, NULL}, {0x20, 0xff, input_input, NULL},
+	{0x00, 0x17, NULL, NULL}, {0x19, 0x19, NULL, NULL},
+	{0x1c, 0x1f, NULL, NULL}, {0x20, 0xff, input_input, NULL},
 
-    {-1, -1, NULL, NULL}};
+	{-1, -1, NULL, NULL}
+};
 
 /* rename_string state table. */
 static const struct input_transition input_state_rename_string_table[] = {
-    INPUT_STATE_ANYWHERE,
+	INPUT_STATE_ANYWHERE,
 
-    {0x00, 0x17, NULL, NULL}, {0x19, 0x19, NULL, NULL},
-    {0x1c, 0x1f, NULL, NULL}, {0x20, 0xff, input_input, NULL},
+	{0x00, 0x17, NULL, NULL}, {0x19, 0x19, NULL, NULL},
+	{0x1c, 0x1f, NULL, NULL}, {0x20, 0xff, input_input, NULL},
 
-    {-1, -1, NULL, NULL}};
+	{-1, -1, NULL, NULL}
+};
 
 /* consume_st state table. */
 static const struct input_transition input_state_consume_st_table[] = {
-    INPUT_STATE_ANYWHERE,
+	INPUT_STATE_ANYWHERE,
 
-    {0x00, 0x17, NULL, NULL}, {0x19, 0x19, NULL, NULL},
-    {0x1c, 0x1f, NULL, NULL}, {0x20, 0xff, NULL, NULL},
+	{0x00, 0x17, NULL, NULL}, {0x19, 0x19, NULL, NULL},
+	{0x1c, 0x1f, NULL, NULL}, {0x20, 0xff, NULL, NULL},
 
-    {-1, -1, NULL, NULL}};
+	{-1, -1, NULL, NULL}
+};
 
 /* Maximum of bytes allowed to read in a single input. */
 static size_t input_buffer_size = INPUT_BUF_DEFAULT_SIZE;
@@ -647,7 +684,7 @@ static size_t input_buffer_size = INPUT_BUF_DEFAULT_SIZE;
 static int
 input_table_compare(const void *key, const void *value)
 {
-	const struct input_ctx	       *ictx = key;
+	const struct input_ctx *ictx = key;
 	const struct input_table_entry *entry = value;
 
 	if (ictx->ch != entry->ch)
@@ -660,7 +697,7 @@ static void
 input_stop_utf8(struct input_ctx *ictx)
 {
 	struct screen_write_ctx *sctx = &ictx->ctx;
-	static struct utf8_data	 rc = {"\357\277\275", 3, 3, 1};
+	static struct utf8_data rc = {"\357\277\275", 3, 3, 1};
 
 	if (ictx->utf8started) {
 		utf8_copy(&ictx->cell.cell.data, &rc);
@@ -725,7 +762,7 @@ static void
 input_save_state(struct input_ctx *ictx)
 {
 	struct screen_write_ctx *sctx = &ictx->ctx;
-	struct screen		*s = sctx->s;
+	struct screen *s = sctx->s;
 
 	memcpy(&ictx->old_cell, &ictx->cell, sizeof ictx->old_cell);
 	ictx->old_cx = s->cx;
@@ -813,7 +850,7 @@ void
 input_reset(struct input_ctx *ictx, int clear)
 {
 	struct screen_write_ctx *sctx = &ictx->ctx;
-	struct window_pane	*wp = ictx->wp;
+	struct window_pane *wp = ictx->wp;
 
 	input_reset_cell(ictx);
 
@@ -855,12 +892,16 @@ input_set_state(struct input_ctx *ictx, const struct input_transition *itr)
 
 /* Try collecting multiple printable ASCII characters. */
 static size_t
-input_try_multiple(struct input_ctx *ictx, const struct input_transition *itr,
-		   const u_char *buf, size_t len)
+input_try_multiple(
+	struct input_ctx *ictx,
+	const struct input_transition *itr,
+	const u_char *buf,
+	size_t len
+)
 {
 	struct grid_cell *gc = &ictx->cell.cell;
-	size_t		  n;
-	int		  set;
+	size_t n;
+	int set;
 
 	if (itr->handler != input_print || ictx->utf8started)
 		return (0);
@@ -889,8 +930,9 @@ input_add_pending(struct input_ctx *ictx)
 			ictx->since_ground_space = input_buffer_size;
 		else
 			ictx->since_ground_space *= 2;
-		ictx->since_ground_buf =
-		    xrealloc(ictx->since_ground_buf, ictx->since_ground_space);
+		ictx->since_ground_buf = xrealloc(
+			ictx->since_ground_buf, ictx->since_ground_space
+		);
 	}
 	ictx->since_ground_buf[ictx->since_ground_len++] = ictx->ch;
 }
@@ -899,10 +941,10 @@ input_add_pending(struct input_ctx *ictx)
 static void
 input_parse(struct input_ctx *ictx, const u_char *buf, size_t len)
 {
-	struct screen_write_ctx	      *sctx = &ictx->ctx;
-	const struct input_state      *state = NULL;
+	struct screen_write_ctx *sctx = &ictx->ctx;
+	const struct input_state *state = NULL;
 	const struct input_transition *itr = NULL;
-	size_t			       off = 0, n;
+	size_t off = 0, n;
 
 	/* Parse the input. */
 	while (off < len) {
@@ -973,7 +1015,7 @@ input_parse(struct input_ctx *ictx, const u_char *buf, size_t len)
 void
 input_parse_pane(struct window_pane *wp)
 {
-	void  *new_data;
+	void *new_data;
 	size_t new_size;
 
 	new_data = window_pane_get_new_data(wp, &wp->offset, &new_size);
@@ -987,7 +1029,7 @@ input_parse_pane(struct window_pane *wp)
 void
 input_parse_buffer(struct window_pane *wp, const u_char *buf, size_t len)
 {
-	struct input_ctx	*ictx = wp->ictx;
+	struct input_ctx *ictx = wp->ictx;
 	struct screen_write_ctx *sctx = &ictx->ctx;
 
 	if (len == 0)
@@ -1012,8 +1054,10 @@ input_parse_buffer(struct window_pane *wp, const u_char *buf, size_t len)
 		screen_write_start(sctx, &wp->base);
 	sctx->flags |= SCREEN_WRITE_INPUT;
 
-	log_debug("%s: %%%u %s, %zu bytes: %.*s", __func__, wp->id,
-		  ictx->state->name, len, (int)len, buf);
+	log_debug(
+		"%s: %%%u %s, %zu bytes: %.*s", __func__, wp->id,
+		ictx->state->name, len, (int)len, buf
+	);
 
 	input_parse(ictx, buf, len);
 	screen_write_stop(sctx);
@@ -1021,9 +1065,14 @@ input_parse_buffer(struct window_pane *wp, const u_char *buf, size_t len)
 
 /* Parse given input for screen. */
 void
-input_parse_screen(struct input_ctx *ictx, struct screen *s,
-		   screen_write_init_ctx_cb cb, void *arg, const u_char *buf,
-		   size_t len)
+input_parse_screen(
+	struct input_ctx *ictx,
+	struct screen *s,
+	screen_write_init_ctx_cb cb,
+	void *arg,
+	const u_char *buf,
+	size_t len
+)
 {
 	struct screen_write_ctx *sctx = &ictx->ctx;
 
@@ -1058,10 +1107,10 @@ input_number(char **ptr)
 static int
 input_split(struct input_ctx *ictx)
 {
-	char		   *ptr, *out;
+	char *ptr, *out;
 	struct input_param *ip;
-	u_int		    i;
-	int		    n;
+	u_int i;
+	int n;
 
 	input_clear_params(ictx);
 	if (ictx->param_len == 0)
@@ -1114,7 +1163,7 @@ static int
 input_get(struct input_ctx *ictx, u_int validx, int minval, int defval)
 {
 	struct input_param *ip;
-	int		    retval;
+	int retval;
 
 	if (validx >= ictx->param_list_len)
 		return (defval);
@@ -1171,7 +1220,7 @@ input_queue_reply(struct input_ctx *ictx, char *reply)
 void printflike(2, 3) input_reply(struct input_ctx *ictx, const char *fmt, ...)
 {
 	va_list ap;
-	char   *reply;
+	char *reply;
 
 	va_start(ap, fmt);
 	xvasprintf(&reply, fmt, ap);
@@ -1209,7 +1258,7 @@ input_ground(struct input_ctx *ictx)
 	if (ictx->since_ground_space > INPUT_GROUND_START) {
 		ictx->since_ground_space = INPUT_GROUND_START;
 		ictx->since_ground_buf =
-		    xrealloc(ictx->since_ground_buf, INPUT_GROUND_START);
+			xrealloc(ictx->since_ground_buf, INPUT_GROUND_START);
 	}
 
 	if (ictx->input_space > INPUT_BUF_START) {
@@ -1223,7 +1272,7 @@ static int
 input_print(struct input_ctx *ictx)
 {
 	struct screen_write_ctx *sctx = &ictx->ctx;
-	int			 set;
+	int set;
 
 	input_stop_utf8(ictx); /* can't be valid UTF-8 */
 
@@ -1298,12 +1347,12 @@ static int
 input_c0_dispatch(struct input_ctx *ictx)
 {
 	struct screen_write_ctx *sctx = &ictx->ctx;
-	struct window_pane	*wp = ictx->wp;
-	struct screen		*s = sctx->s;
-	struct grid_cell	 gc, first_gc;
-	u_int			 cx, line;
-	u_int			 width;
-	int			 has_content = 0;
+	struct window_pane *wp = ictx->wp;
+	struct screen *s = sctx->s;
+	struct grid_cell gc, first_gc;
+	u_int cx, line;
+	u_int width;
+	int has_content = 0;
 
 	input_stop_utf8(ictx); /* can't be valid UTF-8 */
 
@@ -1380,15 +1429,16 @@ input_c0_dispatch(struct input_ctx *ictx)
 static int
 input_esc_dispatch(struct input_ctx *ictx)
 {
-	struct screen_write_ctx	       *sctx = &ictx->ctx;
-	struct screen		       *s = sctx->s;
+	struct screen_write_ctx *sctx = &ictx->ctx;
+	struct screen *s = sctx->s;
 	const struct input_table_entry *entry;
 
 	if (ictx->flags & INPUT_DISCARD)
 		return (0);
 	log_debug("%s: '%c', %s", __func__, ictx->ch, ictx->interm_buf);
 
-	entry = bsearch(ictx, input_esc_table, nitems(input_esc_table),
+	entry =
+		bsearch(ictx, input_esc_table, nitems(input_esc_table),
 			sizeof input_esc_table[0], input_table_compare);
 	if (entry == NULL) {
 		log_debug("%s: unknown '%c'", __func__, ictx->ch);
@@ -1462,13 +1512,13 @@ static void
 input_csi_execute(struct input_ctx *ictx, enum input_csi_type type)
 {
 	struct screen_write_ctx *sctx = &ictx->ctx;
-	struct screen		*s = sctx->s;
-	struct options		*oo;
-	const char		*clip;
-	int			 i, n, m, ek, set, p;
-	u_int			 cx, sx = screen_size_x(s);
-	u_int			 bg = ictx->cell.cell.bg;
-	int64_t			 v;
+	struct screen *s = sctx->s;
+	struct options *oo;
+	const char *clip;
+	int i, n, m, ek, set, p;
+	u_int cx, sx = screen_size_x(s);
+	u_int bg = ictx->cell.cell.bg;
+	int64_t v;
 
 	switch (type) {
 	case INPUT_CSI_CBT:
@@ -1543,8 +1593,9 @@ input_csi_execute(struct input_ctx *ictx, enum input_csi_type type)
 		if (n != 4)
 			break;
 
-		screen_write_mode_clear(sctx, MODE_KEYS_EXTENDED |
-						  MODE_KEYS_EXTENDED_2);
+		screen_write_mode_clear(
+			sctx, MODE_KEYS_EXTENDED | MODE_KEYS_EXTENDED_2
+		);
 		if (options_get_number(global_options, "extended-keys") == 2)
 			screen_write_mode_set(sctx, MODE_KEYS_EXTENDED);
 		break;
@@ -1897,14 +1948,16 @@ input_csi_execute(struct input_ctx *ictx, enum input_csi_type type)
 static int
 input_csi_dispatch(struct input_ctx *ictx)
 {
-	const u_char	   *interm = ictx->interm_buf;
+	const u_char *interm = ictx->interm_buf;
 	enum input_csi_type type = INPUT_CSI_UNKNOWN;
 
 	if (ictx->flags & INPUT_DISCARD)
 		return (0);
 
-	log_debug("%s: '%c' \"%s\" \"%s\"", __func__, ictx->ch,
-		  ictx->interm_buf, ictx->param_buf);
+	log_debug(
+		"%s: '%c' \"%s\" \"%s\"", __func__, ictx->ch, ictx->interm_buf,
+		ictx->param_buf
+	);
 	if (input_split(ictx) != 0)
 		return (0);
 
@@ -1966,9 +2019,9 @@ static size_t
 input_csi_parse(struct input_ctx *ictx, const u_char *buf, size_t len)
 {
 	struct input_param *ip;
-	size_t		    i;
-	u_int		    nparams = 0;
-	int		    ch, n = -1;
+	size_t i;
+	u_int nparams = 0;
+	int ch, n = -1;
 
 	if (log_get_level() != 0)
 		return (0);
@@ -2021,7 +2074,7 @@ static void
 input_csi_dispatch_rm(struct input_ctx *ictx)
 {
 	struct screen_write_ctx *sctx = &ictx->ctx;
-	u_int			 i;
+	u_int i;
 
 	for (i = 0; i < ictx->param_list_len; i++) {
 		switch (input_get(ictx, i, 0, -1)) {
@@ -2045,8 +2098,8 @@ static void
 input_csi_dispatch_rm_private(struct input_ctx *ictx)
 {
 	struct screen_write_ctx *sctx = &ictx->ctx;
-	struct grid_cell	*gc = &ictx->cell.cell;
-	u_int			 i;
+	struct grid_cell *gc = &ictx->cell.cell;
+	u_int i;
 
 	for (i = 0; i < ictx->param_list_len; i++) {
 		switch (input_get(ictx, i, 0, -1)) {
@@ -2118,7 +2171,7 @@ static void
 input_csi_dispatch_sm(struct input_ctx *ictx)
 {
 	struct screen_write_ctx *sctx = &ictx->ctx;
-	u_int			 i;
+	u_int i;
 
 	for (i = 0; i < ictx->param_list_len; i++) {
 		switch (input_get(ictx, i, 0, -1)) {
@@ -2142,9 +2195,9 @@ static void
 input_csi_dispatch_sm_private(struct input_ctx *ictx)
 {
 	struct screen_write_ctx *sctx = &ictx->ctx;
-	struct window_pane	*wp = ictx->wp;
-	struct grid_cell	*gc = &ictx->cell.cell;
-	u_int			 i;
+	struct window_pane *wp = ictx->wp;
+	struct grid_cell *gc = &ictx->cell.cell;
+	u_int i;
 
 	for (i = 0; i < ictx->param_list_len; i++) {
 		switch (input_get(ictx, i, 0, -1)) {
@@ -2244,11 +2297,11 @@ static void
 input_csi_dispatch_winops(struct input_ctx *ictx)
 {
 	struct screen_write_ctx *sctx = &ictx->ctx;
-	struct screen		*s = sctx->s;
-	struct window_pane	*wp = ictx->wp;
-	struct window		*w = NULL;
-	u_int			 x = screen_size_x(s), y = screen_size_y(s);
-	int			 n, m;
+	struct screen *s = sctx->s;
+	struct window_pane *wp = ictx->wp;
+	struct window *w = NULL;
+	u_int x = screen_size_x(s), y = screen_size_y(s);
+	int n, m;
 
 	if (wp != NULL)
 		w = wp->window;
@@ -2283,20 +2336,25 @@ input_csi_dispatch_winops(struct input_ctx *ictx)
 		case 14:
 			if (w == NULL)
 				break;
-			input_reply(ictx, "\033[4;%u;%ut", y * w->ypixel,
-				    x * w->xpixel);
+			input_reply(
+				ictx, "\033[4;%u;%ut", y * w->ypixel,
+				x * w->xpixel
+			);
 			break;
 		case 15:
 			if (w == NULL)
 				break;
-			input_reply(ictx, "\033[5;%u;%ut", y * w->ypixel,
-				    x * w->xpixel);
+			input_reply(
+				ictx, "\033[5;%u;%ut", y * w->ypixel,
+				x * w->xpixel
+			);
 			break;
 		case 16:
 			if (w == NULL)
 				break;
-			input_reply(ictx, "\033[6;%u;%ut", w->ypixel,
-				    w->xpixel);
+			input_reply(
+				ictx, "\033[6;%u;%ut", w->ypixel, w->xpixel
+			);
 			break;
 		case 18:
 			input_reply(ictx, "\033[8;%u;%ut", y, x);
@@ -2325,8 +2383,9 @@ input_csi_dispatch_winops(struct input_ctx *ictx)
 				screen_pop_title(sctx->s);
 				if (wp == NULL)
 					break;
-				input_fire_pane_title_changed(wp,
-							      sctx->s->title);
+				input_fire_pane_title_changed(
+					wp, sctx->s->title
+				);
 				server_redraw_window_borders(w);
 				server_status_window(w);
 				break;
@@ -2375,8 +2434,13 @@ input_csi_dispatch_sgr_256(struct input_ctx *ictx, int fgbg, u_int *i)
 
 /* Helper for RGB colour SGR. */
 static int
-input_csi_dispatch_sgr_rgb_do(struct input_ctx *ictx, int fgbg, int r, int g,
-			      int b)
+input_csi_dispatch_sgr_rgb_do(
+	struct input_ctx *ictx,
+	int fgbg,
+	int r,
+	int g,
+	int b
+)
 {
 	struct grid_cell *gc = &ictx->cell.cell;
 
@@ -2414,9 +2478,9 @@ static void
 input_csi_dispatch_sgr_colon(struct input_ctx *ictx, u_int i)
 {
 	struct grid_cell *gc = &ictx->cell.cell;
-	char		 *s = ictx->param_list[i].str, *copy, *ptr, *out;
-	int		  p[8];
-	u_int		  n;
+	char *s = ictx->param_list[i].str, *copy, *ptr, *out;
+	int p[8];
+	u_int n;
 
 	for (n = 0; n < nitems(p); n++)
 		p[n] = -1;
@@ -2485,8 +2549,9 @@ input_csi_dispatch_sgr_colon(struct input_ctx *ictx, u_int i)
 			i = 3;
 		if (n < i + 3)
 			break;
-		input_csi_dispatch_sgr_rgb_do(ictx, p[0], p[i], p[i + 1],
-					      p[i + 2]);
+		input_csi_dispatch_sgr_rgb_do(
+			ictx, p[0], p[i], p[i + 1], p[i + 2]
+		);
 		break;
 	case 5:
 		if (n < 3)
@@ -2501,8 +2566,8 @@ static void
 input_csi_dispatch_sgr(struct input_ctx *ictx)
 {
 	struct grid_cell *gc = &ictx->cell.cell;
-	u_int		  i, link;
-	int		  n;
+	u_int i, link;
+	int n;
 
 	if (ictx->param_list_len == 0) {
 		memcpy(gc, &grid_default_cell, sizeof *gc);
@@ -2673,13 +2738,13 @@ input_enter_dcs(struct input_ctx *ictx)
 static int
 input_handle_decrqss(struct input_ctx *ictx)
 {
-	struct window_pane	*wp = ictx->wp;
-	struct options		*oo;
+	struct window_pane *wp = ictx->wp;
+	struct options *oo;
 	struct screen_write_ctx *sctx = &ictx->ctx;
-	u_char			*buf = ictx->input_buf;
-	size_t			 len = ictx->input_len;
-	struct screen		*s = sctx->s;
-	int			 ps, opt_ps, blinking;
+	u_char *buf = ictx->input_buf;
+	size_t len = ictx->input_len;
+	struct screen *s = sctx->s;
+	int ps, opt_ps, blinking;
 
 	if (len < 3 || buf[1] != ' ' || buf[2] != 'q')
 		goto not_recognized;
@@ -2723,8 +2788,10 @@ input_handle_decrqss(struct input_ctx *ictx)
 		ps = opt_ps;
 	}
 
-	log_debug("%s: DECRQSS cursor -> Ps=%d (cstyle=%d mode=%#x)", __func__,
-		  ps, s->cstyle, s->mode);
+	log_debug(
+		"%s: DECRQSS cursor -> Ps=%d (cstyle=%d mode=%#x)", __func__,
+		ps, s->cstyle, s->mode
+	);
 
 	input_reply(ictx, "\033P1$r q%d q\033\\", ps);
 	return (0);
@@ -2739,18 +2806,18 @@ not_recognized:
 static int
 input_dcs_dispatch(struct input_ctx *ictx)
 {
-	struct window_pane	*wp = ictx->wp;
-	struct options		*oo;
+	struct window_pane *wp = ictx->wp;
+	struct options *oo;
 	struct screen_write_ctx *sctx = &ictx->ctx;
-	u_char			*buf = ictx->input_buf;
-	size_t			 len = ictx->input_len;
-	const char		 prefix[] = "tmux;";
-	const u_int		 prefixlen = (sizeof prefix) - 1;
-	long long		 allow_passthrough = 0;
+	u_char *buf = ictx->input_buf;
+	size_t len = ictx->input_len;
+	const char prefix[] = "tmux;";
+	const u_int prefixlen = (sizeof prefix) - 1;
+	long long allow_passthrough = 0;
 #ifdef ENABLE_IMAGES
-	struct window	   *w;
+	struct window *w;
 	struct sixel_image *si;
-	int		    p2;
+	int p2;
 #endif
 
 	if (wp == NULL)
@@ -2796,8 +2863,10 @@ input_dcs_dispatch(struct input_ctx *ictx)
 	log_debug("%s: \"%s\"", __func__, buf);
 
 	if (len >= prefixlen && strncmp(buf, prefix, prefixlen) == 0) {
-		screen_write_rawstring(sctx, buf + prefixlen, len - prefixlen,
-				       allow_passthrough == 2);
+		screen_write_rawstring(
+			sctx, buf + prefixlen, len - prefixlen,
+			allow_passthrough == 2
+		);
 	}
 
 	return (0);
@@ -2819,17 +2888,19 @@ static void
 input_exit_osc(struct input_ctx *ictx)
 {
 	struct screen_write_ctx *sctx = &ictx->ctx;
-	struct window_pane	*wp = ictx->wp;
-	u_char			*p = ictx->input_buf;
-	u_int			 option;
+	struct window_pane *wp = ictx->wp;
+	u_char *p = ictx->input_buf;
+	u_int option;
 
 	if (ictx->flags & INPUT_DISCARD)
 		return;
 	if (ictx->input_len < 1 || *p < '0' || *p > '9')
 		return;
 
-	log_debug("%s: \"%s\" (end %s)", __func__, p,
-		  ictx->input_end == INPUT_END_ST ? "ST" : "BEL");
+	log_debug(
+		"%s: \"%s\" (end %s)", __func__, p,
+		ictx->input_end == INPUT_END_ST ? "ST" : "BEL"
+	);
 
 	option = 0;
 	while (*p >= '0' && *p <= '9')
@@ -2902,10 +2973,10 @@ input_exit_osc(struct input_ctx *ictx)
 static char *
 input_program_message(const char *value)
 {
-	char   encoded[2737];
+	char encoded[2737];
 	u_char decoded[2049];
 	size_t len = strlen(value);
-	int    size;
+	int size;
 
 	if (len > 2732)
 		return (NULL);
@@ -2929,7 +3000,7 @@ input_program_status(struct window_pane *wp, const char *p)
 {
 	char *copy, *next, *key, *value, *end, *state = NULL, *name = NULL;
 	char *kind = NULL, *message = NULL;
-	int   changed = 0;
+	int changed = 0;
 
 	copy = next = xstrdup(p);
 	while ((value = strsep(&next, ":")) != NULL) {
@@ -3058,9 +3129,9 @@ static void
 input_exit_apc(struct input_ctx *ictx)
 {
 	struct screen_write_ctx *sctx = &ictx->ctx;
-	struct window_pane	*wp = ictx->wp;
-	u_char			*buf = ictx->input_buf;
-	size_t			 len = ictx->input_len;
+	struct window_pane *wp = ictx->wp;
+	u_char *buf = ictx->input_buf;
+	size_t len = ictx->input_len;
 
 	if (ictx->flags & INPUT_DISCARD)
 		return;
@@ -3068,8 +3139,10 @@ input_exit_apc(struct input_ctx *ictx)
 
 #ifdef ENABLE_IMAGES
 	if (wp != NULL && len > 1 && buf[0] == 'G') {
-		kitty_parse_input(ictx, wp, sctx, ictx->cell.cell.bg,
-				  &ictx->kitty_state, buf, len);
+		kitty_parse_input(
+			ictx, wp, sctx, ictx->cell.cell.bg, &ictx->kitty_state,
+			buf, len
+		);
 		return;
 	}
 #endif
@@ -3097,8 +3170,8 @@ input_enter_rename(struct input_ctx *ictx)
 static void
 input_exit_rename(struct input_ctx *ictx)
 {
-	struct window_pane   *wp = ictx->wp;
-	struct window	     *w;
+	struct window_pane *wp = ictx->wp;
+	struct window *w;
 	struct options_entry *o;
 
 	if (wp == NULL)
@@ -3132,7 +3205,7 @@ static int
 input_top_bit_set(struct input_ctx *ictx)
 {
 	struct screen_write_ctx *sctx = &ictx->ctx;
-	struct utf8_data	*ud = &ictx->utf8data;
+	struct utf8_data *ud = &ictx->utf8data;
 
 	ictx->flags &= ~INPUT_LAST;
 
@@ -3154,8 +3227,10 @@ input_top_bit_set(struct input_ctx *ictx)
 	}
 	ictx->utf8started = 0;
 
-	log_debug("%s %hhu '%*s' (width %hhu)", __func__, ud->size,
-		  (int)ud->size, ud->data, ud->width);
+	log_debug(
+		"%s %hhu '%*s' (width %hhu)", __func__, ud->size, (int)ud->size,
+		ud->data, ud->width
+	);
 
 	utf8_copy(&ictx->cell.cell.data, ud);
 	screen_write_collect_add(sctx, &ictx->cell.cell);
@@ -3177,9 +3252,9 @@ input_end_string(enum input_end_type end_type)
 static char *
 input_osc_colour_format(u_int n, int idx, int c, enum input_end_type end_type)
 {
-	u_char	    r, g, b;
+	u_char r, g, b;
 	const char *end;
-	char	   *reply;
+	char *reply;
 
 	if (c != -1)
 		c = colour_force_rgb(c);
@@ -3190,14 +3265,16 @@ input_osc_colour_format(u_int n, int idx, int c, enum input_end_type end_type)
 	end = input_end_string(end_type);
 	if (n == 4) {
 		xasprintf(
-		    &reply,
-		    "\033]%u;%d;rgb:%02hhx%02hhx/%02hhx%02hhx/%02hhx%02hhx%s",
-		    n, idx, r, r, g, g, b, b, end);
+			&reply,
+			"\033]%u;%d;rgb:%02hhx%02hhx/%02hhx%02hhx/%02hhx%02hhx%s",
+			n, idx, r, r, g, g, b, b, end
+		);
 	} else {
 		xasprintf(
-		    &reply,
-		    "\033]%u;rgb:%02hhx%02hhx/%02hhx%02hhx/%02hhx%02hhx%s", n,
-		    r, r, g, g, b, b, end);
+			&reply,
+			"\033]%u;rgb:%02hhx%02hhx/%02hhx%02hhx/%02hhx%02hhx%s",
+			n, r, r, g, g, b, b, end
+		);
 	}
 	return (reply);
 }
@@ -3215,9 +3292,9 @@ input_osc_colour_reply(struct input_ctx *ictx, u_int n, int idx, int c)
 static void
 input_osc_4(struct input_ctx *ictx, const char *p)
 {
-	char		      *copy, *s, *next = NULL;
-	long		       idx;
-	int		       c, bad = 0, redraw = 0;
+	char *copy, *s, *next = NULL;
+	long idx;
+	int c, bad = 0, redraw = 0;
 	struct colour_palette *palette = ictx->palette;
 
 	copy = s = xstrdup(p);
@@ -3264,9 +3341,9 @@ static void
 input_osc_8(struct input_ctx *ictx, const char *p)
 {
 	struct hyperlinks *hl = ictx->ctx.s->hyperlinks;
-	struct grid_cell  *gc = &ictx->cell.cell;
-	const char	  *start, *end, *uri;
-	char		  *id = NULL;
+	struct grid_cell *gc = &ictx->cell.cell;
+	const char *start, *end, *uri;
+	char *id = NULL;
 
 	for (start = p; (end = strpbrk(start, ":;")) != NULL; start = end + 1) {
 		if (end - start >= 4 && strncmp(start, "id=", 3) == 0) {
@@ -3302,8 +3379,11 @@ bad:
 
 /* Helper to handle setting the progress bar and redrawing. */
 static void
-input_set_progress_bar(struct input_ctx *ictx, enum progress_bar_state state,
-		       int p)
+input_set_progress_bar(
+	struct input_ctx *ictx,
+	enum progress_bar_state state,
+	int p
+)
 {
 	screen_set_progress_bar(ictx->ctx.s, state, p);
 	if (ictx->wp != NULL) {
@@ -3331,7 +3411,7 @@ input_osc_7(struct input_ctx *ictx, const char *p)
 static void
 input_osc_9_9(struct input_ctx *ictx, const char *p)
 {
-	char   host[HOST_NAME_MAX + 1], *uri, *out;
+	char host[HOST_NAME_MAX + 1], *uri, *out;
 	size_t len, size, i;
 	u_char ch;
 
@@ -3368,9 +3448,9 @@ input_osc_9_9(struct input_ctx *ictx, const char *p)
 static void
 input_osc_9(struct input_ctx *ictx, const char *p)
 {
-	const char	       *pb = p;
+	const char *pb = p;
 	enum progress_bar_state state;
-	int			progress = 0;
+	int progress = 0;
 
 	if (pb[0] == '9' && pb[1] == ';') {
 		input_osc_9_9(ictx, pb + 2);
@@ -3413,8 +3493,8 @@ static void
 input_osc_10(struct input_ctx *ictx, const char *p)
 {
 	struct window_pane *wp = ictx->wp;
-	struct grid_cell    defaults;
-	int		    c;
+	struct grid_cell defaults;
+	int c;
 
 	if (strcmp(p, "?") == 0) {
 		if (wp == NULL)
@@ -3464,7 +3544,7 @@ static void
 input_osc_11(struct input_ctx *ictx, const char *p)
 {
 	struct window_pane *wp = ictx->wp;
-	int		    c;
+	int c;
 
 	if (strcmp(p, "?") == 0) {
 		if (wp == NULL)
@@ -3507,7 +3587,7 @@ static void
 input_osc_12(struct input_ctx *ictx, const char *p)
 {
 	struct window_pane *wp = ictx->wp;
-	int		    c;
+	int c;
 
 	if (strcmp(p, "?") == 0) {
 		if (wp != NULL) {
@@ -3539,8 +3619,8 @@ static int
 input_osc_133_exit_status(const char *p)
 {
 	const char *end, *errstr;
-	char	   *copy;
-	long long   status;
+	char *copy;
+	long long status;
 
 	if (p[1] != ';' || p[2] == '\0' || strchr(p + 2, '=') == p + 2)
 		return (-1);
@@ -3567,9 +3647,9 @@ static char *
 input_osc_133_command_line(const char *p)
 {
 	const char *end;
-	char	    line[16385], h[3] = {0};
-	size_t	    size = 0;
-	u_char	    ch;
+	char line[16385], h[3] = {0};
+	size_t size = 0;
+	u_char ch;
 
 	if (p[1] != ';')
 		return (NULL);
@@ -3613,8 +3693,8 @@ input_fire_command_event(struct window_pane *wp, const char *name)
 {
 	struct event_payload *ep;
 	struct cmd_find_state fs;
-	time_t		      tstart = wp->cmd_start_time, end;
-	time_t		      tend = wp->cmd_end_time;
+	time_t tstart = wp->cmd_start_time, end;
+	time_t tend = wp->cmd_end_time;
 
 	ep = event_payload_create();
 	cmd_find_from_pane(&fs, wp, 0);
@@ -3627,8 +3707,9 @@ input_fire_command_event(struct window_pane *wp, const char *name)
 	event_payload_set_pane(ep, "pane", wp);
 
 	if (wp->cmd_line != NULL)
-		event_payload_set_string(ep, "command_line", "%s",
-					 wp->cmd_line);
+		event_payload_set_string(
+			ep, "command_line", "%s", wp->cmd_line
+		);
 	if (wp->cmd_status != -1)
 		event_payload_set_int(ep, "command_status", wp->cmd_status);
 	if (tstart != 0)
@@ -3680,11 +3761,11 @@ static void
 input_osc_133(struct input_ctx *ictx, const char *p)
 {
 	struct window_pane *wp = ictx->wp;
-	struct screen	   *s = ictx->ctx.s;
-	struct grid	   *gd = s->grid;
-	u_int		    line = s->cy + gd->hsize;
-	struct grid_line   *gl = NULL;
-	int		    status;
+	struct screen *s = ictx->ctx.s;
+	struct grid *gd = s->grid;
+	u_int line = s->cy + gd->hsize;
+	struct grid_line *gl = NULL;
+	int status;
 
 	if (line < gd->hsize + gd->sy)
 		gl = grid_get_line(gd, line);
@@ -3744,7 +3825,7 @@ input_osc_133(struct input_ctx *ictx, const char *p)
 				gl->flags &= ~GRID_LINE_END_OUTPUT_STATUS;
 			gl->osc133_data.out_end_col = s->cx;
 			gl->osc133_data.exit_status =
-			    (status != -1 ? status : 0);
+				(status != -1 ? status : 0);
 		}
 		break;
 	}
@@ -3752,13 +3833,17 @@ input_osc_133(struct input_ctx *ictx, const char *p)
 
 /* Format an OSC 52 clipboard reply string. */
 static char *
-input_clipboard_format(const char *buf, size_t len,
-		       enum input_end_type end_type, char clip)
+input_clipboard_format(
+	const char *buf,
+	size_t len,
+	enum input_end_type end_type,
+	char clip
+)
 {
 	const char *end = input_end_string(end_type);
-	size_t	    endlen, b64len = 0, off = 0;
-	char	   *reply;
-	int	    outlen;
+	size_t endlen, b64len = 0, off = 0;
+	char *reply;
+	int outlen;
 
 	if (buf != NULL && len != 0) {
 		if (len > ((size_t)INT_MAX / 4 - 4) * 3)
@@ -3793,10 +3878,10 @@ static void
 input_osc_52_reply(struct input_ctx *ictx, char clip)
 {
 	struct paste_buffer *pb;
-	int		     state;
-	const char	    *buf;
-	size_t		     len;
-	char		    *reply;
+	int state;
+	const char *buf;
+	size_t len;
+	char *reply;
 
 	state = options_get_number(global_options, "get-clipboard");
 	if (state == 0)
@@ -3818,14 +3903,14 @@ input_osc_52_reply(struct input_ctx *ictx, char clip)
 static void
 input_osc_52(struct input_ctx *ictx, const char *p)
 {
-	struct window_pane     *wp = ictx->wp;
+	struct window_pane *wp = ictx->wp;
 	struct screen_write_ctx ctx;
-	const char	       *end, *data;
-	const char		allow[] = "cpqs01234567";
-	char			clip[sizeof allow] = {0};
-	u_char		       *out;
-	size_t			i, clip_len = 0, len;
-	int			outlen;
+	const char *end, *data;
+	const char allow[] = "cpqs01234567";
+	char clip[sizeof allow] = {0};
+	u_char *out;
+	size_t i, clip_len = 0, len;
+	int outlen;
 
 	if (wp == NULL)
 		return;
@@ -3868,8 +3953,8 @@ static void
 input_osc_104(struct input_ctx *ictx, const char *p)
 {
 	char *copy, *s;
-	long  idx;
-	int   bad = 0, redraw = 0;
+	long idx;
+	int bad = 0, redraw = 0;
 
 	if (*p == '\0') {
 		colour_palette_clear(ictx->palette);
@@ -3912,9 +3997,9 @@ input_set_buffer_size(size_t buffer_size)
 static void
 input_request_timer_callback(__unused int fd, __unused short events, void *arg)
 {
-	struct input_ctx     *ictx = arg;
+	struct input_ctx *ictx = arg;
 	struct input_request *ir, *ir1;
-	uint64_t	      t = get_timer();
+	uint64_t t = get_timer();
 
 	TAILQ_FOREACH_SAFE(ir, &ictx->requests, entry, ir1)
 	{
@@ -3982,11 +4067,11 @@ input_free_request(struct input_request *ir)
 static int
 input_add_request(struct input_ctx *ictx, enum input_request_type type, int idx)
 {
-	struct window_pane   *wp = ictx->wp;
-	struct window	     *w;
-	struct client	     *c = NULL, *loop;
+	struct window_pane *wp = ictx->wp;
+	struct window *w;
+	struct client *c = NULL, *loop;
 	struct input_request *ir;
-	char		      s[64];
+	char s[64];
 
 	if (wp == NULL)
 		return (-1);
@@ -4043,8 +4128,8 @@ static char *
 input_request_clipboard_reply(struct input_request *ir, void *data)
 {
 	struct input_request_clipboard_data *cd = data;
-	int				     state;
-	char				    *copy;
+	int state;
+	char *copy;
 
 	state = options_get_number(global_options, "get-clipboard");
 	if (state == 0 || state == 1)
@@ -4079,10 +4164,10 @@ input_flush_queue(struct input_ctx *ictx)
 void
 input_request_reply(struct client *c, enum input_request_type type, void *data)
 {
-	struct input_request		  *ir, *ir1, *found = NULL;
+	struct input_request *ir, *ir1, *found = NULL;
 	struct input_request_palette_data *pd = data;
-	struct input_ctx		  *ictx;
-	char				  *reply = NULL;
+	struct input_ctx *ictx;
+	char *reply = NULL;
 
 	TAILQ_FOREACH_SAFE(ir, &c->input_requests, centry, ir1)
 	{
@@ -4119,7 +4204,7 @@ void
 input_cancel_requests(struct client *c)
 {
 	struct input_request *ir, *ir1;
-	struct input_ctx     *ictx;
+	struct input_ctx *ictx;
 
 	TAILQ_FOREACH_SAFE(ir, &c->input_requests, centry, ir1)
 	{

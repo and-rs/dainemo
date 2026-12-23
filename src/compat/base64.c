@@ -56,7 +56,7 @@
 #include "compat.h"
 
 static const char Base64[] =
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+	"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 static const char Pad64 = '=';
 
 /* (From RFC1521 and draft-ietf-dnssec-secext-03.txt)
@@ -123,13 +123,17 @@ static const char Pad64 = '=';
    */
 
 int
-b64_ntop(unsigned char const *src, size_t srclength, char *target,
-	 size_t targsize)
+b64_ntop(
+	unsigned char const *src,
+	size_t srclength,
+	char *target,
+	size_t targsize
+)
 {
-	size_t	      datalength = 0;
+	size_t datalength = 0;
 	unsigned char input[3];
 	unsigned char output[4];
-	int	      i;
+	int i;
 
 	while (2 < srclength) {
 		input[0] = *src++;
@@ -186,9 +190,9 @@ b64_ntop(unsigned char const *src, size_t srclength, char *target,
 int
 b64_pton(char const *src, unsigned char *target, size_t targsize)
 {
-	int	      tarindex, state, ch;
+	int tarindex, state, ch;
 	unsigned char nextbyte;
-	char	     *pos;
+	char *pos;
 
 	state = 0;
 	tarindex = 0;
@@ -258,7 +262,7 @@ b64_pton(char const *src, unsigned char *target, size_t targsize)
 	 * on a byte boundary, and/or with erroneous trailing characters.
 	 */
 
-	if (ch == Pad64) {		    /* We got a pad char. */
+	if (ch == Pad64) {                  /* We got a pad char. */
 		ch = (unsigned char)*src++; /* Skip it, get next. */
 		switch (state) {
 		case 0: /* Invalid = in first position */

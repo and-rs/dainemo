@@ -41,22 +41,22 @@
 
 struct clients clients;
 
-struct tmuxproc	   *server_proc;
-static int	    server_fd = -1;
-static uint64_t	    server_client_flags;
-static int	    server_exit;
+struct tmuxproc *server_proc;
+static int server_fd = -1;
+static uint64_t server_client_flags;
+static int server_exit;
 static struct event server_ev_accept;
 static struct event server_ev_tidy;
 static struct event server_ev_visibility;
 
 struct cmd_find_state marked_pane;
 
-static u_int	    message_next;
+static u_int message_next;
 struct message_list message_log;
 
 time_t current_time;
 
-static int  server_loop(void);
+static int server_loop(void);
 static void server_send_exit(void);
 static void server_accept(int, short, void *);
 static void server_signal(int);
@@ -108,9 +108,9 @@ int
 server_create_socket(uint64_t flags, char **cause)
 {
 	struct sockaddr_un sa;
-	size_t		   size;
-	mode_t		   mask;
-	int		   fd, saved_errno;
+	size_t size;
+	mode_t mask;
+	int fd, saved_errno;
 
 	memset(&sa, 0, sizeof sa);
 	sa.sun_family = AF_UNIX;
@@ -149,8 +149,10 @@ server_create_socket(uint64_t flags, char **cause)
 
 fail:
 	if (cause != NULL) {
-		xasprintf(cause, "error creating %s (%s)", socket_path,
-			  strerror(errno));
+		xasprintf(
+			cause, "error creating %s (%s)", socket_path,
+			strerror(errno)
+		);
 	}
 	return (-1);
 }
@@ -160,7 +162,7 @@ static void
 server_tidy_event(__unused int fd, __unused short events, __unused void *data)
 {
 	struct timeval tv = {.tv_sec = 3600};
-	uint64_t       t = get_timer();
+	uint64_t t = get_timer();
 
 	format_tidy_jobs();
 
@@ -168,27 +170,37 @@ server_tidy_event(__unused int fd, __unused short events, __unused void *data)
 	malloc_trim(0);
 #endif
 
-	log_debug("%s: took %llu milliseconds", __func__,
-		  (unsigned long long)(get_timer() - t));
+	log_debug(
+		"%s: took %llu milliseconds", __func__,
+		(unsigned long long)(get_timer() - t)
+	);
 	evtimer_add(&server_ev_tidy, &tv);
 }
 
 /* Wake up server loop after visibility changes. */
 static void
-server_visibility_event(__unused int fd, __unused short events,
-			__unused void *data)
+server_visibility_event(
+	__unused int fd,
+	__unused short events,
+	__unused void *data
+)
 {
 }
 
 /* Fork new server. */
 int
-server_start(struct tmuxproc *client, uint64_t flags, struct event_base *base,
-	     int lockfd, char *lockfile)
+server_start(
+	struct tmuxproc *client,
+	uint64_t flags,
+	struct event_base *base,
+	int lockfd,
+	char *lockfile
+)
 {
-	int	       fd;
-	sigset_t       set, oldset;
+	int fd;
+	sigset_t set, oldset;
 	struct client *c = NULL;
-	char	      *cause = NULL;
+	char *cause = NULL;
 	struct timeval tv = {.tv_sec = 3600};
 
 	sigfillset(&set);
@@ -284,7 +296,7 @@ static int
 server_loop(void)
 {
 	struct client *c;
-	u_int	       items;
+	u_int items;
 
 	current_time = time(NULL);
 
@@ -334,7 +346,7 @@ server_loop(void)
 static void
 server_send_exit(void)
 {
-	struct client  *c, *c1;
+	struct client *c, *c1;
 	struct session *s, *s1;
 
 	cmd_wait_for_flush();
@@ -359,9 +371,9 @@ void
 server_update_socket(void)
 {
 	struct session *s;
-	static int	last = -1;
-	int		n, mode;
-	struct stat	sb;
+	static int last = -1;
+	int n, mode;
+	struct stat sb;
 
 	n = 0;
 	RB_FOREACH(s, sessions, &sessions)
@@ -396,9 +408,9 @@ static void
 server_accept(int fd, short events, __unused void *data)
 {
 	struct sockaddr_storage sa;
-	socklen_t		slen = sizeof sa;
-	int			newfd;
-	struct client	       *c;
+	socklen_t slen = sizeof sa;
+	int newfd;
+	struct client *c;
 
 	server_add_accept(0);
 	if (!(events & EV_READ))
@@ -446,12 +458,16 @@ server_add_accept(int timeout)
 		event_del(&server_ev_accept);
 
 	if (timeout == 0) {
-		event_set(&server_ev_accept, server_fd, EV_READ, server_accept,
-			  NULL);
+		event_set(
+			&server_ev_accept, server_fd, EV_READ, server_accept,
+			NULL
+		);
 		event_add(&server_ev_accept, NULL);
 	} else {
-		event_set(&server_ev_accept, server_fd, EV_TIMEOUT,
-			  server_accept, NULL);
+		event_set(
+			&server_ev_accept, server_fd, EV_TIMEOUT, server_accept,
+			NULL
+		);
 		event_add(&server_ev_accept, &tv);
 	}
 }
@@ -496,7 +512,7 @@ server_signal(int sig)
 static void
 server_child_signal(void)
 {
-	int   status;
+	int status;
 	pid_t pid;
 
 	for (;;) {
@@ -519,7 +535,7 @@ server_child_signal(void)
 static void
 server_child_exited(pid_t pid, int status)
 {
-	struct window	   *w, *w1;
+	struct window *w, *w1;
 	struct window_pane *wp;
 
 	RB_FOREACH_SAFE(w, windows, &windows, w1)
@@ -548,7 +564,7 @@ server_child_exited(pid_t pid, int status)
 static void
 server_child_stopped(pid_t pid, int status)
 {
-	struct window	   *w;
+	struct window *w;
 	struct window_pane *wp;
 
 	if (WSTOPSIG(status) == SIGTTIN || WSTOPSIG(status) == SIGTTOU)
@@ -572,9 +588,9 @@ void
 server_add_message(const char *fmt, ...)
 {
 	struct message_entry *msg, *msg1;
-	char		     *s;
-	va_list		      ap;
-	u_int		      limit;
+	char *s;
+	va_list ap;
+	u_int limit;
 
 	va_start(ap, fmt);
 	xvasprintf(&s, fmt, ap);

@@ -32,12 +32,15 @@
 
 /* Notify control clients that pane mode changed. */
 static void
-control_pane_mode_changed_cb(__unused const char  *name,
-			     struct event_payload *ep, __unused void *sink_data)
+control_pane_mode_changed_cb(
+	__unused const char *name,
+	struct event_payload *ep,
+	__unused void *sink_data
+)
 {
 	struct window_pane *wp;
-	struct client	   *c;
-	char		   *value;
+	struct client *c;
+	char *value;
 
 	wp = event_payload_get_pane(ep, "pane");
 	if (wp != NULL) {
@@ -45,8 +48,9 @@ control_pane_mode_changed_cb(__unused const char  *name,
 		{
 			if (!CONTROL_SHOULD_NOTIFY_CLIENT(c))
 				continue;
-			control_notify_write(c, "%%pane-mode-changed %%%u",
-					     wp->id);
+			control_notify_write(
+				c, "%%pane-mode-changed %%%u", wp->id
+			);
 		}
 		return;
 	}
@@ -65,17 +69,19 @@ control_pane_mode_changed_cb(__unused const char  *name,
 
 /* Notify control clients that window layout changed. */
 static void
-control_window_layout_changed_cb(__unused const char  *name,
-				 struct event_payload *ep,
-				 __unused void	      *sink_data)
+control_window_layout_changed_cb(
+	__unused const char *name,
+	struct event_payload *ep,
+	__unused void *sink_data
+)
 {
-	struct client	   *c;
-	struct session	   *s;
-	struct winlink	   *wl;
-	struct window	   *w = event_payload_get_window(ep, "window");
+	struct client *c;
+	struct session *s;
+	struct winlink *wl;
+	struct window *w = event_payload_get_window(ep, "window");
 	struct format_tree *ft;
-	const char	   *template;
-	char		   *cp;
+	const char *template;
+	char *cp;
 
 	if (w == NULL)
 		return;
@@ -112,9 +118,11 @@ control_window_layout_changed_cb(__unused const char  *name,
 
 /* Notify control clients that window pane changed. */
 static void
-control_window_pane_changed_cb(__unused const char  *name,
-			       struct event_payload *ep,
-			       __unused void	    *sink_data)
+control_window_pane_changed_cb(
+	__unused const char *name,
+	struct event_payload *ep,
+	__unused void *sink_data
+)
 {
 	struct client *c;
 	struct window *w = event_payload_get_window(ep, "window");
@@ -126,19 +134,24 @@ control_window_pane_changed_cb(__unused const char  *name,
 		if (!CONTROL_SHOULD_NOTIFY_CLIENT(c))
 			continue;
 
-		control_notify_write(c, "%%window-pane-changed @%u %%%u", w->id,
-				     w->active->id);
+		control_notify_write(
+			c, "%%window-pane-changed @%u %%%u", w->id,
+			w->active->id
+		);
 	}
 }
 
 /* Notify control clients that a window was unlinked. */
 static void
-control_window_unlinked_cb(__unused const char *name, struct event_payload *ep,
-			   __unused void *sink_data)
+control_window_unlinked_cb(
+	__unused const char *name,
+	struct event_payload *ep,
+	__unused void *sink_data
+)
 {
-	struct client  *c;
+	struct client *c;
 	struct session *cs;
-	struct window  *w = event_payload_get_window(ep, "window");
+	struct window *w = event_payload_get_window(ep, "window");
 
 	if (w == NULL)
 		return;
@@ -151,20 +164,24 @@ control_window_unlinked_cb(__unused const char *name, struct event_payload *ep,
 		if (winlink_find_by_window_id(&cs->windows, w->id) != NULL)
 			control_notify_write(c, "%%window-close @%u", w->id);
 		else {
-			control_notify_write(c, "%%unlinked-window-close @%u",
-					     w->id);
+			control_notify_write(
+				c, "%%unlinked-window-close @%u", w->id
+			);
 		}
 	}
 }
 
 /* Notify control clients that a window was linked. */
 static void
-control_window_linked_cb(__unused const char *name, struct event_payload *ep,
-			 __unused void *sink_data)
+control_window_linked_cb(
+	__unused const char *name,
+	struct event_payload *ep,
+	__unused void *sink_data
+)
 {
-	struct client  *c;
+	struct client *c;
 	struct session *cs;
-	struct window  *w = event_payload_get_window(ep, "window");
+	struct window *w = event_payload_get_window(ep, "window");
 
 	if (w == NULL)
 		return;
@@ -177,20 +194,24 @@ control_window_linked_cb(__unused const char *name, struct event_payload *ep,
 		if (winlink_find_by_window_id(&cs->windows, w->id) != NULL)
 			control_notify_write(c, "%%window-add @%u", w->id);
 		else {
-			control_notify_write(c, "%%unlinked-window-add @%u",
-					     w->id);
+			control_notify_write(
+				c, "%%unlinked-window-add @%u", w->id
+			);
 		}
 	}
 }
 
 /* Notify control clients that a window was renamed. */
 static void
-control_window_renamed_cb(__unused const char *name, struct event_payload *ep,
-			  __unused void *sink_data)
+control_window_renamed_cb(
+	__unused const char *name,
+	struct event_payload *ep,
+	__unused void *sink_data
+)
 {
-	struct client  *c;
+	struct client *c;
 	struct session *cs;
-	struct window  *w = event_payload_get_window(ep, "window");
+	struct window *w = event_payload_get_window(ep, "window");
 
 	if (w == NULL)
 		return;
@@ -201,24 +222,28 @@ control_window_renamed_cb(__unused const char *name, struct event_payload *ep,
 		cs = c->session;
 
 		if (winlink_find_by_window_id(&cs->windows, w->id) != NULL) {
-			control_notify_write(c, "%%window-renamed @%u %s",
-					     w->id, w->name);
+			control_notify_write(
+				c, "%%window-renamed @%u %s", w->id, w->name
+			);
 		} else {
-			control_notify_write(c,
-					     "%%unlinked-window-renamed @%u %s",
-					     w->id, w->name);
+			control_notify_write(
+				c, "%%unlinked-window-renamed @%u %s", w->id,
+				w->name
+			);
 		}
 	}
 }
 
 /* Notify control clients that a client changed session. */
 static void
-control_client_session_changed_cb(__unused const char  *name,
-				  struct event_payload *ep,
-				  __unused void	       *sink_data)
+control_client_session_changed_cb(
+	__unused const char *name,
+	struct event_payload *ep,
+	__unused void *sink_data
+)
 {
-	struct client  *cc = event_payload_get_client(ep, "client");
-	struct client  *c;
+	struct client *cc = event_payload_get_client(ep, "client");
+	struct client *c;
 	struct session *s;
 
 	if (cc == NULL || cc->session == NULL)
@@ -231,20 +256,25 @@ control_client_session_changed_cb(__unused const char  *name,
 			continue;
 
 		if (cc == c) {
-			control_notify_write(c, "%%session-changed $%u %s",
-					     s->id, s->name);
+			control_notify_write(
+				c, "%%session-changed $%u %s", s->id, s->name
+			);
 		} else {
 			control_notify_write(
-			    c, "%%client-session-changed %s $%u %s", cc->name,
-			    s->id, s->name);
+				c, "%%client-session-changed %s $%u %s",
+				cc->name, s->id, s->name
+			);
 		}
 	}
 }
 
 /* Notify control clients that a client detached. */
 static void
-control_client_detached_cb(__unused const char *name, struct event_payload *ep,
-			   __unused void *sink_data)
+control_client_detached_cb(
+	__unused const char *name,
+	struct event_payload *ep,
+	__unused void *sink_data
+)
 {
 	struct client *cc = event_payload_get_client(ep, "client");
 	struct client *c;
@@ -261,11 +291,14 @@ control_client_detached_cb(__unused const char *name, struct event_payload *ep,
 
 /* Notify control clients that a session was renamed. */
 static void
-control_session_renamed_cb(__unused const char *name, struct event_payload *ep,
-			   __unused void *sink_data)
+control_session_renamed_cb(
+	__unused const char *name,
+	struct event_payload *ep,
+	__unused void *sink_data
+)
 {
 	struct session *s = event_payload_get_session(ep, "session");
-	struct client  *c;
+	struct client *c;
 
 	if (s == NULL)
 		return;
@@ -273,16 +306,19 @@ control_session_renamed_cb(__unused const char *name, struct event_payload *ep,
 	{
 		if (!CONTROL_SHOULD_NOTIFY_CLIENT(c))
 			continue;
-		control_notify_write(c, "%%session-renamed $%u %s", s->id,
-				     s->name);
+		control_notify_write(
+			c, "%%session-renamed $%u %s", s->id, s->name
+		);
 	}
 }
 
 /* Notify control clients that sessions changed. */
 static void
-control_session_created_cb(__unused const char		 *name,
-			   __unused struct event_payload *ep,
-			   __unused void		 *sink_data)
+control_session_created_cb(
+	__unused const char *name,
+	__unused struct event_payload *ep,
+	__unused void *sink_data
+)
 {
 	struct client *c;
 
@@ -296,9 +332,11 @@ control_session_created_cb(__unused const char		 *name,
 
 /* Notify control clients that sessions changed. */
 static void
-control_session_closed_cb(__unused const char		*name,
-			  __unused struct event_payload *ep,
-			  __unused void			*sink_data)
+control_session_closed_cb(
+	__unused const char *name,
+	__unused struct event_payload *ep,
+	__unused void *sink_data
+)
 {
 	struct client *c;
 
@@ -312,12 +350,14 @@ control_session_closed_cb(__unused const char		*name,
 
 /* Notify control clients that the current window changed. */
 static void
-control_session_window_changed_cb(__unused const char  *name,
-				  struct event_payload *ep,
-				  __unused void	       *sink_data)
+control_session_window_changed_cb(
+	__unused const char *name,
+	struct event_payload *ep,
+	__unused void *sink_data
+)
 {
 	struct session *s = event_payload_get_session(ep, "session");
-	struct client  *c;
+	struct client *c;
 
 	/*
 	 * A deferred session-window-changed notification can fire after the
@@ -331,18 +371,22 @@ control_session_window_changed_cb(__unused const char  *name,
 	{
 		if (!CONTROL_SHOULD_NOTIFY_CLIENT(c))
 			continue;
-		control_notify_write(c, "%%session-window-changed $%u @%u",
-				     s->id, s->curw->window->id);
+		control_notify_write(
+			c, "%%session-window-changed $%u @%u", s->id,
+			s->curw->window->id
+		);
 	}
 }
 
 /* Notify control clients that a paste buffer changed. */
 static void
-control_paste_buffer_changed_cb(__unused const char  *name,
-				struct event_payload *ep,
-				__unused void	     *sink_data)
+control_paste_buffer_changed_cb(
+	__unused const char *name,
+	struct event_payload *ep,
+	__unused void *sink_data
+)
 {
-	const char    *pbname = event_payload_get_string(ep, "paste_buffer");
+	const char *pbname = event_payload_get_string(ep, "paste_buffer");
 	struct client *c;
 
 	if (pbname == NULL)
@@ -357,11 +401,13 @@ control_paste_buffer_changed_cb(__unused const char  *name,
 
 /* Notify control clients that a paste buffer was deleted. */
 static void
-control_paste_buffer_deleted_cb(__unused const char  *name,
-				struct event_payload *ep,
-				__unused void	     *sink_data)
+control_paste_buffer_deleted_cb(
+	__unused const char *name,
+	struct event_payload *ep,
+	__unused void *sink_data
+)
 {
-	const char    *pbname = event_payload_get_string(ep, "paste_buffer");
+	const char *pbname = event_payload_get_string(ep, "paste_buffer");
 	struct client *c;
 
 	if (pbname == NULL)
@@ -381,22 +427,23 @@ control_build_events(void)
 	/* Control event sink callbacks. */
 	static struct {
 		const char *name;
-		events_cb   cb;
+		events_cb cb;
 	} events[] = {
-	    {"pane-mode-changed", control_pane_mode_changed_cb},
-	    {"window-layout-changed", control_window_layout_changed_cb},
-	    {"window-pane-changed", control_window_pane_changed_cb},
-	    {"window-unlinked", control_window_unlinked_cb},
-	    {"window-linked", control_window_linked_cb},
-	    {"window-renamed", control_window_renamed_cb},
-	    {"client-session-changed", control_client_session_changed_cb},
-	    {"client-detached", control_client_detached_cb},
-	    {"session-renamed", control_session_renamed_cb},
-	    {"session-created", control_session_created_cb},
-	    {"session-closed", control_session_closed_cb},
-	    {"session-window-changed", control_session_window_changed_cb},
-	    {"paste-buffer-changed", control_paste_buffer_changed_cb},
-	    {"paste-buffer-deleted", control_paste_buffer_deleted_cb}};
+		{"pane-mode-changed", control_pane_mode_changed_cb},
+		{"window-layout-changed", control_window_layout_changed_cb},
+		{"window-pane-changed", control_window_pane_changed_cb},
+		{"window-unlinked", control_window_unlinked_cb},
+		{"window-linked", control_window_linked_cb},
+		{"window-renamed", control_window_renamed_cb},
+		{"client-session-changed", control_client_session_changed_cb},
+		{"client-detached", control_client_detached_cb},
+		{"session-renamed", control_session_renamed_cb},
+		{"session-created", control_session_created_cb},
+		{"session-closed", control_session_closed_cb},
+		{"session-window-changed", control_session_window_changed_cb},
+		{"paste-buffer-changed", control_paste_buffer_changed_cb},
+		{"paste-buffer-deleted", control_paste_buffer_deleted_cb}
+	};
 	u_int i;
 
 	for (i = 0; i < nitems(events); i++)

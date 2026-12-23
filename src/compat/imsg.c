@@ -39,7 +39,7 @@ int
 imsgbuf_init(struct imsgbuf *imsgbuf, int fd)
 {
 	imsgbuf->w =
-	    msgbuf_new_reader(IMSG_HEADER_SIZE, imsg_parse_hdr, imsgbuf);
+		msgbuf_new_reader(IMSG_HEADER_SIZE, imsg_parse_hdr, imsgbuf);
 	if (imsgbuf->w == NULL)
 		return (-1);
 	imsgbuf->pid = getpid();
@@ -115,7 +115,7 @@ imsgbuf_queuelen(struct imsgbuf *imsgbuf)
 int
 imsgbuf_get(struct imsgbuf *imsgbuf, struct imsg *imsg)
 {
-	struct imsg  m;
+	struct imsg m;
 	struct ibuf *buf;
 
 	if ((buf = msgbuf_get(imsgbuf->w)) == NULL)
@@ -148,7 +148,7 @@ imsg_get(struct imsgbuf *imsgbuf, struct imsg *imsg)
 int
 imsg_ibufq_pop(struct ibufqueue *bufq, struct imsg *imsg)
 {
-	struct imsg  m;
+	struct imsg m;
 	struct ibuf *buf;
 
 	if ((buf = ibufq_pop(bufq)) == NULL)
@@ -243,8 +243,15 @@ imsg_get_type(struct imsg *imsg)
 }
 
 int
-imsg_compose(struct imsgbuf *imsgbuf, uint32_t type, uint32_t id, pid_t pid,
-	     int fd, const void *data, size_t datalen)
+imsg_compose(
+	struct imsgbuf *imsgbuf,
+	uint32_t type,
+	uint32_t id,
+	pid_t pid,
+	int fd,
+	const void *data,
+	size_t datalen
+)
 {
 	struct ibuf *wbuf;
 
@@ -265,12 +272,19 @@ fail:
 }
 
 int
-imsg_composev(struct imsgbuf *imsgbuf, uint32_t type, uint32_t id, pid_t pid,
-	      int fd, const struct iovec *iov, int iovcnt)
+imsg_composev(
+	struct imsgbuf *imsgbuf,
+	uint32_t type,
+	uint32_t id,
+	pid_t pid,
+	int fd,
+	const struct iovec *iov,
+	int iovcnt
+)
 {
 	struct ibuf *wbuf;
-	int	     i;
-	size_t	     datalen = 0;
+	int i;
+	size_t datalen = 0;
 
 	for (i = 0; i < iovcnt; i++)
 		datalen += iov[i].iov_len;
@@ -297,10 +311,15 @@ fail:
  * with this function.
  */
 int
-imsg_compose_ibuf(struct imsgbuf *imsgbuf, uint32_t type, uint32_t id,
-		  pid_t pid, struct ibuf *buf)
+imsg_compose_ibuf(
+	struct imsgbuf *imsgbuf,
+	uint32_t type,
+	uint32_t id,
+	pid_t pid,
+	struct ibuf *buf
+)
 {
-	struct ibuf    *hdrbuf = NULL;
+	struct ibuf *hdrbuf = NULL;
 	struct imsg_hdr hdr;
 
 	if (ibuf_size(buf) + IMSG_HEADER_SIZE > imsgbuf->maxsize) {
@@ -336,14 +355,15 @@ int
 imsg_forward(struct imsgbuf *imsgbuf, struct imsg *msg)
 {
 	struct ibuf *wbuf;
-	size_t	     len;
+	size_t len;
 
 	ibuf_rewind(msg->buf);
 	ibuf_skip(msg->buf, sizeof(msg->hdr));
 	len = ibuf_size(msg->buf);
 
-	if ((wbuf = imsg_create(imsgbuf, msg->hdr.type, msg->hdr.peerid,
-				msg->hdr.pid, len)) == NULL)
+	if ((wbuf = imsg_create(
+		     imsgbuf, msg->hdr.type, msg->hdr.peerid, msg->hdr.pid, len
+	     )) == NULL)
 		return (-1);
 
 	if (len != 0) {
@@ -358,10 +378,15 @@ imsg_forward(struct imsgbuf *imsgbuf, struct imsg *msg)
 }
 
 struct ibuf *
-imsg_create(struct imsgbuf *imsgbuf, uint32_t type, uint32_t id, pid_t pid,
-	    size_t datalen)
+imsg_create(
+	struct imsgbuf *imsgbuf,
+	uint32_t type,
+	uint32_t id,
+	pid_t pid,
+	size_t datalen
+)
 {
-	struct ibuf    *wbuf;
+	struct ibuf *wbuf;
 	struct imsg_hdr hdr;
 
 	datalen += IMSG_HEADER_SIZE;
@@ -431,8 +456,8 @@ imsg_parse_hdr(struct ibuf *buf, void *arg, int *fd)
 {
 	struct imsgbuf *imsgbuf = arg;
 	struct imsg_hdr hdr;
-	struct ibuf    *b;
-	uint32_t	len;
+	struct ibuf *b;
+	uint32_t len;
 
 	if (ibuf_get(buf, &hdr, sizeof(hdr)) == -1)
 		return (NULL);

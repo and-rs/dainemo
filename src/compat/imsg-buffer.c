@@ -54,10 +54,10 @@ struct ibufqueue {
 struct msgbuf {
 	struct ibufqueue bufs;
 	struct ibufqueue rbufs;
-	char		*rbuf;
-	struct ibuf	*rpmsg;
+	char *rbuf;
+	struct ibuf *rpmsg;
 	struct ibuf *(*readhdr)(struct ibuf *, void *, int *);
-	void  *rarg;
+	void *rarg;
 	size_t roff;
 	size_t hdrsize;
 };
@@ -263,7 +263,7 @@ ibuf_add_zero(struct ibuf *buf, size_t len)
 int
 ibuf_add_strbuf(struct ibuf *buf, const char *str, size_t len)
 {
-	char  *b;
+	char *b;
 	size_t n;
 
 	if ((b = ibuf_reserve(buf, len)) == NULL)
@@ -653,12 +653,14 @@ msgbuf_new(void)
 }
 
 struct msgbuf *
-msgbuf_new_reader(size_t hdrsz,
-		  struct ibuf *(*readhdr)(struct ibuf *, void *, int *),
-		  void *arg)
+msgbuf_new_reader(
+	size_t hdrsz,
+	struct ibuf *(*readhdr)(struct ibuf *, void *, int *),
+	void *arg
+)
 {
 	struct msgbuf *msgbuf;
-	char	      *buf;
+	char *buf;
 
 	if (hdrsz == 0 || hdrsz > IBUF_READ_SIZE / 2) {
 		errno = EINVAL;
@@ -729,7 +731,7 @@ ibuf_write(int fd, struct msgbuf *msgbuf)
 	struct iovec iov[IOV_MAX];
 	struct ibuf *buf;
 	unsigned int i = 0;
-	ssize_t	     n;
+	ssize_t n;
 
 	memset(&iov, 0, sizeof(iov));
 	TAILQ_FOREACH(buf, &msgbuf->bufs.bufs, entry)
@@ -760,15 +762,15 @@ again:
 int
 msgbuf_write(int fd, struct msgbuf *msgbuf)
 {
-	struct iovec	iov[IOV_MAX];
-	struct ibuf    *buf, *buf0 = NULL;
-	unsigned int	i = 0;
-	ssize_t		n;
-	struct msghdr	msg;
+	struct iovec iov[IOV_MAX];
+	struct ibuf *buf, *buf0 = NULL;
+	unsigned int i = 0;
+	ssize_t n;
+	struct msghdr msg;
 	struct cmsghdr *cmsg;
 	union {
 		struct cmsghdr hdr;
-		char	       buf[CMSG_SPACE(sizeof(int))];
+		char buf[CMSG_SPACE(sizeof(int))];
 	} cmsgbuf;
 
 	memset(&iov, 0, sizeof(iov));
@@ -831,7 +833,7 @@ static int
 ibuf_read_process(struct msgbuf *msgbuf, int fd)
 {
 	struct ibuf rbuf, msg;
-	ssize_t	    sz;
+	ssize_t sz;
 
 	ibuf_from_buffer(&rbuf, msgbuf->rbuf, msgbuf->roff);
 
@@ -840,10 +842,12 @@ ibuf_read_process(struct msgbuf *msgbuf, int fd)
 			if (ibuf_size(&rbuf) < msgbuf->hdrsize)
 				break;
 			/* get size from header */
-			ibuf_from_buffer(&msg, ibuf_data(&rbuf),
-					 msgbuf->hdrsize);
-			if ((msgbuf->rpmsg = msgbuf->readhdr(&msg, msgbuf->rarg,
-							     &fd)) == NULL)
+			ibuf_from_buffer(
+				&msg, ibuf_data(&rbuf), msgbuf->hdrsize
+			);
+			if ((msgbuf->rpmsg = msgbuf->readhdr(
+				     &msg, msgbuf->rarg, &fd
+			     )) == NULL)
 				goto fail;
 		}
 
@@ -882,7 +886,7 @@ int
 ibuf_read(int fd, struct msgbuf *msgbuf)
 {
 	struct iovec iov;
-	ssize_t	     n;
+	ssize_t n;
 
 	if (msgbuf->rbuf == NULL) {
 		errno = EINVAL;
@@ -912,15 +916,15 @@ again:
 int
 msgbuf_read(int fd, struct msgbuf *msgbuf)
 {
-	struct msghdr	msg;
+	struct msghdr msg;
 	struct cmsghdr *cmsg;
 	union {
 		struct cmsghdr hdr;
-		char	       buf[CMSG_SPACE(sizeof(int) * 1)];
+		char buf[CMSG_SPACE(sizeof(int) * 1)];
 	} cmsgbuf;
 	struct iovec iov;
-	ssize_t	     n;
-	int	     fdpass = -1;
+	ssize_t n;
+	int fdpass = -1;
 
 	if (msgbuf->rbuf == NULL) {
 		errno = EINVAL;

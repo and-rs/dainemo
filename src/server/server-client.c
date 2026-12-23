@@ -29,31 +29,35 @@
 
 #include "tmux.h"
 
-static void	server_client_free(int, short, void *);
-static void	server_client_check_pane_resize(struct window_pane *);
-static void	server_client_check_pane_buffer(struct window_pane *);
-static void	server_client_check_window_resize(struct window *);
+static void server_client_free(int, short, void *);
+static void server_client_check_pane_resize(struct window_pane *);
+static void server_client_check_pane_buffer(struct window_pane *);
+static void server_client_check_window_resize(struct window *);
 static key_code server_client_check_mouse(struct client *, struct key_event *);
-static void	server_client_repeat_timer(int, short, void *);
-static void	server_client_click_timer(int, short, void *);
-static void	server_client_check_exit(struct client *, int);
-static void	server_client_exit_timer(int, short, void *);
-static void	server_client_check_redraw(struct client *);
-static void	server_client_check_modes(struct client *);
-static void	server_client_set_title(struct client *);
-static void	server_client_set_path(struct client *);
-static void	server_client_set_progress_bar(struct client *);
-static void	server_client_reset_state(struct client *);
-static void	server_client_update_latest(struct client *);
-static int	server_client_handle_dead_key(struct window_pane *, key_code);
-static int	server_client_handle_key0(struct client *, struct key_event *,
-					  struct cmdq_item *, struct cmdq_item **,
-					  int);
+static void server_client_repeat_timer(int, short, void *);
+static void server_client_click_timer(int, short, void *);
+static void server_client_check_exit(struct client *, int);
+static void server_client_exit_timer(int, short, void *);
+static void server_client_check_redraw(struct client *);
+static void server_client_check_modes(struct client *);
+static void server_client_set_title(struct client *);
+static void server_client_set_path(struct client *);
+static void server_client_set_progress_bar(struct client *);
+static void server_client_reset_state(struct client *);
+static void server_client_update_latest(struct client *);
+static int server_client_handle_dead_key(struct window_pane *, key_code);
+static int server_client_handle_key0(
+	struct client *,
+	struct key_event *,
+	struct cmdq_item *,
+	struct cmdq_item **,
+	int
+);
 static enum cmd_retval server_client_key_callback(struct cmdq_item *, void *);
-static void	       server_client_dispatch(struct imsg *, void *);
-static int  server_client_dispatch_command(struct client *, struct imsg *);
-static int  server_client_dispatch_identify(struct client *, struct imsg *);
-static int  server_client_dispatch_shell(struct client *);
+static void server_client_dispatch(struct imsg *, void *);
+static int server_client_dispatch_command(struct client *, struct imsg *);
+static int server_client_dispatch_identify(struct client *, struct imsg *);
+static int server_client_dispatch_shell(struct client *);
 static void server_client_report_theme(struct client *, enum client_theme);
 
 /* Clients that have been lost but not yet freed. */
@@ -64,7 +68,7 @@ u_int
 server_client_how_many(void)
 {
 	struct client *c;
-	u_int	       n;
+	u_int n;
 
 	n = 0;
 	TAILQ_FOREACH(c, &clients, entry)
@@ -103,7 +107,7 @@ int
 server_client_check_nested(struct client *c)
 {
 	struct environ_entry *envent;
-	struct window_pane   *wp;
+	struct window_pane *wp;
 
 	envent = environ_find(c->environ, "TMUX");
 	if (envent == NULL || *envent->value == '\0')
@@ -148,7 +152,7 @@ void
 server_client_set_key_table(struct client *c, const char *name)
 {
 	struct key_table *table;
-	char		 *old = NULL;
+	char *old = NULL;
 
 	if (name == NULL)
 		name = server_client_get_key_table(c);
@@ -184,7 +188,7 @@ const char *
 server_client_get_key_table(struct client *c)
 {
 	struct session *s = c->session;
-	const char     *name;
+	const char *name;
 
 	if (s == NULL)
 		return ("root");
@@ -207,7 +211,7 @@ struct client *
 server_client_create(int fd)
 {
 	struct client *c;
-	u_int	       i;
+	u_int i;
 
 	setblocking(fd, 0);
 
@@ -301,9 +305,9 @@ static void
 server_client_attached_lost(struct client *c)
 {
 	struct session *s;
-	struct window  *w;
-	struct client  *loop;
-	struct client  *found;
+	struct window *w;
+	struct client *loop;
+	struct client *found;
 
 	log_debug("lost attached client %p", c);
 
@@ -322,8 +326,10 @@ server_client_attached_lost(struct client *c)
 			s = loop->session;
 			if (loop == c || s == NULL || s->curw->window != w)
 				continue;
-			if (found == NULL || timercmp(&loop->activity_time,
-						      &found->activity_time, >))
+			if (found == NULL || timercmp(
+						     &loop->activity_time,
+						     &found->activity_time, >
+					     ))
 				found = loop;
 		}
 		if (found != NULL)
@@ -409,8 +415,10 @@ server_client_size_changed(struct client *c, u_int sx, u_int sy)
 	if (sx == 0 || sy == 0 || (sx == old_sx && sy == old_sy))
 		return;
 
-	log_debug("%s: reported size %ux%u (was %ux%u)", c->name, sx, sy,
-		  old_sx, old_sy);
+	log_debug(
+		"%s: reported size %ux%u (was %ux%u)", c->name, sx, sy, old_sx,
+		old_sy
+	);
 	server_client_update_latest(c);
 	tty_set_size(&c->tty, sx, sy, c->tty.xpixel, c->tty.ypixel);
 	tty_invalidate(&c->tty);
@@ -624,9 +632,9 @@ void
 server_client_exec(struct client *c, const char *cmd)
 {
 	struct session *s = c->session;
-	char	       *msg;
-	const char     *shell;
-	size_t		cmdsize, shellsize;
+	char *msg;
+	const char *shell;
+	size_t cmdsize, shellsize;
 
 	if (*cmd == '\0')
 		return;
@@ -653,8 +661,8 @@ static int
 server_client_in_scrollbar_area(struct window_pane *wp, int px, int py)
 {
 	struct window *w = wp->window;
-	u_int	       width, pad, total;
-	int	       start, end;
+	u_int width, pad, total;
+	int start, end;
 
 	if (!window_pane_scrollbar_overlay(wp))
 		return (0);
@@ -681,7 +689,7 @@ server_client_in_scrollbar_area(struct window_pane *wp, int px, int py)
 static void
 server_client_update_scrollbar_hover(struct client *c, int type, int px, int py)
 {
-	struct window	   *w = c->session->curw->window;
+	struct window *w = c->session->curw->window;
 	struct window_pane *wp;
 
 	if (type != KEYC_TYPE_MOUSEMOVE)
@@ -795,17 +803,21 @@ server_client_can_set_pointer(struct client *c)
 
 /* Set the mouse pointer shape for what is under the mouse. */
 static void
-server_client_update_pointer(struct client *c, struct mouse_event *m,
-			     enum key_code_type		  type,
-			     enum key_code_mouse_location loc,
-			     struct window_pane *wp, const char *side)
+server_client_update_pointer(
+	struct client *c,
+	struct mouse_event *m,
+	enum key_code_type type,
+	enum key_code_mouse_location loc,
+	struct window_pane *wp,
+	const char *side
+)
 {
-	struct session	   *s = c->session;
-	struct options	   *oo;
+	struct session *s = c->session;
+	struct options *oo;
 	struct format_tree *ft;
-	const char	   *option;
-	char		   *shape;
-	u_int		    buttons;
+	const char *option;
+	char *shape;
+	u_int buttons;
 
 	if (!server_client_can_set_pointer(c))
 		return;
@@ -824,8 +836,10 @@ server_client_update_pointer(struct client *c, struct mouse_event *m,
 	ft = format_create(c, NULL, FORMAT_NONE, 0);
 	format_defaults(ft, c, s, s->curw, wp);
 
-	format_add(ft, "mouse_location", "%s",
-		   server_client_mouse_location_name(loc));
+	format_add(
+		ft, "mouse_location", "%s",
+		server_client_mouse_location_name(loc)
+	);
 	format_add(ft, "border_side", "%s", side == NULL ? "" : side);
 
 	format_add(ft, "mouse_shift", "%d", !!(buttons & MOUSE_MASK_SHIFT));
@@ -860,12 +874,17 @@ server_client_outer_border(struct window *w, const char *side, int px, int py)
 
 /* Which border of a pane is a point on, if any? */
 static const char *
-server_client_pane_border_side(struct window_pane *wp, struct window_pane *fwp,
-			       int px, int py, int separate)
+server_client_pane_border_side(
+	struct window_pane *wp,
+	struct window_pane *fwp,
+	int px,
+	int py,
+	int separate
+)
 {
 	struct window *w = wp->window;
-	int	       sb_w, sb_pad, bdr_top, bdr_bottom, bdr_left, bdr_right;
-	int	       right_limit;
+	int sb_w, sb_pad, bdr_top, bdr_bottom, bdr_left, bdr_right;
+	int right_limit;
 
 	if (!window_pane_is_visible(fwp))
 		return (NULL);
@@ -923,16 +942,21 @@ server_client_pane_border_side(struct window_pane *wp, struct window_pane *fwp,
 
 /* Is the mouse inside a pane? */
 static enum key_code_mouse_location
-server_client_check_mouse_in_pane(struct window_pane *wp, int px, int py,
-				  u_int *sl_mpos, const char **side)
+server_client_check_mouse_in_pane(
+	struct window_pane *wp,
+	int px,
+	int py,
+	u_int *sl_mpos,
+	const char **side
+)
 {
-	struct window	   *w = wp->window;
+	struct window *w = wp->window;
 	struct window_pane *fwp, *bwp;
 	struct style_range *sr;
-	int		    pane_status, sb_w, sb_pad, separate;
-	int		    pane_status_line, sl_top, sl_bottom;
-	int		    bdr_left, has_border;
-	int		    sb_start, sb_end, sb_overlay;
+	int pane_status, sb_w, sb_pad, separate;
+	int pane_status_line, sl_top, sl_bottom;
+	int bdr_left, has_border;
+	int sb_start, sb_end, sb_overlay;
 
 	pane_status = window_pane_get_pane_status(wp);
 	sb_overlay = window_pane_scrollbar_overlay(wp);
@@ -975,7 +999,8 @@ server_client_check_mouse_in_pane(struct window_pane *wp, int px, int py,
 		if (px >= sb_start && px <= sb_end) {
 			sl_top = wp->yoff + wp->sb_slider_y;
 			sl_bottom =
-			    (wp->yoff + wp->sb_slider_y + wp->sb_slider_h - 1);
+				(wp->yoff + wp->sb_slider_y + wp->sb_slider_h -
+				 1);
 			if (py < sl_top)
 				return (KEYC_MOUSE_LOCATION_SCROLLBAR_UP);
 			else if (py >= sl_top && py <= sl_bottom) {
@@ -1007,7 +1032,8 @@ server_client_check_mouse_in_pane(struct window_pane *wp, int px, int py,
 			/* Check where inside the scrollbar. */
 			sl_top = wp->yoff + wp->sb_slider_y;
 			sl_bottom =
-			    (wp->yoff + wp->sb_slider_y + wp->sb_slider_h - 1);
+				(wp->yoff + wp->sb_slider_y + wp->sb_slider_h -
+				 1);
 			if (py < sl_top)
 				return (KEYC_MOUSE_LOCATION_SCROLLBAR_UP);
 			else if (py >= sl_top && py <= sl_bottom) {
@@ -1036,8 +1062,9 @@ server_client_check_mouse_in_pane(struct window_pane *wp, int px, int py,
 	} else {
 		/* Try the pane borders, this pane first. */
 		bwp = wp;
-		*side =
-		    server_client_pane_border_side(wp, wp, px, py, separate);
+		*side = server_client_pane_border_side(
+			wp, wp, px, py, separate
+		);
 		TAILQ_FOREACH(fwp, &w->panes, entry)
 		{
 			if (*side != NULL)
@@ -1045,7 +1072,8 @@ server_client_check_mouse_in_pane(struct window_pane *wp, int px, int py,
 			if (fwp != wp) {
 				bwp = fwp;
 				*side = server_client_pane_border_side(
-				    wp, fwp, px, py, separate);
+					wp, fwp, px, py, separate
+				);
 			}
 		}
 		if (*side != NULL) {
@@ -1068,18 +1096,23 @@ border:
 
 /* Check for mouse events on the status lines. */
 static int
-server_client_check_mouse_status(struct client *c, struct mouse_event *m,
-				 enum key_code_type type, u_int x, u_int y,
-				 enum key_code_mouse_location *loc,
-				 const char		     **side)
+server_client_check_mouse_status(
+	struct client *c,
+	struct mouse_event *m,
+	enum key_code_type type,
+	u_int x,
+	u_int y,
+	enum key_code_mouse_location *loc,
+	const char **side
+)
 {
-	struct tty	   *tty = &c->tty;
-	struct winlink	   *fwl;
+	struct tty *tty = &c->tty;
+	struct winlink *fwl;
 	struct window_pane *fwp;
-	struct session	   *s = c->session, *fs;
+	struct session *s = c->session, *fs;
 	struct style_range *sr;
-	u_int		    n, sidey, separator;
-	int		    side_status = 0, mflag = tty->mouse_drag_flag;
+	u_int n, sidey, separator;
+	int side_status = 0, mflag = tty->mouse_drag_flag;
 	enum key_code_mouse_location mloc = tty->mouse_drag_location;
 
 	*loc = KEYC_MOUSE_LOCATION_NOWHERE;
@@ -1204,8 +1237,14 @@ not_on_status:
 
 /* Convert terminal position to window position. */
 static int
-server_client_mouse_window_pos(struct client *c, struct mouse_event *m, u_int x,
-			       u_int y, u_int *px, u_int *py)
+server_client_mouse_window_pos(
+	struct client *c,
+	struct mouse_event *m,
+	u_int x,
+	u_int y,
+	u_int *px,
+	u_int *py
+)
 {
 	u_int sx, sy;
 
@@ -1219,8 +1258,10 @@ server_client_mouse_window_pos(struct client *c, struct mouse_event *m, u_int x,
 		y = m->statusat - 1;
 
 	tty_window_offset(&c->tty, &m->ox, &m->oy, &sx, &sy);
-	log_debug("mouse window @%u at %u,%u (%ux%u)",
-		  c->session->curw->window->id, m->ox, m->oy, sx, sy);
+	log_debug(
+		"mouse window @%u at %u,%u (%ux%u)",
+		c->session->curw->window->id, m->ox, m->oy, sx, sy
+	);
 	if (x > sx || y > sy)
 		return (-1);
 	*px = x + m->ox;
@@ -1230,28 +1271,34 @@ server_client_mouse_window_pos(struct client *c, struct mouse_event *m, u_int x,
 
 /* Update the pointer for a mouse position. */
 static void
-server_client_update_pointer_at(struct client *c, struct mouse_event *m,
-				enum key_code_type type)
+server_client_update_pointer_at(
+	struct client *c,
+	struct mouse_event *m,
+	enum key_code_type type
+)
 {
-	struct window		    *w = c->session->curw->window;
-	struct window_pane	    *wp = NULL;
-	struct mouse_event	     hover;
+	struct window *w = c->session->curw->window;
+	struct window_pane *wp = NULL;
+	struct mouse_event hover;
 	enum key_code_mouse_location loc;
-	u_int			     px, py, sl_mpos;
-	const char		    *side;
+	u_int px, py, sl_mpos;
+	const char *side;
 
 	memcpy(&hover, m, sizeof hover);
-	if (server_client_check_mouse_status(c, &hover, type, m->x, m->y, &loc,
-					     &side) == 0 &&
+	if (server_client_check_mouse_status(
+		    c, &hover, type, m->x, m->y, &loc, &side
+	    ) == 0 &&
 	    loc == KEYC_MOUSE_LOCATION_NOWHERE) {
-		if (server_client_mouse_window_pos(c, &hover, m->x, m->y, &px,
-						   &py) == 0)
+		if (server_client_mouse_window_pos(
+			    c, &hover, m->x, m->y, &px, &py
+		    ) == 0)
 			wp = window_get_active_at(w, px, py);
 		if (wp == NULL)
 			loc = KEYC_MOUSE_LOCATION_EMPTY;
 		else {
 			loc = server_client_check_mouse_in_pane(
-			    wp, px, py, &sl_mpos, &side);
+				wp, px, py, &sl_mpos, &side
+			);
 		}
 	}
 	if (wp == NULL && w->modal != NULL) {
@@ -1265,8 +1312,8 @@ server_client_update_pointer_at(struct client *c, struct mouse_event *m,
 static void
 server_client_update_pointer_mode(struct client *c)
 {
-	struct tty	  *tty = &c->tty;
-	struct window	  *w = c->session->curw->window;
+	struct tty *tty = &c->tty;
+	struct window *w = c->session->curw->window;
 	struct mouse_event m = {0};
 
 	if (c->flags & (CLIENT_UNATTACHEDFLAGS | CLIENT_READONLY))
@@ -1304,22 +1351,24 @@ server_client_is_mouse_move(struct mouse_event *m)
 static key_code
 server_client_check_mouse(struct client *c, struct key_event *event)
 {
-	struct mouse_event	    *m = &event->m;
-	struct session		    *s = c->session;
-	struct window		    *w = s->curw->window;
-	struct window_pane	    *wp = NULL, *lwp = NULL;
-	u_int			     x, y, px, py, sl_mpos = 0;
-	u_int			     b, bn;
-	int			     ignore = 0, modal_drag = 0;
-	int			     have_pane_position = 0;
-	key_code		     key;
-	struct timeval		     tv;
-	enum key_code_type	     type = KEYC_TYPE_NOTYPE;
+	struct mouse_event *m = &event->m;
+	struct session *s = c->session;
+	struct window *w = s->curw->window;
+	struct window_pane *wp = NULL, *lwp = NULL;
+	u_int x, y, px, py, sl_mpos = 0;
+	u_int b, bn;
+	int ignore = 0, modal_drag = 0;
+	int have_pane_position = 0;
+	key_code key;
+	struct timeval tv;
+	enum key_code_type type = KEYC_TYPE_NOTYPE;
 	enum key_code_mouse_location loc = KEYC_MOUSE_LOCATION_NOWHERE;
-	const char		    *side;
+	const char *side;
 
-	log_debug("%s mouse %02x at %u,%u (last %u,%u) (%d)", c->name, m->b,
-		  m->x, m->y, m->lx, m->ly, c->tty.mouse_drag_flag);
+	log_debug(
+		"%s mouse %02x at %u,%u (last %u,%u) (%d)", c->name, m->b, m->x,
+		m->y, m->lx, m->ly, c->tty.mouse_drag_flag
+	);
 
 	/* Find last pane, if any. */
 	if (c->tty.mouse_last_pane != -1) {
@@ -1435,8 +1484,9 @@ have_event:
 				m->wp = wp->id;
 				m->w = wp->window->id;
 			} else {
-				server_client_update_scrollbar_hover(c, type,
-								     -1, -1);
+				server_client_update_scrollbar_hover(
+					c, type, -1, -1
+				);
 				c->tty.mouse_drag_update = NULL;
 				c->tty.mouse_drag_release = NULL;
 				c->tty.mouse_drag_flag = 0;
@@ -1469,17 +1519,19 @@ have_event:
 		} else {
 			if (!modal_drag) {
 				loc = server_client_check_mouse_in_pane(
-				    wp, px, py, &sl_mpos, &side);
+					wp, px, py, &sl_mpos, &side
+				);
 			}
 			if (loc == KEYC_MOUSE_LOCATION_PANE) {
-				log_debug("mouse %u,%u on pane %%%u", x, y,
-					  wp->id);
+				log_debug(
+					"mouse %u,%u on pane %%%u", x, y, wp->id
+				);
 			} else if (loc == KEYC_MOUSE_LOCATION_SCROLLBAR_UP ||
-				   loc ==
-				       KEYC_MOUSE_LOCATION_SCROLLBAR_SLIDER ||
+				   loc == KEYC_MOUSE_LOCATION_SCROLLBAR_SLIDER ||
 				   loc == KEYC_MOUSE_LOCATION_SCROLLBAR_DOWN) {
-				log_debug("mouse on pane %%%u scrollbar",
-					  wp->id);
+				log_debug(
+					"mouse on pane %%%u scrollbar", wp->id
+				);
 			}
 			m->wp = wp->id;
 			m->w = wp->window->id;
@@ -1590,7 +1642,7 @@ have_event:
 			c->tty.mouse_scrolling_flag = 1;
 			if (m->statusat == 0) {
 				c->tty.mouse_slider_mpos =
-				    sl_mpos + m->statuslines;
+					sl_mpos + m->statuslines;
 			} else
 				c->tty.mouse_slider_mpos = sl_mpos;
 		}
@@ -1637,7 +1689,8 @@ have_event:
 outside:
 	if (type == KEYC_TYPE_MOUSEMOVE || type == KEYC_TYPE_MOUSEUP) {
 		server_client_update_pointer(
-		    c, m, type, KEYC_MOUSE_LOCATION_EMPTY, NULL, NULL);
+			c, m, type, KEYC_MOUSE_LOCATION_EMPTY, NULL, NULL
+		);
 	}
 	return (KEYC_UNKNOWN);
 }
@@ -1647,11 +1700,11 @@ void
 server_client_update_theme_colours(struct client *c)
 {
 	struct format_tree *ft;
-	const char	   *name, *value;
-	enum client_theme   theme, old;
-	char		   *expanded;
-	u_int		    i;
-	int		    colour, option;
+	const char *name, *value;
+	enum client_theme theme, old;
+	char *expanded;
+	u_int i;
+	int colour, option;
 
 	if (c == NULL)
 		return;
@@ -1709,7 +1762,7 @@ server_client_update_theme_colours(struct client *c)
 static void
 server_client_paste(struct window_pane *wp, struct key_event *event)
 {
-	char  *cp, *end, ch;
+	char *cp, *end, ch;
 	size_t i;
 
 	/* Leave bracketed paste markers intact. */
@@ -1735,8 +1788,8 @@ static int
 server_client_is_assume_paste(struct client *c)
 {
 	struct session *s = c->session;
-	struct timeval	tv;
-	long long	t;
+	struct timeval tv;
+	long long t;
 
 	if (c->flags & CLIENT_BRACKETPASTE)
 		return (0);
@@ -1786,7 +1839,7 @@ static u_int
 server_client_repeat_time(struct client *c, struct key_binding *bd)
 {
 	struct session *s = c->session;
-	u_int		repeat, initial;
+	u_int repeat, initial;
 
 	if (~bd->flags & KEY_BINDING_REPEAT)
 		return (0);
@@ -1825,21 +1878,21 @@ server_client_handle_dead_key(struct window_pane *wp, key_code key)
 static enum cmd_retval
 server_client_key_callback(struct cmdq_item *item, void *data)
 {
-	struct key_event	 *event = data;
-	struct client		 *c, *ec = event->client;
-	key_code		  key = event->key;
-	struct mouse_event	 *m = &event->m;
-	struct session		 *s;
-	struct winlink		 *wl;
-	struct window_pane	 *wp;
+	struct key_event *event = data;
+	struct client *c, *ec = event->client;
+	key_code key = event->key;
+	struct mouse_event *m = &event->m;
+	struct session *s;
+	struct winlink *wl;
+	struct window_pane *wp;
 	struct window_mode_entry *wme;
-	struct timeval		  tv;
-	struct key_table	 *table, *first;
-	struct key_binding	 *bd;
-	u_int			  repeat;
-	uint64_t		  flags, prefix_delay;
-	struct cmd_find_state	  fs;
-	key_code		  key0, prefix, prefix2;
+	struct timeval tv;
+	struct key_table *table, *first;
+	struct key_binding *bd;
+	u_int repeat;
+	uint64_t flags, prefix_delay;
+	struct cmd_find_state fs;
+	key_code key0, prefix, prefix2;
 
 	if (ec != NULL)
 		c = ec;
@@ -2006,8 +2059,10 @@ try_again:
 		 */
 		if ((c->flags & CLIENT_REPEAT) &&
 		    (~bd->flags & KEY_BINDING_REPEAT)) {
-			log_debug("found in key table %s (not repeating)",
-				  table->name);
+			log_debug(
+				"found in key table %s (not repeating)",
+				table->name
+			);
 			server_client_set_key_table(c, NULL);
 			first = table = c->keytable;
 			c->flags &= ~CLIENT_REPEAT;
@@ -2104,10 +2159,10 @@ out:
 static int
 server_client_handle_menu_key(struct client *c, struct key_event *event)
 {
-	struct window	   *w = c->session->curw->window;
-	struct key_event    new_event;
+	struct window *w = c->session->curw->window;
+	struct key_event new_event;
 	struct mouse_event *m;
-	u_int		    ox, oy, sx, sy;
+	u_int ox, oy, sx, sy;
 
 	if (w->menu == NULL)
 		return (0);
@@ -2149,17 +2204,21 @@ server_client_handle_menu_key(struct client *c, struct key_event *event)
 
 /* Handle a key; check skips queueing. Returns 0 if used, 1 otherwise. */
 static int
-server_client_handle_key0(struct client *c, struct key_event *event,
-			  struct cmdq_item *after, struct cmdq_item **next,
-			  int check)
+server_client_handle_key0(
+	struct client *c,
+	struct key_event *event,
+	struct cmdq_item *after,
+	struct cmdq_item **next,
+	int check
+)
 {
-	struct session	       *s = c->session;
-	struct mouse_event     *m = &event->m;
-	struct cmdq_item       *item;
-	struct window_pane     *wp;
-	key_code		key = (event->key & ~KEYC_MASK_FLAGS);
+	struct session *s = c->session;
+	struct mouse_event *m = &event->m;
+	struct cmdq_item *item;
+	struct window_pane *wp;
+	key_code key = (event->key & ~KEYC_MASK_FLAGS);
 	enum key_event_delivery d = event->delivered;
-	int			paste = !!(event->key & KEYC_PASTE);
+	int paste = !!(event->key & KEYC_PASTE);
 
 	/* A consumed key only needs to be freed by the callback. */
 	if (check && d == KEY_EVENT_CONSUMED)
@@ -2294,8 +2353,8 @@ int
 server_client_key_prompt(struct cmdq_item *item, void *data)
 {
 	struct key_event *event = data;
-	struct client	 *c = event->client;
-	int		  ret;
+	struct client *c = event->client;
+	int ret;
 
 	if (event->delivered != KEY_EVENT_NOT_OFFERED) {
 		if (event->delivered == KEY_EVENT_CONSUMED)
@@ -2323,8 +2382,12 @@ server_client_handle_key(struct client *c, struct key_event *event)
 
 /* Handle key and insert after another item. */
 int
-server_client_handle_key_after(struct client *c, struct key_event *event,
-			       struct cmdq_item *after, struct cmdq_item **next)
+server_client_handle_key_after(
+	struct client *c,
+	struct key_event *event,
+	struct cmdq_item *after,
+	struct cmdq_item **next
+)
 {
 	return (server_client_handle_key0(c, event, after, next, 0));
 }
@@ -2333,11 +2396,11 @@ server_client_handle_key_after(struct client *c, struct key_event *event,
 int
 server_client_loop(void)
 {
-	struct client		 *c;
-	struct window		 *w;
-	struct window_pane	 *wp;
+	struct client *c;
+	struct window *w;
+	struct window_pane *wp;
 	struct window_mode_entry *wme;
-	int			  changed = 0;
+	int changed = 0;
 
 	/* Check for window resize. This is done before redrawing. */
 	RB_FOREACH(w, windows, &windows)
@@ -2382,8 +2445,9 @@ server_client_loop(void)
 				server_client_check_pane_resize(wp);
 				server_client_check_pane_buffer(wp);
 			}
-			wp->flags &= ~(PANE_REDRAW | PANE_REDRAWSCROLLBAR |
-				       PANE_ACTIVITY);
+			wp->flags &=
+				~(PANE_REDRAW | PANE_REDRAWSCROLLBAR |
+				  PANE_ACTIVITY);
 		}
 		redraw_free_damage(w);
 
@@ -2439,7 +2503,7 @@ static void
 server_client_check_pane_resize(struct window_pane *wp)
 {
 	struct window_pane_resize *r, *first, *last;
-	struct timeval		   tv = {.tv_usec = 250000};
+	struct timeval tv = {.tv_usec = 250000};
 
 	if (TAILQ_EMPTY(&wp->resize_queue))
 		return;
@@ -2452,8 +2516,10 @@ server_client_check_pane_resize(struct window_pane *wp)
 	log_debug("%s: %%%u needs to be resized", __func__, wp->id);
 	TAILQ_FOREACH(r, &wp->resize_queue, entry)
 	{
-		log_debug("queued resize: %ux%u -> %ux%u", r->osx, r->osy,
-			  r->sx, r->sy);
+		log_debug(
+			"queued resize: %ux%u -> %ux%u", r->osx, r->osy, r->sx,
+			r->sy
+		);
 	}
 
 	/*
@@ -2500,13 +2566,13 @@ server_client_check_pane_resize(struct window_pane *wp)
 static void
 server_client_check_pane_buffer(struct window_pane *wp)
 {
-	struct evbuffer		  *evb = wp->event->input;
-	size_t			   minimum;
-	struct client		  *c;
+	struct evbuffer *evb = wp->event->input;
+	size_t minimum;
+	struct client *c;
 	struct window_pane_offset *wpo;
-	int			   off = 1, flag;
-	u_int			   attached_clients = 0;
-	size_t			   new_size;
+	int off = 1, flag;
+	u_int attached_clients = 0;
+	size_t new_size;
 
 	/*
 	 * Work out the minimum used size. This is the most that can be removed
@@ -2535,9 +2601,11 @@ server_client_check_pane_buffer(struct window_pane *wp)
 			off = 0;
 
 		window_pane_get_new_data(wp, wpo, &new_size);
-		log_debug("%s: %s has %zu bytes used and %zu left for %%%u",
-			  __func__, c->name, wpo->used - wp->base_offset,
-			  new_size, wp->id);
+		log_debug(
+			"%s: %s has %zu bytes used and %zu left for %%%u",
+			__func__, c->name, wpo->used - wp->base_offset,
+			new_size, wp->id
+		);
 		if (wpo->used < minimum)
 			minimum = wpo->used;
 	}
@@ -2548,8 +2616,10 @@ server_client_check_pane_buffer(struct window_pane *wp)
 		goto out;
 
 	/* Drain the buffer. */
-	log_debug("%s: %%%u has %zu minimum (of %zu) bytes used", __func__,
-		  wp->id, minimum, EVBUFFER_LENGTH(evb));
+	log_debug(
+		"%s: %%%u has %zu minimum (of %zu) bytes used", __func__,
+		wp->id, minimum, EVBUFFER_LENGTH(evb)
+	);
 	evbuffer_drain(evb, minimum);
 
 	/*
@@ -2589,13 +2659,18 @@ out:
 
 /* Move cursor for pane prompt. */
 static int
-server_client_prompt_cursor(struct client *c, struct window_pane *wp, int *mode,
-			    u_int *cx, u_int *cy)
+server_client_prompt_cursor(
+	struct client *c,
+	struct window_pane *wp,
+	int *mode,
+	u_int *cx,
+	u_int *cy
+)
 {
-	struct tty	      *tty = &c->tty;
+	struct tty *tty = &c->tty;
 	struct visible_ranges *r;
-	u_int		       ox, oy, sx, sy;
-	int		       px, py;
+	u_int ox, oy, sx, sy;
+	int px, py;
 
 	if (!window_pane_has_prompt(wp))
 		return (0);
@@ -2637,15 +2712,15 @@ server_client_prompt_cursor(struct client *c, struct window_pane *wp, int *mode,
 static void
 server_client_reset_state(struct client *c)
 {
-	struct tty	      *tty = &c->tty;
-	struct window	      *w = c->session->curw->window;
-	struct window_pane    *wp = w->active, *loop;
-	struct screen	      *s = NULL, prompt_screen;
-	struct options	      *oo = c->session->options;
-	int		       mode = 0, cursor, flags, pending = 0;
-	int		       pointer = 0;
-	u_int		       cx = 0, cy = 0, ox, oy, sx, sy, prompt = 0;
-	u_int		       sb_w;
+	struct tty *tty = &c->tty;
+	struct window *w = c->session->curw->window;
+	struct window_pane *wp = w->active, *loop;
+	struct screen *s = NULL, prompt_screen;
+	struct options *oo = c->session->options;
+	int mode = 0, cursor, flags, pending = 0;
+	int pointer = 0;
+	u_int cx = 0, cy = 0, ox, oy, sx, sy, prompt = 0;
+	u_int sb_w;
 	struct visible_ranges *r;
 
 	if (c->flags & (CLIENT_CONTROL | CLIENT_SUSPENDED))
@@ -2665,8 +2740,10 @@ server_client_reset_state(struct client *c)
 		s = c->status.active;
 	if (s != NULL)
 		mode = s->mode;
-	log_debug("%s: client %s mode %s", __func__, c->name,
-		  screen_mode_to_string(mode));
+	log_debug(
+		"%s: client %s mode %s", __func__, c->name,
+		screen_mode_to_string(mode)
+	);
 
 	/* Reset region and margin. */
 	tty_region_off(tty);
@@ -2692,8 +2769,9 @@ server_client_reset_state(struct client *c)
 			}
 			prompt = 1;
 		} else {
-			prompt =
-			    server_client_prompt_cursor(c, wp, &mode, &cx, &cy);
+			prompt = server_client_prompt_cursor(
+				c, wp, &mode, &cx, &cy
+			);
 			if (prompt) {
 				memset(&prompt_screen, 0, sizeof prompt_screen);
 				prompt_screen.ccolour = -1;
@@ -2815,7 +2893,7 @@ server_client_repeat_timer(__unused int fd, __unused short events, void *data)
 static void
 server_client_click_timer(__unused int fd, __unused short events, void *data)
 {
-	struct client	 *c = data;
+	struct client *c = data;
 	struct key_event *event;
 
 	log_debug("click timer expired");
@@ -2869,9 +2947,9 @@ static void
 server_client_check_exit(struct client *c, int force)
 {
 	struct client_file *cf;
-	const char	   *name = c->exit_session;
-	char		   *data;
-	size_t		    size, msize;
+	const char *name = c->exit_session;
+	char *data;
+	size_t size, msize;
 
 	if (c->flags & (CLIENT_DEAD | CLIENT_EXITED))
 		return;
@@ -2928,8 +3006,11 @@ server_client_check_exit(struct client *c, int force)
 
 /* Redraw timer callback. */
 static void
-server_client_redraw_timer(__unused int fd, __unused short events,
-			   __unused void *data)
+server_client_redraw_timer(
+	__unused int fd,
+	__unused short events,
+	__unused void *data
+)
 {
 	log_debug("redraw timer fired");
 }
@@ -2941,8 +3022,8 @@ server_client_redraw_timer(__unused int fd, __unused short events,
 static void
 server_client_check_modes(struct client *c)
 {
-	struct window		 *w = c->session->curw->window;
-	struct window_pane	 *wp;
+	struct window *w = c->session->curw->window;
+	struct window_pane *wp;
 	struct window_mode_entry *wme;
 
 	if (c->flags & (CLIENT_CONTROL | CLIENT_SUSPENDED))
@@ -2961,8 +3042,8 @@ server_client_check_modes(struct client *c)
 static int
 server_client_any_pane_redraw(struct client *c)
 {
-	struct session	   *s = c->session;
-	struct window	   *w = s->curw->window;
+	struct session *s = c->session;
+	struct window *w = s->curw->window;
 	struct window_pane *wp;
 
 	if (c->flags & CLIENT_REDRAWWINDOW)
@@ -2981,24 +3062,26 @@ server_client_any_pane_redraw(struct client *c)
 static void
 server_client_check_redraw(struct client *c)
 {
-	struct session	   *s = c->session;
-	struct tty	   *tty = &c->tty;
-	struct window	   *w = s->curw->window;
+	struct session *s = c->session;
+	struct tty *tty = &c->tty;
+	struct window *w = s->curw->window;
 	struct window_pane *wp;
-	int		    needed, tflags, mode = tty->mode;
-	int		    damaged = !TAILQ_EMPTY(&w->damage);
-	struct timeval	    tv = {.tv_usec = 1000};
+	int needed, tflags, mode = tty->mode;
+	int damaged = !TAILQ_EMPTY(&w->damage);
+	struct timeval tv = {.tv_usec = 1000};
 	static struct event ev;
-	size_t		    n;
+	size_t n;
 
 	if (c->flags & (CLIENT_CONTROL | CLIENT_SUSPENDED))
 		return;
 	if (c->flags & CLIENT_ALLREDRAWFLAGS) {
-		log_debug("%s: redraw%s%s%s%s", c->name,
-			  (c->flags & CLIENT_REDRAWWINDOW) ? " window" : "",
-			  (c->flags & CLIENT_REDRAWSTATUS) ? " status" : "",
-			  (c->flags & CLIENT_REDRAWBORDERS) ? " borders" : "",
-			  (c->flags & CLIENT_REDRAWMENU) ? " menu" : "");
+		log_debug(
+			"%s: redraw%s%s%s%s", c->name,
+			(c->flags & CLIENT_REDRAWWINDOW) ? " window" : "",
+			(c->flags & CLIENT_REDRAWSTATUS) ? " status" : "",
+			(c->flags & CLIENT_REDRAWBORDERS) ? " borders" : "",
+			(c->flags & CLIENT_REDRAWMENU) ? " menu" : ""
+		);
 	}
 
 	/* Work out if a redraw is actually needed. */
@@ -3058,13 +3141,16 @@ server_client_check_redraw(struct client *c)
 		TAILQ_FOREACH(wp, &w->panes, entry)
 		{
 			if (wp->flags & PANE_REDRAW) {
-				log_debug("%s: redraw pane %%%u", __func__,
-					  wp->id);
+				log_debug(
+					"%s: redraw pane %%%u", __func__, wp->id
+				);
 				redraw_pane(c, wp);
 			} else if ((wp->flags & PANE_REDRAWSCROLLBAR) ||
 				   (c->flags & CLIENT_REDRAWSCROLLBARS)) {
-				log_debug("%s: redraw scrollbar %%%u", __func__,
-					  wp->id);
+				log_debug(
+					"%s: redraw scrollbar %%%u", __func__,
+					wp->id
+				);
 				redraw_pane_scrollbar(c, wp);
 			}
 		}
@@ -3092,15 +3178,16 @@ server_client_check_redraw(struct client *c)
 	/* Put the tty back how it was. */
 	tty->flags = (tty->flags & ~TTY_NOCURSOR) | (tflags & TTY_NOCURSOR);
 	tty_update_mode(tty, mode, NULL);
-	tty->flags =
-	    (tty->flags & ~(TTY_BLOCK | TTY_FREEZE | TTY_NOCURSOR)) | tflags;
+	tty->flags = (tty->flags & ~(TTY_BLOCK | TTY_FREEZE | TTY_NOCURSOR)) |
+		     tflags;
 
 	/*
 	 * All the redraw flags can now be cleared. Also record how many bytes
 	 * were written.
 	 */
-	c->flags &= ~(CLIENT_ALLREDRAWFLAGS | CLIENT_REDRAWSCROLLBARS |
-		      CLIENT_STATUSFORCE);
+	c->flags &=
+		~(CLIENT_ALLREDRAWFLAGS | CLIENT_REDRAWSCROLLBARS |
+		  CLIENT_STATUSFORCE);
 	c->redraw = EVBUFFER_LENGTH(tty->out);
 	log_debug("%s: redraw added %zu bytes", c->name, c->redraw);
 }
@@ -3109,9 +3196,9 @@ server_client_check_redraw(struct client *c)
 static void
 server_client_set_title(struct client *c)
 {
-	struct session	   *s = c->session;
-	const char	   *template;
-	char		   *title;
+	struct session *s = c->session;
+	const char *template;
+	char *title;
 	struct format_tree *ft;
 
 	template = options_get_string(s->options, "set-titles-string");
@@ -3135,7 +3222,7 @@ static void
 server_client_set_path(struct client *c)
 {
 	struct session *s = c->session;
-	const char     *path;
+	const char *path;
 
 	if (s->curw == NULL || s->curw->window->active == NULL)
 		return;
@@ -3154,7 +3241,7 @@ server_client_set_path(struct client *c)
 static void
 server_client_set_progress_bar(struct client *c)
 {
-	struct session	    *s = c->session;
+	struct session *s = c->session;
 	struct progress_bar *pane_pb;
 
 	if (s->curw == NULL || s->curw->window->active == NULL)
@@ -3171,7 +3258,7 @@ server_client_set_progress_bar(struct client *c)
 void
 server_client_set_program_status(struct client *c)
 {
-	struct session	   *s = c->session;
+	struct session *s = c->session;
 	struct window_pane *wp = NULL;
 
 	if (s != NULL && s->curw != NULL)
@@ -3183,7 +3270,7 @@ server_client_set_program_status(struct client *c)
 void
 server_client_program_status_changed(struct window_pane *wp)
 {
-	struct client  *c;
+	struct client *c;
 	struct session *s;
 
 	TAILQ_FOREACH(c, &clients, entry)
@@ -3199,10 +3286,10 @@ server_client_program_status_changed(struct window_pane *wp)
 static void
 server_client_dispatch(struct imsg *imsg, void *arg)
 {
-	struct client  *c = arg;
-	ssize_t		datalen;
+	struct client *c = arg;
+	ssize_t datalen;
 	struct session *s;
-	u_int		old_sx, old_sy;
+	u_int old_sx, old_sy;
 
 	if (c->flags & CLIENT_DEAD)
 		return;
@@ -3325,8 +3412,8 @@ server_client_read_only(struct cmdq_item *item, __unused void *data)
 static enum cmd_retval
 server_client_default_command(struct cmdq_item *item, __unused void *data)
 {
-	struct client	 *c = cmdq_get_client(item);
-	struct cmd_list	 *cmdlist;
+	struct client *c = cmdq_get_client(item);
+	struct cmd_list *cmdlist;
 	struct cmdq_item *new_item;
 
 	cmdlist = options_get_command(global_options, "default-client-command");
@@ -3359,14 +3446,14 @@ server_client_command_done(struct cmdq_item *item, __unused void *data)
 static int
 server_client_dispatch_command(struct client *c, struct imsg *imsg)
 {
-	struct msg_command	 data;
-	char			*buf;
-	size_t			 len;
-	int			 argc = 0;
-	char		       **argv, *cause;
+	struct msg_command data;
+	char *buf;
+	size_t len;
+	int argc = 0;
+	char **argv, *cause;
 	struct cmd_parse_result *pr;
-	struct args_value	*values;
-	struct cmdq_item	*new_item, *item;
+	struct args_value *values;
+	struct cmdq_item *new_item, *item;
 
 	if (c->flags & CLIENT_EXIT)
 		return (0);
@@ -3432,10 +3519,10 @@ static int
 server_client_dispatch_identify(struct client *c, struct imsg *imsg)
 {
 	const char *data, *home;
-	size_t	    datalen;
-	int	    flags, feat;
-	uint64_t    longflags;
-	char	   *name;
+	size_t datalen;
+	int flags, feat;
+	uint64_t longflags;
+	char *name;
 
 	if (c->flags & CLIENT_IDENTIFIED)
 		return (-1);
@@ -3449,8 +3536,10 @@ server_client_dispatch_identify(struct client *c, struct imsg *imsg)
 			return (-1);
 		memcpy(&feat, data, sizeof feat);
 		c->term_features |= feat;
-		log_debug("client %p IDENTIFY_FEATURES %s", c,
-			  tty_get_features(feat));
+		log_debug(
+			"client %p IDENTIFY_FEATURES %s", c,
+			tty_get_features(feat)
+		);
 		break;
 	case MSG_IDENTIFY_FLAGS:
 		if (datalen != sizeof flags)
@@ -3464,8 +3553,10 @@ server_client_dispatch_identify(struct client *c, struct imsg *imsg)
 			return (-1);
 		memcpy(&longflags, data, sizeof longflags);
 		c->flags |= longflags;
-		log_debug("client %p IDENTIFY_LONGFLAGS %#llx", c,
-			  (unsigned long long)longflags);
+		log_debug(
+			"client %p IDENTIFY_LONGFLAGS %#llx", c,
+			(unsigned long long)longflags
+		);
 		break;
 	case MSG_IDENTIFY_TERM:
 		if (datalen == 0 || data[datalen - 1] != '\0')
@@ -3476,8 +3567,9 @@ server_client_dispatch_identify(struct client *c, struct imsg *imsg)
 	case MSG_IDENTIFY_TERMINFO:
 		if (datalen == 0 || data[datalen - 1] != '\0')
 			return (-1);
-		c->term_caps = xreallocarray(c->term_caps, c->term_ncaps + 1,
-					     sizeof *c->term_caps);
+		c->term_caps = xreallocarray(
+			c->term_caps, c->term_ncaps + 1, sizeof *c->term_caps
+		);
 		c->term_caps[c->term_ncaps++] = xstrdup(data);
 		log_debug("client %p IDENTIFY_TERMINFO %s", c, data);
 		break;
@@ -3616,7 +3708,7 @@ static uint64_t
 server_client_control_flags(struct client *c, const char *next)
 {
 	u_int pause_age;
-	int   n;
+	int n;
 
 	if (strcmp(next, "pause-after") == 0) {
 		c->pause_age = 0;
@@ -3640,9 +3732,9 @@ server_client_control_flags(struct client *c, const char *next)
 void
 server_client_set_flags(struct client *c, const char *flags)
 {
-	char	*s, *copy, *next;
+	char *s, *copy, *next;
 	uint64_t flag;
-	int	 not;
+	int not;
 
 	s = copy = xstrdup(flags);
 	while ((next = strsep(&s, ",")) != NULL) {
@@ -3682,7 +3774,7 @@ const char *
 server_client_get_flags(struct client *c)
 {
 	static char s[256];
-	char	    tmp[32];
+	char tmp[32];
 
 	*s = '\0';
 	if (c->flags & CLIENT_ATTACHED)
@@ -3702,8 +3794,9 @@ server_client_get_flags(struct client *c)
 	if (c->flags & CLIENT_CONTROL_NEWLAYOUTS)
 		strlcat(s, "new-layouts,", sizeof s);
 	if (c->flags & CLIENT_CONTROL_PAUSEAFTER) {
-		xsnprintf(tmp, sizeof tmp, "pause-after=%u,",
-			  c->pause_age / 1000);
+		xsnprintf(
+			tmp, sizeof tmp, "pause-after=%u,", c->pause_age / 1000
+		);
 		strlcat(s, tmp, sizeof s);
 	}
 	if (c->flags & CLIENT_READONLY)
@@ -3737,15 +3830,16 @@ server_client_remove_pane(struct window_pane *wp)
 void
 server_client_print(struct client *c, int parse, struct evbuffer *evb)
 {
-	void		   *data = EVBUFFER_DATA(evb);
-	size_t		    size = EVBUFFER_LENGTH(evb);
+	void *data = EVBUFFER_DATA(evb);
+	size_t size = EVBUFFER_LENGTH(evb);
 	struct window_pane *wp;
-	char		   *sanitized, *msg, *line, empty = '\0';
-	int		    r;
+	char *sanitized, *msg, *line, empty = '\0';
+	int r;
 
 	if (!parse) {
-		utf8_stravisx(&msg, data, size,
-			      VIS_OCTAL | VIS_CSTYLE | VIS_NOSLASH);
+		utf8_stravisx(
+			&msg, data, size, VIS_OCTAL | VIS_CSTYLE | VIS_NOSLASH
+		);
 	} else {
 		if (size == 0)
 			msg = &empty;

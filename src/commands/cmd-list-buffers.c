@@ -33,27 +33,28 @@
 static enum cmd_retval cmd_list_buffers_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_list_buffers_entry = {
-    .name = "list-buffers",
-    .description = "List paste buffers.",
-    .alias = "lsb",
+	.name = "list-buffers",
+	.description = "List paste buffers.",
+	.alias = "lsb",
 
-    .args = {"F:f:O:r", 0, 0, NULL},
-    .usage = "[-r] [-F format] [-f filter] [-O order]",
+	.args = {"F:f:O:r", 0, 0, NULL},
+	.usage = "[-r] [-F format] [-f filter] [-O order]",
 
-    .flags = CMD_AFTERHOOK,
-    .exec = cmd_list_buffers_exec};
+	.flags = CMD_AFTERHOOK,
+	.exec = cmd_list_buffers_exec
+};
 
 static enum cmd_retval
 cmd_list_buffers_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args	     *args = cmd_get_args(self);
+	struct args *args = cmd_get_args(self);
 	struct paste_buffer **l;
-	struct format_tree   *ft;
-	const char	     *template, *filter;
-	char		     *line, *expanded;
-	int		      flag;
-	u_int		      i, n;
-	struct sort_criteria  sort_crit;
+	struct format_tree *ft;
+	const char *template, *filter;
+	char *line, *expanded;
+	int flag;
+	u_int i, n;
+	struct sort_criteria sort_crit;
 
 	if ((template = args_get(args, 'F')) == NULL)
 		template = LIST_BUFFERS_TEMPLATE;

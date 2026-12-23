@@ -27,28 +27,29 @@
  * Refresh client.
  */
 
-static enum cmd_retval cmd_refresh_client_exec(struct cmd *,
-					       struct cmdq_item *);
+static enum cmd_retval
+cmd_refresh_client_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_refresh_client_entry = {
-    .name = "refresh-client",
-    .description = "Refresh or resize a client.",
-    .alias = "refresh",
+	.name = "refresh-client",
+	.description = "Refresh or resize a client.",
+	.alias = "refresh",
 
-    .args = {"A:B:cC:Df:r:F:lLqRSt:U", 0, 1, NULL},
-    .usage = "[-cDlLqRSU] [-A pane:state] [-B name:what:format] "
-	     "[-C XxY] [-f flags] [-r pane:report] " CMD_TARGET_CLIENT_USAGE
-	     " [adjustment]",
+	.args = {"A:B:cC:Df:r:F:lLqRSt:U", 0, 1, NULL},
+	.usage = "[-cDlLqRSU] [-A pane:state] [-B name:what:format] "
+		 "[-C XxY] [-f flags] [-r pane:report] " CMD_TARGET_CLIENT_USAGE
+		 " [adjustment]",
 
-    .flags = CMD_AFTERHOOK | CMD_CLIENT_TFLAG,
-    .exec = cmd_refresh_client_exec};
+	.flags = CMD_AFTERHOOK | CMD_CLIENT_TFLAG,
+	.exec = cmd_refresh_client_exec
+};
 
 static void
 cmd_refresh_client_update_subscription(struct client *tc, const char *value)
 {
-	char		 *name, *format;
+	char *name, *format;
 	enum monitor_type type;
-	int		  id;
+	int id;
 
 	if (monitor_parse(value, &name, &type, &id, &format) != 0) {
 		control_remove_sub(tc, value);
@@ -62,10 +63,10 @@ cmd_refresh_client_update_subscription(struct client *tc, const char *value)
 static enum cmd_retval
 cmd_refresh_client_control_client_size(struct cmd *self, struct cmdq_item *item)
 {
-	struct args   *args = cmd_get_args(self);
+	struct args *args = cmd_get_args(self);
 	struct client *tc = cmdq_get_target_client(item);
-	const char    *size = args_get(args, 'C');
-	u_int	       w, x, y;
+	const char *size = args_get(args, 'C');
+	u_int w, x, y;
 
 	if (sscanf(size, "@%u:%ux%u", &w, &x, &y) == 3) {
 		if (x < WINDOW_MINIMUM || x > WINDOW_MAXIMUM ||
@@ -73,16 +74,20 @@ cmd_refresh_client_control_client_size(struct cmd *self, struct cmdq_item *item)
 			cmdq_error(item, "size too small or too big");
 			return (CMD_RETURN_ERROR);
 		}
-		log_debug("%s: client %s window @%u: size %ux%u", __func__,
-			  tc->name, w, x, y);
+		log_debug(
+			"%s: client %s window @%u: size %ux%u", __func__,
+			tc->name, w, x, y
+		);
 		control_set_window_size(tc, w, x, y);
 		tc->flags |= CLIENT_WINDOWSIZECHANGED;
 		recalculate_sizes_now(1);
 		return (CMD_RETURN_NORMAL);
 	}
 	if (sscanf(size, "@%u:", &w) == 1) {
-		log_debug("%s: client %s window @%u: no size", __func__,
-			  tc->name, w);
+		log_debug(
+			"%s: client %s window @%u: no size", __func__, tc->name,
+			w
+		);
 		control_clear_window_size(tc, w);
 		recalculate_sizes_now(1);
 		return (CMD_RETURN_NORMAL);
@@ -108,7 +113,7 @@ static void
 cmd_refresh_client_update_offset(struct client *tc, const char *value)
 {
 	struct window_pane *wp;
-	char		   *copy, *split;
+	char *copy, *split;
 
 	if (*value != '%')
 		return;
@@ -138,9 +143,9 @@ static void
 cmd_refresh_report(struct tty *tty, const char *value)
 {
 	struct window_pane *wp;
-	int		    fg, bg;
-	size_t		    size = 0;
-	char		   *copy, *split;
+	int fg, bg;
+	size_t size = 0;
+	char *copy, *split;
 
 	if (*value != '%')
 		return;
@@ -169,12 +174,12 @@ out:
 static enum cmd_retval
 cmd_refresh_client_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args	  *args = cmd_get_args(self);
-	struct client	  *tc = cmdq_get_target_client(item);
-	struct tty	  *tty = &tc->tty;
-	struct window	  *w;
-	const char	  *errstr;
-	u_int		   adjust;
+	struct args *args = cmd_get_args(self);
+	struct client *tc = cmdq_get_target_client(item);
+	struct tty *tty = &tc->tty;
+	struct window *w;
+	const char *errstr;
+	u_int adjust;
 	struct args_value *av;
 
 	if (args_has(args, 'c') || args_has(args, 'L') || args_has(args, 'R') ||
@@ -182,8 +187,9 @@ cmd_refresh_client_exec(struct cmd *self, struct cmdq_item *item)
 		if (args_count(args) == 0)
 			adjust = 1;
 		else {
-			adjust =
-			    strtonum(args_string(args, 0), 1, INT_MAX, &errstr);
+			adjust = strtonum(
+				args_string(args, 0), 1, INT_MAX, &errstr
+			);
 			if (errstr != NULL) {
 				cmdq_error(item, "adjustment %s", errstr);
 				return (CMD_RETURN_ERROR);

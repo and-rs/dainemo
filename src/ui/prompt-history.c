@@ -25,18 +25,18 @@
 #include "tmux.h"
 
 static char *prompt_find_history_file(void);
-static void  prompt_add_typed_history(char *);
+static void prompt_add_typed_history(char *);
 
 /* Prompt history. */
 static char **prompt_hlist[PROMPT_NTYPES];
-static u_int  prompt_hsize[PROMPT_NTYPES];
+static u_int prompt_hsize[PROMPT_NTYPES];
 
 /* Find the history file to load/save from/to. */
 static char *
 prompt_find_history_file(void)
 {
 	const char *home, *history_file;
-	char	   *path;
+	char *path;
 
 	history_file = options_get_string(global_options, "history-file");
 	if (*history_file == '\0')
@@ -56,7 +56,7 @@ prompt_find_history_file(void)
 static void
 prompt_add_typed_history(char *line)
 {
-	char		*typestr;
+	char *typestr;
 	enum prompt_type type = PROMPT_TYPE_INVALID;
 
 	typestr = strsep(&line, ":");
@@ -78,9 +78,9 @@ prompt_add_typed_history(char *line)
 void
 prompt_load_history(void)
 {
-	FILE   *f;
-	char   *history_file, *line = NULL;
-	size_t	length = 0;
+	FILE *f;
+	char *history_file, *line = NULL;
+	size_t length = 0;
 	ssize_t got;
 
 	if ((history_file = prompt_find_history_file()) == NULL)
@@ -180,7 +180,7 @@ prompt_down_history(u_int *idx, u_int type)
 void
 prompt_add_history(const char *line, u_int type)
 {
-	u_int  i, oldsize, newsize, freecount, hlimit, new = 1;
+	u_int i, oldsize, newsize, freecount, hlimit, new = 1;
 	size_t movesize;
 
 	if (type >= PROMPT_NTYPES)
@@ -215,8 +215,9 @@ prompt_add_history(const char *line, u_int type)
 		free(prompt_hlist[type]);
 		prompt_hlist[type] = NULL;
 	} else if (newsize != oldsize) {
-		prompt_hlist[type] = xreallocarray(prompt_hlist[type], newsize,
-						   sizeof *prompt_hlist[type]);
+		prompt_hlist[type] = xreallocarray(
+			prompt_hlist[type], newsize, sizeof *prompt_hlist[type]
+		);
 	}
 
 	if (new == 1 && newsize > 0)

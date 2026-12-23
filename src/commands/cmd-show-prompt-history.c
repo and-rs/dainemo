@@ -24,39 +24,41 @@
  * Show or clear prompt history.
  */
 
-static enum cmd_retval cmd_show_prompt_history_exec(struct cmd *,
-						    struct cmdq_item *);
+static enum cmd_retval
+cmd_show_prompt_history_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_show_prompt_history_entry = {
-    .name = "show-prompt-history",
-    .description = "Show interactive prompt history.",
-    .alias = "showphist",
+	.name = "show-prompt-history",
+	.description = "Show interactive prompt history.",
+	.alias = "showphist",
 
-    .args = {"T:", 0, 0, NULL},
-    .usage = "[-T prompt-type]",
+	.args = {"T:", 0, 0, NULL},
+	.usage = "[-T prompt-type]",
 
-    .flags = CMD_AFTERHOOK,
-    .exec = cmd_show_prompt_history_exec};
+	.flags = CMD_AFTERHOOK,
+	.exec = cmd_show_prompt_history_exec
+};
 
 const struct cmd_entry cmd_clear_prompt_history_entry = {
-    .name = "clear-prompt-history",
-    .description = "Clear interactive prompt history.",
-    .alias = "clearphist",
+	.name = "clear-prompt-history",
+	.description = "Clear interactive prompt history.",
+	.alias = "clearphist",
 
-    .args = {"T:", 0, 0, NULL},
-    .usage = "[-T prompt-type]",
+	.args = {"T:", 0, 0, NULL},
+	.usage = "[-T prompt-type]",
 
-    .flags = CMD_AFTERHOOK,
-    .exec = cmd_show_prompt_history_exec};
+	.flags = CMD_AFTERHOOK,
+	.exec = cmd_show_prompt_history_exec
+};
 
 static enum cmd_retval
 cmd_show_prompt_history_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args	*args = cmd_get_args(self);
-	const char	*typestr = args_get(args, 'T');
+	struct args *args = cmd_get_args(self);
+	const char *typestr = args_get(args, 'T');
 	enum prompt_type type;
-	u_int		 t, h;
-	const char	*v;
+	u_int t, h;
+	const char *v;
 
 	if (cmd_get_entry(self) == &cmd_clear_prompt_history_entry) {
 		if (typestr == NULL) {

@@ -64,41 +64,43 @@
 
 /* Layout string. */
 struct layout_string {
-	char  *dat;
-	size_t size;	 /* length written, not including terminator */
+	char *dat;
+	size_t size;     /* length written, not including terminator */
 	size_t capacity; /* bytes allocated */
 };
 
 /* Layout parse cell context. */
 struct layout_parse_cell_ctx {
 	struct layout_cell *lc;
-	int		    active;
-	int		    last;
-	int		    index;
-	int		    zindex;
+	int active;
+	int last;
+	int index;
+	int zindex;
 };
 
 /* Layout parse context. */
 struct layout_parse_ctx {
-	int64_t		    version;
-	int		    num_active;
+	int64_t version;
+	int num_active;
 	struct layout_cell *root;
-	char		  **cause;
+	char **cause;
 
-	int			      size;	/* number used */
-	int			      capacity; /* number allocated */
+	int size;     /* number used */
+	int capacity; /* number allocated */
 	struct layout_parse_cell_ctx *cctxs;
 };
 
 static struct layout_cell *layout_find_bottomright(struct layout_cell *);
-static u_short		   layout_checksum(const char *);
-static int  layout_append(struct layout_cell *, struct layout_string *, int);
-static int  layout_construct(const char *, struct layout_parse_ctx *);
+static u_short layout_checksum(const char *);
+static int layout_append(struct layout_cell *, struct layout_string *, int);
+static int layout_construct(const char *, struct layout_parse_ctx *);
 static void layout_assign(struct window *, struct layout_parse_ctx *);
 static void layout_parse_apply_ctx(struct window *, struct layout_parse_ctx *);
-static struct layout_cell *layout_parse_json_layout(struct json_node *,
-						    struct layout_cell *,
-						    struct layout_parse_ctx *);
+static struct layout_cell *layout_parse_json_layout(
+	struct json_node *,
+	struct layout_cell *,
+	struct layout_parse_ctx *
+);
 static int layout_parse_ctx_check_indexes(struct layout_parse_ctx *);
 
 /* Compare cell contexts in ascending order of index. */
@@ -107,7 +109,7 @@ layout_parse_index_cmp(const void *a, const void *b)
 {
 	const struct layout_parse_cell_ctx *cca = a;
 	const struct layout_parse_cell_ctx *ccb = b;
-	int				    retval = 0;
+	int retval = 0;
 
 	if (cca->index < ccb->index)
 		retval = -1;
@@ -122,7 +124,7 @@ layout_parse_zindex_cmp(const void *a, const void *b)
 {
 	const struct layout_parse_cell_ctx *cca = a;
 	const struct layout_parse_cell_ctx *ccb = b;
-	int				    retval = 0;
+	int retval = 0;
 
 	if (cca->zindex > ccb->zindex)
 		retval = -1;
@@ -137,7 +139,7 @@ layout_parse_last_cmp(const void *a, const void *b)
 {
 	const struct layout_parse_cell_ctx *cca = a;
 	const struct layout_parse_cell_ctx *ccb = b;
-	int				    retval = 0;
+	int retval = 0;
 
 	if (cca->last > ccb->last)
 		retval = -1;
@@ -167,12 +169,14 @@ layout_string_free(struct layout_string *ls)
 }
 
 /* Write an optionally formatted string to the end of the layout string. */
-static void printflike(2, 3)
-    layout_string_write(struct layout_string *ls, const char *fmt, ...)
+static void printflike(
+	2,
+	3
+) layout_string_write(struct layout_string *ls, const char *fmt, ...)
 {
 	va_list ap;
-	char   *s;
-	int	slen;
+	char *s;
+	int slen;
 
 	va_start(ap, fmt);
 	slen = xvasprintf(&s, fmt, ap);
@@ -200,15 +204,22 @@ layout_parse_free_ctx(struct layout_parse_ctx *pctx)
 
 /* Add a cell context to the parse context. */
 static void
-layout_parse_add_cctx(struct layout_parse_ctx *pctx, struct layout_cell *lc,
-		      int active, int last, int index, int zindex)
+layout_parse_add_cctx(
+	struct layout_parse_ctx *pctx,
+	struct layout_cell *lc,
+	int active,
+	int last,
+	int index,
+	int zindex
+)
 {
 	struct layout_parse_cell_ctx *cctx;
 
 	if (pctx->size >= pctx->capacity) {
 		pctx->capacity *= 2;
-		pctx->cctxs = xreallocarray(pctx->cctxs, pctx->capacity,
-					    sizeof *pctx->cctxs);
+		pctx->cctxs = xreallocarray(
+			pctx->cctxs, pctx->capacity, sizeof *pctx->cctxs
+		);
 	}
 	cctx = &pctx->cctxs[pctx->size++];
 
@@ -224,7 +235,7 @@ static int
 layout_parse_remove_cctx(struct layout_parse_ctx *pctx, struct layout_cell *lc)
 {
 	struct layout_parse_cell_ctx *cctx;
-	int			      i;
+	int i;
 
 	for (i = 0; i < pctx->size; i++) {
 		if (lc == pctx->cctxs[i].lc) {
@@ -269,7 +280,7 @@ char *
 layout_dump(__unused struct window *w, struct layout_cell *lcroot, int flags)
 {
 	struct layout_string layout_string = {0};
-	char		    *out;
+	char *out;
 
 	if (lcroot == NULL)
 		goto bad;
@@ -279,8 +290,10 @@ layout_dump(__unused struct window *w, struct layout_cell *lcroot, int flags)
 	if (~flags & LAYOUT_CUSTOM_OLD_FORMAT)
 		xasprintf(&out, "{\"V\":2,\"L\":%s}", layout_string.dat);
 	else {
-		xasprintf(&out, "%04hx,%s", layout_checksum(layout_string.dat),
-			  layout_string.dat);
+		xasprintf(
+			&out, "%04hx,%s", layout_checksum(layout_string.dat),
+			layout_string.dat
+		);
 	}
 	layout_string_free(&layout_string);
 	return (out);
@@ -310,10 +323,10 @@ static u_int
 layout_cell_zindex(struct layout_cell *lc)
 {
 	struct window_pane *wp = lc->wp, *wq, *wz = NULL;
-	struct window	   *w = wp->window;
+	struct window *w = wp->window;
 	struct layout_cell *other;
-	int		    saved = (lc == wp->saved_layout_cell);
-	u_int		    i = 0;
+	int saved = (lc == wp->saved_layout_cell);
+	u_int i = 0;
 
 	if (saved) {
 		wz = window_zoomed_pane(w);
@@ -346,12 +359,12 @@ layout_cell_zindex(struct layout_cell *lc)
 static int
 layout_append_v2(struct layout_cell *lc, struct layout_string *ls)
 {
-	struct layout_cell  *lcchild;
+	struct layout_cell *lcchild;
 	struct layout_saved *saved;
-	struct window_pane  *wp;
-	enum layout_type     type;
-	char		     c;
-	u_int		     i, n, z, sx, sy;
+	struct window_pane *wp;
+	enum layout_type type;
+	char c;
+	u_int i, n, z, sx, sy;
 
 	if (lc == NULL)
 		return (-1);
@@ -372,25 +385,29 @@ layout_append_v2(struct layout_cell *lc, struct layout_string *ls)
 		sx = PANE_MINIMUM;
 	if (sy == 0)
 		sy = PANE_MINIMUM;
-	layout_string_write(ls,
-			    "{\"t\":\"%c\",\"w\":%u,\"h\":%u,\"x\":%d"
-			    ",\"y\":%d",
-			    c, sx, sy, lc->g.xoff, lc->g.yoff);
+	layout_string_write(
+		ls,
+		"{\"t\":\"%c\",\"w\":%u,\"h\":%u,\"x\":%d"
+		",\"y\":%d",
+		c, sx, sy, lc->g.xoff, lc->g.yoff
+	);
 	saved = &lc->saved;
 	if (saved->g.sx != UINT_MAX && lc->parent != NULL) {
-		layout_string_write(ls,
-				    ",\"s\":{\"w\":%u,\"h\":%u,"
-				    "\"x\":%d,\"y\":%d,\"g\":%u,\"p\":%u}",
-				    saved->g.sx, saved->g.sy, saved->g.xoff,
-				    saved->g.yoff, saved->generation,
-				    saved->previous);
+		layout_string_write(
+			ls,
+			",\"s\":{\"w\":%u,\"h\":%u,"
+			"\"x\":%d,\"y\":%d,\"g\":%u,\"p\":%u}",
+			saved->g.sx, saved->g.sy, saved->g.xoff, saved->g.yoff,
+			saved->generation, saved->previous
+		);
 	}
 	if (type != LAYOUT_WINDOWPANE) {
 		TAILQ_FOREACH(lcchild, &lc->cells, entry)
 		{
 			if (lcchild->saved.g.sx != UINT_MAX) {
-				layout_string_write(ls, ",\"g\":%u",
-						    lc->generation);
+				layout_string_write(
+					ls, ",\"g\":%u", lc->generation
+				);
 				break;
 			}
 		}
@@ -435,17 +452,21 @@ static int
 layout_append_v1(struct layout_cell *lc, struct layout_string *ls)
 {
 	struct layout_cell *lcchild;
-	const char	   *brackets = "[]";
+	const char *brackets = "[]";
 
 	if (lc == NULL)
 		return (-1);
 
 	if (lc->wp != NULL) {
-		layout_string_write(ls, "%ux%u,%d,%d,%u", lc->g.sx, lc->g.sy,
-				    lc->g.xoff, lc->g.yoff, lc->wp->id);
+		layout_string_write(
+			ls, "%ux%u,%d,%d,%u", lc->g.sx, lc->g.sy, lc->g.xoff,
+			lc->g.yoff, lc->wp->id
+		);
 	} else {
-		layout_string_write(ls, "%ux%u,%d,%d", lc->g.sx, lc->g.sy,
-				    lc->g.xoff, lc->g.yoff);
+		layout_string_write(
+			ls, "%ux%u,%d,%d", lc->g.sx, lc->g.sy, lc->g.xoff,
+			lc->g.yoff
+		);
 	}
 	switch (lc->type) {
 	case LAYOUT_LEFTRIGHT:
@@ -542,7 +563,7 @@ static int
 layout_append(struct layout_cell *lcroot, struct layout_string *ls, int flags)
 {
 	struct layout_cell *lccompat;
-	int		    result;
+	int result;
 
 	if (flags & LAYOUT_CUSTOM_OLD_FORMAT) {
 		if (!layout_cell_is_tiled(lcroot) &&
@@ -562,7 +583,7 @@ static int
 layout_check(struct layout_cell *lc)
 {
 	struct layout_cell *lcchild;
-	u_int		    n = 0;
+	u_int n = 0;
 
 	switch (lc->type) {
 	case LAYOUT_WINDOWPANE:
@@ -605,10 +626,10 @@ layout_check(struct layout_cell *lc)
 struct layout_parse_ctx *
 layout_parse(struct window *w, const char *input, char **cause)
 {
-	struct layout_cell	*lcchild, *lc;
+	struct layout_cell *lcchild, *lc;
 	struct layout_parse_ctx *pctx;
-	u_int			 npanes, ncells, sx = 0, sy = 0;
-	int			 with_floating;
+	u_int npanes, ncells, sx = 0, sy = 0;
+	int with_floating;
 
 	/* Build the layout. */
 	pctx = xcalloc(1, sizeof *pctx);
@@ -636,8 +657,10 @@ layout_parse(struct window *w, const char *input, char **cause)
 		}
 		ncells = layout_count_cells(pctx->root, with_floating);
 		if (npanes > ncells) {
-			xasprintf(cause, "have %u panes but need %u", npanes,
-				  ncells);
+			xasprintf(
+				cause, "have %u panes but need %u", npanes,
+				ncells
+			);
 			goto fail;
 		}
 		if (npanes == ncells)
@@ -760,7 +783,7 @@ layout_assign_from_ctx(struct window *w, struct layout_parse_ctx *pctx)
 {
 	struct layout_cell *lc;
 	struct window_pane *wp;
-	int		    i;
+	int i;
 
 	qsort(pctx->cctxs, pctx->size, sizeof pctx->cctxs[0],
 	      layout_parse_index_cmp);
@@ -845,9 +868,9 @@ static struct layout_cell *
 layout_construct_cell(struct layout_cell *lcparent, const char **layout)
 {
 	struct layout_cell *lc;
-	u_int		    sx, sy;
-	int		    xoff, yoff;
-	const char	   *saved;
+	u_int sx, sy;
+	int xoff, yoff;
+	const char *saved;
 
 	if (!isdigit((u_char) * *layout))
 		return (NULL);
@@ -895,8 +918,11 @@ layout_construct_cell(struct layout_cell *lcparent, const char **layout)
 
 /* Construct a layout from the version 1 format. */
 static struct layout_cell *
-layout_construct_v1(struct layout_cell *lcparent, const char **layout,
-		    u_int depth)
+layout_construct_v1(
+	struct layout_cell *lcparent,
+	const char **layout,
+	u_int depth
+)
 {
 	struct layout_cell *lc, *lcchild;
 
@@ -960,8 +986,8 @@ static int
 layout_parse_json(struct json_node *jnroot, struct layout_parse_ctx *pctx)
 {
 	struct json_node *jn, *object;
-	int64_t		  num;
-	char		**cause = pctx->cause;
+	int64_t num;
+	char **cause = pctx->cause;
 
 	if (json_get_object(jnroot, &jn) != 0) {
 		*cause = xstrdup("invalid layout json");
@@ -992,11 +1018,14 @@ fail:
 
 /* Read the cell's saved tiled geometry and its parent's generations. */
 static int
-layout_parse_saved_geometry(struct json_node *node, struct layout_cell *lc,
-			    char **cause)
+layout_parse_saved_geometry(
+	struct json_node *node,
+	struct layout_cell *lc,
+	char **cause
+)
 {
 	struct json_node *object;
-	int64_t		  num;
+	int64_t num;
 
 	if (json_find(node, "s") == NULL)
 		return (0);
@@ -1047,16 +1076,19 @@ invalid:
 
 /* Parse nodes into layout cells. */
 static struct layout_cell *
-layout_parse_json_layout(struct json_node *node, struct layout_cell *lcparent,
-			 struct layout_parse_ctx *pctx)
+layout_parse_json_layout(
+	struct json_node *node,
+	struct layout_cell *lcparent,
+	struct layout_parse_ctx *pctx
+)
 {
-	struct json_node   *member, *array;
+	struct json_node *member, *array;
 	struct layout_cell *lc = layout_create_cell(lcparent), *lcchild;
-	const char	   *str;
-	int64_t		    num;
-	char		  **cause = pctx->cause;
-	int		    boolean, index, zindex, active = -1;
-	int		    last = -1;
+	const char *str;
+	int64_t num;
+	char **cause = pctx->cause;
+	int boolean, index, zindex, active = -1;
+	int last = -1;
 
 	if (json_find_string(node, "t", &str, cause) != 0)
 		goto fail;
@@ -1126,8 +1158,10 @@ layout_parse_json_layout(struct json_node *node, struct layout_cell *lcparent,
 			if (json_find_number(node, "l", &num, cause) != 0)
 				goto fail;
 			if (num < 0 || num > INT_MAX) {
-				xasprintf(cause, "invalid last %lld",
-					  (long long)num);
+				xasprintf(
+					cause, "invalid last %lld",
+					(long long)num
+				);
 				goto fail;
 			}
 			last = num;
@@ -1137,8 +1171,10 @@ layout_parse_json_layout(struct json_node *node, struct layout_cell *lcparent,
 			if (json_find_number(node, "z", &num, cause) != 0)
 				goto fail;
 			if (num < 0 || num > INT_MAX - 1) {
-				xasprintf(cause, "invalid floating zindex %lld",
-					  (long long)num);
+				xasprintf(
+					cause, "invalid floating zindex %lld",
+					(long long)num
+				);
 				goto fail;
 			}
 			zindex = num;
@@ -1188,8 +1224,8 @@ static int
 layout_construct(const char *input, struct layout_parse_ctx *pctx)
 {
 	struct json_node *json;
-	u_short		  csum;
-	int		  n = 0;
+	u_short csum;
+	int n = 0;
 
 	while (isspace((u_char)*input))
 		input++;
@@ -1245,8 +1281,8 @@ static void
 layout_parse_apply_ctx(struct window *w, struct layout_parse_ctx *pctx)
 {
 	struct layout_parse_cell_ctx *cctx;
-	struct window_pane	     *wp, *wpnext;
-	int			      i;
+	struct window_pane *wp, *wpnext;
+	int i;
 
 	/* Apply z-indexes. */
 	wp = TAILQ_FIRST(&w->z_index);

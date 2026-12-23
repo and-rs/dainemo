@@ -46,7 +46,7 @@ struct image_span {
 	u_int source_x;
 	u_int source_y;
 
-	struct image_line      *line;
+	struct image_line *line;
 	struct image_placement *placement;
 
 	TAILQ_ENTRY(image_span) line_entry;
@@ -57,19 +57,19 @@ TAILQ_HEAD(image_spans, image_span);
 /* Spans on one grid line. */
 struct image_line {
 	struct image_spans spans;
-	int		   in_region; /* Inside the current scroll region. */
+	int in_region; /* Inside the current scroll region. */
 };
 
 /* A placement of an image, may be across multiple lines */
 struct image_placement {
 	struct image_store *store;
-	struct image	   *image;
-	uint64_t	    index;
-	struct image_spans  spans;
+	struct image *image;
+	uint64_t index;
+	struct image_spans spans;
 
 	u_int x;
 	u_int recover_from;
-	int   scroll; /* -1 unchecked, 0 fixed, 1 moving. */
+	int scroll; /* -1 unchecked, 0 fixed, 1 moving. */
 
 	TAILQ_ENTRY(image_placement) entry;
 };
@@ -87,11 +87,11 @@ static struct image_stores image_stores = TAILQ_HEAD_INITIALIZER(image_stores);
 
 /* Images saved while grid lines are moved. */
 struct image_saved {
-	u_int		    dy;
-	u_int		    py;
-	u_int		    ny;
-	u_int		    hsize;
-	int		    scroll;
+	u_int dy;
+	u_int py;
+	u_int ny;
+	u_int hsize;
+	int scroll;
 	struct image_line **lines;
 };
 
@@ -104,16 +104,16 @@ struct image_copy_map {
 /* Part of a span waiting to be moved. */
 struct image_move {
 	struct image_placement *placement;
-	u_int			x;
-	u_int			sx;
-	u_int			source_x;
-	u_int			source_y;
+	u_int x;
+	u_int sx;
+	u_int source_x;
+	u_int source_y;
 };
 
 /* One image row to extend after a pane grows. */
 struct image_recover_row {
 	struct image_line *line;
-	u_int		   source_y;
+	u_int source_y;
 };
 
 /* Image backend callbacks. */
@@ -121,9 +121,15 @@ struct image_backend {
 	const char *name;
 	int (*get_flags)(struct tty *);
 	int (*select)(struct tty *);
-	const struct grid_cell *(*map_cell)(struct tty *, struct grid *, u_int,
-					    u_int, const struct grid_cell *,
-					    struct grid_cell *, int *);
+	const struct grid_cell *(*map_cell)(
+		struct tty *,
+		struct grid *,
+		u_int,
+		u_int,
+		const struct grid_cell *,
+		struct grid_cell *,
+		int *
+	);
 	void (*draw_rect)(struct tty *, struct image_rect *);
 	void (*start_draw)(struct tty *, u_int, u_int, u_int, u_int);
 	void (*flush)(struct tty *);
@@ -134,50 +140,57 @@ struct image_backend {
 };
 
 /* Backend definitions. */
-static struct image_backend image_backend_fallback = {"fallback",
-						      fallback_get_flags,
-						      fallback_select,
-						      fallback_map_cell,
-						      NULL,
-						      NULL,
-						      NULL,
-						      NULL,
-						      NULL,
-						      NULL,
-						      NULL};
-static struct image_backend image_backend_sixel = {"sixel",
-						   sixel_get_flags,
-						   sixel_select,
-						   NULL,
-						   sixel_draw_rect,
-						   sixel_start_draw,
-						   sixel_flush_pending,
-						   NULL,
-						   NULL,
-						   sixel_free_pending,
-						   NULL};
-static struct image_backend image_backend_kitty = {"kitty",
-						   kitty_get_flags,
-						   kitty_select,
-						   NULL,
-						   kitty_draw_rect,
-						   kitty_redraw_start,
-						   NULL,
-						   kitty_redraw_finish,
-						   kitty_scroll,
-						   kitty_free_output_state,
-						   kitty_remove_image};
+static struct image_backend image_backend_fallback = {
+	"fallback",
+	fallback_get_flags,
+	fallback_select,
+	fallback_map_cell,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL
+};
+static struct image_backend image_backend_sixel = {
+	"sixel",
+	sixel_get_flags,
+	sixel_select,
+	NULL,
+	sixel_draw_rect,
+	sixel_start_draw,
+	sixel_flush_pending,
+	NULL,
+	NULL,
+	sixel_free_pending,
+	NULL
+};
+static struct image_backend image_backend_kitty = {
+	"kitty",
+	kitty_get_flags,
+	kitty_select,
+	NULL,
+	kitty_draw_rect,
+	kitty_redraw_start,
+	NULL,
+	kitty_redraw_finish,
+	kitty_scroll,
+	kitty_free_output_state,
+	kitty_remove_image
+};
 
 /* Backends in order of preference. */
 static struct image_backend *image_backends[] = {
-    &image_backend_kitty, &image_backend_sixel, &image_backend_fallback};
+	&image_backend_kitty, &image_backend_sixel, &image_backend_fallback
+};
 
 /* Update the image backend. */
 int
 image_tty_update(struct tty *tty)
 {
 	struct image_backend *backend;
-	u_int		      i;
+	u_int i;
 
 	for (i = 0; i < nitems(image_backends); i++) {
 		backend = image_backends[i];
@@ -204,8 +217,15 @@ image_backend_get_flags(struct tty *tty)
 
 /* Map an image grid cell to text for the selected backend. */
 const struct grid_cell *
-image_map_cell(struct tty *tty, struct grid *gd, u_int x, u_int y,
-	       const struct grid_cell *gc, struct grid_cell *out, int *empty)
+image_map_cell(
+	struct tty *tty,
+	struct grid *gd,
+	u_int x,
+	u_int y,
+	const struct grid_cell *gc,
+	struct grid_cell *out,
+	int *empty
+)
 {
 	image_tty_update(tty);
 	if (tty->image_backend->map_cell == NULL)
@@ -215,9 +235,16 @@ image_map_cell(struct tty *tty, struct grid *gd, u_int x, u_int y,
 
 /* Draw a clipped part of one image span. */
 static void
-image_draw_span(struct image_backend *backend, struct tty *tty,
-		struct image_span *span, u_int start, u_int end, u_int px,
-		u_int atx, u_int aty)
+image_draw_span(
+	struct image_backend *backend,
+	struct tty *tty,
+	struct image_span *span,
+	u_int start,
+	u_int end,
+	u_int px,
+	u_int atx,
+	u_int aty
+)
 {
 	struct image_rect rect;
 
@@ -236,13 +263,20 @@ image_draw_span(struct image_backend *backend, struct tty *tty,
 
 /* Draw images after text on one screen line. */
 void
-image_draw_line(struct tty *tty, struct screen *s, u_int px, u_int py, u_int nx,
-		u_int atx, u_int aty)
+image_draw_line(
+	struct tty *tty,
+	struct screen *s,
+	u_int px,
+	u_int py,
+	u_int nx,
+	u_int atx,
+	u_int aty
+)
 {
 	struct image_backend *backend;
-	struct image_line    *line;
-	struct image_span    *span;
-	u_int		      start, end, span_end, gy;
+	struct image_line *line;
+	struct image_span *span;
+	u_int start, end, span_end, gy;
 
 	image_tty_update(tty);
 	backend = tty->image_backend;
@@ -265,8 +299,9 @@ image_draw_line(struct tty *tty, struct screen *s, u_int px, u_int py, u_int nx,
 			continue;
 		if (span_end > end)
 			span_end = end;
-		image_draw_span(backend, tty, span, start, span_end, px, atx,
-				aty);
+		image_draw_span(
+			backend, tty, span, start, span_end, px, atx, aty
+		);
 	}
 }
 
@@ -355,7 +390,7 @@ image_line_get(struct grid_line *gl)
 static struct image_placement *
 image_placement_create(struct grid *gd, struct image *im)
 {
-	struct image_store     *store = image_store_get(gd);
+	struct image_store *store = image_store_get(gd);
 	struct image_placement *plmt;
 
 	plmt = xcalloc(1, sizeof *plmt);
@@ -398,8 +433,8 @@ static void
 image_span_insert(struct image_line *line, struct image_span *span)
 {
 	struct image_placement *plmt = span->placement;
-	struct image_span      *at;
-	int			c;
+	struct image_span *at;
+	int c;
 
 	span->line = line;
 	TAILQ_FOREACH(at, &line->spans, line_entry)
@@ -416,8 +451,14 @@ image_span_insert(struct image_line *line, struct image_span *span)
 
 /* Attach a span in drawing order to its grid line and placement. */
 static void
-image_span_add(struct image_line *line, struct image_placement *plmt, u_int x,
-	       u_int sx, u_int src_x, u_int src_y)
+image_span_add(
+	struct image_line *line,
+	struct image_placement *plmt,
+	u_int x,
+	u_int sx,
+	u_int src_x,
+	u_int src_y
+)
 {
 	struct image_span *span;
 
@@ -459,13 +500,21 @@ image_store_prune(struct image_store *store)
 
 /* Add a source rectangle at absolute grid coordinates. */
 void
-image_grid_add(struct grid *gd, struct image *im, u_int x, u_int y, u_int src_x,
-	       u_int src_y, u_int sx, u_int sy)
+image_grid_add(
+	struct grid *gd,
+	struct image *im,
+	u_int x,
+	u_int y,
+	u_int src_x,
+	u_int src_y,
+	u_int sx,
+	u_int sy
+)
 {
-	struct image_geom      *ig;
+	struct image_geom *ig;
 	struct image_placement *plmt;
-	struct image_line      *line;
-	u_int			rows = gd->hsize + gd->sy, row;
+	struct image_line *line;
+	u_int rows = gd->hsize + gd->sy, row;
 
 	if (sx == 0 || sy == 0 || x >= gd->sx || y >= rows)
 		return;
@@ -499,8 +548,10 @@ image_span_remove(struct image_span *span, u_int x, u_int end)
 		return;
 	if (span->x < x && span_end > end) {
 		span->sx = x - span->x;
-		image_span_add(span->line, span->placement, end, span_end - end,
-			       span->source_x + end - span->x, span->source_y);
+		image_span_add(
+			span->line, span->placement, end, span_end - end,
+			span->source_x + end - span->x, span->source_y
+		);
 		return;
 	}
 	if (span->x < x) {
@@ -521,8 +572,8 @@ static void
 image_line_overwrite(struct image_line *line, u_int x, u_int w)
 {
 	struct image_span *span, *next;
-	enum image_type	   type;
-	u_int		   end;
+	enum image_type type;
+	u_int end;
 
 	if (line == NULL || w == 0)
 		return;
@@ -559,7 +610,7 @@ image_placement_visible(struct grid *gd, struct image_placement *plmt)
 {
 	struct image_line *line;
 	struct image_span *span;
-	u_int		   row;
+	u_int row;
 
 	for (row = gd->hsize; row < gd->hsize + gd->sy; row++) {
 		line = gd->linedata[row].images;
@@ -606,7 +657,7 @@ u_int
 image_grid_clear(struct grid *gd, u_int id)
 {
 	struct image_placement *plmt, *plmt1;
-	u_int			removed = 0;
+	u_int removed = 0;
 
 	if (gd->images == NULL)
 		return (0);
@@ -625,7 +676,7 @@ u_int
 image_grid_clear_visible(struct grid *gd, enum image_type type)
 {
 	struct image_placement *plmt, *plmt1;
-	u_int			removed = 0;
+	u_int removed = 0;
 
 	if (gd->images == NULL)
 		return (0);
@@ -656,9 +707,9 @@ image_clear(struct screen_write_ctx *ctx, u_int id)
 void
 image_grid_remove_all(struct image *im)
 {
-	struct image_store     *store;
+	struct image_store *store;
 	struct image_placement *plmt, *next;
-	u_int			i;
+	u_int i;
 
 	TAILQ_FOREACH(store, &image_stores, entry)
 	{
@@ -711,8 +762,8 @@ image_grid_move_cells(struct grid *gd, u_int dx, u_int px, u_int py, u_int nx)
 	struct image_line *line;
 	struct image_span *span;
 	struct image_move *moves = NULL;
-	size_t		   n = 0, i;
-	u_int		   start, end, span_end;
+	size_t n = 0, i;
+	u_int start, end, span_end;
 
 	if (gd->images == NULL || nx == 0 || px == dx ||
 	    py >= gd->hsize + gd->sy)
@@ -745,9 +796,10 @@ image_grid_move_cells(struct grid *gd, u_int dx, u_int px, u_int py, u_int nx)
 	image_line_overwrite(line, px, nx);
 	image_line_overwrite(line, dx, nx);
 	for (i = 0; i < n; i++) {
-		image_span_add(line, moves[i].placement, moves[i].x,
-			       moves[i].sx, moves[i].source_x,
-			       moves[i].source_y);
+		image_span_add(
+			line, moves[i].placement, moves[i].x, moves[i].sx,
+			moves[i].source_x, moves[i].source_y
+		);
 	}
 	free(moves);
 	image_store_prune(gd->images);
@@ -757,12 +809,12 @@ image_grid_move_cells(struct grid *gd, u_int dx, u_int px, u_int py, u_int nx)
 static int
 image_grid_mark_scroll(struct grid *gd, u_int upper, u_int lower)
 {
-	struct image_line      *line;
+	struct image_line *line;
 	struct image_placement *plmt;
-	struct image_span      *span, *at;
-	enum image_type		type;
-	u_int			y, hsize = gd->hsize;
-	int			redraw = 0;
+	struct image_span *span, *at;
+	enum image_type type;
+	u_int y, hsize = gd->hsize;
+	int redraw = 0;
 
 	/* Mark lines inside the scroll region. */
 	for (y = upper; y <= lower; y++) {
@@ -815,7 +867,7 @@ image_line_move(struct grid_line *dst, struct grid_line *src, int scroll)
 {
 	struct image_line *line = src->images, *to = NULL;
 	struct image_span *span, *next;
-	enum image_type	   type;
+	enum image_type type;
 
 	if (line == NULL)
 		return;
@@ -873,8 +925,8 @@ struct image_saved *
 image_grid_save_lines(struct grid *gd, u_int dy, u_int py, u_int ny, int scroll)
 {
 	struct image_saved *saved;
-	u_int		    rows = gd->hsize + gd->sy;
-	u_int		    upper, lower, y, n;
+	u_int rows = gd->hsize + gd->sy;
+	u_int upper, lower, y, n;
 
 	if (gd->images == NULL || ny == 0 || dy == py || dy >= rows ||
 	    py >= rows || ny > rows - dy || ny > rows - py)
@@ -929,12 +981,16 @@ image_grid_restore_lines(struct grid *gd, struct image_saved *saved)
 
 /* Map placements during a copy. */
 static struct image_placement *
-image_copy_placement(struct grid *dst, struct image_placement *src,
-		     struct image_copy_map **maps, u_int *nmaps)
+image_copy_placement(
+	struct grid *dst,
+	struct image_placement *src,
+	struct image_copy_map **maps,
+	u_int *nmaps
+)
 {
 	struct image_placement *plmt;
-	struct image_copy_map  *map = *maps;
-	u_int			i, n = *nmaps;
+	struct image_copy_map *map = *maps;
+	u_int i, n = *nmaps;
 
 	for (i = 0; i < n; i++) {
 		if (map[i].source == src)
@@ -956,14 +1012,19 @@ image_copy_placement(struct grid *dst, struct image_placement *src,
 
 /* Duplicate image spans and their placements between grid lines. */
 void
-image_grid_duplicate_lines(struct grid *dst, u_int dy, struct grid *src,
-			   u_int sy, u_int ny)
+image_grid_duplicate_lines(
+	struct grid *dst,
+	u_int dy,
+	struct grid *src,
+	u_int sy,
+	u_int ny
+)
 {
-	struct image_copy_map  *maps = NULL;
-	struct image_line      *src_line, *dst_line;
-	struct image_span      *span;
+	struct image_copy_map *maps = NULL;
+	struct image_line *src_line, *dst_line;
+	struct image_span *span;
 	struct image_placement *plmt;
-	u_int			nmaps = 0, row;
+	u_int nmaps = 0, row;
 
 	for (row = 0; row < ny; row++) {
 		src_line = src->linedata[sy + row].images;
@@ -972,10 +1033,13 @@ image_grid_duplicate_lines(struct grid *dst, u_int dy, struct grid *src,
 		dst_line = image_line_get(&dst->linedata[dy + row]);
 		TAILQ_FOREACH(span, &src_line->spans, line_entry)
 		{
-			plmt = image_copy_placement(dst, span->placement, &maps,
-						    &nmaps);
-			image_span_add(dst_line, plmt, span->x, span->sx,
-				       span->source_x, span->source_y);
+			plmt = image_copy_placement(
+				dst, span->placement, &maps, &nmaps
+			);
+			image_span_add(
+				dst_line, plmt, span->x, span->sx,
+				span->source_x, span->source_y
+			);
 		}
 	}
 	free(maps);
@@ -983,15 +1047,23 @@ image_grid_duplicate_lines(struct grid *dst, u_int dy, struct grid *src,
 
 /* Copy clipped image spans between grid areas. */
 void
-image_grid_copy_area(struct grid *dst, u_int dx, u_int dy, struct grid *src,
-		     u_int px, u_int py, u_int sx, u_int sy)
+image_grid_copy_area(
+	struct grid *dst,
+	u_int dx,
+	u_int dy,
+	struct grid *src,
+	u_int px,
+	u_int py,
+	u_int sx,
+	u_int sy
+)
 {
-	struct image_copy_map  *maps = NULL;
+	struct image_copy_map *maps = NULL;
 	struct image_placement *plmt;
-	struct image_line      *src_line, *dst_line;
-	struct grid_line       *gl;
-	struct image_span      *span;
-	u_int			nmaps = 0, row, start, end, span_end;
+	struct image_line *src_line, *dst_line;
+	struct grid_line *gl;
+	struct image_span *span;
+	u_int nmaps = 0, row, start, end, span_end;
 
 	if (dst == src || sx == 0 || sy == 0)
 		return;
@@ -1022,12 +1094,15 @@ image_grid_copy_area(struct grid *dst, u_int dx, u_int dy, struct grid *src,
 				gl = &dst->linedata[dy + row];
 				dst_line = image_line_get(gl);
 			}
-			plmt = image_copy_placement(dst, span->placement, &maps,
-						    &nmaps);
+			plmt = image_copy_placement(
+				dst, span->placement, &maps, &nmaps
+			);
 			plmt->recover_from = 0;
 			image_span_add(
-			    dst_line, plmt, dx + start - px, span_end - start,
-			    span->source_x + start - span->x, span->source_y);
+				dst_line, plmt, dx + start - px,
+				span_end - start,
+				span->source_x + start - span->x, span->source_y
+			);
 		}
 	}
 	free(maps);
@@ -1049,12 +1124,17 @@ image_grid_has_images(const struct grid *gd)
 
 /* Check whether a grid area has any image spans. */
 int
-image_grid_area_has_images(struct grid *gd, u_int x, u_int y, u_int sx,
-			   u_int sy)
+image_grid_area_has_images(
+	struct grid *gd,
+	u_int x,
+	u_int y,
+	u_int sx,
+	u_int sy
+)
 {
 	struct image_line *line;
 	struct image_span *span;
-	u_int		   row, end;
+	u_int row, end;
 
 	if (gd->images == NULL)
 		return (0);
@@ -1082,11 +1162,16 @@ image_grid_area_has_images(struct grid *gd, u_int x, u_int y, u_int sx,
 
 /* Record window damage when an area containing images changes. */
 void
-image_redraw_area(struct screen_write_ctx *ctx, u_int x, u_int y, u_int sx,
-		  u_int sy)
+image_redraw_area(
+	struct screen_write_ctx *ctx,
+	u_int x,
+	u_int y,
+	u_int sx,
+	u_int sy
+)
 {
 	struct window_pane *wp = ctx->wp;
-	struct grid	   *gd = ctx->s->grid;
+	struct grid *gd = ctx->s->grid;
 
 	if (wp == NULL)
 		return;
@@ -1100,7 +1185,7 @@ void
 image_redraw_all(struct screen_write_ctx *ctx)
 {
 	struct screen *s = ctx->s;
-	u_int	       sx = screen_size_x(s), sy = screen_size_y(s);
+	u_int sx = screen_size_x(s), sy = screen_size_y(s);
 
 	image_redraw_area(ctx, 0, 0, sx, sy);
 }
@@ -1109,13 +1194,13 @@ image_redraw_all(struct screen_write_ctx *ctx)
 void
 image_redraw_scroll(struct screen_write_ctx *ctx)
 {
-	struct screen	   *s = ctx->s;
+	struct screen *s = ctx->s;
 	struct window_pane *wp = ctx->wp;
-	struct grid	   *gd = s->grid;
-	u_int		    rlower = s->rlower, rupper = s->rupper;
-	u_int		    xoff, yoff;
-	u_int		    sx = screen_size_x(s), hsize = gd->hsize;
-	u_int		    sy = rlower - rupper + 1;
+	struct grid *gd = s->grid;
+	u_int rlower = s->rlower, rupper = s->rupper;
+	u_int xoff, yoff;
+	u_int sx = screen_size_x(s), hsize = gd->hsize;
+	u_int sy = rlower - rupper + 1;
 
 	if (wp == NULL)
 		return;
@@ -1132,8 +1217,13 @@ image_redraw_scroll(struct screen_write_ctx *ctx)
 
 /* Redraw images under changed cells. */
 void
-image_damage_screen(struct screen_write_ctx *ctx, u_int x, u_int y, u_int sx,
-		    u_int sy)
+image_damage_screen(
+	struct screen_write_ctx *ctx,
+	u_int x,
+	u_int y,
+	u_int sx,
+	u_int sy
+)
 {
 	struct screen *s = ctx->s;
 
@@ -1146,9 +1236,9 @@ image_damage_screen(struct screen_write_ctx *ctx, u_int x, u_int y, u_int sx,
 static int
 image_cell_has_visible_pixels(struct image *im, u_int x, u_int y)
 {
-	u_int	      px, py, sx, sy, xx, yy;
+	u_int px, py, sx, sy, xx, yy;
 	const u_char *pixels;
-	size_t	      stride;
+	size_t stride;
 
 	image_get_pixel_area(im, x, y, 1, 1, &px, &py, &sx, &sy);
 	if (sx == 0 || sy == 0)
@@ -1165,14 +1255,20 @@ image_cell_has_visible_pixels(struct image *im, u_int x, u_int y)
 
 /* Return whether a new cell's pixels completely cover an old cell. */
 static int
-image_cell_covers(struct image *new, u_int nx, u_int ny, struct image *old,
-		  u_int ox, u_int oy)
+image_cell_covers(
+	struct image *new,
+	u_int nx,
+	u_int ny,
+	struct image *old,
+	u_int ox,
+	u_int oy
+)
 {
 	struct image_geom *ng = image_get_geometry(new);
 	struct image_geom *og = image_get_geometry(old);
-	u_int		   npx, npy, nsx, nsy, opx, opy, osx, osy, xx, yy;
-	const u_char	  *np, *op, *npixels, *opixels;
-	size_t		   nstride, ostride;
+	u_int npx, npy, nsx, nsy, opx, opy, osx, osy, xx, yy;
+	const u_char *np, *op, *npixels, *opixels;
+	size_t nstride, ostride;
 
 	if (ng->canvas_width / ng->sx != og->canvas_width / og->sx ||
 	    ng->canvas_height / ng->sy != og->canvas_height / og->sy)
@@ -1199,10 +1295,15 @@ image_cell_covers(struct image *new, u_int nx, u_int ny, struct image *old,
 
 /* Discard older SIXEL cells fully covered by a new SIXEL image. */
 static void
-image_line_cover(struct image_line *line, struct image_placement *plmt, u_int x,
-		 u_int src_x, u_int src_y)
+image_line_cover(
+	struct image_line *line,
+	struct image_placement *plmt,
+	u_int x,
+	u_int src_x,
+	u_int src_y
+)
 {
-	struct image_span      *span, *next;
+	struct image_span *span, *next;
 	struct image_placement *old;
 
 	TAILQ_FOREACH_SAFE(span, &line->spans, line_entry, next)
@@ -1214,9 +1315,10 @@ image_line_cover(struct image_line *line, struct image_placement *plmt, u_int x,
 			continue;
 		if (x < span->x || x >= span->x + span->sx)
 			continue;
-		if (!image_cell_covers(plmt->image, src_x, src_y, old->image,
-				       span->source_x + x - span->x,
-				       span->source_y))
+		if (!image_cell_covers(
+			    plmt->image, src_x, src_y, old->image,
+			    span->source_x + x - span->x, span->source_y
+		    ))
 			continue;
 		image_span_remove(span, x, x + 1);
 	}
@@ -1224,11 +1326,16 @@ image_line_cover(struct image_line *line, struct image_placement *plmt, u_int x,
 
 /* Attach the visible runs from one image row. */
 static void
-image_add_row(struct image_line *line, struct image_placement *plmt, u_int cx,
-	      u_int src_y, u_int sx)
+image_add_row(
+	struct image_line *line,
+	struct image_placement *plmt,
+	u_int cx,
+	u_int src_y,
+	u_int sx
+)
 {
 	struct image *im = plmt->image;
-	u_int	      x, i, run;
+	u_int x, i, run;
 
 	if (image_get_type(im) == IMAGE_TYPE_KITTY) {
 		image_span_add(line, plmt, cx, sx, 0, src_y);
@@ -1252,11 +1359,17 @@ image_add_row(struct image_line *line, struct image_placement *plmt, u_int cx,
 
 /* Add newly visible columns from one image row. */
 static void
-image_extend_row(struct image_line *line, struct image_placement *plmt,
-		 u_int cx, u_int src_y, u_int from, u_int to)
+image_extend_row(
+	struct image_line *line,
+	struct image_placement *plmt,
+	u_int cx,
+	u_int src_y,
+	u_int from,
+	u_int to
+)
 {
 	struct image *im = plmt->image;
-	u_int	      x, run;
+	u_int x, run;
 
 	if (image_get_type(im) == IMAGE_TYPE_KITTY) {
 		image_span_add(line, plmt, cx + from, to - from, from, src_y);
@@ -1279,12 +1392,12 @@ image_extend_row(struct image_line *line, struct image_placement *plmt,
 void
 image_grid_resize_width(struct grid *gd, u_int new_sx)
 {
-	struct image_geom	 *ig;
-	struct image_placement	 *plmt;
-	struct image_span	 *span;
+	struct image_geom *ig;
+	struct image_placement *plmt;
+	struct image_span *span;
 	struct image_recover_row *rows;
-	u_int			  from, to;
-	u_int			  nrows, i;
+	u_int from, to;
+	u_int nrows, i;
 
 	if (gd->images == NULL)
 		return;
@@ -1317,8 +1430,10 @@ image_grid_resize_width(struct grid *gd, u_int new_sx)
 			nrows++;
 		}
 		for (i = 0; i < nrows; i++) {
-			image_extend_row(rows[i].line, plmt, plmt->x,
-					 rows[i].source_y, from, to);
+			image_extend_row(
+				rows[i].line, plmt, plmt->x, rows[i].source_y,
+				from, to
+			);
 		}
 		free(rows);
 		plmt->recover_from = (to == ig->sx ? 0 : to);
@@ -1327,20 +1442,24 @@ image_grid_resize_width(struct grid *gd, u_int new_sx)
 
 /* Place an image at the cursor. */
 void
-image_write(struct screen_write_ctx *ctx, struct image *im, u_int bg,
-	    int no_cursor)
+image_write(
+	struct screen_write_ctx *ctx,
+	struct image *im,
+	u_int bg,
+	int no_cursor
+)
 {
-	struct image_geom      *ig = image_get_geometry(im);
-	struct screen	       *s = ctx->s;
-	struct grid	       *gd = s->grid;
+	struct image_geom *ig = image_get_geometry(im);
+	struct screen *s = ctx->s;
+	struct grid *gd = s->grid;
 	struct image_placement *plmt;
-	struct grid_line       *gl;
-	struct image_line      *line;
-	u_int			cx, cy, y, lines;
-	u_int			sx = ig->sx, sy = ig->sy;
-	u_int			cursor_x = 0, cursor_rows;
-	u_int			origin_y = 0, h_origin_y, region_height;
-	u_int			remaining, n;
+	struct grid_line *gl;
+	struct image_line *line;
+	u_int cx, cy, y, lines;
+	u_int sx = ig->sx, sy = ig->sy;
+	u_int cursor_x = 0, cursor_rows;
+	u_int origin_y = 0, h_origin_y, region_height;
+	u_int remaining, n;
 
 	screen_write_flush(ctx);
 	cx = s->cx;
@@ -1419,13 +1538,19 @@ image_write(struct screen_write_ctx *ctx, struct image *im, u_int bg,
 
 /* Find the cell within an image at a grid position. */
 int
-image_grid_get_at(struct grid *gd, u_int x, u_int y, struct image **im,
-		  u_int *src_x, u_int *src_y)
+image_grid_get_at(
+	struct grid *gd,
+	u_int x,
+	u_int y,
+	struct image **im,
+	u_int *src_x,
+	u_int *src_y
+)
 {
 	struct image_line *line;
 	struct image_span *span, *found = NULL;
-	struct image	  *pim;
-	u_int		   px;
+	struct image *pim;
+	u_int px;
 
 	if (y >= gd->hsize + gd->sy)
 		return (0);

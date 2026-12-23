@@ -29,9 +29,9 @@
 void
 setproctitle(const char *fmt, ...)
 {
-	char	title[16], name[16], *cp;
+	char title[16], name[16], *cp;
 	va_list ap;
-	int	used;
+	int used;
 
 	va_start(ap, fmt);
 	vsnprintf(title, sizeof title, fmt, ap);

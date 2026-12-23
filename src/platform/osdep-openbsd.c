@@ -39,9 +39,9 @@
 	((p)->p_stat == SSTOP || (p)->p_stat == SDEAD)
 
 static struct kinfo_proc *cmp_procs(struct kinfo_proc *, struct kinfo_proc *);
-char			 *osdep_get_name(int, char *);
-char			 *osdep_get_cwd(int);
-struct event_base	 *osdep_event_init(void);
+char *osdep_get_name(int, char *);
+char *osdep_get_cwd(int);
+struct event_base *osdep_event_init(void);
 
 static struct kinfo_proc *
 cmp_procs(struct kinfo_proc *p1, struct kinfo_proc *p2)
@@ -84,14 +84,17 @@ cmp_procs(struct kinfo_proc *p1, struct kinfo_proc *p2)
 char *
 osdep_get_name(int fd, char *tty)
 {
-	int mib[6] = {
-	    CTL_KERN, KERN_PROC, KERN_PROC_PGRP, 0, sizeof(struct kinfo_proc),
-	    0};
-	struct stat	   sb;
-	size_t		   len;
+	int mib[6] = {CTL_KERN,
+		      KERN_PROC,
+		      KERN_PROC_PGRP,
+		      0,
+		      sizeof(struct kinfo_proc),
+		      0};
+	struct stat sb;
+	size_t len;
 	struct kinfo_proc *buf, *newbuf, *bestp;
-	u_int		   i;
-	char		  *name;
+	u_int i;
+	char *name;
 
 	buf = NULL;
 
@@ -141,9 +144,9 @@ error:
 char *
 osdep_get_cwd(int fd)
 {
-	int	    name[] = {CTL_KERN, KERN_PROC_CWD, 0};
+	int name[] = {CTL_KERN, KERN_PROC_CWD, 0};
 	static char path[PATH_MAX];
-	size_t	    pathlen = sizeof path;
+	size_t pathlen = sizeof path;
 
 	if ((name[2] = tcgetpgrp(fd)) == -1)
 		return (NULL);

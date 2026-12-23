@@ -34,42 +34,45 @@ static int cmd_find_best_winlink_with_window(struct cmd_find_state *);
 static const char *cmd_find_map_table(const char *[][2], const char *);
 
 static void cmd_find_log_state(const char *, struct cmd_find_state *);
-static int  cmd_find_get_session(struct cmd_find_state *, const char *);
-static int  cmd_find_get_window(struct cmd_find_state *, const char *, int);
-static int  cmd_find_get_window_with_session(struct cmd_find_state *,
-					     const char *);
-static int  cmd_find_get_pane(struct cmd_find_state *, const char *, int);
-static int  cmd_find_get_pane_with_session(struct cmd_find_state *,
-					   const char *);
+static int cmd_find_get_session(struct cmd_find_state *, const char *);
+static int cmd_find_get_window(struct cmd_find_state *, const char *, int);
+static int
+cmd_find_get_window_with_session(struct cmd_find_state *, const char *);
+static int cmd_find_get_pane(struct cmd_find_state *, const char *, int);
+static int
+cmd_find_get_pane_with_session(struct cmd_find_state *, const char *);
 static int cmd_find_get_pane_with_window(struct cmd_find_state *, const char *);
 
 static const char *cmd_find_session_table[][2] = {{NULL, NULL}};
 static const char *cmd_find_window_table[][2] = {
-    {"{start}", "^"},	 {"{last}", "!"},    {"{end}", "$"}, {"{next}", "+"},
-    {"{previous}", "-"}, {"{current}", "@"}, {NULL, NULL}};
+	{"{start}", "^"}, {"{last}", "!"},     {"{end}", "$"},
+	{"{next}", "+"},  {"{previous}", "-"}, {"{current}", "@"},
+	{NULL, NULL}
+};
 static const char *cmd_find_pane_table[][2] = {
-    {"{last}", "!"},
-    {"{next}", "+"},
-    {"{previous}", "-"},
-    {"{top}", "top"},
-    {"{bottom}", "bottom"},
-    {"{left}", "left"},
-    {"{right}", "right"},
-    {"{top-left}", "top-left"},
-    {"{top-right}", "top-right"},
-    {"{bottom-left}", "bottom-left"},
-    {"{bottom-right}", "bottom-right"},
-    {"{up-of}", "{up-of}"},
-    {"{down-of}", "{down-of}"},
-    {"{left-of}", "{left-of}"},
-    {"{right-of}", "{right-of}"},
-    {NULL, NULL}};
+	{"{last}", "!"},
+	{"{next}", "+"},
+	{"{previous}", "-"},
+	{"{top}", "top"},
+	{"{bottom}", "bottom"},
+	{"{left}", "left"},
+	{"{right}", "right"},
+	{"{top-left}", "top-left"},
+	{"{top-right}", "top-right"},
+	{"{bottom-left}", "bottom-left"},
+	{"{bottom-right}", "bottom-right"},
+	{"{up-of}", "{up-of}"},
+	{"{down-of}", "{down-of}"},
+	{"{left-of}", "{left-of}"},
+	{"{right-of}", "{right-of}"},
+	{NULL, NULL}
+};
 
 /* Find pane containing client if any. */
 static struct window_pane *
 cmd_find_inside_pane(struct client *c)
 {
-	struct window_pane   *wp;
+	struct window_pane *wp;
 	struct environ_entry *envent;
 
 	if (c == NULL)
@@ -154,7 +157,7 @@ static struct session *
 cmd_find_best_session(struct session **slist, u_int ssize, int flags)
 {
 	struct session *s_loop, *s;
-	u_int		i;
+	u_int i;
 
 	log_debug("%s: %u sessions to try", __func__, ssize);
 
@@ -183,8 +186,8 @@ static int
 cmd_find_best_session_with_window(struct cmd_find_state *fs)
 {
 	struct session **slist = NULL;
-	u_int		 ssize;
-	struct session	*s;
+	u_int ssize;
+	struct session *s;
 
 	log_debug("%s: window is @%u", __func__, fs->w->id);
 
@@ -257,7 +260,7 @@ static int
 cmd_find_get_session(struct cmd_find_state *fs, const char *session)
 {
 	struct session *s, *s_loop;
-	struct client  *c;
+	struct client *c;
 
 	log_debug("%s: %s", __func__, session);
 
@@ -362,8 +365,8 @@ static int
 cmd_find_get_window_with_session(struct cmd_find_state *fs, const char *window)
 {
 	struct winlink *wl;
-	const char     *errstr;
-	int		idx, n, exact;
+	const char *errstr;
+	int idx, n, exact;
 	struct session *s;
 
 	log_debug("%s: %s", __func__, window);
@@ -591,10 +594,10 @@ cmd_find_get_pane_with_session(struct cmd_find_state *fs, const char *pane)
 static int
 cmd_find_get_pane_with_window(struct cmd_find_state *fs, const char *pane)
 {
-	const char	   *errstr;
-	int		    idx;
+	const char *errstr;
+	int idx;
 	struct window_pane *wp;
-	u_int		    n;
+	u_int n;
 
 	log_debug("%s: %s", __func__, pane);
 
@@ -735,8 +738,10 @@ cmd_find_log_state(const char *prefix, struct cmd_find_state *fs)
 	else
 		log_debug("%s: s=none", prefix);
 	if (fs->wl != NULL) {
-		log_debug("%s: wl=%u %d w=@%u %s", prefix, fs->wl->idx,
-			  fs->wl->window == fs->w, fs->w->id, fs->w->name);
+		log_debug(
+			"%s: wl=%u %d w=@%u %s", prefix, fs->wl->idx,
+			fs->wl->window == fs->w, fs->w->id, fs->w->name
+		);
 	} else
 		log_debug("%s: wl=none", prefix);
 	if (fs->wp != NULL)
@@ -779,8 +784,12 @@ cmd_find_from_winlink(struct cmd_find_state *fs, struct winlink *wl, int flags)
 
 /* Find state from a session and window. */
 int
-cmd_find_from_session_window(struct cmd_find_state *fs, struct session *s,
-			     struct window *w, int flags)
+cmd_find_from_session_window(
+	struct cmd_find_state *fs,
+	struct session *s,
+	struct window *w,
+	int flags
+)
 {
 	cmd_find_clear_state(fs, flags);
 
@@ -819,8 +828,12 @@ cmd_find_from_window(struct cmd_find_state *fs, struct window *w, int flags)
 
 /* Find state from a winlink and pane. */
 void
-cmd_find_from_winlink_pane(struct cmd_find_state *fs, struct winlink *wl,
-			   struct window_pane *wp, int flags)
+cmd_find_from_winlink_pane(
+	struct cmd_find_state *fs,
+	struct winlink *wl,
+	struct window_pane *wp,
+	int flags
+)
 {
 	cmd_find_clear_state(fs, flags);
 
@@ -951,15 +964,20 @@ unknown_pane:
  * state. Returns 0 on success or -1 on error.
  */
 int
-cmd_find_target(struct cmd_find_state *fs, struct cmdq_item *item,
-		const char *target, enum cmd_find_type type, int flags)
+cmd_find_target(
+	struct cmd_find_state *fs,
+	struct cmdq_item *item,
+	const char *target,
+	enum cmd_find_type type,
+	int flags
+)
 {
-	struct mouse_event   *m;
-	struct client	     *c;
+	struct mouse_event *m;
+	struct client *c;
 	struct cmd_find_state current;
-	char		     *colon, *period, *copy = NULL, tmp[256];
-	const char	     *session, *window, *pane, *s;
-	int		      window_only = 0, pane_only = 0;
+	char *colon, *period, *copy = NULL, tmp[256];
+	const char *session, *window, *pane, *s;
+	int window_only = 0, pane_only = 0;
 
 	/* Can fail flag implies quiet. */
 	if (flags & CMD_FIND_CANFAIL)
@@ -993,8 +1011,10 @@ cmd_find_target(struct cmd_find_state *fs, struct cmdq_item *item,
 		tmp[strlen(tmp) - 1] = '\0';
 	else
 		strlcat(tmp, "NONE", sizeof tmp);
-	log_debug("%s: target %s, type %s, item %p, flags %s", __func__,
-		  target == NULL ? "none" : target, s, item, tmp);
+	log_debug(
+		"%s: target %s, type %s, item %p, flags %s", __func__,
+		target == NULL ? "none" : target, s, item, tmp
+	);
 
 	/* Clear new state. */
 	cmd_find_clear_state(fs, flags);
@@ -1006,8 +1026,9 @@ cmd_find_target(struct cmd_find_state *fs, struct cmdq_item *item,
 	} else if (cmd_find_valid_state(cmdq_get_current(item))) {
 		fs->current = cmdq_get_current(item);
 		log_debug("%s: current is from queue", __func__);
-	} else if (cmd_find_from_client(&current, cmdq_get_client(item),
-					flags) == 0) {
+	} else if (cmd_find_from_client(
+			   &current, cmdq_get_client(item), flags
+		   ) == 0) {
 		fs->current = &current;
 		log_debug("%s: current is from client", __func__);
 	} else {
@@ -1154,13 +1175,14 @@ cmd_find_target(struct cmd_find_state *fs, struct cmdq_item *item,
 		pane = cmd_find_map_table(cmd_find_pane_table, pane);
 
 	if (session != NULL || window != NULL || pane != NULL) {
-		log_debug("%s: target %s is %s%s%s%s%s%s", __func__, target,
-			  session == NULL ? "" : "session ",
-			  session == NULL ? "" : session,
-			  window == NULL ? "" : "window ",
-			  window == NULL ? "" : window,
-			  pane == NULL ? "" : "pane ",
-			  pane == NULL ? "" : pane);
+		log_debug(
+			"%s: target %s is %s%s%s%s%s%s", __func__, target,
+			session == NULL ? "" : "session ",
+			session == NULL ? "" : session,
+			window == NULL ? "" : "window ",
+			window == NULL ? "" : window,
+			pane == NULL ? "" : "pane ", pane == NULL ? "" : pane
+		);
 	}
 
 	/* No pane is allowed if want an index. */
@@ -1287,9 +1309,9 @@ no_pane:
 static struct client *
 cmd_find_current_client(struct cmdq_item *item, int quiet)
 {
-	struct client	     *c = NULL, *found;
-	struct session	     *s;
-	struct window_pane   *wp;
+	struct client *c = NULL, *found;
+	struct session *s;
+	struct window_pane *wp;
 	struct cmd_find_state fs;
 
 	if (item != NULL)
@@ -1319,8 +1341,8 @@ struct client *
 cmd_find_client(struct cmdq_item *item, const char *target, int quiet)
 {
 	struct client *c;
-	char	      *copy;
-	size_t	       size;
+	char *copy;
+	size_t size;
 
 	/* A NULL argument means the current client. */
 	if (target == NULL)

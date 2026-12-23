@@ -33,69 +33,73 @@
 #define SPLIT_WINDOW_TEMPLATE "#{session_name}:#{window_index}.#{pane_index}"
 
 static enum cmd_retval cmd_split_window_exec(struct cmd *, struct cmdq_item *);
-static void	       cmd_split_window_mouse_resize(struct client *,
-						     struct mouse_event *);
+static void
+cmd_split_window_mouse_resize(struct client *, struct mouse_event *);
 
 const struct cmd_entry cmd_new_pane_entry = {
-    .name = "new-pane",
-    .description = "Create a floating pane.",
-    .alias = "newp",
+	.name = "new-pane",
+	.description = "Create a floating pane.",
+	.alias = "newp",
 
-    .args = {"AbB:Cc:Dde:EfF:hIkl:KLMm:Op:PR:s:S:t:T:vWx:X:y:Y:Z", 0, -1, NULL},
-    .usage = "[-AbCDdEfhIkKLMOPvWZ] [-B border-lines] "
-	     "[-c start-directory] [-e environment] "
-	     "[-F format] [-l size] [-m message] [-p percentage] "
-	     "[-s style] [-S active-border-style] "
-	     "[-R inactive-border-style] [-T title] [-x width] [-y height] "
-	     "[-X x-position] [-Y y-position] " CMD_TARGET_PANE_USAGE " "
-	     "[shell-command [argument ...]]",
+	.args =
+		{"AbB:Cc:Dde:EfF:hIkl:KLMm:Op:PR:s:S:t:T:vWx:X:y:Y:Z", 0, -1,
+		 NULL},
+	.usage = "[-AbCDdEfhIkKLMOPvWZ] [-B border-lines] "
+		 "[-c start-directory] [-e environment] "
+		 "[-F format] [-l size] [-m message] [-p percentage] "
+		 "[-s style] [-S active-border-style] "
+		 "[-R inactive-border-style] [-T title] [-x width] [-y height] "
+		 "[-X x-position] [-Y y-position] " CMD_TARGET_PANE_USAGE " "
+		 "[shell-command [argument ...]]",
 
-    .target = {'t', CMD_FIND_PANE, 0},
+	.target = {'t', CMD_FIND_PANE, 0},
 
-    .flags = 0,
-    .exec = cmd_split_window_exec};
+	.flags = 0,
+	.exec = cmd_split_window_exec
+};
 
 const struct cmd_entry cmd_split_window_entry = {
-    .name = "split-window",
-    .description = "Create a new pane by splitting a window.",
-    .alias = "splitw",
+	.name = "split-window",
+	.description = "Create a new pane by splitting a window.",
+	.alias = "splitw",
 
-    .args = {"bB:c:de:EfF:hIkl:m:p:PR:s:S:t:T:vWZ", 0, -1, NULL},
-    .usage = "[-bdEfhIkPvWZ] [-B border-lines] [-c start-directory] "
-	     "[-e environment] [-F format] [-l size] [-m message] "
-	     "[-p percentage] [-s style] [-S active-border-style] "
-	     "[-R inactive-border-style] [-T title] " CMD_TARGET_PANE_USAGE
-	     " [shell-command [argument ...]]",
+	.args = {"bB:c:de:EfF:hIkl:m:p:PR:s:S:t:T:vWZ", 0, -1, NULL},
+	.usage = "[-bdEfhIkPvWZ] [-B border-lines] [-c start-directory] "
+		 "[-e environment] [-F format] [-l size] [-m message] "
+		 "[-p percentage] [-s style] [-S active-border-style] "
+		 "[-R inactive-border-style] [-T title] " CMD_TARGET_PANE_USAGE
+		 " [shell-command [argument ...]]",
 
-    .target = {'t', CMD_FIND_PANE, 0},
+	.target = {'t', CMD_FIND_PANE, 0},
 
-    .flags = 0,
-    .exec = cmd_split_window_exec};
+	.flags = 0,
+	.exec = cmd_split_window_exec
+};
 
 static enum cmd_retval
 cmd_split_window_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args			 *args = cmd_get_args(self);
-	struct cmd_find_state		 *current = cmdq_get_current(item);
-	struct cmd_find_state		 *target = cmdq_get_target(item);
-	struct spawn_context		  sc = {0};
-	struct client			 *tc = cmdq_get_target_client(item);
-	struct session			 *s = target->s;
-	struct winlink			 *wl = target->wl;
-	struct window			 *w = wl->window;
-	struct window_pane		 *wp = target->wp, *new_wp = NULL;
-	struct layout_cell		 *lc = NULL;
-	struct event_payload		 *ep;
-	struct cmd_find_state		  fs;
-	struct key_event		 *event = cmdq_get_event(item);
-	int				  input, empty, is_floating, flags = 0;
-	int				  restore_zoom = 0;
-	const char			 *template, *style, *value;
-	char				 *cause = NULL, *cp, *title;
+	struct args *args = cmd_get_args(self);
+	struct cmd_find_state *current = cmdq_get_current(item);
+	struct cmd_find_state *target = cmdq_get_target(item);
+	struct spawn_context sc = {0};
+	struct client *tc = cmdq_get_target_client(item);
+	struct session *s = target->s;
+	struct winlink *wl = target->wl;
+	struct window *w = wl->window;
+	struct window_pane *wp = target->wp, *new_wp = NULL;
+	struct layout_cell *lc = NULL;
+	struct event_payload *ep;
+	struct cmd_find_state fs;
+	struct key_event *event = cmdq_get_event(item);
+	int input, empty, is_floating, flags = 0;
+	int restore_zoom = 0;
+	const char *template, *style, *value;
+	char *cause = NULL, *cp, *title;
 	const struct options_table_entry *oe;
-	struct args_value		 *av;
-	enum pane_lines			  lines;
-	u_int				  count = args_count(args);
+	struct args_value *av;
+	enum pane_lines lines;
+	u_int count = args_count(args);
 
 	if (window_active_pane_is_over_zoom(w))
 		restore_zoom = 1;
@@ -175,8 +179,9 @@ cmd_split_window_exec(struct cmd *self, struct cmdq_item *item)
 	}
 
 	if (flags & SPAWN_FLOATING) {
-		lc = layout_get_floating_cell(item, args, lines, w, wp, flags,
-					      &cause);
+		lc = layout_get_floating_cell(
+			item, args, lines, w, wp, flags, &cause
+		);
 	} else
 		lc = layout_get_tiled_cell(item, args, w, wp, flags, &cause);
 	if (cause != NULL) {
@@ -226,31 +231,36 @@ cmd_split_window_exec(struct cmd *self, struct cmdq_item *item)
 
 	style = args_get(args, 's');
 	if (style != NULL) {
-		if (options_set_string(new_wp->options, "window-style", 0, "%s",
-				       style) == NULL) {
+		if (options_set_string(
+			    new_wp->options, "window-style", 0, "%s", style
+		    ) == NULL) {
 			cmdq_error(item, "bad style: %s", style);
 			goto fail;
 		}
-		options_set_string(new_wp->options, "window-active-style", 0,
-				   "%s", style);
+		options_set_string(
+			new_wp->options, "window-active-style", 0, "%s", style
+		);
 		new_wp->flags |=
-		    (PANE_REDRAW | PANE_STYLECHANGED | PANE_THEMECHANGED);
+			(PANE_REDRAW | PANE_STYLECHANGED | PANE_THEMECHANGED);
 	}
 	style = args_get(args, 'S');
 	if (style != NULL) {
-		if (options_set_string(new_wp->options,
-				       "pane-active-border-style", 0, "%s",
-				       style) == NULL) {
+		if (options_set_string(
+			    new_wp->options, "pane-active-border-style", 0,
+			    "%s", style
+		    ) == NULL) {
 			cmdq_error(item, "bad active border style: %s", style);
 			goto fail;
 		}
 	}
 	style = args_get(args, 'R');
 	if (style != NULL) {
-		if (options_set_string(new_wp->options, "pane-border-style", 0,
-				       "%s", style) == NULL) {
-			cmdq_error(item, "bad inactive border style: %s",
-				   style);
+		if (options_set_string(
+			    new_wp->options, "pane-border-style", 0, "%s", style
+		    ) == NULL) {
+			cmdq_error(
+				item, "bad inactive border style: %s", style
+			);
 			goto fail;
 		}
 	}
@@ -259,9 +269,10 @@ cmd_split_window_exec(struct cmd *self, struct cmdq_item *item)
 	if (args_has(args, 'k') || args_has(args, 'm')) {
 		options_set_number(new_wp->options, "remain-on-exit", 3);
 		if (args_has(args, 'm')) {
-			options_set_string(new_wp->options,
-					   "remain-on-exit-format", 0, "%s",
-					   args_get(args, 'm'));
+			options_set_string(
+				new_wp->options, "remain-on-exit-format", 0,
+				"%s", args_get(args, 'm')
+			);
 		}
 	}
 	if (args_has(args, 'T')) {
@@ -353,12 +364,12 @@ static void
 cmd_split_window_mouse_resize(struct client *c, struct mouse_event *m)
 {
 	struct window_pane *wp;
-	struct window	   *w;
+	struct window *w;
 	struct layout_cell *lc;
-	enum pane_lines	    lines;
-	u_int		    sx, sy;
-	int		    x, y, xoff, yoff, border;
-	int		    oxoff, oyoff, osx, osy;
+	enum pane_lines lines;
+	u_int sx, sy;
+	int x, y, xoff, yoff, border;
+	int oxoff, oyoff, osx, osy;
 
 	if (c->tty.mouse_last_pane == -1)
 		return;

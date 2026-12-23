@@ -48,10 +48,10 @@
 char *
 strsep(char **stringp, const char *delim)
 {
-	char	   *s;
+	char *s;
 	const char *spanp;
-	int	    c, sc;
-	char	   *tok;
+	int c, sc;
+	char *tok;
 
 	if ((s = *stringp) == NULL)
 		return (NULL);

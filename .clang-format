@@ -1,10 +1,12 @@
 BasedOnStyle: LLVM
-UseTab: Always
+UseTab: ForContinuationAndIndentation
 IndentWidth: 8
 TabWidth: 8
-ContinuationIndentWidth: 4
+ContinuationIndentWidth: 8
 ColumnLimit: 80
-AlignConsecutiveDeclarations: Consecutive
+AlignAfterOpenBracket: BlockIndent
+AllowAllParametersOfDeclarationOnNextLine: false
+BinPackParameters: OnePerLine
 BreakBeforeBraces: Linux
 BreakAfterReturnType: AllDefinitions
 BreakStringLiterals: false

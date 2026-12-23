@@ -29,27 +29,32 @@
  * Prompt for command in client.
  */
 
-static enum args_parse_type cmd_command_prompt_args_parse(struct args *, u_int,
-							  char **);
-static enum cmd_retval	    cmd_command_prompt_exec(struct cmd *,
-						    struct cmdq_item *);
+static enum args_parse_type
+cmd_command_prompt_args_parse(struct args *, u_int, char **);
+static enum cmd_retval
+cmd_command_prompt_exec(struct cmd *, struct cmdq_item *);
 
-static enum prompt_result cmd_command_prompt_callback(struct client *, void *,
-						      const char *,
-						      enum prompt_key_result);
-static void		  cmd_command_prompt_free(void *);
+static enum prompt_result cmd_command_prompt_callback(
+	struct client *,
+	void *,
+	const char *,
+	enum prompt_key_result
+);
+static void cmd_command_prompt_free(void *);
 
 const struct cmd_entry cmd_command_prompt_entry = {
-    .name = "command-prompt",
-    .description = "Open an interactive command prompt.",
-    .alias = NULL,
+	.name = "command-prompt",
+	.description = "Open an interactive command prompt.",
+	.alias = NULL,
 
-    .args = {"1CbeFiklI:NPp:t:T:", 0, 1, cmd_command_prompt_args_parse},
-    .usage = "[-1CbeFiklNP] [-I inputs] [-p prompts] " CMD_TARGET_CLIENT_USAGE
-	     " [-T prompt-type] [template]",
+	.args = {"1CbeFiklI:NPp:t:T:", 0, 1, cmd_command_prompt_args_parse},
+	.usage =
+		"[-1CbeFiklNP] [-I inputs] [-p prompts] " CMD_TARGET_CLIENT_USAGE
+		" [-T prompt-type] [template]",
 
-    .flags = CMD_CLIENT_TFLAG,
-    .exec = cmd_command_prompt_exec};
+	.flags = CMD_CLIENT_TFLAG,
+	.exec = cmd_command_prompt_exec
+};
 
 struct cmd_command_prompt_prompt {
 	char *input;
@@ -57,25 +62,28 @@ struct cmd_command_prompt_prompt {
 };
 
 struct cmd_command_prompt_cdata {
-	struct cmdq_item	  *item;
+	struct cmdq_item *item;
 	struct args_command_state *state;
 
-	int		 flags;
+	int flags;
 	enum prompt_type prompt_type;
 
 	struct window_pane *wp;
 
 	struct cmd_command_prompt_prompt *prompts;
-	u_int				  count;
-	u_int				  current;
+	u_int count;
+	u_int current;
 
-	int    argc;
+	int argc;
 	char **argv;
 };
 
 static enum args_parse_type
-cmd_command_prompt_args_parse(__unused struct args *args, __unused u_int idx,
-			      __unused char **cause)
+cmd_command_prompt_args_parse(
+	__unused struct args *args,
+	__unused u_int idx,
+	__unused char **cause
+)
 {
 	return (ARGS_PARSE_COMMANDS_OR_STRING);
 }
@@ -83,18 +91,18 @@ cmd_command_prompt_args_parse(__unused struct args *args, __unused u_int idx,
 static enum cmd_retval
 cmd_command_prompt_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args			*args = cmd_get_args(self);
-	struct client			*tc = cmdq_get_target_client(item);
-	struct cmd_find_state		*target = cmdq_get_target(item);
-	struct cmd_find_state		*current = cmdq_get_current(item);
-	const char			*type, *s, *input;
+	struct args *args = cmd_get_args(self);
+	struct client *tc = cmdq_get_target_client(item);
+	struct cmd_find_state *target = cmdq_get_target(item);
+	struct cmd_find_state *current = cmdq_get_current(item);
+	const char *type, *s, *input;
 	struct cmd_command_prompt_cdata *cdata;
-	char				*tmp, *prompts, *prompt, *next_prompt;
-	char				*inputs = NULL, *next_input;
-	struct window_pane		*wp = target->wp;
-	u_int				 count = args_count(args);
-	int				 wait = !args_has(args, 'b'), space = 1;
-	int				 pane = args_has(args, 'P');
+	char *tmp, *prompts, *prompt, *next_prompt;
+	char *inputs = NULL, *next_input;
+	struct window_pane *wp = target->wp;
+	u_int count = args_count(args);
+	int wait = !args_has(args, 'b'), space = 1;
+	int pane = args_has(args, 'P');
 
 	if (pane) {
 		if (wp == NULL || window_pane_has_prompt(wp))
@@ -109,8 +117,9 @@ cmd_command_prompt_exec(struct cmd *self, struct cmdq_item *item)
 		cdata->item = item;
 	if (pane)
 		cdata->wp = wp;
-	cdata->state = args_make_commands_prepare(self, item, 0, "%1", wait,
-						  args_has(args, 'F'));
+	cdata->state = args_make_commands_prepare(
+		self, item, 0, "%1", wait, args_has(args, 'F')
+	);
 
 	if ((s = args_get(args, 'p')) == NULL) {
 		if (count != 0) {
@@ -135,9 +144,10 @@ cmd_command_prompt_exec(struct cmd *self, struct cmdq_item *item)
 		cdata->count = 1;
 	} else {
 		while ((prompt = strsep(&next_prompt, ",")) != NULL) {
-			cdata->prompts =
-			    xreallocarray(cdata->prompts, cdata->count + 1,
-					  sizeof *cdata->prompts);
+			cdata->prompts = xreallocarray(
+				cdata->prompts, cdata->count + 1,
+				sizeof *cdata->prompts
+			);
 			if (!space)
 				tmp = xstrdup(prompt);
 			else
@@ -181,20 +191,22 @@ cmd_command_prompt_exec(struct cmd *self, struct cmdq_item *item)
 		cdata->flags |= PROMPT_NOFREEZE;
 	if (pane) {
 		cdata->flags |= PROMPT_ISPANE;
-		window_pane_set_prompt(wp, tc, target, cdata->prompts[0].prompt,
-				       cdata->prompts[0].input,
-				       cmd_command_prompt_callback,
-				       cmd_command_prompt_free, cdata,
-				       cdata->flags, cdata->prompt_type);
+		window_pane_set_prompt(
+			wp, tc, target, cdata->prompts[0].prompt,
+			cdata->prompts[0].input, cmd_command_prompt_callback,
+			cmd_command_prompt_free, cdata, cdata->flags,
+			cdata->prompt_type
+		);
 	} else {
 		if (args_has(args, 'I') && !args_has(args, 't') &&
 		    cmd_find_valid_state(current))
 			target = current;
-		status_prompt_set(tc, target, cdata->prompts[0].prompt,
-				  cdata->prompts[0].input,
-				  cmd_command_prompt_callback,
-				  cmd_command_prompt_free, cdata, cdata->flags,
-				  cdata->prompt_type);
+		status_prompt_set(
+			tc, target, cdata->prompts[0].prompt,
+			cdata->prompts[0].input, cmd_command_prompt_callback,
+			cmd_command_prompt_free, cdata, cdata->flags,
+			cdata->prompt_type
+		);
 	}
 
 	if (!wait)
@@ -204,16 +216,20 @@ cmd_command_prompt_exec(struct cmd *self, struct cmdq_item *item)
 }
 
 static enum prompt_result
-cmd_command_prompt_callback(struct client *c, void *data, const char *s,
-			    enum prompt_key_result key)
+cmd_command_prompt_callback(
+	struct client *c,
+	void *data,
+	const char *s,
+	enum prompt_key_result key
+)
 {
-	struct cmd_command_prompt_cdata	 *cdata = data;
-	char				 *error;
-	struct cmdq_item		 *item = cdata->item, *new_item;
-	struct cmd_list			 *cmdlist;
+	struct cmd_command_prompt_cdata *cdata = data;
+	char *error;
+	struct cmdq_item *item = cdata->item, *new_item;
+	struct cmd_list *cmdlist;
 	struct cmd_command_prompt_prompt *prompt;
-	int				  argc = 0;
-	char				**argv = NULL;
+	int argc = 0;
+	char **argv = NULL;
 
 	if (s == NULL || key == PROMPT_KEY_MOVE)
 		goto out;
@@ -226,10 +242,12 @@ cmd_command_prompt_callback(struct client *c, void *data, const char *s,
 			prompt = &cdata->prompts[cdata->current];
 			if (cdata->wp != NULL) {
 				window_pane_update_prompt(
-				    cdata->wp, prompt->prompt, prompt->input);
+					cdata->wp, prompt->prompt, prompt->input
+				);
 			} else
-				status_prompt_update(c, prompt->prompt,
-						     prompt->input);
+				status_prompt_update(
+					c, prompt->prompt, prompt->input
+				);
 			return (PROMPT_CONTINUE);
 		}
 	}
@@ -279,7 +297,7 @@ static void
 cmd_command_prompt_free(void *data)
 {
 	struct cmd_command_prompt_cdata *cdata = data;
-	u_int				 i;
+	u_int i;
 
 	if (cdata->item != NULL) {
 		cmdq_continue(cdata->item);

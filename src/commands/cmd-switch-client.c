@@ -31,37 +31,38 @@
 static enum cmd_retval cmd_switch_client_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_switch_client_entry = {
-    .name = "switch-client",
-    .description = "Switch a client to another session.",
-    .alias = "switchc",
+	.name = "switch-client",
+	.description = "Switch a client to another session.",
+	.alias = "switchc",
 
-    .args = {"c:EFlnO:pt:rT:Z", 0, 0, NULL},
-    .usage = "[-ElnprZ] [-c target-client] [-t target-session] "
-	     "[-T key-table] [-O order]",
+	.args = {"c:EFlnO:pt:rT:Z", 0, 0, NULL},
+	.usage = "[-ElnprZ] [-c target-client] [-t target-session] "
+		 "[-T key-table] [-O order]",
 
-    /* -t is special */
+	/* -t is special */
 
-    .flags = CMD_READONLY | CMD_CLIENT_CFLAG,
-    .exec = cmd_switch_client_exec};
+	.flags = CMD_READONLY | CMD_CLIENT_CFLAG,
+	.exec = cmd_switch_client_exec
+};
 
 static enum cmd_retval
 cmd_switch_client_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args	      *args = cmd_get_args(self);
+	struct args *args = cmd_get_args(self);
 	struct cmd_find_state *current = cmdq_get_current(item);
-	struct cmd_find_state  target;
-	const char	      *tflag = args_get(args, 't');
-	enum cmd_find_type     type;
-	int		       flags, visible, Zflag = args_has(args, 'Z');
-	struct client	      *c = cmdq_get_client(item);
-	struct client	      *tc = cmdq_get_target_client(item);
-	struct session	      *s;
-	struct winlink	      *wl;
-	struct window	      *w;
-	struct window_pane    *wp;
-	const char	      *tablename;
-	struct sort_criteria   sort_crit;
-	uid_t		       uid;
+	struct cmd_find_state target;
+	const char *tflag = args_get(args, 't');
+	enum cmd_find_type type;
+	int flags, visible, Zflag = args_has(args, 'Z');
+	struct client *c = cmdq_get_client(item);
+	struct client *tc = cmdq_get_target_client(item);
+	struct session *s;
+	struct winlink *wl;
+	struct window *w;
+	struct window_pane *wp;
+	const char *tablename;
+	struct sort_criteria sort_crit;
+	uid_t uid;
 
 	if (c != NULL && (c->flags & CLIENT_READONLY) && c != tc) {
 		cmdq_error(item, "client is read-only");

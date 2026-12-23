@@ -34,7 +34,7 @@ static void input_key_mouse(struct window_pane *, struct mouse_event *);
 
 /* Entry in the key tree. */
 struct input_key_entry {
-	key_code    key;
+	key_code key;
 	const char *data;
 
 	RB_ENTRY(input_key_entry) entry;
@@ -48,111 +48,112 @@ struct input_key_tree input_key_tree = RB_INITIALIZER(&input_key_tree);
 
 /* List of default keys, the tree is built from this. */
 static struct input_key_entry input_key_defaults[] = {
-    /* Paste keys. */
-    {.key = KEYC_PASTE_START, .data = "\033[200~"},
-    {.key = KEYC_PASTE_START | KEYC_IMPLIED_META, .data = "\033[200~"},
-    {.key = KEYC_PASTE_END, .data = "\033[201~"},
-    {.key = KEYC_PASTE_END | KEYC_IMPLIED_META, .data = "\033[201~"},
+	/* Paste keys. */
+	{.key = KEYC_PASTE_START, .data = "\033[200~"},
+	{.key = KEYC_PASTE_START | KEYC_IMPLIED_META, .data = "\033[200~"},
+	{.key = KEYC_PASTE_END, .data = "\033[201~"},
+	{.key = KEYC_PASTE_END | KEYC_IMPLIED_META, .data = "\033[201~"},
 
-    /* Function keys. */
-    {.key = KEYC_F1, .data = "\033OP"},
-    {.key = KEYC_F2, .data = "\033OQ"},
-    {.key = KEYC_F3, .data = "\033OR"},
-    {.key = KEYC_F4, .data = "\033OS"},
-    {.key = KEYC_F5, .data = "\033[15~"},
-    {.key = KEYC_F6, .data = "\033[17~"},
-    {.key = KEYC_F7, .data = "\033[18~"},
-    {.key = KEYC_F8, .data = "\033[19~"},
-    {.key = KEYC_F9, .data = "\033[20~"},
-    {.key = KEYC_F10, .data = "\033[21~"},
-    {.key = KEYC_F11, .data = "\033[23~"},
-    {.key = KEYC_F12, .data = "\033[24~"},
-    {.key = KEYC_IC, .data = "\033[2~"},
-    {.key = KEYC_DC, .data = "\033[3~"},
-    {.key = KEYC_HOME, .data = "\033[1~"},
-    {.key = KEYC_END, .data = "\033[4~"},
-    {.key = KEYC_NPAGE, .data = "\033[6~"},
-    {.key = KEYC_PPAGE, .data = "\033[5~"},
-    {.key = KEYC_BTAB, .data = "\033[Z"},
+	/* Function keys. */
+	{.key = KEYC_F1, .data = "\033OP"},
+	{.key = KEYC_F2, .data = "\033OQ"},
+	{.key = KEYC_F3, .data = "\033OR"},
+	{.key = KEYC_F4, .data = "\033OS"},
+	{.key = KEYC_F5, .data = "\033[15~"},
+	{.key = KEYC_F6, .data = "\033[17~"},
+	{.key = KEYC_F7, .data = "\033[18~"},
+	{.key = KEYC_F8, .data = "\033[19~"},
+	{.key = KEYC_F9, .data = "\033[20~"},
+	{.key = KEYC_F10, .data = "\033[21~"},
+	{.key = KEYC_F11, .data = "\033[23~"},
+	{.key = KEYC_F12, .data = "\033[24~"},
+	{.key = KEYC_IC, .data = "\033[2~"},
+	{.key = KEYC_DC, .data = "\033[3~"},
+	{.key = KEYC_HOME, .data = "\033[1~"},
+	{.key = KEYC_END, .data = "\033[4~"},
+	{.key = KEYC_NPAGE, .data = "\033[6~"},
+	{.key = KEYC_PPAGE, .data = "\033[5~"},
+	{.key = KEYC_BTAB, .data = "\033[Z"},
 
-    /* Arrow keys. */
-    {.key = KEYC_UP | KEYC_CURSOR, .data = "\033OA"},
-    {.key = KEYC_DOWN | KEYC_CURSOR, .data = "\033OB"},
-    {.key = KEYC_RIGHT | KEYC_CURSOR, .data = "\033OC"},
-    {.key = KEYC_LEFT | KEYC_CURSOR, .data = "\033OD"},
-    {.key = KEYC_UP, .data = "\033[A"},
-    {.key = KEYC_DOWN, .data = "\033[B"},
-    {.key = KEYC_RIGHT, .data = "\033[C"},
-    {.key = KEYC_LEFT, .data = "\033[D"},
+	/* Arrow keys. */
+	{.key = KEYC_UP | KEYC_CURSOR, .data = "\033OA"},
+	{.key = KEYC_DOWN | KEYC_CURSOR, .data = "\033OB"},
+	{.key = KEYC_RIGHT | KEYC_CURSOR, .data = "\033OC"},
+	{.key = KEYC_LEFT | KEYC_CURSOR, .data = "\033OD"},
+	{.key = KEYC_UP, .data = "\033[A"},
+	{.key = KEYC_DOWN, .data = "\033[B"},
+	{.key = KEYC_RIGHT, .data = "\033[C"},
+	{.key = KEYC_LEFT, .data = "\033[D"},
 
-    /* Keypad keys. */
-    {.key = KEYC_KP_SLASH | KEYC_KEYPAD, .data = "\033Oo"},
-    {.key = KEYC_KP_STAR | KEYC_KEYPAD, .data = "\033Oj"},
-    {.key = KEYC_KP_MINUS | KEYC_KEYPAD, .data = "\033Om"},
-    {.key = KEYC_KP_SEVEN | KEYC_KEYPAD, .data = "\033Ow"},
-    {.key = KEYC_KP_EIGHT | KEYC_KEYPAD, .data = "\033Ox"},
-    {.key = KEYC_KP_NINE | KEYC_KEYPAD, .data = "\033Oy"},
-    {.key = KEYC_KP_PLUS | KEYC_KEYPAD, .data = "\033Ok"},
-    {.key = KEYC_KP_FOUR | KEYC_KEYPAD, .data = "\033Ot"},
-    {.key = KEYC_KP_FIVE | KEYC_KEYPAD, .data = "\033Ou"},
-    {.key = KEYC_KP_SIX | KEYC_KEYPAD, .data = "\033Ov"},
-    {.key = KEYC_KP_ONE | KEYC_KEYPAD, .data = "\033Oq"},
-    {.key = KEYC_KP_TWO | KEYC_KEYPAD, .data = "\033Or"},
-    {.key = KEYC_KP_THREE | KEYC_KEYPAD, .data = "\033Os"},
-    {.key = KEYC_KP_ENTER | KEYC_KEYPAD, .data = "\033OM"},
-    {.key = KEYC_KP_ZERO | KEYC_KEYPAD, .data = "\033Op"},
-    {.key = KEYC_KP_PERIOD | KEYC_KEYPAD, .data = "\033On"},
-    {.key = KEYC_KP_SLASH, .data = "/"},
-    {.key = KEYC_KP_STAR, .data = "*"},
-    {.key = KEYC_KP_MINUS, .data = "-"},
-    {.key = KEYC_KP_SEVEN, .data = "7"},
-    {.key = KEYC_KP_EIGHT, .data = "8"},
-    {.key = KEYC_KP_NINE, .data = "9"},
-    {.key = KEYC_KP_PLUS, .data = "+"},
-    {.key = KEYC_KP_FOUR, .data = "4"},
-    {.key = KEYC_KP_FIVE, .data = "5"},
-    {.key = KEYC_KP_SIX, .data = "6"},
-    {.key = KEYC_KP_ONE, .data = "1"},
-    {.key = KEYC_KP_TWO, .data = "2"},
-    {.key = KEYC_KP_THREE, .data = "3"},
-    {.key = KEYC_KP_ENTER, .data = "\n"},
-    {.key = KEYC_KP_ZERO, .data = "0"},
-    {.key = KEYC_KP_PERIOD, .data = "."},
+	/* Keypad keys. */
+	{.key = KEYC_KP_SLASH | KEYC_KEYPAD, .data = "\033Oo"},
+	{.key = KEYC_KP_STAR | KEYC_KEYPAD, .data = "\033Oj"},
+	{.key = KEYC_KP_MINUS | KEYC_KEYPAD, .data = "\033Om"},
+	{.key = KEYC_KP_SEVEN | KEYC_KEYPAD, .data = "\033Ow"},
+	{.key = KEYC_KP_EIGHT | KEYC_KEYPAD, .data = "\033Ox"},
+	{.key = KEYC_KP_NINE | KEYC_KEYPAD, .data = "\033Oy"},
+	{.key = KEYC_KP_PLUS | KEYC_KEYPAD, .data = "\033Ok"},
+	{.key = KEYC_KP_FOUR | KEYC_KEYPAD, .data = "\033Ot"},
+	{.key = KEYC_KP_FIVE | KEYC_KEYPAD, .data = "\033Ou"},
+	{.key = KEYC_KP_SIX | KEYC_KEYPAD, .data = "\033Ov"},
+	{.key = KEYC_KP_ONE | KEYC_KEYPAD, .data = "\033Oq"},
+	{.key = KEYC_KP_TWO | KEYC_KEYPAD, .data = "\033Or"},
+	{.key = KEYC_KP_THREE | KEYC_KEYPAD, .data = "\033Os"},
+	{.key = KEYC_KP_ENTER | KEYC_KEYPAD, .data = "\033OM"},
+	{.key = KEYC_KP_ZERO | KEYC_KEYPAD, .data = "\033Op"},
+	{.key = KEYC_KP_PERIOD | KEYC_KEYPAD, .data = "\033On"},
+	{.key = KEYC_KP_SLASH, .data = "/"},
+	{.key = KEYC_KP_STAR, .data = "*"},
+	{.key = KEYC_KP_MINUS, .data = "-"},
+	{.key = KEYC_KP_SEVEN, .data = "7"},
+	{.key = KEYC_KP_EIGHT, .data = "8"},
+	{.key = KEYC_KP_NINE, .data = "9"},
+	{.key = KEYC_KP_PLUS, .data = "+"},
+	{.key = KEYC_KP_FOUR, .data = "4"},
+	{.key = KEYC_KP_FIVE, .data = "5"},
+	{.key = KEYC_KP_SIX, .data = "6"},
+	{.key = KEYC_KP_ONE, .data = "1"},
+	{.key = KEYC_KP_TWO, .data = "2"},
+	{.key = KEYC_KP_THREE, .data = "3"},
+	{.key = KEYC_KP_ENTER, .data = "\n"},
+	{.key = KEYC_KP_ZERO, .data = "0"},
+	{.key = KEYC_KP_PERIOD, .data = "."},
 
-    /* Keys with an embedded modifier. */
-    {.key = KEYC_F1 | KEYC_BUILD_MODIFIERS, .data = "\033[1;_P"},
-    {.key = KEYC_F2 | KEYC_BUILD_MODIFIERS, .data = "\033[1;_Q"},
-    {.key = KEYC_F3 | KEYC_BUILD_MODIFIERS, .data = "\033[1;_R"},
-    {.key = KEYC_F4 | KEYC_BUILD_MODIFIERS, .data = "\033[1;_S"},
-    {.key = KEYC_F5 | KEYC_BUILD_MODIFIERS, .data = "\033[15;_~"},
-    {.key = KEYC_F6 | KEYC_BUILD_MODIFIERS, .data = "\033[17;_~"},
-    {.key = KEYC_F7 | KEYC_BUILD_MODIFIERS, .data = "\033[18;_~"},
-    {.key = KEYC_F8 | KEYC_BUILD_MODIFIERS, .data = "\033[19;_~"},
-    {.key = KEYC_F9 | KEYC_BUILD_MODIFIERS, .data = "\033[20;_~"},
-    {.key = KEYC_F10 | KEYC_BUILD_MODIFIERS, .data = "\033[21;_~"},
-    {.key = KEYC_F11 | KEYC_BUILD_MODIFIERS, .data = "\033[23;_~"},
-    {.key = KEYC_F12 | KEYC_BUILD_MODIFIERS, .data = "\033[24;_~"},
-    {.key = KEYC_UP | KEYC_BUILD_MODIFIERS, .data = "\033[1;_A"},
-    {.key = KEYC_DOWN | KEYC_BUILD_MODIFIERS, .data = "\033[1;_B"},
-    {.key = KEYC_RIGHT | KEYC_BUILD_MODIFIERS, .data = "\033[1;_C"},
-    {.key = KEYC_LEFT | KEYC_BUILD_MODIFIERS, .data = "\033[1;_D"},
-    {.key = KEYC_HOME | KEYC_BUILD_MODIFIERS, .data = "\033[1;_H"},
-    {.key = KEYC_END | KEYC_BUILD_MODIFIERS, .data = "\033[1;_F"},
-    {.key = KEYC_PPAGE | KEYC_BUILD_MODIFIERS, .data = "\033[5;_~"},
-    {.key = KEYC_NPAGE | KEYC_BUILD_MODIFIERS, .data = "\033[6;_~"},
-    {.key = KEYC_IC | KEYC_BUILD_MODIFIERS, .data = "\033[2;_~"},
-    {.key = KEYC_DC | KEYC_BUILD_MODIFIERS, .data = "\033[3;_~"},
+	/* Keys with an embedded modifier. */
+	{.key = KEYC_F1 | KEYC_BUILD_MODIFIERS, .data = "\033[1;_P"},
+	{.key = KEYC_F2 | KEYC_BUILD_MODIFIERS, .data = "\033[1;_Q"},
+	{.key = KEYC_F3 | KEYC_BUILD_MODIFIERS, .data = "\033[1;_R"},
+	{.key = KEYC_F4 | KEYC_BUILD_MODIFIERS, .data = "\033[1;_S"},
+	{.key = KEYC_F5 | KEYC_BUILD_MODIFIERS, .data = "\033[15;_~"},
+	{.key = KEYC_F6 | KEYC_BUILD_MODIFIERS, .data = "\033[17;_~"},
+	{.key = KEYC_F7 | KEYC_BUILD_MODIFIERS, .data = "\033[18;_~"},
+	{.key = KEYC_F8 | KEYC_BUILD_MODIFIERS, .data = "\033[19;_~"},
+	{.key = KEYC_F9 | KEYC_BUILD_MODIFIERS, .data = "\033[20;_~"},
+	{.key = KEYC_F10 | KEYC_BUILD_MODIFIERS, .data = "\033[21;_~"},
+	{.key = KEYC_F11 | KEYC_BUILD_MODIFIERS, .data = "\033[23;_~"},
+	{.key = KEYC_F12 | KEYC_BUILD_MODIFIERS, .data = "\033[24;_~"},
+	{.key = KEYC_UP | KEYC_BUILD_MODIFIERS, .data = "\033[1;_A"},
+	{.key = KEYC_DOWN | KEYC_BUILD_MODIFIERS, .data = "\033[1;_B"},
+	{.key = KEYC_RIGHT | KEYC_BUILD_MODIFIERS, .data = "\033[1;_C"},
+	{.key = KEYC_LEFT | KEYC_BUILD_MODIFIERS, .data = "\033[1;_D"},
+	{.key = KEYC_HOME | KEYC_BUILD_MODIFIERS, .data = "\033[1;_H"},
+	{.key = KEYC_END | KEYC_BUILD_MODIFIERS, .data = "\033[1;_F"},
+	{.key = KEYC_PPAGE | KEYC_BUILD_MODIFIERS, .data = "\033[5;_~"},
+	{.key = KEYC_NPAGE | KEYC_BUILD_MODIFIERS, .data = "\033[6;_~"},
+	{.key = KEYC_IC | KEYC_BUILD_MODIFIERS, .data = "\033[2;_~"},
+	{.key = KEYC_DC | KEYC_BUILD_MODIFIERS, .data = "\033[3;_~"},
 };
 static const key_code input_key_modifiers[] = {
-    0,
-    0,
-    KEYC_SHIFT,
-    KEYC_META | KEYC_IMPLIED_META,
-    KEYC_SHIFT | KEYC_META | KEYC_IMPLIED_META,
-    KEYC_CTRL,
-    KEYC_SHIFT | KEYC_CTRL,
-    KEYC_META | KEYC_IMPLIED_META | KEYC_CTRL,
-    KEYC_SHIFT | KEYC_META | KEYC_IMPLIED_META | KEYC_CTRL};
+	0,
+	0,
+	KEYC_SHIFT,
+	KEYC_META | KEYC_IMPLIED_META,
+	KEYC_SHIFT | KEYC_META | KEYC_IMPLIED_META,
+	KEYC_CTRL,
+	KEYC_SHIFT | KEYC_CTRL,
+	KEYC_META | KEYC_IMPLIED_META | KEYC_CTRL,
+	KEYC_SHIFT | KEYC_META | KEYC_IMPLIED_META | KEYC_CTRL
+};
 
 /* Input key comparison function. */
 static int
@@ -192,9 +193,9 @@ void
 input_key_build(void)
 {
 	struct input_key_entry *ike, *new;
-	u_int			i, j;
-	char		       *data;
-	key_code		key;
+	u_int i, j;
+	char *data;
+	key_code key;
 
 	for (i = 0; i < nitems(input_key_defaults); i++) {
 		ike = &input_key_defaults[i];
@@ -217,8 +218,10 @@ input_key_build(void)
 
 	RB_FOREACH(ike, input_key_tree, &input_key_tree)
 	{
-		log_debug("%s: 0x%llx (%s) is %s", __func__, ike->key,
-			  key_string_lookup_key(ike->key, 1), ike->data);
+		log_debug(
+			"%s: 0x%llx (%s) is %s", __func__, ike->key,
+			key_string_lookup_key(ike->key, 1), ike->data
+		);
 	}
 }
 
@@ -226,8 +229,10 @@ input_key_build(void)
 int
 input_key_pane(struct window_pane *wp, key_code key, struct mouse_event *m)
 {
-	log_debug("writing key 0x%llx (%s) to %%%u", key,
-		  key_string_lookup_key(key, 1), wp->id);
+	log_debug(
+		"writing key 0x%llx (%s) to %%%u", key,
+		key_string_lookup_key(key, 1), wp->id
+	);
 
 	if (KEYC_IS_MOUSE(key)) {
 		if (m != NULL && m->wp != -1 && (u_int)m->wp == wp->id)
@@ -238,8 +243,12 @@ input_key_pane(struct window_pane *wp, key_code key, struct mouse_event *m)
 }
 
 static void
-input_key_write(const char *from, struct bufferevent *bev, const char *data,
-		size_t size)
+input_key_write(
+	const char *from,
+	struct bufferevent *bev,
+	const char *data,
+	size_t size
+)
 {
 	log_debug("%s: %.*s", from, (int)size, data);
 	bufferevent_write(bev, data, size);
@@ -252,9 +261,9 @@ input_key_write(const char *from, struct bufferevent *bev, const char *data,
 static int
 input_key_extended(struct bufferevent *bev, key_code key)
 {
-	char		 tmp[64], modifier;
+	char tmp[64], modifier;
 	struct utf8_data ud;
-	int		 wc;
+	int wc;
 
 	switch (key & KEYC_MASK_MODIFIERS) {
 	case KEYC_SHIFT:
@@ -308,12 +317,12 @@ input_key_extended(struct bufferevent *bev, key_code key)
 static int
 input_key_vt10x(struct bufferevent *bev, key_code key)
 {
-	struct utf8_data   ud;
-	key_code	   onlykey;
-	const char	  *p;
+	struct utf8_data ud;
+	key_code onlykey;
+	const char *p;
 	static const char *standard_map[2] = {
-	    "1!9(0)=+;:'\",<.>/-8? 2",
-	    "119900=+;;'',,..\x1f\x1f\x7f\x7f\0\0",
+		"1!9(0)=+;:'\",<.>/-8? 2",
+		"119900=+;;'',,..\x1f\x1f\x7f\x7f\0\0",
 	};
 
 	log_debug("%s: key in %llx", __func__, key);
@@ -398,8 +407,8 @@ int
 input_key(struct screen *s, struct bufferevent *bev, key_code key)
 {
 	struct input_key_entry *ike = NULL;
-	key_code		newkey;
-	struct utf8_data	ud;
+	key_code newkey;
+	struct utf8_data ud;
 
 	/* Send keys are like any other key here. */
 	key &= ~KEYC_SENT;
@@ -418,8 +427,10 @@ input_key(struct screen *s, struct bufferevent *bev, key_code key)
 	/* Is this backspace? */
 	if ((key & KEYC_MASK_KEY) == KEYC_BSPACE) {
 		newkey = options_get_number(global_options, "backspace");
-		log_debug("%s: key 0x%llx is backspace -> 0x%llx", __func__,
-			  key, newkey);
+		log_debug(
+			"%s: key 0x%llx is backspace -> 0x%llx", __func__, key,
+			newkey
+		);
 		if ((key & KEYC_MASK_MODIFIERS) == 0) {
 			ud.data[0] = 255;
 			if ((newkey & KEYC_MASK_MODIFIERS) == 0)
@@ -487,8 +498,9 @@ input_key(struct screen *s, struct bufferevent *bev, key_code key)
 	if (ike == NULL && (key & KEYC_KEYPAD))
 		ike = input_key_get(key & ~KEYC_KEYPAD);
 	if (ike != NULL) {
-		log_debug("%s: found key 0x%llx: \"%s\"", __func__, key,
-			  ike->data);
+		log_debug(
+			"%s: found key 0x%llx: \"%s\"", __func__, key, ike->data
+		);
 		if (KEYC_IS_PASTE(key) && (~s->mode & MODE_BRACKETPASTE))
 			return (0);
 		if ((key & KEYC_META) && (~key & KEYC_IMPLIED_META))
@@ -535,11 +547,17 @@ input_key(struct screen *s, struct bufferevent *bev, key_code key)
 
 /* Get mouse event string. */
 int
-input_key_get_mouse(struct screen *s, struct mouse_event *m, u_int x, u_int y,
-		    const char **rbuf, size_t *rlen)
+input_key_get_mouse(
+	struct screen *s,
+	struct mouse_event *m,
+	u_int x,
+	u_int y,
+	const char **rbuf,
+	size_t *rlen
+)
 {
 	static char buf[40];
-	size_t	    len;
+	size_t len;
 
 	*rbuf = NULL;
 	*rlen = 0;
@@ -576,8 +594,10 @@ input_key_get_mouse(struct screen *s, struct mouse_event *m, u_int x, u_int y,
 	 * legacy format.
 	 */
 	if (m->sgr_type != ' ' && (s->mode & MODE_MOUSE_SGR)) {
-		len = xsnprintf(buf, sizeof buf, "\033[<%u;%u;%u%c", m->sgr_b,
-				x + 1, y + 1, m->sgr_type);
+		len = xsnprintf(
+			buf, sizeof buf, "\033[<%u;%u;%u%c", m->sgr_b, x + 1,
+			y + 1, m->sgr_type
+		);
 	} else if (s->mode & MODE_MOUSE_UTF8) {
 		if (m->b > MOUSE_PARAM_UTF8_MAX - MOUSE_PARAM_BTN_OFF ||
 		    x > MOUSE_PARAM_UTF8_MAX - MOUSE_PARAM_POS_OFF ||
@@ -619,9 +639,9 @@ static void
 input_key_mouse(struct window_pane *wp, struct mouse_event *m)
 {
 	struct screen *s = wp->screen;
-	u_int	       x, y;
-	const char    *buf;
-	size_t	       len;
+	u_int x, y;
+	const char *buf;
+	size_t len;
 
 	/* Ignore events if no mouse mode or the pane is not visible. */
 	if (m->ignore || (s->mode & ALL_MOUSE_MODES) == 0)

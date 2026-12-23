@@ -217,9 +217,9 @@ unvis(char *cp, char c, int *astate, int flag)
 int
 strunvis(char *dst, const char *src)
 {
-	char  c;
+	char c;
 	char *start = dst;
-	int   state = 0;
+	int state = 0;
 
 	while ((c = *src++)) {
 	again:
@@ -247,9 +247,9 @@ strunvis(char *dst, const char *src)
 ssize_t
 strnunvis(char *dst, const char *src, size_t sz)
 {
-	char  c, p;
+	char c, p;
 	char *start = dst, *end = dst + sz - 1;
-	int   state = 0;
+	int state = 0;
 
 	if (sz > 0)
 		*end = '\0';

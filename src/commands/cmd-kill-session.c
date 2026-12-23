@@ -31,31 +31,32 @@
 
 static enum cmd_retval cmd_kill_session_exec(struct cmd *, struct cmdq_item *);
 static enum cmd_retval cmd_kill_session_all(struct cmdq_item *, const char *);
-static int cmd_kill_session_filter(struct cmdq_item *, struct session *,
-				   const char *);
+static int
+cmd_kill_session_filter(struct cmdq_item *, struct session *, const char *);
 
 const struct cmd_entry cmd_kill_session_entry = {
-    .name = "kill-session",
-    .description = "Destroy one or more sessions.",
-    .alias = NULL,
+	.name = "kill-session",
+	.description = "Destroy one or more sessions.",
+	.alias = NULL,
 
-    .args = {"aCgf:t:", 0, 0, NULL},
-    .usage = "[-aCg] [-f filter] " CMD_TARGET_SESSION_USAGE,
+	.args = {"aCgf:t:", 0, 0, NULL},
+	.usage = "[-aCg] [-f filter] " CMD_TARGET_SESSION_USAGE,
 
-    .target = {'t', CMD_FIND_SESSION, 0},
+	.target = {'t', CMD_FIND_SESSION, 0},
 
-    .flags = 0,
-    .exec = cmd_kill_session_exec};
+	.flags = 0,
+	.exec = cmd_kill_session_exec
+};
 
 static enum cmd_retval
 cmd_kill_session_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args	      *args = cmd_get_args(self);
+	struct args *args = cmd_get_args(self);
 	struct cmd_find_state *target = cmdq_get_target(item);
-	struct session	      *s = target->s, *sloop, *stmp;
-	struct session_group  *sg;
-	struct winlink	      *wl;
-	const char	      *filter = args_get(args, 'f');
+	struct session *s = target->s, *sloop, *stmp;
+	struct session_group *sg;
+	struct winlink *wl;
+	const char *filter = args_get(args, 'f');
 
 	if (filter != NULL && (!args_has(args, 'a') || args_has(args, 'C'))) {
 		cmdq_error(item, "-f only valid with -a");
@@ -104,12 +105,15 @@ cmd_kill_session_all(struct cmdq_item *item, const char *filter)
 }
 
 static int
-cmd_kill_session_filter(struct cmdq_item *item, struct session *s,
-			const char *filter)
+cmd_kill_session_filter(
+	struct cmdq_item *item,
+	struct session *s,
+	const char *filter
+)
 {
 	struct format_tree *ft;
-	char		   *expanded;
-	int		    flag;
+	char *expanded;
+	int flag;
 
 	if (filter == NULL)
 		return (1);

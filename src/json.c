@@ -59,14 +59,14 @@ enum json_token_type {
 /* JSON token. */
 struct json_token {
 	enum json_token_type type;
-	int		     offset;
-	int		     len;
+	int offset;
+	int len;
 };
 
 /* JSON tokens. */
 struct json_tokens {
-	int		   size;
-	int		   capacity;
+	int size;
+	int capacity;
 	struct json_token *toks;
 };
 
@@ -88,20 +88,20 @@ TAILQ_HEAD(json_members, json_node);
 /* JSON parse context. */
 struct json_parse_ctx {
 	const char *input;
-	char	  **cause;
-	int	    depth;
+	char **cause;
+	int depth;
 };
 
 /* JSON node. */
 struct json_node {
 	enum json_node_type type;
-	char		   *key;
-	struct json_node   *parent;
+	char *key;
+	struct json_node *parent;
 	union {
-		char		   *str;
-		int64_t		    num;
-		int		    boolean;
-		struct json_fields  fields;
+		char *str;
+		int64_t num;
+		int boolean;
+		struct json_fields fields;
 		struct json_members members;
 	};
 	RB_ENTRY(json_node) oentry;
@@ -117,38 +117,58 @@ RB_GENERATE_STATIC(json_fields, json_node, oentry, json_node_cmp);
 
 static struct json_tokens *json_tokenize_input(const char *, char **);
 static struct json_tokens *json_create_tokens(void);
-static void		   json_destroy_tokens(struct json_tokens *);
-static void json_add_token(struct json_tokens *, enum json_token_type,
-			   const char *, const char *, int);
-static int  json_tokenize_value(struct json_tokens *, const char *);
+static void json_destroy_tokens(struct json_tokens *);
+static void json_add_token(
+	struct json_tokens *,
+	enum json_token_type,
+	const char *,
+	const char *,
+	int
+);
+static int json_tokenize_value(struct json_tokens *, const char *);
 static void json_error(char **, const char *, const char *);
 static struct json_node *
 json_create_node(struct json_node *, enum json_node_type, const char *, void *);
-static void		 json_assign_value(struct json_node *, void *);
-static struct json_node *json_parse_tokens(struct json_tokens **,
-					   struct json_parse_ctx *);
+static void json_assign_value(struct json_node *, void *);
+static struct json_node *
+json_parse_tokens(struct json_tokens **, struct json_parse_ctx *);
 static char *json_parse_key(struct json_token **, struct json_parse_ctx *);
-static struct json_node *json_parse_object(struct json_token **,
-					   struct json_parse_ctx *,
-					   const char *, struct json_node *);
-static struct json_node *json_parse_array(struct json_token **,
-					  struct json_parse_ctx *, const char *,
-					  struct json_node *);
-static struct json_node *json_parse_string(struct json_token **,
-					   struct json_parse_ctx *,
-					   const char *, struct json_node *);
-static struct json_node *json_parse_number(struct json_token **,
-					   struct json_parse_ctx *,
-					   const char *, struct json_node *);
-static struct json_node *json_parse_boolean(struct json_token **,
-					    struct json_parse_ctx *,
-					    const char *, struct json_node *);
+static struct json_node *json_parse_object(
+	struct json_token **,
+	struct json_parse_ctx *,
+	const char *,
+	struct json_node *
+);
+static struct json_node *json_parse_array(
+	struct json_token **,
+	struct json_parse_ctx *,
+	const char *,
+	struct json_node *
+);
+static struct json_node *json_parse_string(
+	struct json_token **,
+	struct json_parse_ctx *,
+	const char *,
+	struct json_node *
+);
+static struct json_node *json_parse_number(
+	struct json_token **,
+	struct json_parse_ctx *,
+	const char *,
+	struct json_node *
+);
+static struct json_node *json_parse_boolean(
+	struct json_token **,
+	struct json_parse_ctx *,
+	const char *,
+	struct json_node *
+);
 
 /* Parse an input string into JSON. */
 struct json_node *
 json_parse(const char *input, char **cause)
 {
-	struct json_tokens   *tokens;
+	struct json_tokens *tokens;
 	struct json_parse_ctx pctx;
 
 	if (*input == '\0') {
@@ -256,8 +276,12 @@ json_get_array(struct json_node *jn, struct json_node **a)
 
 /* Returns the string value from a given key in an object node. */
 int
-json_find_string(struct json_node *jn, const char *key, const char **out,
-		 char **cause)
+json_find_string(
+	struct json_node *jn,
+	const char *key,
+	const char **out,
+	char **cause
+)
 {
 	struct json_node *field;
 
@@ -278,8 +302,12 @@ json_find_string(struct json_node *jn, const char *key, const char **out,
 
 /* Returns the number value from a given key in an object node. */
 int
-json_find_number(struct json_node *jn, const char *key, int64_t *out,
-		 char **cause)
+json_find_number(
+	struct json_node *jn,
+	const char *key,
+	int64_t *out,
+	char **cause
+)
 {
 	struct json_node *field;
 
@@ -321,8 +349,12 @@ json_find_boolean(struct json_node *jn, const char *key, int *out, char **cause)
 
 /* Returns the object value from a given key in an object node. */
 int
-json_find_object(struct json_node *jn, const char *key, struct json_node **out,
-		 char **cause)
+json_find_object(
+	struct json_node *jn,
+	const char *key,
+	struct json_node **out,
+	char **cause
+)
 {
 	struct json_node *field;
 
@@ -343,8 +375,12 @@ json_find_object(struct json_node *jn, const char *key, struct json_node **out,
 
 /* Returns the array value from a given key in an object node. */
 int
-json_find_array(struct json_node *jn, const char *key, struct json_node **out,
-		char **cause)
+json_find_array(
+	struct json_node *jn,
+	const char *key,
+	struct json_node **out,
+	char **cause
+)
 {
 	struct json_node *field;
 
@@ -368,7 +404,7 @@ static void
 json_error(char **cause, const char *reason, const char *loc)
 {
 	const char *ellipsis = "...";
-	int	    i;
+	int i;
 
 	if (cause == NULL)
 		return;
@@ -391,10 +427,10 @@ json_error(char **cause, const char *reason, const char *loc)
 static struct json_tokens *
 json_tokenize_input(const char *input, char **cause)
 {
-	struct json_tokens  *tokens;
+	struct json_tokens *tokens;
 	enum json_token_type type;
-	const char	    *loc, *start = input;
-	int		     in_string = 0, scan;
+	const char *loc, *start = input;
+	int in_string = 0, scan;
 
 	tokens = json_create_tokens();
 	while (*input != '\0') {
@@ -467,7 +503,7 @@ static int
 json_tokenize_value(struct json_tokens *tokens, const char *loc)
 {
 	struct json_token *prev;
-	int		   i, scan = 0;
+	int i, scan = 0;
 
 	if (tokens->size == 0)
 		return (-1);
@@ -542,15 +578,21 @@ json_destroy_tokens(struct json_tokens *tokens)
 
 /* Add a token to tokens. */
 static void
-json_add_token(struct json_tokens *tokens, enum json_token_type type,
-	       const char *input, const char *loc, int len)
+json_add_token(
+	struct json_tokens *tokens,
+	enum json_token_type type,
+	const char *input,
+	const char *loc,
+	int len
+)
 {
 	struct json_token *tok;
 
 	while (tokens->size >= tokens->capacity) {
 		tokens->capacity *= 2;
-		tokens->toks = xrealloc(tokens->toks, sizeof *tokens->toks *
-							  tokens->capacity);
+		tokens->toks = xrealloc(
+			tokens->toks, sizeof *tokens->toks * tokens->capacity
+		);
 	}
 
 	tok = &tokens->toks[tokens->size++];
@@ -561,8 +603,12 @@ json_add_token(struct json_tokens *tokens, enum json_token_type type,
 
 /* Create a node and assign given values. */
 static struct json_node *
-json_create_node(struct json_node *parent, enum json_node_type type,
-		 const char *key, void *val)
+json_create_node(
+	struct json_node *parent,
+	enum json_node_type type,
+	const char *key,
+	void *val
+)
 {
 	struct json_node *node;
 
@@ -650,21 +696,25 @@ static struct json_node *
 json_parse_tokens(struct json_tokens **tokens, struct json_parse_ctx *pctx)
 {
 	struct json_token *tok = (*tokens)->toks;
-	struct json_node  *jn = NULL;
+	struct json_node *jn = NULL;
 
 	if (tok->type == TOK_OPENOBJECT)
 		jn = json_parse_object(&tok, pctx, NULL, NULL);
 	else {
-		json_error(pctx->cause, "expected object",
-			   pctx->input + tok->offset);
+		json_error(
+			pctx->cause, "expected object",
+			pctx->input + tok->offset
+		);
 		goto fail;
 	}
 	if (jn == NULL)
 		goto fail;
 
 	if (tok->type != TOK_EOF) {
-		json_error(pctx->cause, "unexpected trailing data",
-			   pctx->input + tok->offset);
+		json_error(
+			pctx->cause, "unexpected trailing data",
+			pctx->input + tok->offset
+		);
 		goto fail;
 	}
 	json_destroy_tokens(*tokens);
@@ -684,9 +734,9 @@ fail:
 static char *
 json_parse_key(struct json_token **tok, struct json_parse_ctx *pctx)
 {
-	int	    len;
+	int len;
 	const char *loc, *start = pctx->input + (*tok)->offset;
-	char	   *key;
+	char *key;
 
 	if ((*tok)->type != TOK_QUOTE)
 		goto fail;
@@ -713,20 +763,26 @@ fail:
 
 /* Parse an object value, return the node, and advance the token pointer. */
 static struct json_node *
-json_parse_object(struct json_token **tok, struct json_parse_ctx *pctx,
-		  const char *key, struct json_node *parent)
+json_parse_object(
+	struct json_token **tok,
+	struct json_parse_ctx *pctx,
+	const char *key,
+	struct json_node *parent
+)
 {
 	struct json_node *object, *field;
-	char		 *fkey = NULL;
-	u_char		 *valstr;
+	char *fkey = NULL;
+	u_char *valstr;
 
 	if ((*tok)->type != TOK_OPENOBJECT)
 		return (NULL);
 
 	pctx->depth++;
 	if (pctx->depth > PARSE_DEPTH_MAX) {
-		json_error(pctx->cause, "parse depth exceeded",
-			   pctx->input + (*tok)->offset);
+		json_error(
+			pctx->cause, "parse depth exceeded",
+			pctx->input + (*tok)->offset
+		);
 		return (NULL);
 	}
 
@@ -737,13 +793,17 @@ json_parse_object(struct json_token **tok, struct json_parse_ctx *pctx,
 		if ((fkey = json_parse_key(tok, pctx)) == NULL)
 			goto fail;
 		if (json_find(object, fkey) != NULL) {
-			json_error(pctx->cause, "duplicate key",
-				   pctx->input + (*tok)->offset);
+			json_error(
+				pctx->cause, "duplicate key",
+				pctx->input + (*tok)->offset
+			);
 			goto fail;
 		}
 		if ((*tok)->type != TOK_COLON) {
-			json_error(pctx->cause, "missing colon",
-				   pctx->input + (*tok)->offset);
+			json_error(
+				pctx->cause, "missing colon",
+				pctx->input + (*tok)->offset
+			);
 			goto fail;
 		}
 		(*tok)++;
@@ -756,11 +816,13 @@ json_parse_object(struct json_token **tok, struct json_parse_ctx *pctx,
 			valstr = (u_char *)(pctx->input + (*tok)->offset);
 			if ((*valstr == '-' && isdigit(valstr[1])) ||
 			    isdigit(*valstr)) {
-				field =
-				    json_parse_number(tok, pctx, fkey, object);
+				field = json_parse_number(
+					tok, pctx, fkey, object
+				);
 			} else {
-				field =
-				    json_parse_boolean(tok, pctx, fkey, object);
+				field = json_parse_boolean(
+					tok, pctx, fkey, object
+				);
 			}
 			break;
 		case TOK_OPENOBJECT:
@@ -770,9 +832,11 @@ json_parse_object(struct json_token **tok, struct json_parse_ctx *pctx,
 			field = json_parse_array(tok, pctx, fkey, object);
 			break;
 		default:
-			json_error(pctx->cause,
-				   "unexpected value when parsing object",
-				   pctx->input + (*tok)->offset);
+			json_error(
+				pctx->cause,
+				"unexpected value when parsing object",
+				pctx->input + (*tok)->offset
+			);
 			goto fail;
 		}
 		if (field == NULL)
@@ -781,14 +845,18 @@ json_parse_object(struct json_token **tok, struct json_parse_ctx *pctx,
 		json_assign_value(object, field);
 		if ((*tok)->type == TOK_COMMA) {
 			if ((*tok)[1].type == TOK_CLOSEOBJECT) {
-				json_error(pctx->cause, "invalid object",
-					   pctx->input + (*tok)->offset);
+				json_error(
+					pctx->cause, "invalid object",
+					pctx->input + (*tok)->offset
+				);
 				goto fail;
 			}
 			(*tok)++;
 		} else if ((*tok)->type != TOK_CLOSEOBJECT) {
-			json_error(pctx->cause, "invalid object",
-				   pctx->input + (*tok)->offset);
+			json_error(
+				pctx->cause, "invalid object",
+				pctx->input + (*tok)->offset
+			);
 			goto fail;
 		}
 		free(fkey);
@@ -806,8 +874,12 @@ fail:
 
 /* Parse an array value, return the node, and advance the token pointer. */
 static struct json_node *
-json_parse_array(struct json_token **tok, struct json_parse_ctx *pctx,
-		 const char *key, struct json_node *parent)
+json_parse_array(
+	struct json_token **tok,
+	struct json_parse_ctx *pctx,
+	const char *key,
+	struct json_node *parent
+)
 {
 	struct json_node *array, *member;
 
@@ -822,8 +894,10 @@ json_parse_array(struct json_token **tok, struct json_parse_ctx *pctx,
 			member = json_parse_object(tok, pctx, NULL, array);
 			break;
 		default:
-			json_error(pctx->cause, "invalid array member",
-				   pctx->input + (*tok)->offset);
+			json_error(
+				pctx->cause, "invalid array member",
+				pctx->input + (*tok)->offset
+			);
 			goto fail;
 		}
 		if (member == NULL)
@@ -833,14 +907,18 @@ json_parse_array(struct json_token **tok, struct json_parse_ctx *pctx,
 
 		if ((*tok)->type == TOK_COMMA) {
 			if ((*tok)[1].type == TOK_CLOSEARRAY) {
-				json_error(pctx->cause, "invalid array",
-					   pctx->input + (*tok)->offset);
+				json_error(
+					pctx->cause, "invalid array",
+					pctx->input + (*tok)->offset
+				);
 				goto fail;
 			}
 			(*tok)++;
 		} else if ((*tok)->type != TOK_CLOSEARRAY) {
-			json_error(pctx->cause, "invalid array",
-				   pctx->input + (*tok)->offset);
+			json_error(
+				pctx->cause, "invalid array",
+				pctx->input + (*tok)->offset
+			);
 			goto fail;
 		}
 	}
@@ -854,12 +932,16 @@ fail:
 
 /* Parse a string value, return the node, and advance the token pointer. */
 static struct json_node *
-json_parse_string(struct json_token **tok, struct json_parse_ctx *pctx,
-		  const char *key, struct json_node *parent)
+json_parse_string(
+	struct json_token **tok,
+	struct json_parse_ctx *pctx,
+	const char *key,
+	struct json_node *parent
+)
 {
 	const char *loc, *start = pctx->input + (*tok)->offset;
-	char	   *str;
-	int	    len;
+	char *str;
+	int len;
 
 	if ((*tok)->type != TOK_QUOTE)
 		goto fail;
@@ -885,13 +967,17 @@ fail:
 
 /* Parse a number value, return the node, and advance the token pointer. */
 static struct json_node *
-json_parse_number(struct json_token **tok, struct json_parse_ctx *pctx,
-		  const char *key, struct json_node *parent)
+json_parse_number(
+	struct json_token **tok,
+	struct json_parse_ctx *pctx,
+	const char *key,
+	struct json_node *parent
+)
 {
 	const char *start = pctx->input + (*tok)->offset;
-	char	   *endptr;
-	int64_t	    num;
-	int	    len = (*tok)->len;
+	char *endptr;
+	int64_t num;
+	int len = (*tok)->len;
 
 	if ((start[0] == '0' && len != 1) ||
 	    (start[0] == '-' && start[1] == '0' && len != 2))
@@ -912,10 +998,14 @@ fail:
 
 /* Parse a boolean value, return the node, and advance the token pointer. */
 static struct json_node *
-json_parse_boolean(struct json_token **tok, struct json_parse_ctx *pctx,
-		   const char *key, struct json_node *parent)
+json_parse_boolean(
+	struct json_token **tok,
+	struct json_parse_ctx *pctx,
+	const char *key,
+	struct json_node *parent
+)
 {
-	int	    len = (*tok)->len, boolean;
+	int len = (*tok)->len, boolean;
 	const char *start = pctx->input + (*tok)->offset;
 
 	if (strncmp(start, "true", len) == 0 && len == 4)
@@ -938,8 +1028,8 @@ static void
 json_string_append(struct evbuffer *buffer, struct json_node *node)
 {
 	struct json_node *field, *member;
-	const char	 *s;
-	int		  comma = 0;
+	const char *s;
+	int comma = 0;
 
 	switch (node->type) {
 	case NODE_STRING:
@@ -986,7 +1076,7 @@ char *
 json_to_string(struct json_node *node)
 {
 	struct evbuffer *buffer;
-	char		*out;
+	char *out;
 
 	if (node == NULL)
 		return (NULL);

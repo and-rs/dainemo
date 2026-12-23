@@ -31,7 +31,7 @@ void fatalx(const char *, ...);
 int
 getdtablecount(void)
 {
-	int   sz;
+	int sz;
 	pid_t pid = getpid();
 
 	sz = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, NULL, 0);
@@ -43,9 +43,9 @@ getdtablecount(void)
 int
 getdtablecount(void)
 {
-	char   path[PATH_MAX];
+	char path[PATH_MAX];
 	glob_t g;
-	int    n = 0;
+	int n = 0;
 
 	if (snprintf(path, sizeof path, "/proc/%ld/fd/*", (long)getpid()) < 0)
 		fatal("snprintf overflow");

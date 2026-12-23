@@ -36,29 +36,30 @@ static u_int cmd_source_file_depth;
 static enum cmd_retval cmd_source_file_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_source_file_entry = {
-    .name = "source-file",
-    .description = "Load commands from a configuration file.",
-    .alias = "source",
+	.name = "source-file",
+	.description = "Load commands from a configuration file.",
+	.alias = "source",
 
-    .args = {"t:Fnqv", 1, -1, NULL},
-    .usage = "[-Fnqv] " CMD_TARGET_PANE_USAGE " path ...",
+	.args = {"t:Fnqv", 1, -1, NULL},
+	.usage = "[-Fnqv] " CMD_TARGET_PANE_USAGE " path ...",
 
-    .target = {'t', CMD_FIND_PANE, CMD_FIND_CANFAIL},
+	.target = {'t', CMD_FIND_PANE, CMD_FIND_CANFAIL},
 
-    .flags = 0,
-    .exec = cmd_source_file_exec};
+	.flags = 0,
+	.exec = cmd_source_file_exec
+};
 
 struct cmd_source_file_data {
 	struct cmdq_item *item;
-	struct client	 *client;
-	int		  flags;
+	struct client *client;
+	int flags;
 
 	struct cmdq_item *after;
-	enum cmd_retval	  retval;
+	enum cmd_retval retval;
 
-	u_int  current;
+	u_int current;
 	char **files;
-	u_int  nfiles;
+	u_int nfiles;
 };
 
 static void
@@ -78,7 +79,7 @@ static enum cmd_retval
 cmd_source_file_complete_cb(struct cmdq_item *item, void *data)
 {
 	struct cmd_source_file_data *cdata = data;
-	struct client		    *c = cdata->client;
+	struct client *c = cdata->client;
 
 	if (c == NULL) {
 		cmd_source_file_depth--;
@@ -97,7 +98,7 @@ cmd_source_file_complete_cb(struct cmdq_item *item, void *data)
 static void
 cmd_source_file_complete(struct cmd_source_file_data *cdata)
 {
-	struct client	 *c = cdata->client;
+	struct client *c = cdata->client;
 	struct cmdq_item *new_item;
 
 	if (cfg_finished && cdata->retval == CMD_RETURN_ERROR && c != NULL &&
@@ -108,17 +109,23 @@ cmd_source_file_complete(struct cmd_source_file_data *cdata)
 }
 
 static void
-cmd_source_file_done(struct client *oc, const char *path, int error, int closed,
-		     struct evbuffer *buffer, void *data)
+cmd_source_file_done(
+	struct client *oc,
+	const char *path,
+	int error,
+	int closed,
+	struct evbuffer *buffer,
+	void *data
+)
 {
 	struct cmd_source_file_data *cdata = data;
-	struct cmdq_item	    *item = cdata->item;
-	struct client		    *c = cdata->client;
-	void			    *bdata = EVBUFFER_DATA(buffer);
-	size_t			     bsize = EVBUFFER_LENGTH(buffer);
-	u_int			     n;
-	struct cmdq_item	    *new_item;
-	struct cmd_find_state	    *target = cmdq_get_target(item);
+	struct cmdq_item *item = cdata->item;
+	struct client *c = cdata->client;
+	void *bdata = EVBUFFER_DATA(buffer);
+	size_t bsize = EVBUFFER_LENGTH(buffer);
+	u_int n;
+	struct cmdq_item *new_item;
+	struct cmd_find_state *target = cmdq_get_target(item);
 
 	if (!closed)
 		return;
@@ -128,8 +135,10 @@ cmd_source_file_done(struct client *oc, const char *path, int error, int closed,
 	if (error != 0)
 		cmdq_error(item, "%s: %s", strerror(error), path);
 	else if (bsize != 0) {
-		if (load_cfg_from_buffer(bdata, bsize, path, c, cdata->after,
-					 target, cdata->flags, &new_item) < 0)
+		if (load_cfg_from_buffer(
+			    bdata, bsize, path, c, cdata->after, target,
+			    cdata->flags, &new_item
+		    ) < 0)
 			cdata->retval = CMD_RETURN_ERROR;
 		else if (new_item != NULL)
 			cdata->after = new_item;
@@ -150,15 +159,16 @@ static void
 cmd_source_file_add(struct cmd_source_file_data *cdata, const char *path)
 {
 	log_debug("%s: %s", __func__, path);
-	cdata->files = xreallocarray(cdata->files, cdata->nfiles + 1,
-				     sizeof *cdata->files);
+	cdata->files = xreallocarray(
+		cdata->files, cdata->nfiles + 1, sizeof *cdata->files
+	);
 	cdata->files[cdata->nfiles++] = xstrdup(path);
 }
 
 static char *
 cmd_source_file_quote_for_glob(const char *path)
 {
-	char	   *quoted = xmalloc(2 * strlen(path) + 1), *q = quoted;
+	char *quoted = xmalloc(2 * strlen(path) + 1), *q = quoted;
 	const char *p = path;
 
 	while (*p != '\0') {
@@ -173,15 +183,15 @@ cmd_source_file_quote_for_glob(const char *path)
 static enum cmd_retval
 cmd_source_file_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		    *args = cmd_get_args(self);
+	struct args *args = cmd_get_args(self);
 	struct cmd_source_file_data *cdata;
-	struct client		    *c = cmdq_get_client(item);
-	enum cmd_retval		     retval = CMD_RETURN_NORMAL;
-	char			    *pattern, *cwd, *expanded = NULL;
-	const char		    *path, *error;
-	glob_t			     g;
-	int			     result, parse_flags;
-	u_int			     i, j;
+	struct client *c = cmdq_get_client(item);
+	enum cmd_retval retval = CMD_RETURN_NORMAL;
+	char *pattern, *cwd, *expanded = NULL;
+	const char *path, *error;
+	glob_t g;
+	int result, parse_flags;
+	u_int i, j;
 
 	if (c == NULL) {
 		if (cmd_source_file_depth >= CMD_SOURCE_FILE_DEPTH_LIMIT) {

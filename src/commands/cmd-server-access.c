@@ -35,19 +35,25 @@
 static enum cmd_retval cmd_server_access_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_server_access_entry = {
-    .name = "server-access",
-    .description = "Manage access to the Dainemo server.",
-    .alias = NULL,
+	.name = "server-access",
+	.description = "Manage access to the Dainemo server.",
+	.alias = NULL,
 
-    .args = {"adglrw", 0, 1, NULL},
-    .usage = "[-adglrw] " CMD_TARGET_PANE_USAGE " [user|group]",
+	.args = {"adglrw", 0, 1, NULL},
+	.usage = "[-adglrw] " CMD_TARGET_PANE_USAGE " [user|group]",
 
-    .flags = CMD_CLIENT_CANFAIL,
-    .exec = cmd_server_access_exec};
+	.flags = CMD_CLIENT_CANFAIL,
+	.exec = cmd_server_access_exec
+};
 
 static enum cmd_retval
-cmd_server_access_deny(struct cmdq_item *item, id_t id, int flags,
-		       const char *type, const char *name)
+cmd_server_access_deny(
+	struct cmdq_item *item,
+	id_t id,
+	int flags,
+	const char *type,
+	const char *name
+)
 {
 	if (!server_acl_find(id, flags)) {
 		cmdq_error(item, "%s %s not found", type, name);
@@ -60,14 +66,14 @@ cmd_server_access_deny(struct cmdq_item *item, id_t id, int flags,
 static enum cmd_retval
 cmd_server_access_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args   *args = cmd_get_args(self);
+	struct args *args = cmd_get_args(self);
 	struct client *c = cmdq_get_target_client(item);
-	char	      *arg;
-	const char    *name = NULL, *type;
+	char *arg;
+	const char *name = NULL, *type;
 	struct passwd *pw;
-	struct group  *gr;
-	id_t	       id;
-	int	       flags = 0;
+	struct group *gr;
+	id_t id;
+	int flags = 0;
 
 	if (args_has(args, 'l')) {
 		server_acl_display(item);
@@ -101,8 +107,9 @@ cmd_server_access_exec(struct cmd *self, struct cmdq_item *item)
 	free(arg);
 
 	if ((~flags & SERVER_ACL_IS_GROUP) && (id == 0 || id == getuid())) {
-		cmdq_error(item, "%s owns the server, can't change access",
-			   name);
+		cmdq_error(
+			item, "%s owns the server, can't change access", name
+		);
 		return (CMD_RETURN_ERROR);
 	}
 

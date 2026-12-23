@@ -33,9 +33,9 @@ struct event_base *libevent;
 int
 LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 {
-	struct style	 sy;
+	struct style sy;
 	struct grid_cell gc;
-	char		*buf;
+	char *buf;
 
 	if (size > 512 || size == 0)
 		return 0;

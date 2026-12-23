@@ -46,16 +46,16 @@ struct job {
 
 	char *cmd;
 	pid_t pid;
-	char  tty[TTY_NAME_MAX];
-	int   status;
+	char tty[TTY_NAME_MAX];
+	int status;
 
-	int		    fd;
+	int fd;
 	struct bufferevent *event;
 
-	job_update_cb	updatecb;
+	job_update_cb updatecb;
 	job_complete_cb completecb;
-	job_free_cb	freecb;
-	void	       *data;
+	job_free_cb freecb;
+	void *data;
 
 	LIST_ENTRY(job) entry;
 };
@@ -65,19 +65,28 @@ static LIST_HEAD(joblist, job) all_jobs = LIST_HEAD_INITIALIZER(all_jobs);
 
 /* Start a job running. */
 struct job *
-job_run(const char *cmd, int argc, char **argv, struct environ *e,
-	struct session *s, const char *cwd, job_update_cb updatecb,
-	job_complete_cb completecb, job_free_cb freecb, void *data, int flags,
-	int sx, int sy)
+job_run(const char *cmd,
+	int argc,
+	char **argv,
+	struct environ *e,
+	struct session *s,
+	const char *cwd,
+	job_update_cb updatecb,
+	job_complete_cb completecb,
+	job_free_cb freecb,
+	void *data,
+	int flags,
+	int sx,
+	int sy)
 {
-	struct job     *job;
+	struct job *job;
 	struct environ *env;
-	pid_t		pid;
-	int		nullfd, out[2], master, do_close = 1;
-	const char     *home, *shell;
-	sigset_t	set, oldset;
-	struct winsize	ws;
-	char	      **argvp, tty[TTY_NAME_MAX], *argv0;
+	pid_t pid;
+	int nullfd, out[2], master, do_close = 1;
+	const char *home, *shell;
+	sigset_t set, oldset;
+	struct winsize ws;
+	char **argvp, tty[TTY_NAME_MAX], *argv0;
 	struct options *oo;
 
 	/*
@@ -117,11 +126,15 @@ job_run(const char *cmd, int argc, char **argv, struct environ *e,
 	}
 	if (cmd == NULL) {
 		cmd_log_argv(argc, argv, "%s:", __func__);
-		log_debug("%s: cwd=%s, shell=%s", __func__,
-			  cwd == NULL ? "" : cwd, shell);
+		log_debug(
+			"%s: cwd=%s, shell=%s", __func__,
+			cwd == NULL ? "" : cwd, shell
+		);
 	} else {
-		log_debug("%s: cmd=%s, cwd=%s, shell=%s", __func__, cmd,
-			  cwd == NULL ? "" : cwd, shell);
+		log_debug(
+			"%s: cmd=%s, cwd=%s, shell=%s", __func__, cmd,
+			cwd == NULL ? "" : cwd, shell
+		);
 	}
 
 	switch (pid) {
@@ -219,9 +232,10 @@ job_run(const char *cmd, int argc, char **argv, struct environ *e,
 		job->fd = master;
 	setblocking(job->fd, 0);
 
-	job->event =
-	    bufferevent_new(job->fd, job_read_callback, job_write_callback,
-			    job_error_callback, job);
+	job->event = bufferevent_new(
+		job->fd, job_read_callback, job_write_callback,
+		job_error_callback, job
+	);
 	if (job->event == NULL)
 		fatalx("out of memory");
 	bufferevent_enable(job->event, EV_READ | EV_WRITE);
@@ -321,10 +335,12 @@ static void
 job_write_callback(__unused struct bufferevent *bufev, void *data)
 {
 	struct job *job = data;
-	size_t	    len = EVBUFFER_LENGTH(EVBUFFER_OUTPUT(job->event));
+	size_t len = EVBUFFER_LENGTH(EVBUFFER_OUTPUT(job->event));
 
-	log_debug("job write %p: %s, pid %ld, output left %zu", job, job->cmd,
-		  (long)job->pid, len);
+	log_debug(
+		"job write %p: %s, pid %ld, output left %zu", job, job->cmd,
+		(long)job->pid, len
+	);
 
 	if (len == 0 && (~job->flags & JOB_KEEPWRITE)) {
 		shutdown(job->fd, SHUT_WR);
@@ -334,8 +350,11 @@ job_write_callback(__unused struct bufferevent *bufev, void *data)
 
 /* Job buffer error callback. */
 static void
-job_error_callback(__unused struct bufferevent *bufev, __unused short events,
-		   void *data)
+job_error_callback(
+	__unused struct bufferevent *bufev,
+	__unused short events,
+	void *data
+)
 {
 	struct job *job = data;
 
@@ -437,7 +456,7 @@ void
 job_print_summary(struct cmdq_item *item, int blank)
 {
 	struct job *job;
-	u_int	    n = 0;
+	u_int n = 0;
 
 	LIST_FOREACH(job, &all_jobs, entry)
 	{
@@ -445,8 +464,10 @@ job_print_summary(struct cmdq_item *item, int blank)
 			cmdq_print(item, "%s", "");
 			blank = 0;
 		}
-		cmdq_print(item, "Job %u: %s [fd=%d, pid=%ld, status=%d]", n,
-			   job->cmd, job->fd, (long)job->pid, job->status);
+		cmdq_print(
+			item, "Job %u: %s [fd=%d, pid=%ld, status=%d]", n,
+			job->cmd, job->fd, (long)job->pid, job->status
+		);
 		n++;
 	}
 }

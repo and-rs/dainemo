@@ -56,8 +56,8 @@ void daemon_darwin(void);
 
 #if MAC_OS_X_VERSION_MIN_REQUIRED >= 101000
 
-extern kern_return_t bootstrap_look_up_per_user(mach_port_t, const char *,
-						uid_t, mach_port_t *);
+extern kern_return_t
+bootstrap_look_up_per_user(mach_port_t, const char *, uid_t, mach_port_t *);
 extern kern_return_t bootstrap_get_root(mach_port_t, mach_port_t *);
 
 void
@@ -65,14 +65,14 @@ daemon_darwin(void)
 {
 	mach_port_t root = MACH_PORT_NULL;
 	mach_port_t s = MACH_PORT_NULL;
-	uid_t	    uid;
+	uid_t uid;
 
 	uid = getuid();
 	if (bootstrap_get_root(bootstrap_port, &root) == KERN_SUCCESS &&
 	    bootstrap_look_up_per_user(root, NULL, uid, &s) == KERN_SUCCESS &&
 	    task_set_bootstrap_port(mach_task_self(), s) == KERN_SUCCESS &&
 	    mach_port_deallocate(mach_task_self(), bootstrap_port) ==
-		KERN_SUCCESS)
+		    KERN_SUCCESS)
 		bootstrap_port = s;
 }
 

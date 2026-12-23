@@ -34,46 +34,51 @@ static enum cmd_retval cmd_join_pane_mouse_update(struct cmdq_item *);
 static void cmd_join_pane_mouse_move(struct client *, struct mouse_event *);
 
 const struct cmd_entry cmd_join_pane_entry = {
-    .name = "join-pane",
-    .description = "Move a pane into another window.",
-    .alias = "joinp",
+	.name = "join-pane",
+	.description = "Move a pane into another window.",
+	.alias = "joinp",
 
-    .args = {"Abdfhl:p:s:t:vWx:X:y:Y:", 0, 0, NULL},
-    .usage = "[-AbdfhvW] [-l size] " CMD_SRCDST_PANE_USAGE " [-x width] "
-	     "[-y height] [-X x-position] [-Y y-position]",
+	.args = {"Abdfhl:p:s:t:vWx:X:y:Y:", 0, 0, NULL},
+	.usage = "[-AbdfhvW] [-l size] " CMD_SRCDST_PANE_USAGE " [-x width] "
+		 "[-y height] [-X x-position] [-Y y-position]",
 
-    .source = {'s', CMD_FIND_PANE, CMD_FIND_DEFAULT_MARKED},
-    .target = {'t', CMD_FIND_PANE, 0},
+	.source = {'s', CMD_FIND_PANE, CMD_FIND_DEFAULT_MARKED},
+	.target = {'t', CMD_FIND_PANE, 0},
 
-    .flags = 0,
-    .exec = cmd_join_pane_exec};
+	.flags = 0,
+	.exec = cmd_join_pane_exec
+};
 
 const struct cmd_entry cmd_move_pane_entry = {
-    .name = "move-pane",
-    .description = "Move a pane or reposition a floating pane.",
-    .alias = "movep",
+	.name = "move-pane",
+	.description = "Move a pane or reposition a floating pane.",
+	.alias = "movep",
 
-    .args = {"AbdD::fhl:L::MP:R::s:t:U::vWx:X:y:Y:z:", 0, 0, NULL},
-    .usage = "[-AbdfhMvW] [-D lines] [-l size] [-L columns] [-P position] "
-	     "[-R columns] " CMD_SRCDST_PANE_USAGE " [-U lines] "
-	     "[-x width] [-y height] [-X x-position] [-Y y-position] "
-	     "[-z z-index]",
+	.args = {"AbdD::fhl:L::MP:R::s:t:U::vWx:X:y:Y:z:", 0, 0, NULL},
+	.usage = "[-AbdfhMvW] [-D lines] [-l size] [-L columns] [-P position] "
+		 "[-R columns] " CMD_SRCDST_PANE_USAGE " [-U lines] "
+		 "[-x width] [-y height] [-X x-position] [-Y y-position] "
+		 "[-z z-index]",
 
-    .source = {'s', CMD_FIND_PANE, CMD_FIND_DEFAULT_MARKED},
-    .target = {'t', CMD_FIND_PANE, 0},
+	.source = {'s', CMD_FIND_PANE, CMD_FIND_DEFAULT_MARKED},
+	.target = {'t', CMD_FIND_PANE, 0},
 
-    .flags = 0,
-    .exec = cmd_join_pane_exec};
+	.flags = 0,
+	.exec = cmd_join_pane_exec
+};
 
 static enum cmd_retval
-cmd_join_pane_place(struct cmdq_item *item, struct window_pane *wp,
-		    const char *position)
+cmd_join_pane_place(
+	struct cmdq_item *item,
+	struct window_pane *wp,
+	const char *position
+)
 {
-	struct window	   *w = wp->window;
+	struct window *w = wp->window;
 	struct layout_cell *lc = wp->layout_cell;
 	struct window_pane *owp, *previous;
-	int		    wx, wy, px, py, border;
-	int		    xoff = lc->g.xoff, yoff = lc->g.yoff;
+	int wx, wy, px, py, border;
+	int xoff = lc->g.xoff, yoff = lc->g.yoff;
 
 	previous = TAILQ_PREV(wp, window_panes_zindex, zentry);
 
@@ -188,17 +193,20 @@ cmd_join_pane_place(struct cmdq_item *item, struct window_pane *wp,
 }
 
 static enum cmd_retval
-cmd_join_pane_move(struct cmdq_item *item, struct args *args,
-		   struct window_pane *wp)
+cmd_join_pane_move(
+	struct cmdq_item *item,
+	struct args *args,
+	struct window_pane *wp
+)
 {
-	struct window	   *w = wp->window;
+	struct window *w = wp->window;
 	struct layout_cell *lc = wp->layout_cell;
-	const char	   *errstr, *argval;
-	const char	    flags[] = {'U', 'D', 'L', 'R'};
-	char		   *cause = NULL, flag;
-	int		    xoff = lc->g.xoff, yoff = lc->g.yoff, adjust;
-	u_int		    i;
-	enum pane_lines	    lines;
+	const char *errstr, *argval;
+	const char flags[] = {'U', 'D', 'L', 'R'};
+	char *cause = NULL, flag;
+	int xoff = lc->g.xoff, yoff = lc->g.yoff, adjust;
+	u_int i;
+	enum pane_lines lines;
 
 	if (wp->flags & PANE_ZOOMED) {
 		cmdq_error(item, "pane is zoomed");
@@ -207,8 +215,9 @@ cmd_join_pane_move(struct cmdq_item *item, struct args *args,
 	lines = window_pane_get_pane_lines(wp);
 
 	if (args_has(args, 'X')) {
-		xoff = args_percentage_and_expand(args, 'X', -(int)w->sx, w->sx,
-						  w->sx, item, &cause);
+		xoff = args_percentage_and_expand(
+			args, 'X', -(int)w->sx, w->sx, w->sx, item, &cause
+		);
 		if (cause != NULL) {
 			cmdq_error(item, "position %s", cause);
 			free(cause);
@@ -218,8 +227,9 @@ cmd_join_pane_move(struct cmdq_item *item, struct args *args,
 			xoff += 1;
 	}
 	if (args_has(args, 'Y')) {
-		yoff = args_percentage_and_expand(args, 'Y', -(int)w->sy, w->sy,
-						  w->sy, item, &cause);
+		yoff = args_percentage_and_expand(
+			args, 'Y', -(int)w->sy, w->sy, w->sy, item, &cause
+		);
 		if (cause != NULL) {
 			cmdq_error(item, "position %s", cause);
 			free(cause);
@@ -268,12 +278,12 @@ static enum cmd_retval
 cmd_join_pane_mouse_update(struct cmdq_item *item)
 {
 	struct cmd_find_state *target = cmdq_get_target(item);
-	struct key_event      *event = cmdq_get_event(item);
-	struct client	      *c = cmdq_get_client(item);
-	struct session	      *s = target->s;
-	struct winlink	      *wl;
-	struct window	      *w;
-	struct window_pane    *wp;
+	struct key_event *event = cmdq_get_event(item);
+	struct client *c = cmdq_get_client(item);
+	struct session *s = target->s;
+	struct winlink *wl;
+	struct window *w;
+	struct window_pane *wp;
 
 	if (!event->m.valid)
 		return (CMD_RETURN_NORMAL);
@@ -295,11 +305,11 @@ cmd_join_pane_mouse_update(struct cmdq_item *item)
 static void
 cmd_join_pane_mouse_move(struct client *c, struct mouse_event *m)
 {
-	struct winlink	   *wl;
-	struct window	   *w;
+	struct winlink *wl;
+	struct window *w;
 	struct window_pane *wp;
 	struct layout_cell *lc;
-	int		    y, ly, x, lx, oxoff, oyoff, osx, osy;
+	int y, ly, x, lx, oxoff, oyoff, osx, osy;
 
 	wp = cmd_mouse_pane(m, NULL, &wl);
 	if (wp == NULL) {
@@ -346,14 +356,17 @@ cmd_join_pane_mouse_move(struct client *c, struct mouse_event *m)
 }
 
 static enum cmd_retval
-cmd_join_pane_zindex(struct cmdq_item *item, struct window_pane *wp,
-		     const char *s)
+cmd_join_pane_zindex(
+	struct cmdq_item *item,
+	struct window_pane *wp,
+	const char *s
+)
 {
-	struct window	   *w = wp->window;
+	struct window *w = wp->window;
 	struct window_pane *owp, *previous;
-	const char	   *errstr;
-	u_int		    n, z;
-	enum zindex_class   class, other_class;
+	const char *errstr;
+	u_int n, z;
+	enum zindex_class class, other_class;
 
 	z = strtonum(s, 0, UINT_MAX, &errstr);
 	if (errstr != NULL) {
@@ -397,8 +410,12 @@ cmd_join_pane_zindex(struct cmdq_item *item, struct window_pane *wp,
 }
 
 static enum cmd_retval
-cmd_join_pane_tile(struct cmdq_item *item, struct args *args, struct window *w,
-		   struct window_pane *wp)
+cmd_join_pane_tile(
+	struct cmdq_item *item,
+	struct args *args,
+	struct window *w,
+	struct window_pane *wp
+)
 {
 	struct layout_cell *lc = wp->layout_cell;
 
@@ -432,7 +449,7 @@ cmd_join_pane_tile(struct cmdq_item *item, struct args *args, struct window *w,
 static void
 cmd_join_pane_move_to_window(struct window_pane *wp, struct window *dst_w)
 {
-	struct window  *src_w = wp->window;
+	struct window *src_w = wp->window;
 	struct options *oo = wp->options;
 
 	layout_close_pane(wp);
@@ -449,23 +466,26 @@ cmd_join_pane_move_to_window(struct window_pane *wp, struct window *dst_w)
 }
 
 static enum cmd_retval
-cmd_join_pane_float(struct cmdq_item *item, struct args *args,
-		    struct cmd_find_state *source,
-		    struct cmd_find_state *target)
+cmd_join_pane_float(
+	struct cmdq_item *item,
+	struct args *args,
+	struct cmd_find_state *source,
+	struct cmd_find_state *target
+)
 {
 	struct cmd_find_state *current = cmdq_get_current(item);
-	struct session	      *dst_s = target->s;
-	struct winlink	      *src_wl = source->wl, *dst_wl = target->wl;
-	struct window	      *src_w = src_wl->window;
-	struct window	      *dst_w = dst_wl->window;
-	struct window_pane    *src_wp = source->wp, *dst_wp = target->wp;
-	struct options	      *oo = src_wp->options;
-	struct layout_cell    *lc;
+	struct session *dst_s = target->s;
+	struct winlink *src_wl = source->wl, *dst_wl = target->wl;
+	struct window *src_w = src_wl->window;
+	struct window *dst_w = dst_wl->window;
+	struct window_pane *src_wp = source->wp, *dst_wp = target->wp;
+	struct options *oo = src_wp->options;
+	struct layout_cell *lc;
 	struct layout_geometry lg;
-	enum pane_lines	       lines;
-	char		      *cause = NULL;
-	int		       src_idx = src_wl->idx, dst_idx = dst_wl->idx;
-	int		       keep_zoom = 0;
+	enum pane_lines lines;
+	char *cause = NULL;
+	int src_idx = src_wl->idx, dst_idx = dst_wl->idx;
+	int keep_zoom = 0;
 
 	if (src_wp == dst_wp) {
 		if (window_pane_is_floating_with_hidden(src_wp))
@@ -546,18 +566,18 @@ cmd_join_pane_float(struct cmdq_item *item, struct args *args,
 static enum cmd_retval
 cmd_join_pane_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args	      *args = cmd_get_args(self);
+	struct args *args = cmd_get_args(self);
 	struct cmd_find_state *current = cmdq_get_current(item);
 	struct cmd_find_state *target = cmdq_get_target(item);
 	struct cmd_find_state *source = cmdq_get_source(item);
-	struct session	      *dst_s;
-	struct winlink	      *src_wl, *dst_wl;
-	struct window	      *src_w, *dst_w;
-	struct window_pane    *src_wp, *dst_wp;
-	const char	      *s;
-	char		      *cause = NULL;
-	int		       flags = 0, dst_idx;
-	struct layout_cell    *lc;
+	struct session *dst_s;
+	struct winlink *src_wl, *dst_wl;
+	struct window *src_w, *dst_w;
+	struct window_pane *src_wp, *dst_wp;
+	const char *s;
+	char *cause = NULL;
+	int flags = 0, dst_idx;
+	struct layout_cell *lc;
 
 	dst_s = target->s;
 	dst_wl = target->wl;
@@ -632,8 +652,9 @@ cmd_join_pane_exec(struct cmd *self, struct cmdq_item *item)
 		if (flags & SPAWN_FULLSIZE)
 			TAILQ_INSERT_TAIL(&dst_w->panes, src_wp, entry);
 		else
-			TAILQ_INSERT_AFTER(&dst_w->panes, dst_wp, src_wp,
-					   entry);
+			TAILQ_INSERT_AFTER(
+				&dst_w->panes, dst_wp, src_wp, entry
+			);
 		TAILQ_INSERT_AFTER(&dst_w->z_index, dst_wp, src_wp, zentry);
 	}
 	layout_assign_pane(lc, src_wp, 0);

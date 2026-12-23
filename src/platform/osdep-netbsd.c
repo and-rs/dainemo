@@ -67,11 +67,11 @@ cmp_procs(struct kinfo_proc2 *p1, struct kinfo_proc2 *p2)
 char *
 osdep_get_name(int fd, __unused char *tty)
 {
-	int		    mib[6];
-	struct stat	    sb;
-	size_t		    len, i;
+	int mib[6];
+	struct stat sb;
+	size_t len, i;
 	struct kinfo_proc2 *buf, *newbuf, *bestp;
-	char		   *name;
+	char *name;
 
 	if (stat(tty, &sb) == -1)
 		return (NULL);
@@ -129,12 +129,12 @@ char *
 osdep_get_cwd(int fd)
 {
 	static char target[PATH_MAX + 1];
-	pid_t	    pgrp;
+	pid_t pgrp;
 #ifdef KERN_PROC_CWD
-	int    mib[4];
+	int mib[4];
 	size_t len;
 #else
-	char   *path;
+	char *path;
 	ssize_t n;
 #endif
 

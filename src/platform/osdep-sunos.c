@@ -31,11 +31,11 @@ char *
 osdep_get_name(__unused int fd, char *tty)
 {
 	struct psinfo p;
-	struct stat   st;
-	char	     *path;
-	ssize_t	      bytes;
-	int	      f;
-	pid_t	      pgrp;
+	struct stat st;
+	char *path;
+	ssize_t bytes;
+	int f;
+	pid_t pgrp;
 
 	if ((f = open(tty, O_RDONLY)) < 0)
 		return (NULL);
@@ -67,11 +67,11 @@ char *
 osdep_get_cwd(int fd)
 {
 	static char target[MAXPATHLEN + 1];
-	char	   *path;
+	char *path;
 	const char *ttypath;
-	ssize_t	    n;
-	pid_t	    pgrp;
-	int	    retval, ttyfd;
+	ssize_t n;
+	pid_t pgrp;
+	int retval, ttyfd;
 
 	if ((ttypath = ptsname(fd)) == NULL)
 		return (NULL);

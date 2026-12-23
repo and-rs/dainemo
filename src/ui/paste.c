@@ -35,12 +35,12 @@ static u_int paste_num_automatic;
 static RB_HEAD(paste_name_tree, paste_buffer) paste_by_name;
 static RB_HEAD(paste_time_tree, paste_buffer) paste_by_time;
 
-static int paste_cmp_names(const struct paste_buffer *,
-			   const struct paste_buffer *);
+static int
+paste_cmp_names(const struct paste_buffer *, const struct paste_buffer *);
 RB_GENERATE_STATIC(paste_name_tree, paste_buffer, name_entry, paste_cmp_names);
 
-static int paste_cmp_times(const struct paste_buffer *,
-			   const struct paste_buffer *);
+static int
+paste_cmp_times(const struct paste_buffer *, const struct paste_buffer *);
 RB_GENERATE_STATIC(paste_time_tree, paste_buffer, time_entry, paste_cmp_times);
 
 static void
@@ -167,7 +167,7 @@ void
 paste_add(const char *prefix, char *data, size_t size)
 {
 	struct paste_buffer *pb, *pb1;
-	u_int		     limit;
+	u_int limit;
 
 	if (prefix == NULL)
 		prefix = "buffer";
@@ -214,7 +214,7 @@ int
 paste_rename(const char *oldname, const char *newname, char **cause)
 {
 	struct paste_buffer *pb, *pb_new;
-	char		    *name;
+	char *name;
 
 	if (cause != NULL)
 		*cause = NULL;
@@ -278,7 +278,7 @@ int
 paste_set(char *data, size_t size, const char *name, char **cause)
 {
 	struct paste_buffer *pb, *old;
-	char		    *newname;
+	char *newname;
 
 	if (cause != NULL)
 		*cause = NULL;
@@ -342,9 +342,9 @@ paste_replace(struct paste_buffer *pb, char *data, size_t size)
 char *
 paste_make_sample(struct paste_buffer *pb)
 {
-	char	    *buf;
-	size_t	     len, used;
-	const int    flags = VIS_OCTAL | VIS_CSTYLE | VIS_TAB | VIS_NL;
+	char *buf;
+	size_t len, used;
+	const int flags = VIS_OCTAL | VIS_CSTYLE | VIS_TAB | VIS_NL;
 	const size_t width = 200;
 
 	len = pb->size;

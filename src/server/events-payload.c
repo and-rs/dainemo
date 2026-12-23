@@ -28,21 +28,21 @@
 
 /* Event payload item. */
 struct event_payload_item {
-	char		       *name;
+	char *name;
 	enum event_payload_type type;
 
 	union {
-		char		   *string;
-		time_t		    time;
-		int		    number;
-		u_int		    unsigned_number;
-		struct client	   *client;
-		struct session	   *session;
-		struct window	   *window;
+		char *string;
+		time_t time;
+		int number;
+		u_int unsigned_number;
+		struct client *client;
+		struct session *session;
+		struct window *window;
 		struct window_pane *pane;
 		struct {
-			void		      *ptr;
-			event_payload_free_cb  free_cb;
+			void *ptr;
+			event_payload_free_cb free_cb;
 			event_payload_print_cb print_cb;
 		} pointer;
 	};
@@ -54,17 +54,23 @@ RB_HEAD(event_payload_tree, event_payload_item);
 
 struct event_payload {
 	struct event_payload_tree items;
-	struct cmd_find_state	  target;
+	struct cmd_find_state target;
 };
 
 static int
-event_payload_cmp(struct event_payload_item *epi1,
-		  struct event_payload_item *epi2)
+event_payload_cmp(
+	struct event_payload_item *epi1,
+	struct event_payload_item *epi2
+)
 {
 	return (strcmp(epi1->name, epi2->name));
 }
-RB_GENERATE_STATIC(event_payload_tree, event_payload_item, entry,
-		   event_payload_cmp);
+RB_GENERATE_STATIC(
+	event_payload_tree,
+	event_payload_item,
+	entry,
+	event_payload_cmp
+);
 
 /* Find an item. */
 static struct event_payload_item *
@@ -124,8 +130,11 @@ event_payload_free_value(struct event_payload_item *epi)
 
 /* Set an item. */
 static void
-event_payload_set_item(struct event_payload *ep, const char *name,
-		       struct event_payload_item *new)
+event_payload_set_item(
+	struct event_payload *ep,
+	const char *name,
+	struct event_payload_item *new
+)
 {
 	struct event_payload_item *old;
 
@@ -209,8 +218,8 @@ int
 event_payload_get_target(struct event_payload *ep, struct cmd_find_state *fs)
 {
 	struct cmd_find_state *t = &ep->target;
-	struct winlink	      *wl = NULL;
-	int		       flags = fs->flags;
+	struct winlink *wl = NULL;
+	int flags = fs->flags;
 
 	if (t->idx != -1 && t->s != NULL && t->w != NULL &&
 	    session_alive(t->s)) {
@@ -264,11 +273,15 @@ event_payload_get_target(struct event_payload *ep, struct cmd_find_state *fs)
 
 /* Set a string item. */
 void
-event_payload_set_string(struct event_payload *ep, const char *name,
-			 const char *fmt, ...)
+event_payload_set_string(
+	struct event_payload *ep,
+	const char *name,
+	const char *fmt,
+	...
+)
 {
 	struct event_payload_item *epi;
-	va_list			   ap;
+	va_list ap;
 
 	va_start(ap, fmt);
 
@@ -318,8 +331,11 @@ event_payload_set_uint(struct event_payload *ep, const char *name, u_int value)
 
 /* Set a client item. */
 void
-event_payload_set_client(struct event_payload *ep, const char *name,
-			 struct client *c)
+event_payload_set_client(
+	struct event_payload *ep,
+	const char *name,
+	struct client *c
+)
 {
 	struct event_payload_item *epi;
 
@@ -333,8 +349,11 @@ event_payload_set_client(struct event_payload *ep, const char *name,
 
 /* Set a session item. */
 void
-event_payload_set_session(struct event_payload *ep, const char *name,
-			  struct session *s)
+event_payload_set_session(
+	struct event_payload *ep,
+	const char *name,
+	struct session *s
+)
 {
 	struct event_payload_item *epi;
 
@@ -348,8 +367,11 @@ event_payload_set_session(struct event_payload *ep, const char *name,
 
 /* Set a window item. */
 void
-event_payload_set_window(struct event_payload *ep, const char *name,
-			 struct window *w)
+event_payload_set_window(
+	struct event_payload *ep,
+	const char *name,
+	struct window *w
+)
 {
 	struct event_payload_item *epi;
 
@@ -363,8 +385,11 @@ event_payload_set_window(struct event_payload *ep, const char *name,
 
 /* Set a pane item. */
 void
-event_payload_set_pane(struct event_payload *ep, const char *name,
-		       struct window_pane *wp)
+event_payload_set_pane(
+	struct event_payload *ep,
+	const char *name,
+	struct window_pane *wp
+)
 {
 	struct event_payload_item *epi;
 
@@ -378,9 +403,13 @@ event_payload_set_pane(struct event_payload *ep, const char *name,
 
 /* Set a pointer item. */
 void
-event_payload_set_pointer(struct event_payload *ep, const char *name, void *ptr,
-			  event_payload_free_cb	 free_cb,
-			  event_payload_print_cb print_cb)
+event_payload_set_pointer(
+	struct event_payload *ep,
+	const char *name,
+	void *ptr,
+	event_payload_free_cb free_cb,
+	event_payload_print_cb print_cb
+)
 {
 	struct event_payload_item *epi;
 
@@ -447,8 +476,8 @@ char *
 event_payload_item_print(struct event_payload_item *epi)
 {
 	struct evbuffer *evb;
-	char		*value = NULL;
-	size_t		 size;
+	char *value = NULL;
+	size_t size;
 
 	evb = evbuffer_new();
 	if (evb == NULL)
@@ -476,12 +505,15 @@ event_payload_print(struct event_payload *ep, const char *name)
 
 /* Add payload items as formats. */
 void
-event_payload_add_formats(struct event_payload *ep, struct format_tree *ft,
-			  const char *prefix)
+event_payload_add_formats(
+	struct event_payload *ep,
+	struct format_tree *ft,
+	const char *prefix
+)
 {
 	struct event_payload_item *epi;
-	char			  *name, *value;
-	const char		  *key;
+	char *name, *value;
+	const char *key;
 
 	if (prefix == NULL)
 		prefix = "";
@@ -543,9 +575,9 @@ void
 event_payload_log(struct event_payload *ep, const char *fmt, ...)
 {
 	struct event_payload_item *epi;
-	struct evbuffer		  *evb;
-	va_list			   ap;
-	char			  *prefix;
+	struct evbuffer *evb;
+	va_list ap;
+	char *prefix;
 
 	va_start(ap, fmt);
 	xvasprintf(&prefix, fmt, ap);
@@ -563,8 +595,10 @@ event_payload_log(struct event_payload *ep, const char *fmt, ...)
 			event_payload_add_item(epi, evb);
 		}
 	}
-	log_debug("%s%.*s", prefix, (int)EVBUFFER_LENGTH(evb),
-		  (char *)EVBUFFER_DATA(evb));
+	log_debug(
+		"%s%.*s", prefix, (int)EVBUFFER_LENGTH(evb),
+		(char *)EVBUFFER_DATA(evb)
+	);
 	evbuffer_free(evb);
 	free(prefix);
 }

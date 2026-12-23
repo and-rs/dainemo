@@ -58,35 +58,40 @@ struct windows windows;
 
 /* Global panes tree. */
 struct window_pane_tree all_window_panes;
-static u_int		next_window_pane_id;
-static u_int		next_window_id;
-static u_int		next_active_point;
+static u_int next_window_pane_id;
+static u_int next_window_id;
+static u_int next_active_point;
 
 struct window_pane_input_data {
-	struct cmdq_item   *item;
-	u_int		    wp;
+	struct cmdq_item *item;
+	u_int wp;
 	struct client_file *file;
 };
 
-static struct window_pane *window_pane_create(struct window *, u_int, u_int,
-					      u_int);
-static void		   window_pane_destroy(struct window_pane *);
-static void		   window_pane_free(struct window_pane *);
-static void		   window_pane_scrollbar_timer(int, short, void *);
-static void window_pane_full_size_offset(struct window_pane *, int *, int *,
-					 u_int *, u_int *);
+static struct window_pane *
+window_pane_create(struct window *, u_int, u_int, u_int);
+static void window_pane_destroy(struct window_pane *);
+static void window_pane_free(struct window_pane *);
+static void window_pane_scrollbar_timer(int, short, void *);
+static void window_pane_full_size_offset(
+	struct window_pane *,
+	int *,
+	int *,
+	u_int *,
+	u_int *
+);
 
 RB_GENERATE(windows, window, entry, window_cmp);
 RB_GENERATE(winlinks, winlink, entry, winlink_cmp);
 RB_GENERATE(window_pane_tree, window_pane, tree_entry, window_pane_cmp);
 
 struct window_pane_prompt {
-	u_int		       wp_id;
-	struct client	      *c;
+	u_int wp_id;
+	struct client *c;
 	status_prompt_input_cb inputcb;
-	prompt_free_cb	       freecb;
-	void		      *data;
-	enum prompt_type       type;
+	prompt_free_cb freecb;
+	void *data;
+	enum prompt_type type;
 };
 
 int
@@ -115,8 +120,11 @@ window_fire_renamed(struct window *w, const char *old_name)
 }
 
 static void
-window_fire_pane_changed(struct window *w, struct window_pane *wp,
-			 struct window_pane *lastwp)
+window_fire_pane_changed(
+	struct window *w,
+	struct window_pane *wp,
+	struct window_pane *lastwp
+)
 {
 	struct event_payload *ep;
 	struct cmd_find_state fs;
@@ -133,8 +141,13 @@ window_fire_pane_changed(struct window *w, struct window_pane *wp,
 }
 
 void
-window_fire_pane_moved(struct window_pane *wp, struct window *old_w,
-		       int old_idx, struct window *new_w, int new_idx)
+window_fire_pane_moved(
+	struct window_pane *wp,
+	struct window *old_w,
+	int old_idx,
+	struct window *new_w,
+	int new_idx
+)
 {
 	struct event_payload *ep;
 	struct cmd_find_state fs;
@@ -156,9 +169,13 @@ window_fire_pane_moved(struct window_pane *wp, struct window *old_w,
 }
 
 static void
-window_fire_pane_mode_changed(const char *name, struct window_pane *wp,
-			      const char *previous, const char *current,
-			      int entered)
+window_fire_pane_mode_changed(
+	const char *name,
+	struct window_pane *wp,
+	const char *previous,
+	const char *current,
+	int entered
+)
 {
 	struct event_payload *ep;
 	struct cmd_find_state fs;
@@ -179,12 +196,15 @@ window_fire_pane_mode_changed(const char *name, struct window_pane *wp,
 }
 
 static void
-window_fire_pane_prompt(const char *name, struct window_pane *wp,
-			enum prompt_type type)
+window_fire_pane_prompt(
+	const char *name,
+	struct window_pane *wp,
+	enum prompt_type type
+)
 {
 	struct event_payload *ep;
 	struct cmd_find_state fs;
-	const char	     *type_string = prompt_type_string(type);
+	const char *type_string = prompt_type_string(type);
 
 	ep = event_payload_create();
 	cmd_find_from_pane(&fs, wp, 0);
@@ -271,7 +291,7 @@ u_int
 winlink_count(struct winlinks *wwl)
 {
 	struct winlink *wl;
-	u_int		n;
+	u_int n;
 
 	n = 0;
 	RB_FOREACH(wl, winlinks, wwl)
@@ -382,7 +402,7 @@ struct window *
 window_find_by_id_str(const char *s)
 {
 	const char *errstr;
-	u_int	    id;
+	u_int id;
 
 	if (*s != '@')
 		return (NULL);
@@ -454,8 +474,10 @@ window_create(u_int sx, u_int sy, u_int xpixel, u_int ypixel)
 		fatal("gettimeofday failed");
 	window_update_activity(w);
 
-	log_debug("%s: @%u create %ux%u (%ux%u)", __func__, w->id, sx, sy,
-		  w->xpixel, w->ypixel);
+	log_debug(
+		"%s: @%u create %ux%u (%ux%u)", __func__, w->id, sx, sy,
+		w->xpixel, w->ypixel
+	);
 	return (w);
 }
 
@@ -546,16 +568,18 @@ void
 window_pane_add_ref(struct window_pane *wp, const char *from)
 {
 	wp->references++;
-	log_debug("%s: %%%u %s, now %d", __func__, wp->id, from,
-		  wp->references);
+	log_debug(
+		"%s: %%%u %s, now %d", __func__, wp->id, from, wp->references
+	);
 }
 
 void
 window_pane_remove_ref(struct window_pane *wp, const char *from)
 {
 	wp->references--;
-	log_debug("%s: %%%u %s, now %d", __func__, wp->id, from,
-		  wp->references);
+	log_debug(
+		"%s: %%%u %s, now %d", __func__, wp->id, from, wp->references
+	);
 
 	if (wp->references == 0)
 		window_pane_free(wp);
@@ -584,9 +608,11 @@ window_resize(struct window *w, u_int sx, u_int sy, int xpixel, int ypixel)
 	if (ypixel == 0)
 		ypixel = DEFAULT_YPIXEL;
 
-	log_debug("%s: @%u resize %ux%u (%ux%u)", __func__, w->id, sx, sy,
-		  xpixel == -1 ? w->xpixel : (u_int)xpixel,
-		  ypixel == -1 ? w->ypixel : (u_int)ypixel);
+	log_debug(
+		"%s: @%u resize %ux%u (%ux%u)", __func__, w->id, sx, sy,
+		xpixel == -1 ? w->xpixel : (u_int)xpixel,
+		ypixel == -1 ? w->ypixel : (u_int)ypixel
+	);
 	w->sx = sx;
 	w->sy = sy;
 	if (w->menu != NULL) {
@@ -658,7 +684,7 @@ window_has_pane(struct window *w, struct window_pane *wp)
 int
 window_pane_contains(struct window_pane *wp, u_int x, u_int y)
 {
-	int   xoff, yoff;
+	int xoff, yoff;
 	u_int sx, sy;
 
 	if (!window_pane_is_visible(wp))
@@ -691,7 +717,7 @@ window_pane_contains(struct window_pane *wp, u_int x, u_int y)
 int
 window_pane_floating_overlaps(struct window_pane *fwp, struct window_pane *wp)
 {
-	int   fxoff, fyoff, xoff, yoff, border = 0;
+	int fxoff, fyoff, xoff, yoff, border = 0;
 	u_int fsx, fsy, sx, sy;
 
 	if (!window_pane_is_floating(fwp))
@@ -725,7 +751,7 @@ void
 window_pane_update_focus(struct window_pane *wp)
 {
 	struct client *c;
-	int	       focused = 0;
+	int focused = 0;
 
 	if (wp != NULL && (~wp->flags & PANE_EXITED)) {
 		if (wp != wp->window->active)
@@ -764,7 +790,7 @@ int
 window_set_active_pane(struct window *w, struct window_pane *wp, int notify)
 {
 	struct window_pane *lastwp;
-	int		    unzoomed;
+	int unzoomed;
 
 	log_debug("%s: pane %%%u", __func__, wp->id);
 
@@ -821,7 +847,7 @@ void
 window_redraw_active_switch(struct window *w, struct window_pane *wp, int raise)
 {
 	struct grid_cell *gc1, *gc2;
-	int		  c1, c2;
+	int c1, c2;
 
 	if (w->modal != NULL && wp != w->modal)
 		return;
@@ -867,8 +893,8 @@ struct window_pane *
 window_get_active_at(struct window *w, u_int x, u_int y)
 {
 	struct window_pane *wp;
-	int		    pane_status, xoff, yoff, separate;
-	u_int		    sx, sy;
+	int pane_status, xoff, yoff, separate;
+	u_int sx, sy;
 
 	pane_status = window_get_pane_status(w);
 	separate = window_border_type_is_separate(w);
@@ -902,8 +928,9 @@ window_get_active_at(struct window *w, u_int x, u_int y)
 				continue;
 			}
 
-			window_pane_full_size_offset(wp, &xoff, &yoff, &sx,
-						     &sy);
+			window_pane_full_size_offset(
+				wp, &xoff, &yoff, &sx, &sy
+			);
 			if ((int)x < xoff || x > xoff + sx)
 				continue;
 			if ((int)y == yoff - 1)
@@ -962,7 +989,7 @@ struct window_pane *
 window_find_string(struct window *w, const char *s)
 {
 	u_int x, y, top = 0, bottom = w->sy - 1;
-	int   status;
+	int status;
 
 	x = w->sx / 2;
 	y = w->sy / 2;
@@ -1045,7 +1072,7 @@ window_pane_zindex_adjacent(struct window_pane *wp, int forward)
 void
 window_raise_pane(struct window_pane *wp)
 {
-	struct window	   *w = wp->window;
+	struct window *w = wp->window;
 	struct window_pane *wp1, *previous;
 
 	if (wp->layout_cell != NULL && !window_pane_is_floating(wp))
@@ -1077,7 +1104,7 @@ window_raise_pane(struct window_pane *wp)
 void
 window_lower_pane(struct window_pane *wp)
 {
-	struct window	   *w = wp->window;
+	struct window *w = wp->window;
 	struct window_pane *wp1;
 
 	if (wp == w->modal)
@@ -1106,7 +1133,7 @@ window_lower_pane(struct window_pane *wp)
 void
 window_fix_pane_zindex(struct window *w)
 {
-	struct window_pane	  *wp, *next;
+	struct window_pane *wp, *next;
 	struct window_panes_zindex top;
 
 	TAILQ_INIT(&top);
@@ -1129,9 +1156,9 @@ window_fix_pane_zindex(struct window *w)
 int
 window_zoom(struct window_pane *wp)
 {
-	struct window	      *w = wp->window;
-	struct window_pane    *wp1;
-	struct layout_cell    *lc;
+	struct window *w = wp->window;
+	struct window_pane *wp1;
+	struct layout_cell *lc;
 	struct layout_geometry lg;
 
 	if (w->flags & WINDOW_ZOOMED)
@@ -1262,8 +1289,10 @@ window_push_zoom(struct window *w, int always, int flag)
 {
 	struct window_pane *wp = window_zoomed_pane(w);
 
-	log_debug("%s: @%u %d", __func__, w->id,
-		  flag && (w->flags & WINDOW_ZOOMED));
+	log_debug(
+		"%s: @%u %d", __func__, w->id,
+		flag && (w->flags & WINDOW_ZOOMED)
+	);
 	if (flag && (always || (w->flags & WINDOW_ZOOMED)))
 		w->flags |= WINDOW_WASZOOMED;
 	else
@@ -1280,8 +1309,9 @@ window_pop_zoom(struct window *w)
 {
 	struct window_pane *wp = w->was_zoomed;
 
-	log_debug("%s: @%u %d", __func__, w->id,
-		  !!(w->flags & WINDOW_WASZOOMED));
+	log_debug(
+		"%s: @%u %d", __func__, w->id, !!(w->flags & WINDOW_WASZOOMED)
+	);
 	if (w->flags & WINDOW_WASZOOMED) {
 		w->flags &= ~WINDOW_WASZOOMED;
 		w->was_zoomed = NULL;
@@ -1298,8 +1328,12 @@ window_pop_zoom(struct window *w)
 }
 
 struct window_pane *
-window_add_pane(struct window *w, struct window_pane *other, u_int hlimit,
-		int flags)
+window_add_pane(
+	struct window *w,
+	struct window_pane *other,
+	u_int hlimit,
+	int flags
+)
 {
 	struct window_pane *wp;
 
@@ -1398,7 +1432,7 @@ struct window_pane *
 window_pane_at_index(struct window *w, u_int idx)
 {
 	struct window_pane *wp;
-	u_int		    n;
+	u_int n;
 
 	n = options_get_number(w->options, "pane-base-index");
 	TAILQ_FOREACH(wp, &w->panes, entry)
@@ -1422,8 +1456,11 @@ window_pane_next_by_number(struct window *w, struct window_pane *wp, u_int n)
 }
 
 struct window_pane *
-window_pane_previous_by_number(struct window *w, struct window_pane *wp,
-			       u_int n)
+window_pane_previous_by_number(
+	struct window *w,
+	struct window_pane *wp,
+	u_int n
+)
 {
 	for (; n > 0; n--) {
 		if ((wp = TAILQ_PREV(wp, window_panes, entry)) == NULL)
@@ -1436,7 +1473,7 @@ window_pane_previous_by_number(struct window *w, struct window_pane *wp,
 int
 window_pane_index(struct window_pane *wp, u_int *i)
 {
-	struct window	   *w = wp->window;
+	struct window *w = wp->window;
 	struct window_pane *wq;
 
 	*i = options_get_number(w->options, "pane-base-index");
@@ -1454,9 +1491,9 @@ window_pane_index(struct window_pane *wp, u_int *i)
 int
 window_pane_zindex(struct window_pane *wp, u_int *i)
 {
-	struct window	   *w = wp->window;
+	struct window *w = wp->window;
 	struct window_pane *wq;
-	int		    raised;
+	int raised;
 
 	*i = 0;
 	TAILQ_FOREACH(wq, &w->z_index, zentry)
@@ -1477,7 +1514,7 @@ window_pane_zindex(struct window_pane *wp, u_int *i)
 int
 window_pane_last_index(struct window_pane *wp, u_int *i)
 {
-	struct window	   *w = wp->window;
+	struct window *w = wp->window;
 	struct window_pane *wq;
 
 	*i = 0;
@@ -1494,7 +1531,7 @@ u_int
 window_count_panes(struct window *w, int with_floating)
 {
 	struct window_pane *wp;
-	u_int		    n = 0;
+	u_int n = 0;
 
 	TAILQ_FOREACH(wp, &w->panes, entry)
 	{
@@ -1531,8 +1568,8 @@ const char *
 window_printable_flags(struct winlink *wl, int escape)
 {
 	struct session *s = wl->session;
-	static char	flags[32];
-	u_int		pos = 0;
+	static char flags[32];
+	u_int pos = 0;
 
 	if (wl->flags & WINLINK_ACTIVITY) {
 		flags[pos++] = '#';
@@ -1561,8 +1598,8 @@ const char *
 window_pane_printable_flags(struct window_pane *wp)
 {
 	struct window *w = wp->window;
-	static char    flags[32];
-	int	       pos = 0;
+	static char flags[32];
+	int pos = 0;
 
 	if (wp == w->active)
 		flags[pos++] = '*';
@@ -1584,7 +1621,7 @@ struct window_pane *
 window_pane_find_by_id_str(const char *s)
 {
 	const char *errstr;
-	u_int	    id;
+	u_int id;
 
 	if (*s != '%')
 		return (NULL);
@@ -1608,7 +1645,7 @@ static struct window_pane *
 window_pane_create(struct window *w, u_int sx, u_int sy, u_int hlimit)
 {
 	struct window_pane *wp;
-	char		    host[HOST_NAME_MAX + 1];
+	char host[HOST_NAME_MAX + 1];
 
 	wp = xcalloc(1, sizeof *wp);
 	wp->references = 1;
@@ -1634,8 +1671,9 @@ window_pane_create(struct window *w, u_int sx, u_int sy, u_int hlimit)
 	wp->control_bg = -1;
 	wp->control_fg = -1;
 
-	style_set_scrollbar_style_from_option(&wp->scrollbar_style,
-					      wp->options);
+	style_set_scrollbar_style_from_option(
+		&wp->scrollbar_style, wp->options
+	);
 
 	colour_palette_init(&wp->palette);
 	colour_palette_from_option(&wp->palette, wp->options);
@@ -1658,8 +1696,8 @@ void
 window_pane_wait_finish(struct window_pane *wp)
 {
 	struct cmdq_item *item = wp->wait_item;
-	struct client	 *c;
-	int		  retval = 128 + SIGHUP;
+	struct client *c;
+	int retval = 128 + SIGHUP;
 
 	if (item == NULL)
 		return;
@@ -1847,13 +1885,13 @@ window_pane_free(struct window_pane *wp)
 static void
 window_pane_read_callback(__unused struct bufferevent *bufev, void *data)
 {
-	struct window_pane	  *wp = data;
-	struct evbuffer		  *evb = wp->event->input;
+	struct window_pane *wp = data;
+	struct evbuffer *evb = wp->event->input;
 	struct window_pane_offset *wpo = &wp->pipe_offset;
-	size_t			   size = EVBUFFER_LENGTH(evb);
-	char			  *new_data;
-	size_t			   new_size;
-	struct client		  *c;
+	size_t size = EVBUFFER_LENGTH(evb);
+	char *new_data;
+	size_t new_size;
+	struct client *c;
 
 	if (wp->pipe_fd != -1) {
 		new_data = window_pane_get_new_data(wp, wpo, &new_size);
@@ -1874,8 +1912,11 @@ window_pane_read_callback(__unused struct bufferevent *bufev, void *data)
 }
 
 static void
-window_pane_error_callback(__unused struct bufferevent *bufev,
-			   __unused short what, void *data)
+window_pane_error_callback(
+	__unused struct bufferevent *bufev,
+	__unused short what,
+	void *data
+)
 {
 	struct window_pane *wp = data;
 
@@ -1891,8 +1932,10 @@ window_pane_set_event(struct window_pane *wp)
 {
 	setblocking(wp->fd, 0);
 
-	wp->event = bufferevent_new(wp->fd, window_pane_read_callback, NULL,
-				    window_pane_error_callback, wp);
+	wp->event = bufferevent_new(
+		wp->fd, window_pane_read_callback, NULL,
+		window_pane_error_callback, wp
+	);
 	if (wp->event == NULL)
 		fatalx("out of memory");
 	wp->ictx = input_init(wp, &wp->palette);
@@ -1901,8 +1944,10 @@ window_pane_set_event(struct window_pane *wp)
 }
 
 void
-window_pane_clear_resizes(struct window_pane	    *wp,
-			  struct window_pane_resize *except)
+window_pane_clear_resizes(
+	struct window_pane *wp,
+	struct window_pane_resize *except
+)
 {
 	struct window_pane_resize *r, *r1;
 
@@ -1918,10 +1963,10 @@ window_pane_clear_resizes(struct window_pane	    *wp,
 void
 window_pane_resize(struct window_pane *wp, u_int sx, u_int sy)
 {
-	struct window_mode_entry  *wme;
+	struct window_mode_entry *wme;
 	struct window_pane_resize *r;
-	struct event_payload	  *ep;
-	struct cmd_find_state	   fs;
+	struct event_payload *ep;
+	struct cmd_find_state fs;
 
 	if (sx == wp->sx && sy == wp->sy)
 		return;
@@ -1967,14 +2012,19 @@ window_pane_resize(struct window_pane *wp, u_int sx, u_int sy)
  * initialize, or -1 if leaving the previous mode killed the pane.
  */
 int
-window_pane_set_mode(struct window_pane *wp, struct window_pane *swp,
-		     const struct window_mode *mode, struct cmdq_item *item,
-		     struct cmd_find_state *fs, struct args *args)
+window_pane_set_mode(
+	struct window_pane *wp,
+	struct window_pane *swp,
+	const struct window_mode *mode,
+	struct cmdq_item *item,
+	struct cmd_find_state *fs,
+	struct args *args
+)
 {
 	struct window_mode_entry *wme;
-	struct window		 *w = wp->window;
-	const char		 *name = mode->name, *oname = NULL;
-	int			  kill;
+	struct window *w = wp->window;
+	const char *name = mode->name, *oname = NULL;
+	int kill;
 
 	wme = TAILQ_FIRST(&wp->modes);
 	if (wme != NULL) {
@@ -2034,9 +2084,9 @@ void
 window_pane_reset_mode(struct window_pane *wp)
 {
 	struct window_mode_entry *wme, *next;
-	struct window		 *w = wp->window;
-	int			  kill;
-	const char		 *name, *p;
+	struct window *w = wp->window;
+	int kill;
+	const char *name, *p;
 
 	if (TAILQ_EMPTY(&wp->modes))
 		return;
@@ -2085,8 +2135,11 @@ window_pane_reset_mode_all(struct window_pane *wp)
 
 /* Prompt input callback. */
 static enum prompt_result
-window_pane_prompt_input_callback(void *data, const char *s,
-				  enum prompt_key_result key)
+window_pane_prompt_input_callback(
+	void *data,
+	const char *s,
+	enum prompt_key_result key
+)
 {
 	struct window_pane_prompt *wpp = data;
 
@@ -2100,7 +2153,7 @@ static void
 window_pane_prompt_free_callback(void *data)
 {
 	struct window_pane_prompt *wpp = data;
-	struct window_pane	  *wp;
+	struct window_pane *wp;
 
 	wp = window_pane_find_by_id(wpp->wp_id);
 	if (wp != NULL && wp->prompt_data == wpp)
@@ -2112,14 +2165,21 @@ window_pane_prompt_free_callback(void *data)
 
 /* Open a prompt owned by a pane, drawn over the pane instead of the status. */
 void
-window_pane_set_prompt(struct window_pane *wp, struct client *c,
-		       struct cmd_find_state *fs, const char *msg,
-		       const char *input, status_prompt_input_cb inputcb,
-		       prompt_free_cb freecb, void *data, int flags,
-		       enum prompt_type type)
+window_pane_set_prompt(
+	struct window_pane *wp,
+	struct client *c,
+	struct cmd_find_state *fs,
+	const char *msg,
+	const char *input,
+	status_prompt_input_cb inputcb,
+	prompt_free_cb freecb,
+	void *data,
+	int flags,
+	enum prompt_type type
+)
 {
-	struct session		  *s = NULL;
-	struct prompt_create_data  pd;
+	struct session *s = NULL;
+	struct prompt_create_data pd;
 	struct window_pane_prompt *wpp;
 
 	if (c != NULL)
@@ -2156,8 +2216,13 @@ window_pane_set_prompt(struct window_pane *wp, struct client *c,
 
 /* Replace program status. */
 void
-window_pane_set_program_status(struct window_pane *wp, char *state, char *kind,
-			       char *name, char *message)
+window_pane_set_program_status(
+	struct window_pane *wp,
+	char *state,
+	char *kind,
+	char *name,
+	char *message
+)
 {
 	free(wp->program_state);
 	free(wp->program_kind);
@@ -2188,9 +2253,9 @@ window_pane_clear_program_status(struct window_pane *wp, int all)
 void
 window_pane_clear_prompt(struct window_pane *wp)
 {
-	struct prompt		  *prompt = wp->prompt;
+	struct prompt *prompt = wp->prompt;
 	struct window_pane_prompt *wpp = wp->prompt_data;
-	enum prompt_type	   type = PROMPT_TYPE_INVALID;
+	enum prompt_type type = PROMPT_TYPE_INVALID;
 
 	if (prompt != NULL) {
 		if (wpp != NULL)
@@ -2214,8 +2279,11 @@ window_pane_has_prompt(struct window_pane *wp)
 
 /* Replace the message and input of an open pane prompt. */
 void
-window_pane_update_prompt(struct window_pane *wp, const char *msg,
-			  const char *input)
+window_pane_update_prompt(
+	struct window_pane *wp,
+	const char *msg,
+	const char *input
+)
 {
 	if (wp->prompt != NULL) {
 		prompt_update(wp->prompt, msg, input);
@@ -2228,15 +2296,19 @@ window_pane_update_prompt(struct window_pane *wp, const char *msg,
  * of the key in case the prompt or pane is destroyed by the callback.
  */
 enum prompt_key_result
-window_pane_prompt_key(struct window_pane *wp, struct client *c, key_code key,
-		       struct mouse_event *m)
+window_pane_prompt_key(
+	struct window_pane *wp,
+	struct client *c,
+	key_code key,
+	struct mouse_event *m
+)
 {
-	struct options		  *oo = c->session->options;
-	struct prompt		  *prompt = wp->prompt;
+	struct options *oo = c->session->options;
+	struct prompt *prompt = wp->prompt;
 	struct window_pane_prompt *wpp = wp->prompt_data;
-	enum prompt_key_result	   result;
-	u_int			   wp_id = wp->id, x, y, py;
-	int			   redraw = 0;
+	enum prompt_key_result result;
+	u_int wp_id = wp->id, x, y, py;
+	int redraw = 0;
 
 	if (prompt == NULL)
 		return (PROMPT_KEY_NOT_HANDLED);
@@ -2254,8 +2326,9 @@ window_pane_prompt_key(struct window_pane *wp, struct client *c, key_code key,
 			else
 				py = wp->sy - 1;
 			if (y == py) {
-				result =
-				    prompt_mouse(prompt, x, 0, wp->sx, &redraw);
+				result = prompt_mouse(
+					prompt, x, 0, wp->sx, &redraw
+				);
 			} else
 				result = PROMPT_KEY_NOT_HANDLED;
 		}
@@ -2283,8 +2356,12 @@ window_pane_prompt_key(struct window_pane *wp, struct client *c, key_code key,
 }
 
 static void
-window_pane_copy_paste(struct window_pane *wp, key_code key, char *buf,
-		       size_t len)
+window_pane_copy_paste(
+	struct window_pane *wp,
+	key_code key,
+	char *buf,
+	size_t len
+)
 {
 	struct window_pane *loop;
 
@@ -2336,8 +2413,14 @@ window_pane_paste(struct window_pane *wp, key_code key, char *buf, size_t len)
 }
 
 int
-window_pane_key(struct window_pane *wp, struct client *c, struct session *s,
-		struct winlink *wl, key_code key, struct mouse_event *m)
+window_pane_key(
+	struct window_pane *wp,
+	struct client *c,
+	struct session *s,
+	struct winlink *wl,
+	key_code key,
+	struct mouse_event *m
+)
 {
 	struct window_mode_entry *wme;
 
@@ -2409,15 +2492,19 @@ window_pane_exited(struct window_pane *wp)
 }
 
 u_int
-window_pane_search(struct window_pane *wp, const char *term, int regex,
-		   int ignore)
+window_pane_search(
+	struct window_pane *wp,
+	const char *term,
+	int regex,
+	int ignore
+)
 {
 	struct screen *s = &wp->base;
-	regex_t	       r;
-	char	      *new = NULL, *line;
-	u_int	       i;
-	int	       flags = 0, found;
-	size_t	       n;
+	regex_t r;
+	char *new = NULL, *line;
+	u_int i;
+	int flags = 0, found;
+	size_t n;
 
 	if (!regex) {
 		if (ignore)
@@ -2461,7 +2548,7 @@ static struct window_pane *
 window_pane_choose_best(struct window_pane **list, u_int size)
 {
 	struct window_pane *next, *best;
-	u_int		    i;
+	u_int i;
 
 	if (size == 0)
 		return (NULL);
@@ -2480,11 +2567,16 @@ window_pane_choose_best(struct window_pane **list, u_int size)
  * scrollbars if they were visible but not including the border(s).
  */
 static void
-window_pane_full_size_offset(struct window_pane *wp, int *xoff, int *yoff,
-			     u_int *sx, u_int *sy)
+window_pane_full_size_offset(
+	struct window_pane *wp,
+	int *xoff,
+	int *yoff,
+	u_int *sx,
+	u_int *sy
+)
 {
 	struct window *w = wp->window;
-	u_int	       sb_w;
+	u_int sb_w;
 
 	if (window_pane_scrollbar_reserve(wp))
 		sb_w = wp->scrollbar_style.width + wp->scrollbar_style.pad;
@@ -2508,11 +2600,11 @@ window_pane_full_size_offset(struct window_pane *wp, int *xoff, int *yoff,
 struct window_pane *
 window_pane_find_up(struct window_pane *wp)
 {
-	struct window	   *w;
+	struct window *w;
 	struct window_pane *next, *best, **list;
-	int		    edge, left, right, end, status, found, gap;
-	int		    xoff, yoff;
-	u_int		    size, sx, sy;
+	int edge, left, right, end, status, found, gap;
+	int xoff, yoff;
+	u_int size, sx, sy;
 
 	if (wp == NULL)
 		return (NULL);
@@ -2573,11 +2665,11 @@ window_pane_find_up(struct window_pane *wp)
 struct window_pane *
 window_pane_find_down(struct window_pane *wp)
 {
-	struct window	   *w;
+	struct window *w;
 	struct window_pane *next, *best, **list;
-	int		    edge, left, right, end, status, found, gap;
-	int		    xoff, yoff;
-	u_int		    size, sx, sy;
+	int edge, left, right, end, status, found, gap;
+	int xoff, yoff;
+	u_int size, sx, sy;
 
 	if (wp == NULL)
 		return (NULL);
@@ -2638,11 +2730,11 @@ window_pane_find_down(struct window_pane *wp)
 struct window_pane *
 window_pane_find_left(struct window_pane *wp)
 {
-	struct window	   *w;
+	struct window *w;
 	struct window_pane *next, *best, **list;
-	int		    edge, top, bottom, end, found, gap;
-	int		    xoff, yoff;
-	u_int		    size, sx, sy;
+	int edge, top, bottom, end, found, gap;
+	int xoff, yoff;
+	u_int size, sx, sy;
 
 	if (wp == NULL)
 		return (NULL);
@@ -2694,11 +2786,11 @@ window_pane_find_left(struct window_pane *wp)
 struct window_pane *
 window_pane_find_right(struct window_pane *wp)
 {
-	struct window	   *w;
+	struct window *w;
 	struct window_pane *next, *best, **list;
-	int		    edge, top, bottom, end, found, gap;
-	int		    xoff, yoff;
-	u_int		    size, sx, sy;
+	int edge, top, bottom, end, found, gap;
+	int xoff, yoff;
+	u_int size, sx, sy;
 
 	if (wp == NULL)
 		return (NULL);
@@ -2816,14 +2908,19 @@ winlink_shuffle_up(struct session *s, struct winlink *wl, int before)
 }
 
 static void
-window_pane_input_callback(struct client *c, __unused const char *path,
-			   int error, int closed, struct evbuffer *buffer,
-			   void *data)
+window_pane_input_callback(
+	struct client *c,
+	__unused const char *path,
+	int error,
+	int closed,
+	struct evbuffer *buffer,
+	void *data
+)
 {
 	struct window_pane_input_data *cdata = data;
-	struct window_pane	      *wp;
-	u_char			      *buf = EVBUFFER_DATA(buffer);
-	size_t			       len = EVBUFFER_LENGTH(buffer);
+	struct window_pane *wp;
+	u_char *buf = EVBUFFER_DATA(buffer);
+	size_t len = EVBUFFER_LENGTH(buffer);
 
 	wp = window_pane_find_by_id(cdata->wp);
 	if (cdata->file != NULL && wp == NULL) {
@@ -2842,10 +2939,13 @@ window_pane_input_callback(struct client *c, __unused const char *path,
 }
 
 int
-window_pane_start_input(struct window_pane *wp, struct cmdq_item *item,
-			char **cause)
+window_pane_start_input(
+	struct window_pane *wp,
+	struct cmdq_item *item,
+	char **cause
+)
 {
-	struct client		      *c = cmdq_get_client(item);
+	struct client *c = cmdq_get_client(item);
 	struct window_pane_input_data *cdata;
 
 	if (~wp->flags & PANE_EMPTY) {
@@ -2867,8 +2967,11 @@ window_pane_start_input(struct window_pane *wp, struct cmdq_item *item,
 }
 
 void *
-window_pane_get_new_data(struct window_pane *wp, struct window_pane_offset *wpo,
-			 size_t *size)
+window_pane_get_new_data(
+	struct window_pane *wp,
+	struct window_pane_offset *wpo,
+	size_t *size
+)
 {
 	size_t used = wpo->used - wp->base_offset;
 
@@ -2877,8 +2980,11 @@ window_pane_get_new_data(struct window_pane *wp, struct window_pane_offset *wpo,
 }
 
 void
-window_pane_update_used_data(struct window_pane	       *wp,
-			     struct window_pane_offset *wpo, size_t size)
+window_pane_update_used_data(
+	struct window_pane *wp,
+	struct window_pane_offset *wpo,
+	size_t size
+)
 {
 	size_t used = wpo->used - wp->base_offset;
 
@@ -2915,7 +3021,7 @@ window_pane_mode(struct window_pane *wp)
 int
 window_pane_show_scrollbar(struct window_pane *wp)
 {
-	struct window		 *w = wp->window;
+	struct window *w = wp->window;
 	struct window_mode_entry *wme;
 
 	if (SCREEN_IS_ALTERNATE(&wp->base))
@@ -2965,13 +3071,14 @@ void
 window_pane_scrollbar_start_timer(struct window_pane *wp)
 {
 	struct timeval tv;
-	u_int	       delay;
+	u_int delay;
 
 	if (!window_pane_scrollbar_auto_hide(wp) || !wp->sb_auto_visible)
 		return;
 
-	delay =
-	    options_get_number(wp->window->options, "pane-scrollbars-timeout");
+	delay = options_get_number(
+		wp->window->options, "pane-scrollbars-timeout"
+	);
 	tv.tv_sec = delay / 1000;
 	tv.tv_usec = (delay % 1000) * 1000L;
 	evtimer_add(&wp->sb_auto_timer, &tv);
@@ -3011,7 +3118,7 @@ window_pane_scrollbar_hide(struct window_pane *wp)
 int
 window_pane_get_bg(struct window_pane *wp)
 {
-	int		 c;
+	int c;
 	struct grid_cell defaults;
 
 	c = window_pane_get_bg_control_client(wp);
@@ -3113,7 +3220,7 @@ window_pane_get_theme(struct window_pane *wp)
 {
 	struct window *w;
 	struct client *loop;
-	int	       found_light = 0, found_dark = 0;
+	int found_light = 0, found_dark = 0;
 
 	if (wp == NULL)
 		return (THEME_UNKNOWN);
@@ -3189,8 +3296,8 @@ struct style_range *
 window_pane_status_get_range(struct window_pane *wp, u_int x, u_int y)
 {
 	struct style_ranges *srs;
-	u_int		     line;
-	int		     pane_status;
+	u_int line;
+	int pane_status;
 
 	if (wp == NULL)
 		return (NULL);
@@ -3256,7 +3363,7 @@ int
 window_pane_get_pane_status(struct window_pane *wp)
 {
 	struct window_mode_entry *wme;
-	int			  status;
+	int status;
 
 	wme = TAILQ_FIRST(&wp->modes);
 	if (wme != NULL && (wme->mode->flags & WINDOW_MODE_HIDE_PANE_STATUS) &&
@@ -3308,12 +3415,17 @@ window_pane_is_floating_with_hidden(struct window_pane *wp)
 
 /* Report damage for a floating pane, including its border and scrollbar. */
 static void
-window_damage_floating_pane(struct window_pane *wp, int xoff, int yoff, int sx,
-			    int sy)
+window_damage_floating_pane(
+	struct window_pane *wp,
+	int xoff,
+	int yoff,
+	int sx,
+	int sy
+)
 {
 	struct window *w = wp->window;
-	int	       x0, x1, y0, y1, sb_left = 0, sb_right = 0;
-	struct style  *sb_sy = &wp->scrollbar_style;
+	int x0, x1, y0, y1, sb_left = 0, sb_right = 0;
+	struct style *sb_sy = &wp->scrollbar_style;
 
 	if (window_pane_scrollbar_reserve(wp)) {
 		if (w->sb_pos == PANE_SCROLLBARS_LEFT)
@@ -3335,8 +3447,13 @@ window_damage_floating_pane(struct window_pane *wp, int xoff, int yoff, int sx,
 
 /* Report damage for a floating pane's old and new areas. */
 void
-window_redraw_floating_pane(struct window_pane *wp, int oxoff, int oyoff,
-			    int osx, int osy)
+window_redraw_floating_pane(
+	struct window_pane *wp,
+	int oxoff,
+	int oyoff,
+	int osx,
+	int osy
+)
 {
 	window_damage_floating_pane(wp, oxoff, oyoff, osx, osy);
 	window_damage_floating_pane(wp, wp->xoff, wp->yoff, wp->sx, wp->sy);

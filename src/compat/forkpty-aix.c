@@ -29,10 +29,12 @@ void fatal(const char *, ...);
 void fatalx(const char *, ...);
 
 pid_t
-forkpty(int *master, __unused char *name, struct termios *tio,
+forkpty(int *master,
+	__unused char *name,
+	struct termios *tio,
 	struct winsize *ws)
 {
-	int   slave = -1, fd, pipe_fd[2];
+	int slave = -1, fd, pipe_fd[2];
 	char *path, dummy;
 	pid_t pid;
 

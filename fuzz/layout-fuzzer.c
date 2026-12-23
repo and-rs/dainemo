@@ -45,11 +45,11 @@ struct event_base *libevent;
 int
 LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 {
-	struct window		*w;
-	struct window_pane	*wp;
+	struct window *w;
+	struct window_pane *wp;
 	struct layout_parse_ctx *pctx;
-	char			*buf, *cause = NULL, *dump;
-	u_int			 i;
+	char *buf, *cause = NULL, *dump;
+	u_int i;
 
 	if (size == 0 || size > FUZZER_MAXLEN)
 		return 0;

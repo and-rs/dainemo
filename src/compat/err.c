@@ -28,7 +28,7 @@ void
 err(int eval, const char *fmt, ...)
 {
 	va_list ap;
-	int	saved_errno = errno;
+	int saved_errno = errno;
 
 	fprintf(stderr, "%s: ", getprogname());
 
@@ -63,7 +63,7 @@ void
 warn(const char *fmt, ...)
 {
 	va_list ap;
-	int	saved_errno = errno;
+	int saved_errno = errno;
 
 	fprintf(stderr, "%s: ", getprogname());
 

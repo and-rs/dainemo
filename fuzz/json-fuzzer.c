@@ -15,9 +15,9 @@ static void
 walk_json(struct json_node *node)
 {
 	struct json_node *child, *object;
-	const char	 *string;
-	int64_t		  number;
-	int		  boolean;
+	const char *string;
+	int64_t number;
+	int boolean;
 
 	if (node == NULL)
 		return;
@@ -40,7 +40,7 @@ int
 LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 {
 	struct json_node *node;
-	char		 *input, *serialized, *cause = NULL;
+	char *input, *serialized, *cause = NULL;
 
 	if (size == 0 || size > 1U << 20)
 		return 0;

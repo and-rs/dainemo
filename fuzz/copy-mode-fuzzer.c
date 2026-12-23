@@ -85,13 +85,13 @@ copy_mode_fuzzer_key(u_char b)
 int
 LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 {
-	struct window	   *w;
+	struct window *w;
 	struct window_pane *wp;
-	struct args	   *args;
-	size_t		    keys_off, stream_len, i;
-	u_int		    sx, sy;
-	key_code	    key;
-	int		    error;
+	struct args *args;
+	size_t keys_off, stream_len, i;
+	u_int sx, sy;
+	key_code key;
+	int error;
 
 	/*
 	 * Since AFL doesn't support -max_len parameter we have to
@@ -103,8 +103,10 @@ LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 	sx = 2 + (data[0] % 79); /* pane width 2..80 */
 	sy = 2 + (data[1] % 59); /* pane height 2..60 */
 
-	options_set_number(global_w_options, "mode-keys",
-			   (data[2] & 1) ? MODEKEY_VI : MODEKEY_EMACS);
+	options_set_number(
+		global_w_options, "mode-keys",
+		(data[2] & 1) ? MODEKEY_VI : MODEKEY_EMACS
+	);
 
 	/* Split the payload into a terminal stream and a key stream. */
 	stream_len = ((size - 4) * (u_int)data[3]) / 255;
@@ -141,8 +143,9 @@ LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 	/* Drive the mode with key events; 0xff resizes the pane. */
 	for (i = keys_off; i < size; i++) {
 		if (data[i] == 0xff) {
-			window_pane_resize(wp, 2 + ((i * 37) % 79),
-					   2 + ((i * 53) % 59));
+			window_pane_resize(
+				wp, 2 + ((i * 37) % 79), 2 + ((i * 53) % 59)
+			);
 			continue;
 		}
 		key = copy_mode_fuzzer_key(data[i]);

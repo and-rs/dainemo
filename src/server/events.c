@@ -25,11 +25,11 @@
 
 /* Event sink. */
 struct events_sink {
-	char	 *name;
+	char *name;
 	events_cb cb;
-	void	 *data;
-	int	  dead;
-	u_int	  generation;
+	void *data;
+	int dead;
+	u_int generation;
 
 	TAILQ_ENTRY(events_sink) entry;
 };
@@ -95,7 +95,7 @@ void
 events_fire(const char *name, struct event_payload *ep)
 {
 	struct events_sink *es;
-	u_int		    generation = events_generation;
+	u_int generation = events_generation;
 
 	event_payload_set_string(ep, "event", "%s", name);
 

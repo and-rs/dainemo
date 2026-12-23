@@ -25,14 +25,14 @@
 static int alerts_fired;
 
 static void alerts_timer(int, short, void *);
-static int  alerts_enabled(struct window *, int);
+static int alerts_enabled(struct window *, int);
 static void alerts_callback(int, short, void *);
 
-static int  alerts_action_applies(struct winlink *, const char *);
-static int  alerts_check_all(struct window *);
-static int  alerts_check_bell(struct window *);
-static int  alerts_check_activity(struct window *);
-static int  alerts_check_silence(struct window *);
+static int alerts_action_applies(struct winlink *, const char *);
+static int alerts_check_all(struct window *);
+static int alerts_check_bell(struct window *);
+static int alerts_check_activity(struct window *);
+static int alerts_check_silence(struct window *);
 static void alerts_set_message(struct winlink *, const char *, const char *);
 
 static TAILQ_HEAD(, window) alerts_list = TAILQ_HEAD_INITIALIZER(alerts_list);
@@ -50,7 +50,7 @@ static void
 alerts_callback(__unused int fd, __unused short events, __unused void *arg)
 {
 	struct window *w, *w1;
-	int	       alerts;
+	int alerts;
 
 	TAILQ_FOREACH_SAFE(w, &alerts_list, alerts_entry, w1)
 	{
@@ -286,7 +286,7 @@ static void
 alerts_set_message(struct winlink *wl, const char *type, const char *option)
 {
 	struct client *c;
-	int	       visual;
+	int visual;
 
 	/*
 	 * We have found an alert (bell, activity or silence), so we need to
@@ -309,11 +309,13 @@ alerts_set_message(struct winlink *wl, const char *type, const char *option)
 		if (visual == VISUAL_OFF)
 			continue;
 		if (c->session->curw == wl) {
-			status_message_set(c, -1, 1, 0, 0,
-					   "%s in current window", type);
+			status_message_set(
+				c, -1, 1, 0, 0, "%s in current window", type
+			);
 		} else {
-			status_message_set(c, -1, 1, 0, 0, "%s in window %d",
-					   type, wl->idx);
+			status_message_set(
+				c, -1, 1, 0, 0, "%s in window %d", type, wl->idx
+			);
 		}
 	}
 }

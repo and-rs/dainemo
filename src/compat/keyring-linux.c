@@ -35,12 +35,13 @@ void
 fork_session_keyring(void)
 {
 	int32_t *keys = NULL;
-	long	 size = 0, n, i;
+	long size = 0, n, i;
 
 	/* KEYCTL_READ returns the full size; retry if keys were added. */
 	for (;;) {
-		n = syscall(SYS_keyctl, KEYCTL_READ, KEY_SPEC_SESSION_KEYRING,
-			    keys, size);
+		n =
+			syscall(SYS_keyctl, KEYCTL_READ,
+				KEY_SPEC_SESSION_KEYRING, keys, size);
 		if (n <= size)
 			break;
 		size = n;
@@ -63,8 +64,10 @@ fork_session_keyring(void)
 	for (i = 0; i < n; i++) {
 		if (syscall(SYS_keyctl, KEYCTL_LINK, keys[i],
 			    KEY_SPEC_SESSION_KEYRING) == -1) {
-			log_debug("%s: link %d failed: %s", __func__, keys[i],
-				  strerror(errno));
+			log_debug(
+				"%s: link %d failed: %s", __func__, keys[i],
+				strerror(errno)
+			);
 		}
 	}
 	if (syscall(SYS_keyctl, KEYCTL_LINK, KEY_SPEC_USER_KEYRING,

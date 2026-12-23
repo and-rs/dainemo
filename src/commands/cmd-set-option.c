@@ -27,53 +27,56 @@
  * Set an option.
  */
 
-static enum args_parse_type cmd_set_option_args_parse(struct args *, u_int,
-						      char **);
+static enum args_parse_type
+cmd_set_option_args_parse(struct args *, u_int, char **);
 static enum cmd_retval cmd_set_option_exec(struct cmd *, struct cmdq_item *);
-static enum cmd_retval cmd_set_hook_event_exec(struct cmd *,
-					       struct cmdq_item *);
-static enum cmd_retval cmd_set_hook_monitor_exec(struct cmdq_item *,
-						 struct args *, int);
+static enum cmd_retval
+cmd_set_hook_event_exec(struct cmd *, struct cmdq_item *);
+static enum cmd_retval
+cmd_set_hook_monitor_exec(struct cmdq_item *, struct args *, int);
 
 const struct cmd_entry cmd_set_option_entry = {
-    .name = "set-option",
-    .description = "Set a server, session, or pane option.",
-    .alias = "set",
+	.name = "set-option",
+	.description = "Set a server, session, or pane option.",
+	.alias = "set",
 
-    .args = {"aFgopqst:uUw", 1, 2, cmd_set_option_args_parse},
-    .usage = "[-aFgopqsuUw] " CMD_TARGET_PANE_USAGE " option [value]",
+	.args = {"aFgopqst:uUw", 1, 2, cmd_set_option_args_parse},
+	.usage = "[-aFgopqsuUw] " CMD_TARGET_PANE_USAGE " option [value]",
 
-    .target = {'t', CMD_FIND_PANE, CMD_FIND_CANFAIL},
+	.target = {'t', CMD_FIND_PANE, CMD_FIND_CANFAIL},
 
-    .flags = CMD_AFTERHOOK,
-    .exec = cmd_set_option_exec};
+	.flags = CMD_AFTERHOOK,
+	.exec = cmd_set_option_exec
+};
 
 const struct cmd_entry cmd_set_window_option_entry = {
-    .name = "set-window-option",
-    .description = "Set a window option.",
-    .alias = "setw",
+	.name = "set-window-option",
+	.description = "Set a window option.",
+	.alias = "setw",
 
-    .args = {"aFgoqt:u", 1, 2, cmd_set_option_args_parse},
-    .usage = "[-aFgoqu] " CMD_TARGET_WINDOW_USAGE " option [value]",
+	.args = {"aFgoqt:u", 1, 2, cmd_set_option_args_parse},
+	.usage = "[-aFgoqu] " CMD_TARGET_WINDOW_USAGE " option [value]",
 
-    .target = {'t', CMD_FIND_WINDOW, CMD_FIND_CANFAIL},
+	.target = {'t', CMD_FIND_WINDOW, CMD_FIND_CANFAIL},
 
-    .flags = CMD_AFTERHOOK,
-    .exec = cmd_set_option_exec};
+	.flags = CMD_AFTERHOOK,
+	.exec = cmd_set_option_exec
+};
 
 const struct cmd_entry cmd_set_hook_entry = {
-    .name = "set-hook",
-    .description = "Set or remove a hook.",
-    .alias = NULL,
+	.name = "set-hook",
+	.description = "Set or remove a hook.",
+	.alias = NULL,
 
-    .args = {"agpERTt:uB:w", 0, 2, cmd_set_option_args_parse},
-    .usage = "[-agpERTuw] [-B name:what:format] " CMD_TARGET_PANE_USAGE " "
-	     "[hook] [command]",
+	.args = {"agpERTt:uB:w", 0, 2, cmd_set_option_args_parse},
+	.usage = "[-agpERTuw] [-B name:what:format] " CMD_TARGET_PANE_USAGE " "
+		 "[hook] [command]",
 
-    .target = {'t', CMD_FIND_PANE, CMD_FIND_CANFAIL},
+	.target = {'t', CMD_FIND_PANE, CMD_FIND_CANFAIL},
 
-    .flags = CMD_AFTERHOOK,
-    .exec = cmd_set_option_exec};
+	.flags = CMD_AFTERHOOK,
+	.exec = cmd_set_option_exec
+};
 
 static enum args_parse_type
 cmd_set_option_args_parse(struct args *args, u_int idx, __unused char **cause)
@@ -88,11 +91,11 @@ cmd_set_option_args_parse(struct args *args, u_int idx, __unused char **cause)
 static enum cmd_retval
 cmd_set_hook_event_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args	      *args = cmd_get_args(self);
+	struct args *args = cmd_get_args(self);
 	struct cmd_find_state *target = cmdq_get_target(item);
-	struct event_payload  *ep;
-	struct client	      *c;
-	char		      *argument;
+	struct event_payload *ep;
+	struct client *c;
+	char *argument;
 
 	if (args_count(args) == 0) {
 		cmdq_error(item, "missing argument");
@@ -134,14 +137,14 @@ static enum cmd_retval
 cmd_set_hook_monitor_exec(struct cmdq_item *item, struct args *args, int window)
 {
 	struct cmd_find_state *target = cmdq_get_target(item), fs;
-	struct options	      *oo;
-	struct options_entry  *o;
-	struct session	      *s = NULL;
-	char		      *cause = NULL, *name = NULL, *format = NULL;
-	char		      *expanded = NULL, *newvalue = NULL;
-	const char	      *value, *old;
-	enum monitor_type      type;
-	int		       id, scope, flags = 0;
+	struct options *oo;
+	struct options_entry *o;
+	struct session *s = NULL;
+	char *cause = NULL, *name = NULL, *format = NULL;
+	char *expanded = NULL, *newvalue = NULL;
+	const char *value, *old;
+	enum monitor_type type;
+	int id, scope, flags = 0;
 
 	if (args_count(args) > 1) {
 		cmdq_error(item, "too many arguments");
@@ -166,8 +169,9 @@ cmd_set_hook_monitor_exec(struct cmdq_item *item, struct args *args, int window)
 		goto fail;
 	}
 
-	scope =
-	    options_scope_from_name(args, window, name, target, &oo, &cause);
+	scope = options_scope_from_name(
+		args, window, name, target, &oo, &cause
+	);
 	if (scope == OPTIONS_TABLE_NONE) {
 		cmdq_error(item, "%s", cause);
 		free(cause);
@@ -233,20 +237,20 @@ cmd_set_option_changed(struct options_entry *o, const char *value)
 static enum cmd_retval
 cmd_set_option_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args	      *args = cmd_get_args(self);
-	int		       append = args_has(args, 'a');
+	struct args *args = cmd_get_args(self);
+	int append = args_has(args, 'a');
 	struct cmd_find_state *target = cmdq_get_target(item);
-	struct window	      *w = target->w;
-	struct window_pane    *loop;
-	struct options	      *oo;
-	struct options_entry  *parent, *o, *po;
-	char		      *name, *argument, *cause;
-	char		      *expanded = NULL, *array_key = NULL;
-	char		      *old_str = NULL;
-	const char	      *value, *pane_value;
-	long long	       old_num = 0;
-	int		       window, already, error, ambiguous;
-	int		       scope, changed, pane_changed = 0;
+	struct window *w = target->w;
+	struct window_pane *loop;
+	struct options *oo;
+	struct options_entry *parent, *o, *po;
+	char *name, *argument, *cause;
+	char *expanded = NULL, *array_key = NULL;
+	char *old_str = NULL;
+	const char *value, *pane_value;
+	long long old_num = 0;
+	int window, already, error, ambiguous;
+	int scope, changed, pane_changed = 0;
 
 	window = (cmd_get_entry(self) == &cmd_set_window_option_entry);
 	if (cmd_get_entry(self) == &cmd_set_hook_entry && args_has(args, 'E'))
@@ -289,8 +293,9 @@ cmd_set_option_exec(struct cmd *self, struct cmdq_item *item)
 	}
 
 	/* Get the scope and table for the option .*/
-	scope =
-	    options_scope_from_name(args, window, name, target, &oo, &cause);
+	scope = options_scope_from_name(
+		args, window, name, target, &oo, &cause
+	);
 	if (scope == OPTIONS_TABLE_NONE) {
 		if (args_has(args, 'q')) {
 			free(cause);
@@ -374,9 +379,11 @@ cmd_set_option_exec(struct cmd *self, struct cmdq_item *item)
 		if (cmd_get_entry(self) == &cmd_set_hook_entry)
 			hooks_add_event(name);
 	} else if (array_key == NULL && !options_is_array(parent)) {
-		error = options_from_string(oo, options_table_entry(parent),
-					    options_table_entry(parent)->name,
-					    value, args_has(args, 'a'), &cause);
+		error = options_from_string(
+			oo, options_table_entry(parent),
+			options_table_entry(parent)->name, value,
+			args_has(args, 'a'), &cause
+		);
 		if (error != 0) {
 			cmdq_error(item, "%s", cause);
 			free(cause);
@@ -397,8 +404,9 @@ cmd_set_option_exec(struct cmd *self, struct cmdq_item *item)
 				free(cause);
 				goto fail;
 			}
-		} else if (options_array_set(o, array_key, value, append,
-					     &cause) != 0) {
+		} else if (options_array_set(
+				   o, array_key, value, append, &cause
+			   ) != 0) {
 			cmdq_error(item, "%s", cause);
 			free(cause);
 			goto fail;

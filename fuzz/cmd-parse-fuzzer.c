@@ -36,7 +36,7 @@ struct event_base *libevent;
 int
 LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 {
-	struct cmd_parse_input	 pi;
+	struct cmd_parse_input pi;
 	struct cmd_parse_result *pr;
 
 	if (size > 2048 || size == 0)

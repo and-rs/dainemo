@@ -27,25 +27,29 @@
  * Bind a key to a command.
  */
 
-static enum args_parse_type cmd_bind_key_args_parse(struct args *, u_int,
-						    char **);
-static enum cmd_retval	    cmd_bind_key_exec(struct cmd *, struct cmdq_item *);
+static enum args_parse_type
+cmd_bind_key_args_parse(struct args *, u_int, char **);
+static enum cmd_retval cmd_bind_key_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_bind_key_entry = {
-    .name = "bind-key",
-    .description = "Bind a key to one or more commands.",
-    .alias = "bind",
+	.name = "bind-key",
+	.description = "Bind a key to one or more commands.",
+	.alias = "bind",
 
-    .args = {"nrN:T:", 1, -1, cmd_bind_key_args_parse},
-    .usage = "[-nr] [-T key-table] [-N note] key "
-	     "[command [argument ...]]",
+	.args = {"nrN:T:", 1, -1, cmd_bind_key_args_parse},
+	.usage = "[-nr] [-T key-table] [-N note] key "
+		 "[command [argument ...]]",
 
-    .flags = CMD_AFTERHOOK,
-    .exec = cmd_bind_key_exec};
+	.flags = CMD_AFTERHOOK,
+	.exec = cmd_bind_key_exec
+};
 
 static enum args_parse_type
-cmd_bind_key_args_parse(__unused struct args *args, __unused u_int idx,
-			__unused char **cause)
+cmd_bind_key_args_parse(
+	__unused struct args *args,
+	__unused u_int idx,
+	__unused char **cause
+)
 {
 	return (ARGS_PARSE_COMMANDS_OR_STRING);
 }
@@ -53,13 +57,13 @@ cmd_bind_key_args_parse(__unused struct args *args, __unused u_int idx,
 static enum cmd_retval
 cmd_bind_key_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		*args = cmd_get_args(self);
-	key_code		 key;
-	const char		*tablename, *note = args_get(args, 'N');
+	struct args *args = cmd_get_args(self);
+	key_code key;
+	const char *tablename, *note = args_get(args, 'N');
 	struct cmd_parse_result *pr;
-	int			 repeat;
-	struct args_value	*value;
-	u_int			 count = args_count(args);
+	int repeat;
+	struct args_value *value;
+	u_int count = args_count(args);
 
 	key = key_string_lookup_string(args_string(args, 0));
 	if (key == KEYC_NONE || key == KEYC_UNKNOWN) {
@@ -90,8 +94,9 @@ cmd_bind_key_exec(struct cmd *self, struct cmdq_item *item)
 	if (count == 2)
 		pr = cmd_parse_from_string(args_string(args, 1), NULL);
 	else {
-		pr = cmd_parse_from_arguments(args_values(args) + 1, count - 1,
-					      NULL);
+		pr = cmd_parse_from_arguments(
+			args_values(args) + 1, count - 1, NULL
+		);
 	}
 	switch (pr->status) {
 	case CMD_PARSE_ERROR:

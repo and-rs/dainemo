@@ -155,7 +155,7 @@ done:
 int
 strvis(char *dst, const char *src, int flag)
 {
-	char  c;
+	char c;
 	char *start;
 
 	for (start = dst; (c = *src);)
@@ -168,8 +168,8 @@ int
 strnvis(char *dst, const char *src, size_t siz, int flag)
 {
 	char *start, *end;
-	char  tbuf[5];
-	int   c, i;
+	char tbuf[5];
+	int c, i;
 
 	i = 0;
 	for (start = dst, end = start + siz - 1; (c = *src) && dst < end;) {
@@ -211,7 +211,7 @@ int
 stravis(char **outp, const char *src, int flag)
 {
 	char *buf;
-	int   len, serrno;
+	int len, serrno;
 
 	buf = calloc(4, strlen(src) + 1);
 	if (buf == NULL)
@@ -229,7 +229,7 @@ stravis(char **outp, const char *src, int flag)
 int
 strvisx(char *dst, const char *src, size_t len, int flag)
 {
-	char  c;
+	char c;
 	char *start;
 
 	for (start = dst; len > 1; len--) {

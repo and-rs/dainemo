@@ -52,14 +52,14 @@ struct monitor_item {
 	char *format;
 
 	enum monitor_type type;
-	u_int		  id;
-	int		  flags;
+	u_int id;
+	int flags;
 
-	char		      *last;
-	struct monitor_panes   panes;
+	char *last;
+	struct monitor_panes panes;
 	struct monitor_windows windows;
 
-	u_int  fire_count;
+	u_int fire_count;
 	time_t fire_time;
 
 	RB_ENTRY(monitor_item) entry;
@@ -68,14 +68,14 @@ RB_HEAD(monitor_items, monitor_item);
 
 /* Monitored subscription set. */
 struct monitor_set {
-	struct client  *client;
+	struct client *client;
 	struct session *session;
-	monitor_cb	cb;
-	void	       *data;
+	monitor_cb cb;
+	void *data;
 
 	struct monitor_items items;
-	struct event	     timer;
-	u_int		     generation;
+	struct event timer;
+	u_int generation;
 };
 
 static void monitor_timer(__unused int, __unused short, void *);
@@ -98,8 +98,12 @@ monitor_get_session(struct monitor_set *ms)
 
 /* Create a format tree for a subscription. */
 static struct format_tree *
-monitor_create_formats(struct client *c, struct session *s, struct winlink *wl,
-		       struct window_pane *wp)
+monitor_create_formats(
+	struct client *c,
+	struct session *s,
+	struct winlink *wl,
+	struct window_pane *wp
+)
 {
 	struct format_tree *ft;
 
@@ -152,7 +156,7 @@ RB_GENERATE_STATIC(monitor_windows, monitor_window, entry, monitor_window_cmp);
 static void
 monitor_free_item(struct monitor_set *ms, struct monitor_item *me)
 {
-	struct monitor_pane   *mp, *mp1;
+	struct monitor_pane *mp, *mp1;
 	struct monitor_window *mw, *mw1;
 
 	RB_FOREACH_SAFE(mp, monitor_panes, &me->panes, mp1)
@@ -177,9 +181,15 @@ monitor_free_item(struct monitor_set *ms, struct monitor_item *me)
 
 /* Report a changed value. */
 static void
-monitor_report(struct monitor_set *ms, struct monitor_item *me,
-	       struct session *s, struct winlink *wl, struct window_pane *wp,
-	       const char *value, const char *last)
+monitor_report(
+	struct monitor_set *ms,
+	struct monitor_item *me,
+	struct session *s,
+	struct winlink *wl,
+	struct window_pane *wp,
+	const char *value,
+	const char *last
+)
 {
 	struct monitor_change change = {0};
 
@@ -200,9 +210,15 @@ monitor_report(struct monitor_set *ms, struct monitor_item *me,
 
 /* Check a value against its last value and report if changed. */
 static void
-monitor_check_value(struct monitor_set *ms, struct monitor_item *me,
-		    struct session *s, struct winlink *wl,
-		    struct window_pane *wp, char *value, char **last)
+monitor_check_value(
+	struct monitor_set *ms,
+	struct monitor_item *me,
+	struct session *s,
+	struct winlink *wl,
+	struct window_pane *wp,
+	char *value,
+	char **last
+)
 {
 	if (*last == NULL) {
 		*last = value;
@@ -225,11 +241,14 @@ monitor_check_value(struct monitor_set *ms, struct monitor_item *me,
 
 /* Check session subscription. */
 static void
-monitor_check_session(struct monitor_set *ms, struct monitor_item *me,
-		      struct format_tree *ft)
+monitor_check_session(
+	struct monitor_set *ms,
+	struct monitor_item *me,
+	struct format_tree *ft
+)
 {
 	struct session *s = monitor_get_session(ms);
-	char	       *value;
+	char *value;
 
 	value = format_expand(ft, me->format);
 
@@ -240,13 +259,13 @@ monitor_check_session(struct monitor_set *ms, struct monitor_item *me,
 static void
 monitor_check_pane(struct monitor_set *ms, struct monitor_item *me)
 {
-	struct client	    *c = ms->client;
-	struct session	    *s = monitor_get_session(ms);
-	struct window_pane  *wp;
-	struct window	    *w;
-	struct winlink	    *wl;
-	struct format_tree  *ft;
-	char		    *value;
+	struct client *c = ms->client;
+	struct session *s = monitor_get_session(ms);
+	struct window_pane *wp;
+	struct window *w;
+	struct winlink *wl;
+	struct format_tree *ft;
+	char *value;
 	struct monitor_pane *mp, find;
 
 	wp = window_pane_find_by_id(me->id);
@@ -279,12 +298,16 @@ monitor_check_pane(struct monitor_set *ms, struct monitor_item *me)
 
 /* Check one all-panes subscription. */
 static void
-monitor_check_all_panes_one(struct monitor_set *ms, struct monitor_item *me,
-			    struct format_tree *ft, struct winlink *wl,
-			    struct window_pane *wp)
+monitor_check_all_panes_one(
+	struct monitor_set *ms,
+	struct monitor_item *me,
+	struct format_tree *ft,
+	struct winlink *wl,
+	struct window_pane *wp
+)
 {
-	struct session	    *s = monitor_get_session(ms);
-	char		    *value;
+	struct session *s = monitor_get_session(ms);
+	char *value;
 	struct monitor_pane *mp, find;
 
 	value = format_expand(ft, me->format);
@@ -323,12 +346,12 @@ monitor_sweep_all_panes(struct monitor_item *me, u_int generation)
 static void
 monitor_check_window(struct monitor_set *ms, struct monitor_item *me)
 {
-	struct client	      *c = ms->client;
-	struct session	      *s = monitor_get_session(ms);
-	struct window	      *w;
-	struct winlink	      *wl;
-	struct format_tree    *ft;
-	char		      *value;
+	struct client *c = ms->client;
+	struct session *s = monitor_get_session(ms);
+	struct window *w;
+	struct winlink *wl;
+	struct format_tree *ft;
+	char *value;
 	struct monitor_window *mw, find;
 
 	w = window_find_by_id(me->id);
@@ -360,12 +383,16 @@ monitor_check_window(struct monitor_set *ms, struct monitor_item *me)
 
 /* Check one all-windows subscription. */
 static void
-monitor_check_all_windows_one(struct monitor_set *ms, struct monitor_item *me,
-			      struct format_tree *ft, struct winlink *wl)
+monitor_check_all_windows_one(
+	struct monitor_set *ms,
+	struct monitor_item *me,
+	struct format_tree *ft,
+	struct winlink *wl
+)
 {
-	struct session	      *s = monitor_get_session(ms);
-	struct window	      *w = wl->window;
-	char		      *value;
+	struct session *s = monitor_get_session(ms);
+	struct window *w = wl->window;
+	char *value;
 	struct monitor_window *mw, find;
 
 	value = format_expand(ft, me->format);
@@ -404,10 +431,10 @@ monitor_sweep_all_windows(struct monitor_item *me, u_int generation)
 static void
 monitor_check_sessions(struct monitor_set *ms)
 {
-	struct client	    *c = ms->client;
-	struct session	    *s = monitor_get_session(ms);
+	struct client *c = ms->client;
+	struct session *s = monitor_get_session(ms);
 	struct monitor_item *me, *me1;
-	struct format_tree  *ft;
+	struct format_tree *ft;
 
 	ft = monitor_create_formats(c, s, NULL, NULL);
 	RB_FOREACH_SAFE(me, monitor_items, &ms->items, me1)
@@ -445,12 +472,12 @@ monitor_check_panes_windows(struct monitor_set *ms)
 static void
 monitor_check_all_panes(struct monitor_set *ms)
 {
-	struct client	    *c = ms->client;
-	struct session	    *s = monitor_get_session(ms);
+	struct client *c = ms->client;
+	struct session *s = monitor_get_session(ms);
 	struct monitor_item *me, *me1;
-	struct window_pane  *wp;
-	struct format_tree  *ft;
-	struct winlink	    *wl;
+	struct window_pane *wp;
+	struct format_tree *ft;
+	struct winlink *wl;
 
 	if (++ms->generation == 0)
 		ms->generation = 1;
@@ -479,11 +506,11 @@ monitor_check_all_panes(struct monitor_set *ms)
 static void
 monitor_check_all_windows(struct monitor_set *ms)
 {
-	struct client	    *c = ms->client;
-	struct session	    *s = monitor_get_session(ms);
+	struct client *c = ms->client;
+	struct session *s = monitor_get_session(ms);
 	struct monitor_item *me, *me1;
-	struct format_tree  *ft;
-	struct winlink	    *wl;
+	struct format_tree *ft;
+	struct winlink *wl;
 
 	if (++ms->generation == 0)
 		ms->generation = 1;
@@ -509,11 +536,11 @@ monitor_check_all_windows(struct monitor_set *ms)
 static void
 monitor_timer(__unused int fd, __unused short events, void *data)
 {
-	struct monitor_set  *ms = data;
+	struct monitor_set *ms = data;
 	struct monitor_item *me;
-	struct timeval	     tv = {.tv_sec = 1};
-	int		     have_session = 0, have_all_panes = 0;
-	int		     have_all_windows = 0;
+	struct timeval tv = {.tv_sec = 1};
+	int have_session = 0, have_all_panes = 0;
+	int have_all_windows = 0;
 
 	log_debug("%s: timer fired", __func__);
 	evtimer_add(&ms->timer, &tv);
@@ -604,11 +631,16 @@ monitor_destroy(struct monitor_set *ms)
 
 /* Parse a subscription. */
 int
-monitor_parse(const char *value, char **name, enum monitor_type *type, int *id,
-	      char **format)
+monitor_parse(
+	const char *value,
+	char **name,
+	enum monitor_type *type,
+	int *id,
+	char **format
+)
 {
 	char *copy, *what, *split;
-	int   n;
+	int n;
 
 	copy = xstrdup(value);
 	*id = -1;
@@ -650,11 +682,17 @@ fail:
 
 /* Add a subscription. */
 void
-monitor_add(struct monitor_set *ms, const char *name, enum monitor_type type,
-	    int id, const char *format, int flags)
+monitor_add(
+	struct monitor_set *ms,
+	const char *name,
+	enum monitor_type type,
+	int id,
+	const char *format,
+	int flags
+)
 {
 	struct monitor_item *me, find = {.name = (char *)name};
-	struct timeval	     tv = {.tv_sec = 1};
+	struct timeval tv = {.tv_sec = 1};
 
 	if ((me = RB_FIND(monitor_items, &ms->items, &find)) != NULL)
 		monitor_free_item(ms, me);

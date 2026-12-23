@@ -53,11 +53,11 @@
 static void
 spawn_log(const char *from, struct spawn_context *sc)
 {
-	struct session	   *s = sc->s;
-	struct winlink	   *wl = sc->wl;
+	struct session *s = sc->s;
+	struct winlink *wl = sc->wl;
 	struct window_pane *wp0 = sc->wp0;
-	const char	   *name = (sc->name == NULL ? "none" : sc->name);
-	char		    tmp[128];
+	const char *name = (sc->name == NULL ? "none" : sc->name);
+	char tmp[128];
 
 	log_debug("%s: name=%s, flags=%#x", from, name, sc->flags);
 	if (wl != NULL && wp0 != NULL)
@@ -76,8 +76,8 @@ spawn_fire_pane_created(struct spawn_context *sc, struct window_pane *wp)
 {
 	struct event_payload *ep;
 	struct cmd_find_state fs;
-	char		     *cmd = NULL;
-	const char	     *cwd = wp->cwd;
+	char *cmd = NULL;
+	const char *cwd = wp->cwd;
 
 	ep = event_payload_create();
 	cmd_find_from_winlink_pane(&fs, sc->wl, wp, 0);
@@ -113,12 +113,12 @@ spawn_fire_pane_created(struct spawn_context *sc, struct window_pane *wp)
 struct winlink *
 spawn_window(struct spawn_context *sc, char **cause)
 {
-	struct session	   *s = sc->s;
-	struct window	   *w;
+	struct session *s = sc->s;
+	struct window *w;
 	struct window_pane *wp;
-	struct winlink	   *wl;
-	int		    idx = sc->idx;
-	u_int		    sx, sy, xpixel, ypixel;
+	struct winlink *wl;
+	int idx = sc->idx;
+	u_int sx, sy, xpixel, ypixel;
 
 	spawn_log(__func__, sc);
 
@@ -135,8 +135,10 @@ spawn_window(struct spawn_context *sc, char **cause)
 					break;
 			}
 			if (wp != NULL) {
-				xasprintf(cause, "window %s:%d still active",
-					  s->name, sc->wl->idx);
+				xasprintf(
+					cause, "window %s:%d still active",
+					s->name, sc->wl->idx
+				);
 				return (NULL);
 			}
 		}
@@ -191,8 +193,9 @@ spawn_window(struct spawn_context *sc, char **cause)
 			xasprintf(cause, "couldn't add window %d", idx);
 			return (NULL);
 		}
-		default_window_size(sc->tc, s, NULL, &sx, &sy, &xpixel, &ypixel,
-				    -1);
+		default_window_size(
+			sc->tc, s, NULL, &sx, &sy, &xpixel, &ypixel, -1
+		);
 		if ((w = window_create(sx, sy, xpixel, ypixel)) == NULL) {
 			winlink_remove(&s->windows, sc->wl);
 			xasprintf(cause, "couldn't create window %d", idx);
@@ -244,25 +247,25 @@ spawn_window(struct spawn_context *sc, char **cause)
 struct window_pane *
 spawn_pane(struct spawn_context *sc, char **cause)
 {
-	struct cmdq_item     *item = sc->item;
-	struct client	     *c, *loop;
-	struct session	     *s = sc->s;
-	struct session	     *ts;
-	struct window	     *w = sc->wl->window;
-	struct window_pane   *new_wp;
-	struct environ	     *child;
+	struct cmdq_item *item = sc->item;
+	struct client *c, *loop;
+	struct session *s = sc->s;
+	struct session *ts;
+	struct window *w = sc->wl->window;
+	struct window_pane *new_wp;
+	struct environ *child;
 	struct environ_entry *ee;
-	char		    **argv, *cp, **argvp, *argv0, *cwd, *new_cwd;
-	char		      path[PATH_MAX];
-	const char	     *cmd, *tmp, *home = find_home();
-	const char	     *actual_cwd = NULL;
-	int		      argc;
-	u_int		      idx;
-	struct termios	      now;
-	u_int		      hlimit;
-	struct winsize	      ws;
-	sigset_t	      set, oldset;
-	key_code	      key;
+	char **argv, *cp, **argvp, *argv0, *cwd, *new_cwd;
+	char path[PATH_MAX];
+	const char *cmd, *tmp, *home = find_home();
+	const char *actual_cwd = NULL;
+	int argc;
+	u_int idx;
+	struct termios now;
+	u_int hlimit;
+	struct winsize ws;
+	sigset_t set, oldset;
+	key_code key;
 
 	if (item != NULL) {
 		ts = cmdq_get_target(item)->s;
@@ -295,9 +298,11 @@ spawn_pane(struct spawn_context *sc, char **cause)
 		else
 			cwd = xstrdup(sc->cwd);
 		if (!PATH_IS_ABSOLUTE(cwd)) {
-			xasprintf(&new_cwd, "%s%s%s",
-				  server_client_get_cwd(c, ts),
-				  *cwd != '\0' ? "/" : "", cwd);
+			xasprintf(
+				&new_cwd, "%s%s%s",
+				server_client_get_cwd(c, ts),
+				*cwd != '\0' ? "/" : "", cwd
+			);
 			free(cwd);
 			cwd = new_cwd;
 		}
@@ -314,8 +319,10 @@ spawn_pane(struct spawn_context *sc, char **cause)
 	if (sc->flags & SPAWN_RESPAWN) {
 		if (sc->wp0->fd != -1 && (~sc->flags & SPAWN_KILL)) {
 			window_pane_index(sc->wp0, &idx);
-			xasprintf(cause, "pane %s:%d.%u still active", s->name,
-				  sc->wl->idx, idx);
+			xasprintf(
+				cause, "pane %s:%d.%u still active", s->name,
+				sc->wl->idx, idx
+			);
 			free(cwd);
 			return (NULL);
 		}
@@ -515,8 +522,10 @@ spawn_pane(struct spawn_context *sc, char **cause)
 	 * Move the child process into a new cgroup for systemd-oomd isolation.
 	 */
 	if (systemd_move_to_new_cgroup(cause) < 0) {
-		log_debug("%s: moving pane to new cgroup failed: %s", __func__,
-			  *cause);
+		log_debug(
+			"%s: moving pane to new cgroup failed: %s", __func__,
+			*cause
+		);
 		free(*cause);
 	}
 #endif
@@ -615,10 +624,10 @@ complete:
 }
 
 struct spawn_editor_state {
-	char		    *path;
-	pid_t		     pid;
+	char *path;
+	pid_t pid;
 	spawn_finish_edit_cb cb;
-	void		    *arg;
+	void *arg;
 };
 
 static void
@@ -650,10 +659,10 @@ void
 spawn_editor_finish(struct window_pane *wp)
 {
 	struct spawn_editor_state *es = wp->editor;
-	FILE			  *f;
-	char			  *buf = NULL;
-	off_t			   len = 0;
-	int			   status = 128 + SIGHUP;
+	FILE *f;
+	char *buf = NULL;
+	off_t len = 0;
+	int status = 128 + SIGHUP;
 
 	if (es == NULL)
 		return;
@@ -701,22 +710,28 @@ spawn_editor_finish(struct window_pane *wp)
 }
 
 struct spawn_editor_state *
-spawn_editor(struct client *c, const char *buf, size_t len, const char *editor,
-	     spawn_finish_edit_cb cb, void *arg)
+spawn_editor(
+	struct client *c,
+	const char *buf,
+	size_t len,
+	const char *editor,
+	spawn_finish_edit_cb cb,
+	void *arg
+)
 {
 	struct spawn_editor_state *es;
-	struct spawn_context	   sc = {0};
-	struct session		  *s = c->session;
-	struct winlink		  *wl = s->curw;
-	struct window		  *w = wl->window;
-	struct window_pane	  *wp;
-	struct layout_cell	  *lc;
-	struct layout_geometry	   lg;
-	struct environ		  *env;
-	FILE			  *f;
-	char			  *cmd, *cause = NULL;
-	char			   path[] = _PATH_TMP "dainemo.XXXXXXXX";
-	int			   fd;
+	struct spawn_context sc = {0};
+	struct session *s = c->session;
+	struct winlink *wl = s->curw;
+	struct window *w = wl->window;
+	struct window_pane *wp;
+	struct layout_cell *lc;
+	struct layout_geometry lg;
+	struct environ *env;
+	FILE *f;
+	char *cmd, *cause = NULL;
+	char path[] = _PATH_TMP "dainemo.XXXXXXXX";
+	int fd;
 
 	if (w->modal != NULL)
 		return (NULL);

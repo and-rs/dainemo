@@ -28,7 +28,7 @@ int
 asprintf(char **ret, const char *fmt, ...)
 {
 	va_list ap;
-	int	n;
+	int n;
 
 	va_start(ap, fmt);
 	n = vasprintf(ret, fmt, ap);
@@ -40,7 +40,7 @@ asprintf(char **ret, const char *fmt, ...)
 int
 vasprintf(char **ret, const char *fmt, va_list ap)
 {
-	int	n;
+	int n;
 	va_list ap2;
 
 	va_copy(ap2, ap);

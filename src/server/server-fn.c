@@ -36,8 +36,8 @@ server_fire_pane_exit(const char *name, struct window_pane *wp)
 {
 	struct event_payload *ep;
 	struct cmd_find_state fs;
-	int		      status = wp->status;
-	const char	     *signame;
+	int status = wp->status;
+	const char *signame;
 
 	if (WIFSIGNALED(status))
 		signame = sig2name(WTERMSIG(status));
@@ -294,11 +294,17 @@ server_renumber_all(void)
 }
 
 int
-server_link_window(struct session *src, struct winlink *srcwl,
-		   struct session *dst, int dstidx, int killflag,
-		   int selectflag, char **cause)
+server_link_window(
+	struct session *src,
+	struct winlink *srcwl,
+	struct session *dst,
+	int dstidx,
+	int killflag,
+	int selectflag,
+	char **cause
+)
 {
-	struct winlink	     *dstwl;
+	struct winlink *dstwl;
 	struct session_group *srcsg, *dstsg;
 
 	srcsg = session_group_contains(src);
@@ -361,14 +367,14 @@ server_unlink_window(struct session *s, struct winlink *wl)
 void
 server_destroy_pane(struct window_pane *wp, int notify)
 {
-	struct window	       *w = wp->window;
+	struct window *w = wp->window;
 	struct screen_write_ctx ctx;
-	struct grid_cell	gc;
-	int			remain_on_exit;
-	const char	       *s;
-	char		       *expanded;
-	u_int			sx = screen_size_x(&wp->base);
-	u_int			sy = screen_size_y(&wp->base);
+	struct grid_cell gc;
+	int remain_on_exit;
+	const char *s;
+	char *expanded;
+	u_int sx = screen_size_x(&wp->base);
+	u_int sy = screen_size_y(&wp->base);
 
 	screen_write_flush_batch(wp);
 
@@ -454,7 +460,7 @@ static void
 server_destroy_session_group(struct session *s)
 {
 	struct session_group *sg;
-	struct session	     *s1;
+	struct session *s1;
 
 	if ((sg = session_group_contains(s)) == NULL) {
 		server_destroy_session(s);
@@ -469,8 +475,10 @@ server_destroy_session_group(struct session *s)
 }
 
 static struct session *
-server_find_session(struct session *s,
-		    int (*f)(struct session *, struct session *))
+server_find_session(
+	struct session *s,
+	int (*f)(struct session *, struct session *)
+)
 {
 	struct session *s_loop, *s_out = NULL;
 
@@ -501,10 +509,10 @@ server_newer_detached_session(struct session *s_loop, struct session *s_out)
 void
 server_destroy_session(struct session *s)
 {
-	struct client	    *c;
-	struct session	    *s_new = NULL, *cs_new = NULL, *use_s;
+	struct client *c;
+	struct session *s_new = NULL, *cs_new = NULL, *use_s;
 	struct sort_criteria sort_crit = {.order = SORT_NAME};
-	int		     detach_on_destroy;
+	int detach_on_destroy;
 
 	detach_on_destroy = options_get_number(s->options, "detach-on-destroy");
 	if (detach_on_destroy == 0)
@@ -545,7 +553,7 @@ server_destroy_session(struct session *s)
 void
 server_check_unattached(void)
 {
-	struct session	     *s, *s1;
+	struct session *s, *s1;
 	struct session_group *sg;
 
 	/*

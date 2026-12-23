@@ -91,8 +91,12 @@ modes_tree_fuzzer_key(u_char b)
 }
 
 static struct window_pane *
-modes_tree_fuzzer_pane(struct window *w, struct window_pane *other, u_int sx,
-		       u_int sy)
+modes_tree_fuzzer_pane(
+	struct window *w,
+	struct window_pane *other,
+	u_int sx,
+	u_int sy
+)
 {
 	struct window_pane *wp;
 
@@ -164,20 +168,20 @@ modes_tree_fuzzer_args(u_char msel, u_char flags)
 int
 LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 {
-	struct window		 *w[3];
-	struct window_pane	 *host;
-	struct session		 *s1, *s2;
-	struct winlink		 *wl;
-	struct paste_buffer	 *pb;
-	struct cmd_find_state	  fs;
-	struct args		 *args;
+	struct window *w[3];
+	struct window_pane *host;
+	struct session *s1, *s2;
+	struct winlink *wl;
+	struct paste_buffer *pb;
+	struct cmd_find_state fs;
+	struct args *args;
 	const struct window_mode *mode;
-	char			 *cause;
-	size_t			  i;
-	u_int			  sx, sy;
-	u_char			  msel, flags;
-	key_code		  key;
-	int			  error;
+	char *cause;
+	size_t i;
+	u_int sx, sy;
+	u_char msel, flags;
+	key_code key;
+	int error;
 
 	if (size < 6 || size > FUZZER_MAXLEN)
 		return (0);
@@ -194,10 +198,14 @@ LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 	args = modes_tree_fuzzer_args(msel, flags);
 
 	/* Two sessions with three single-pane windows of real state. */
-	s1 = session_create("fuzz0", "fuzz0", "/tmp", environ_create(),
-			    options_create(global_s_options), NULL);
-	s2 = session_create("fuzz1", "fuzz1", "/tmp", environ_create(),
-			    options_create(global_s_options), NULL);
+	s1 = session_create(
+		"fuzz0", "fuzz0", "/tmp", environ_create(),
+		options_create(global_s_options), NULL
+	);
+	s2 = session_create(
+		"fuzz1", "fuzz1", "/tmp", environ_create(),
+		options_create(global_s_options), NULL
+	);
 
 	/* One wired pane per window, with a real layout root each - the
 	 * invariant production guarantees via the spawn path (panes always
@@ -232,7 +240,7 @@ LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 	/* Paste buffers for the buffer chooser. */
 	for (i = 0; i < 3; i++) {
 		size_t len = (i == 0 ? 0 : (i == 1 ? 1 : 64));
-		char  *buf;
+		char *buf;
 
 		buf = xmalloc(len + 1);
 		memset(buf, 'a' + (char)i, len);
@@ -254,8 +262,9 @@ LLVMFuzzerTestOneInput(const u_char *data, size_t size)
 	 * as a finding, not worked around here. */
 	for (i = 4; i < size; i++) {
 		if (data[i] == 0xff) {
-			window_pane_resize(host, 20 + ((i * 37) % 60),
-					   20 + ((i * 53) % 40));
+			window_pane_resize(
+				host, 20 + ((i * 37) % 60), 20 + ((i * 53) % 40)
+			);
 			continue;
 		}
 		key = modes_tree_fuzzer_key(data[i]);

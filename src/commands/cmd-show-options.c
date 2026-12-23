@@ -40,68 +40,80 @@
 
 static enum cmd_retval cmd_show_options_exec(struct cmd *, struct cmdq_item *);
 
-static void cmd_show_options_print(struct cmd *, struct cmdq_item *,
-				   struct options_entry *, const char *, int);
-static void cmd_show_hooks_print_monitor(struct cmd *, struct cmdq_item *,
-					 struct options_entry *);
-static enum cmd_retval cmd_show_options_all(struct cmd *, struct cmdq_item *,
-					    int, struct options *);
+static void cmd_show_options_print(
+	struct cmd *,
+	struct cmdq_item *,
+	struct options_entry *,
+	const char *,
+	int
+);
+static void cmd_show_hooks_print_monitor(
+	struct cmd *,
+	struct cmdq_item *,
+	struct options_entry *
+);
+static enum cmd_retval
+cmd_show_options_all(struct cmd *, struct cmdq_item *, int, struct options *);
 
 const struct cmd_entry cmd_show_options_entry = {
-    .name = "show-options",
-    .description = "Show server, session, or pane options.",
-    .alias = "show",
+	.name = "show-options",
+	.description = "Show server, session, or pane options.",
+	.alias = "show",
 
-    .args = {"AgF:Hpqst:vw", 0, 1, NULL},
-    .usage = "[-AgHpqsvw] [-F format] " CMD_TARGET_PANE_USAGE " [option]",
+	.args = {"AgF:Hpqst:vw", 0, 1, NULL},
+	.usage = "[-AgHpqsvw] [-F format] " CMD_TARGET_PANE_USAGE " [option]",
 
-    .target = {'t', CMD_FIND_PANE, CMD_FIND_CANFAIL},
+	.target = {'t', CMD_FIND_PANE, CMD_FIND_CANFAIL},
 
-    .flags = CMD_AFTERHOOK,
-    .exec = cmd_show_options_exec};
+	.flags = CMD_AFTERHOOK,
+	.exec = cmd_show_options_exec
+};
 
 const struct cmd_entry cmd_show_window_options_entry = {
-    .name = "show-window-options",
-    .description = "Show window options.",
-    .alias = "showw",
+	.name = "show-window-options",
+	.description = "Show window options.",
+	.alias = "showw",
 
-    .args = {"F:gvt:", 0, 1, NULL},
-    .usage = "[-gv] [-F format] " CMD_TARGET_WINDOW_USAGE " [option]",
+	.args = {"F:gvt:", 0, 1, NULL},
+	.usage = "[-gv] [-F format] " CMD_TARGET_WINDOW_USAGE " [option]",
 
-    .target = {'t', CMD_FIND_WINDOW, CMD_FIND_CANFAIL},
+	.target = {'t', CMD_FIND_WINDOW, CMD_FIND_CANFAIL},
 
-    .flags = CMD_AFTERHOOK,
-    .exec = cmd_show_options_exec};
+	.flags = CMD_AFTERHOOK,
+	.exec = cmd_show_options_exec
+};
 
 const struct cmd_entry cmd_show_hooks_entry = {
-    .name = "show-hooks",
-    .description = "Show hooks.",
-    .alias = NULL,
+	.name = "show-hooks",
+	.description = "Show hooks.",
+	.alias = NULL,
 
-    .args = {"BF:gpt:w", 0, 1, NULL},
-    .usage = "[-Bgpw] [-F format] " CMD_TARGET_PANE_USAGE " [hook]",
+	.args = {"BF:gpt:w", 0, 1, NULL},
+	.usage = "[-Bgpw] [-F format] " CMD_TARGET_PANE_USAGE " [hook]",
 
-    .target = {'t', CMD_FIND_PANE, CMD_FIND_CANFAIL},
+	.target = {'t', CMD_FIND_PANE, CMD_FIND_CANFAIL},
 
-    .flags = CMD_AFTERHOOK,
-    .exec = cmd_show_options_exec};
+	.flags = CMD_AFTERHOOK,
+	.exec = cmd_show_options_exec
+};
 
 static enum cmd_retval
 cmd_show_options_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args	      *args = cmd_get_args(self);
+	struct args *args = cmd_get_args(self);
 	struct cmd_find_state *target = cmdq_get_target(item);
-	struct options	      *oo;
-	char		      *argument, *name = NULL, *cause;
-	char		      *array_key = NULL;
-	int		       window, ambiguous, parent, print_parent, scope;
-	struct options_entry  *o;
+	struct options *oo;
+	char *argument, *name = NULL, *cause;
+	char *array_key = NULL;
+	int window, ambiguous, parent, print_parent, scope;
+	struct options_entry *o;
 
 	window = (cmd_get_entry(self) == &cmd_show_window_options_entry);
 
 	if (args_count(args) == 0) {
-		scope =
-		    options_scope_from_flags(args, window, target, &oo, &cause);
+		scope = options_scope_from_flags(
+			args, window, target, &oo, &cause
+		);
 		if (scope == OPTIONS_TABLE_NONE) {
 			if (args_has(args, 'q')) {
 				free(cause);
@@ -134,8 +146,9 @@ cmd_show_options_exec(struct cmd *self, struct cmdq_item *item)
 			cmdq_error(item, "invalid option: %s", argument);
 		goto fail;
 	}
-	scope =
-	    options_scope_from_name(args, window, name, target, &oo, &cause);
+	scope = options_scope_from_name(
+		args, window, name, target, &oo, &cause
+	);
 	if (scope == OPTIONS_TABLE_NONE) {
 		if (args_has(args, 'q')) {
 			free(cause);
@@ -161,8 +174,9 @@ cmd_show_options_exec(struct cmd *self, struct cmdq_item *item)
 			    options_array_first(o) == NULL) {
 				print_parent = 0;
 			}
-			cmd_show_options_print(self, item, o, array_key,
-					       print_parent);
+			cmd_show_options_print(
+				self, item, o, array_key, print_parent
+			);
 		}
 	} else if (*name == '@') {
 		if (args_has(args, 'q'))
@@ -185,21 +199,25 @@ fail:
 }
 
 static void
-cmd_show_options_print(struct cmd *self, struct cmdq_item *item,
-		       struct options_entry *o, const char *array_key,
-		       int parent)
+cmd_show_options_print(
+	struct cmd *self,
+	struct cmdq_item *item,
+	struct options_entry *o,
+	const char *array_key,
+	int parent
+)
 {
-	struct args			 *args = cmd_get_args(self);
-	struct options_array_item	 *a;
-	struct format_tree		 *ft;
-	const char			 *name = options_name(o);
-	const char			 *template = args_get(args, 'F');
-	char				 *value, *line;
-	struct timeval			  tv = {0};
-	u_int				  fire_count;
-	time_t				  fire_time;
-	int				  is_hook = 0, is_user = 0;
-	int				  has_value = 1;
+	struct args *args = cmd_get_args(self);
+	struct options_array_item *a;
+	struct format_tree *ft;
+	const char *name = options_name(o);
+	const char *template = args_get(args, 'F');
+	char *value, *line;
+	struct timeval tv = {0};
+	u_int fire_count;
+	time_t fire_time;
+	int is_hook = 0, is_user = 0;
+	int has_value = 1;
 	const struct options_table_entry *oe = options_table_entry(o);
 
 	if (array_key != NULL)
@@ -209,8 +227,9 @@ cmd_show_options_print(struct cmd *self, struct cmdq_item *item,
 		if (a != NULL) {
 			while (a != NULL) {
 				array_key = options_array_item_key(a);
-				cmd_show_options_print(self, item, o, array_key,
-						       parent);
+				cmd_show_options_print(
+					self, item, o, array_key, parent
+				);
 				a = options_array_next(a);
 			}
 			return;
@@ -266,18 +285,21 @@ cmd_show_options_print(struct cmd *self, struct cmdq_item *item,
 }
 
 static void
-cmd_show_hooks_print_monitor(struct cmd *self, struct cmdq_item *item,
-			     struct options_entry *o)
+cmd_show_hooks_print_monitor(
+	struct cmd *self,
+	struct cmdq_item *item,
+	struct options_entry *o
+)
 {
-	struct args	   *args = cmd_get_args(self);
+	struct args *args = cmd_get_args(self);
 	struct format_tree *ft;
-	enum monitor_type   type;
-	const char	   *template = args_get(args, 'F'), *format;
-	char		   *value, *target, *line;
-	struct timeval	    tv = {0};
-	u_int		    fire_count;
-	time_t		    fire_time;
-	int		    id;
+	enum monitor_type type;
+	const char *template = args_get(args, 'F'), *format;
+	char *value, *target, *line;
+	struct timeval tv = {0};
+	u_int fire_count;
+	time_t fire_time;
+	int id;
 
 	value = hooks_monitor_to_string(o);
 	if (value == NULL)
@@ -342,14 +364,18 @@ cmd_show_hooks_print_monitor(struct cmd *self, struct cmdq_item *item,
 }
 
 static enum cmd_retval
-cmd_show_options_all(struct cmd *self, struct cmdq_item *item, int scope,
-		     struct options *oo)
+cmd_show_options_all(
+	struct cmd *self,
+	struct cmdq_item *item,
+	int scope,
+	struct options *oo
+)
 {
-	struct args			 *args = cmd_get_args(self);
+	struct args *args = cmd_get_args(self);
 	const struct options_table_entry *oe;
-	struct options_entry		 *o;
-	const char			 *name;
-	int				  parent, is_user_hook;
+	struct options_entry *o;
+	const char *name;
+	int parent, is_user_hook;
 
 	o = options_first(oo);
 	while (o != NULL) {
@@ -364,8 +390,9 @@ cmd_show_options_all(struct cmd *self, struct cmdq_item *item, int scope,
 			}
 			if (cmd_get_entry(self) != &cmd_show_hooks_entry) {
 				if (!is_user_hook || args_has(args, 'H')) {
-					cmd_show_options_print(self, item, o,
-							       NULL, 0);
+					cmd_show_options_print(
+						self, item, o, NULL, 0
+					);
 				}
 			} else if (is_user_hook)
 				cmd_show_options_print(self, item, o, NULL, 0);

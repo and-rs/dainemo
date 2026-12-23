@@ -45,8 +45,8 @@
  * entire block in one go.
  */
 struct control_block {
-	size_t	 size;
-	char	*line;
+	size_t size;
+	char *line;
 	uint64_t t;
 
 	TAILQ_ENTRY(control_block) entry;
@@ -101,7 +101,7 @@ RB_HEAD(control_windows, control_window);
 
 /* Control client state. */
 struct control_state {
-	struct control_panes   panes;
+	struct control_panes panes;
 	struct control_windows windows;
 
 	TAILQ_HEAD(, control_pane) pending_list;
@@ -188,7 +188,7 @@ static struct control_pane *
 control_get_pane(struct client *c, struct window_pane *wp)
 {
 	struct control_state *cs = c->control_state;
-	struct control_pane   cp = {.pane = wp->id};
+	struct control_pane cp = {.pane = wp->id};
 
 	return (RB_FIND(control_panes, &cs->panes, &cp));
 }
@@ -198,7 +198,7 @@ static struct control_pane *
 control_add_pane(struct client *c, struct window_pane *wp)
 {
 	struct control_state *cs = c->control_state;
-	struct control_pane  *cp;
+	struct control_pane *cp;
 
 	cp = control_get_pane(c, wp);
 	if (cp != NULL)
@@ -231,7 +231,7 @@ control_get_window(struct client *c, u_int window)
 void
 control_set_window_size(struct client *c, u_int window, u_int sx, u_int sy)
 {
-	struct control_state  *cs = c->control_state;
+	struct control_state *cs = c->control_state;
 	struct control_window *cw;
 
 	if (cs == NULL)
@@ -263,7 +263,7 @@ control_get_window_size(struct client *c, u_int window, u_int *sx, u_int *sy)
 void
 control_clear_window_size(struct client *c, u_int window)
 {
-	struct control_state  *cs = c->control_state;
+	struct control_state *cs = c->control_state;
 	struct control_window *cw;
 
 	if (cs == NULL)
@@ -309,7 +309,7 @@ void
 control_reset_offsets(struct client *c)
 {
 	struct control_state *cs = c->control_state;
-	struct control_pane  *cp, *cp1;
+	struct control_pane *cp, *cp1;
 
 	RB_FOREACH_SAFE(cp, control_panes, &cs->panes, cp1)
 	{
@@ -327,7 +327,7 @@ struct window_pane_offset *
 control_pane_offset(struct client *c, struct window_pane *wp, int *off)
 {
 	struct control_state *cs = c->control_state;
-	struct control_pane  *cp;
+	struct control_pane *cp;
 
 	if (c->flags & CLIENT_CONTROL_NOOUTPUT) {
 		*off = 0;
@@ -431,7 +431,7 @@ static int
 control_check_reply_buffer(struct client *c, size_t added)
 {
 	struct control_state *cs = c->control_state;
-	size_t		      size;
+	size_t size;
 
 	if (c->flags & CLIENT_CONTROL_DISCARD)
 		return (1);
@@ -441,8 +441,9 @@ control_check_reply_buffer(struct client *c, size_t added)
 	if (size < CONTROL_MAXIMUM_REPLY_BUFFER)
 		return (0);
 
-	log_debug("%s: %s: %zu bytes of replies buffered", __func__, c->name,
-		  size);
+	log_debug(
+		"%s: %s: %zu bytes of replies buffered", __func__, c->name, size
+	);
 	if (~c->flags & CLIENT_EXIT) {
 		c->exit_message = xstrdup("too far behind");
 		c->flags |= CLIENT_EXIT;
@@ -458,7 +459,7 @@ control_write_line(struct client *c, char *line)
 {
 	struct control_state *cs = c->control_state;
 	struct control_block *cb;
-	size_t		      size = strlen(line) + 1;
+	size_t size = strlen(line) + 1;
 
 	if (control_check_reply_buffer(c, size)) {
 		free(line);
@@ -489,7 +490,7 @@ static void
 control_flush_deferred(struct client *c)
 {
 	struct control_state *cs = c->control_state;
-	struct control_line  *cl, *cl1;
+	struct control_line *cl, *cl1;
 
 	TAILQ_FOREACH_SAFE(cl, &cs->deferred, entry, cl1)
 	{
@@ -509,8 +510,8 @@ void
 control_write(struct client *c, const char *fmt, ...)
 {
 	struct control_state *cs = c->control_state;
-	char		     *line;
-	va_list		      ap;
+	char *line;
+	va_list ap;
 
 	if (cs == NULL)
 		return;
@@ -530,11 +531,16 @@ control_write(struct client *c, const char *fmt, ...)
  * text.
  */
 void
-control_write_guard(struct client *c, const char *guard, long t, u_int number,
-		    int flags)
+control_write_guard(
+	struct client *c,
+	const char *guard,
+	long t,
+	u_int number,
+	int flags
+)
 {
 	struct control_state *cs = c->control_state;
-	char		     *line;
+	char *line;
 
 	if (cs == NULL)
 		return;
@@ -559,9 +565,9 @@ void
 control_notify_write(struct client *c, const char *fmt, ...)
 {
 	struct control_state *cs = c->control_state;
-	struct control_line  *cl;
-	va_list		      ap;
-	char		     *line;
+	struct control_line *cl;
+	va_list ap;
+	char *line;
 
 	if (cs == NULL)
 		return;
@@ -575,8 +581,9 @@ control_notify_write(struct client *c, const char *fmt, ...)
 		return;
 	}
 
-	log_debug("%s: %s: deferring notification: %s", __func__, c->name,
-		  line);
+	log_debug(
+		"%s: %s: deferring notification: %s", __func__, c->name, line
+	);
 	cl = xcalloc(1, sizeof *cl);
 	cl->line = line;
 	TAILQ_INSERT_TAIL(&cs->deferred, cl, entry);
@@ -584,11 +591,14 @@ control_notify_write(struct client *c, const char *fmt, ...)
 
 /* Check age for this pane. */
 static int
-control_check_age(struct client *c, struct window_pane *wp,
-		  struct control_pane *cp)
+control_check_age(
+	struct client *c,
+	struct window_pane *wp,
+	struct control_pane *cp
+)
 {
 	struct control_block *cb;
-	uint64_t	      t, age;
+	uint64_t t, age;
 
 	cb = TAILQ_FIRST(&cp->blocks);
 	if (cb == NULL)
@@ -598,8 +608,10 @@ control_check_age(struct client *c, struct window_pane *wp,
 		return (0);
 
 	age = t - cb->t;
-	log_debug("%s: %s: %%%u is %llu behind", __func__, c->name, wp->id,
-		  (unsigned long long)age);
+	log_debug(
+		"%s: %s: %%%u is %llu behind", __func__, c->name, wp->id,
+		(unsigned long long)age
+	);
 
 	if (c->flags & CLIENT_CONTROL_PAUSEAFTER) {
 		if (age < c->pause_age)
@@ -622,9 +634,9 @@ void
 control_write_output(struct client *c, struct window_pane *wp)
 {
 	struct control_state *cs = c->control_state;
-	struct control_pane  *cp;
+	struct control_pane *cp;
 	struct control_block *cb;
-	size_t		      new_size;
+	size_t new_size;
 
 	if (winlink_find_by_window(&c->session->windows, wp->window) == NULL)
 		return;
@@ -652,12 +664,15 @@ control_write_output(struct client *c, struct window_pane *wp)
 	cb->t = get_timer();
 
 	TAILQ_INSERT_TAIL(&cp->blocks, cb, entry);
-	log_debug("%s: %s: new output block of %zu for %%%u", __func__, c->name,
-		  cb->size, wp->id);
+	log_debug(
+		"%s: %s: new output block of %zu for %%%u", __func__, c->name,
+		cb->size, wp->id
+	);
 
 	if (!cp->pending_flag) {
-		log_debug("%s: %s: %%%u now pending", __func__, c->name,
-			  wp->id);
+		log_debug(
+			"%s: %s: %%%u now pending", __func__, c->name, wp->id
+		);
 		TAILQ_INSERT_TAIL(&cs->pending_list, cp, pending_entry);
 		cp->pending_flag = 1;
 		cs->pending_count++;
@@ -677,7 +692,7 @@ static enum cmd_retval
 control_error(struct cmdq_item *item, void *data)
 {
 	struct client *c = cmdq_get_client(item);
-	char	      *error = data;
+	char *error = data;
 
 	cmdq_guard(item, "begin", 1);
 	control_write(c, "parse error: %s", error);
@@ -689,8 +704,11 @@ control_error(struct cmdq_item *item, void *data)
 
 /* Control client error callback. */
 static void
-control_error_callback(__unused struct bufferevent *bufev, __unused short what,
-		       void *data)
+control_error_callback(
+	__unused struct bufferevent *bufev,
+	__unused short what,
+	void *data
+)
 {
 	struct client *c = data;
 
@@ -701,12 +719,12 @@ control_error_callback(__unused struct bufferevent *bufev, __unused short what,
 static void
 control_read_callback(__unused struct bufferevent *bufev, void *data)
 {
-	struct client	     *c = data;
+	struct client *c = data;
 	struct control_state *cs = c->control_state;
-	struct evbuffer	     *buffer = cs->read_event->input;
-	char		     *line, *error;
-	struct cmdq_state    *state;
-	struct cmdq_item     *item;
+	struct evbuffer *buffer = cs->read_event->input;
+	char *line, *error;
+	struct cmdq_state *state;
+	struct cmdq_item *item;
 
 	for (;;) {
 		line = evbuffer_readln(buffer, NULL, EVBUFFER_EOL_LF);
@@ -748,10 +766,10 @@ control_all_done(struct client *c)
 void
 control_wait_exit(int fd)
 {
-	struct pollfd	 pfd;
+	struct pollfd pfd;
 	struct evbuffer *evb;
-	char		*line;
-	int		 n;
+	char *line;
+	int n;
 
 	evb = evbuffer_new();
 	if (evb == NULL)
@@ -798,8 +816,9 @@ control_flush_all_blocks(struct client *c)
 	{
 		if (cb->size != 0)
 			break;
-		log_debug("%s: %s: flushing line: %s", __func__, c->name,
-			  cb->line);
+		log_debug(
+			"%s: %s: flushing line: %s", __func__, c->name, cb->line
+		);
 
 		bufferevent_write(cs->write_event, cb->line, strlen(cb->line));
 		bufferevent_write(cs->write_event, "\n", 1);
@@ -809,13 +828,18 @@ control_flush_all_blocks(struct client *c)
 
 /* Append data to buffer. */
 static struct evbuffer *
-control_append_data(struct client *c, struct control_pane *cp, uint64_t age,
-		    struct evbuffer *message, struct window_pane *wp,
-		    size_t size)
+control_append_data(
+	struct client *c,
+	struct control_pane *cp,
+	uint64_t age,
+	struct evbuffer *message,
+	struct window_pane *wp,
+	size_t size
+)
 {
 	u_char *new_data;
-	size_t	new_size, start;
-	u_int	i;
+	size_t new_size, start;
+	u_int i;
 
 	if (message == NULL) {
 		message = evbuffer_new();
@@ -823,8 +847,10 @@ control_append_data(struct client *c, struct control_pane *cp, uint64_t age,
 			fatalx("out of memory");
 		if (c->flags & CLIENT_CONTROL_PAUSEAFTER) {
 			evbuffer_add_printf(
-			    message, "%%extended-output %%%u %llu : ", wp->id,
-			    (unsigned long long)age);
+				message,
+				"%%extended-output %%%u %llu : ", wp->id,
+				(unsigned long long)age
+			);
 		} else
 			evbuffer_add_printf(message, "%%output %%%u ", wp->id);
 	}
@@ -853,8 +879,10 @@ control_write_data(struct client *c, struct evbuffer *message)
 {
 	struct control_state *cs = c->control_state;
 
-	log_debug("%s: %s: %.*s", __func__, c->name,
-		  (int)EVBUFFER_LENGTH(message), EVBUFFER_DATA(message));
+	log_debug(
+		"%s: %s: %.*s", __func__, c->name,
+		(int)EVBUFFER_LENGTH(message), EVBUFFER_DATA(message)
+	);
 
 	evbuffer_add(message, "\n", 1);
 	bufferevent_write_buffer(cs->write_event, message);
@@ -866,11 +894,11 @@ static int
 control_write_pending(struct client *c, struct control_pane *cp, size_t limit)
 {
 	struct control_state *cs = c->control_state;
-	struct window_pane   *wp = NULL;
-	struct evbuffer	     *message = NULL;
-	size_t		      used = 0, size;
+	struct window_pane *wp = NULL;
+	struct evbuffer *message = NULL;
+	size_t used = 0, size;
 	struct control_block *cb, *cb1;
-	uint64_t	      age, t = get_timer();
+	uint64_t age, t = get_timer();
 
 	wp = control_window_pane(c, cp->pane);
 	if (wp == NULL || wp->fd == -1) {
@@ -896,10 +924,12 @@ control_write_pending(struct client *c, struct control_pane *cp, size_t limit)
 			age = t - cb->t;
 		else
 			age = 0;
-		log_debug("%s: %s: output block %zu (age %llu) for %%%u "
-			  "(used %zu/%zu)",
-			  __func__, c->name, cb->size, (unsigned long long)age,
-			  cp->pane, used, limit);
+		log_debug(
+			"%s: %s: output block %zu (age %llu) for %%%u "
+			"(used %zu/%zu)",
+			__func__, c->name, cb->size, (unsigned long long)age,
+			cp->pane, used, limit
+		);
 
 		size = cb->size;
 		if (size > limit - used)
@@ -932,11 +962,11 @@ control_write_pending(struct client *c, struct control_pane *cp, size_t limit)
 static void
 control_write_callback(__unused struct bufferevent *bufev, void *data)
 {
-	struct client	     *c = data;
+	struct client *c = data;
 	struct control_state *cs = c->control_state;
-	struct control_pane  *cp, *cp1;
-	struct evbuffer	     *evb = cs->write_event->output;
-	size_t		      space, limit;
+	struct control_pane *cp, *cp1;
+	struct evbuffer *evb = cs->write_event->output;
+	size_t space, limit;
 
 	control_flush_all_blocks(c);
 
@@ -944,8 +974,10 @@ control_write_callback(__unused struct bufferevent *bufev, void *data)
 		if (cs->pending_count == 0)
 			break;
 		space = CONTROL_BUFFER_HIGH - EVBUFFER_LENGTH(evb);
-		log_debug("%s: %s: %zu bytes available, %u panes", __func__,
-			  c->name, space, cs->pending_count);
+		log_debug(
+			"%s: %s: %zu bytes available, %u panes", __func__,
+			c->name, space, cs->pending_count
+		);
 
 		limit = (space / cs->pending_count / 3); /* 3 bytes for \xxx */
 		if (limit < CONTROL_WRITE_MINIMUM)
@@ -970,26 +1002,30 @@ control_write_callback(__unused struct bufferevent *bufev, void *data)
 static void
 control_sub_change(struct monitor_change *change, __unused void *data)
 {
-	struct client	   *c = change->c;
-	struct session	   *s = change->s;
-	struct winlink	   *wl = change->wl;
+	struct client *c = change->c;
+	struct session *s = change->s;
+	struct winlink *wl = change->wl;
 	struct window_pane *wp = change->wp;
-	struct window	   *w;
+	struct window *w;
 
 	if (wp != NULL) {
 		w = wp->window;
 		control_notify_write(
-		    c, "%%subscription-changed %s $%u @%u %u %%%u : %s",
-		    change->name, s->id, w->id, wl->idx, wp->id, change->value);
+			c, "%%subscription-changed %s $%u @%u %u %%%u : %s",
+			change->name, s->id, w->id, wl->idx, wp->id,
+			change->value
+		);
 	} else if (wl != NULL) {
 		w = wl->window;
 		control_notify_write(
-		    c, "%%subscription-changed %s $%u @%u %u - : %s",
-		    change->name, s->id, w->id, wl->idx, change->value);
+			c, "%%subscription-changed %s $%u @%u %u - : %s",
+			change->name, s->id, w->id, wl->idx, change->value
+		);
 	} else {
-		control_notify_write(c,
-				     "%%subscription-changed %s $%u - - - : %s",
-				     change->name, s->id, change->value);
+		control_notify_write(
+			c, "%%subscription-changed %s $%u - - - : %s",
+			change->name, s->id, change->value
+		);
 	}
 }
 
@@ -1014,23 +1050,26 @@ control_start(struct client *c)
 	TAILQ_INIT(&cs->deferred);
 	cs->subs = monitor_create_client(c, control_sub_change, NULL);
 
-	cs->read_event =
-	    bufferevent_new(c->fd, control_read_callback,
-			    control_write_callback, control_error_callback, c);
+	cs->read_event = bufferevent_new(
+		c->fd, control_read_callback, control_write_callback,
+		control_error_callback, c
+	);
 	if (cs->read_event == NULL)
 		fatalx("out of memory");
 
 	if (c->flags & CLIENT_CONTROLCONTROL)
 		cs->write_event = cs->read_event;
 	else {
-		cs->write_event =
-		    bufferevent_new(c->out_fd, NULL, control_write_callback,
-				    control_error_callback, c);
+		cs->write_event = bufferevent_new(
+			c->out_fd, NULL, control_write_callback,
+			control_error_callback, c
+		);
 		if (cs->write_event == NULL)
 			fatalx("out of memory");
 	}
-	bufferevent_setwatermark(cs->write_event, EV_WRITE, CONTROL_BUFFER_LOW,
-				 0);
+	bufferevent_setwatermark(
+		cs->write_event, EV_WRITE, CONTROL_BUFFER_LOW, 0
+	);
 
 	if (c->flags & CLIENT_CONTROLCONTROL) {
 		bufferevent_write(cs->write_event, "\033P1000p", 7);
@@ -1054,7 +1093,7 @@ void
 control_discard(struct client *c)
 {
 	struct control_state *cs = c->control_state;
-	struct control_pane  *cp;
+	struct control_pane *cp;
 
 	RB_FOREACH(cp, control_panes, &cs->panes)
 	control_discard_pane(c, cp);
@@ -1079,10 +1118,10 @@ control_discard_all(struct client *c)
 void
 control_stop(struct client *c)
 {
-	struct control_state  *cs = c->control_state;
-	struct control_block  *cb, *cb1;
+	struct control_state *cs = c->control_state;
+	struct control_block *cb, *cb1;
 	struct control_window *cw, *cw1;
-	struct control_line   *cl, *cl1;
+	struct control_line *cl, *cl1;
 
 	if (cs == NULL)
 		return;
@@ -1115,8 +1154,13 @@ control_stop(struct client *c)
 
 /* Add a subscription. */
 void
-control_add_sub(struct client *c, const char *name, enum monitor_type type,
-		int id, const char *format)
+control_add_sub(
+	struct client *c,
+	const char *name,
+	enum monitor_type type,
+	int id,
+	const char *format
+)
 {
 	struct control_state *cs = c->control_state;
 

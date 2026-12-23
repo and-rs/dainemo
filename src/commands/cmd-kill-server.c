@@ -29,27 +29,29 @@
 
 static enum cmd_retval cmd_kill_server_exec(struct cmd *, struct cmdq_item *);
 
-const struct cmd_entry cmd_kill_server_entry = {.name = "kill-server",
-						.description =
-						    "Stop the Dainemo server.",
-						.alias = NULL,
+const struct cmd_entry cmd_kill_server_entry = {
+	.name = "kill-server",
+	.description = "Stop the Dainemo server.",
+	.alias = NULL,
 
-						.args = {"", 0, 0, NULL},
-						.usage = "",
+	.args = {"", 0, 0, NULL},
+	.usage = "",
 
-						.flags = 0,
-						.exec = cmd_kill_server_exec};
+	.flags = 0,
+	.exec = cmd_kill_server_exec
+};
 
 const struct cmd_entry cmd_start_server_entry = {
-    .name = "start-server",
-    .description = "Start the Dainemo server.",
-    .alias = "start",
+	.name = "start-server",
+	.description = "Start the Dainemo server.",
+	.alias = "start",
 
-    .args = {"", 0, 0, NULL},
-    .usage = "",
+	.args = {"", 0, 0, NULL},
+	.usage = "",
 
-    .flags = CMD_STARTSERVER,
-    .exec = cmd_kill_server_exec};
+	.flags = CMD_STARTSERVER,
+	.exec = cmd_kill_server_exec
+};
 
 static enum cmd_retval
 cmd_kill_server_exec(struct cmd *self, __unused struct cmdq_item *item)

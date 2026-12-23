@@ -44,10 +44,10 @@ systemd_activated(void)
 int
 systemd_create_socket(int flags, char **cause)
 {
-	int		   fds;
-	int		   fd;
+	int fds;
+	int fd;
 	struct sockaddr_un sa;
-	socklen_t	   addrlen = sizeof sa;
+	socklen_t addrlen = sizeof sa;
 
 	fds = sd_listen_fds(0);
 	if (fds > 1) { /* too many file descriptors */
@@ -77,17 +77,20 @@ fail:
 
 struct systemd_job_watch {
 	const char *path;
-	int	    done;
+	int done;
 };
 
 static int
-job_removed_handler(sd_bus_message *m, void *userdata,
-		    __unused sd_bus_error *ret_error)
+job_removed_handler(
+	sd_bus_message *m,
+	void *userdata,
+	__unused sd_bus_error *ret_error
+)
 {
 	struct systemd_job_watch *watch = userdata;
-	const char		 *path = NULL;
-	uint32_t		  id;
-	int			  r;
+	const char *path = NULL;
+	uint32_t id;
+	int r;
 
 	/* This handler could be called during the sd_bus_call. */
 	if (watch->path == NULL)
@@ -104,21 +107,28 @@ job_removed_handler(sd_bus_message *m, void *userdata,
 }
 
 static int
-systemd_new_scope_message(sd_bus *bus, int oom_policy, sd_bus_message **mp,
-			  char **cause)
+systemd_new_scope_message(
+	sd_bus *bus,
+	int oom_policy,
+	sd_bus_message **mp,
+	char **cause
+)
 {
-	char	  *name, *desc, *slice, *unit;
+	char *name, *desc, *slice, *unit;
 	sd_id128_t uuid;
-	int	   r;
-	pid_t	   pid, parent_pid;
+	int r;
+	pid_t pid, parent_pid;
 
 	/* Start building the method call. */
 	r = sd_bus_message_new_method_call(
-	    bus, mp, "org.freedesktop.systemd1", "/org/freedesktop/systemd1",
-	    "org.freedesktop.systemd1.Manager", "StartTransientUnit");
+		bus, mp, "org.freedesktop.systemd1",
+		"/org/freedesktop/systemd1", "org.freedesktop.systemd1.Manager",
+		"StartTransientUnit"
+	);
 	if (r < 0) {
-		xasprintf(cause, "failed to create bus message: %s",
-			  strerror(-r));
+		xasprintf(
+			cause, "failed to create bus message: %s", strerror(-r)
+		);
 		return (r);
 	}
 
@@ -128,41 +138,53 @@ systemd_new_scope_message(sd_bus *bus, int oom_policy, sd_bus_message **mp,
 		xasprintf(cause, "failed to generate uuid: %s", strerror(-r));
 		return (r);
 	}
-	xasprintf(&name, "dainemo-spawn-" SD_ID128_UUID_FORMAT_STR ".scope",
-		  SD_ID128_FORMAT_VAL(uuid));
+	xasprintf(
+		&name, "dainemo-spawn-" SD_ID128_UUID_FORMAT_STR ".scope",
+		SD_ID128_FORMAT_VAL(uuid)
+	);
 	r = sd_bus_message_append(*mp, "s", name);
 	free(name);
 	if (r < 0) {
-		xasprintf(cause, "failed to append to bus message: %s",
-			  strerror(-r));
+		xasprintf(
+			cause, "failed to append to bus message: %s",
+			strerror(-r)
+		);
 		return (r);
 	}
 
 	/* Mode: fail if there's a queued unit with the same name. */
 	r = sd_bus_message_append(*mp, "s", "fail");
 	if (r < 0) {
-		xasprintf(cause, "failed to append to bus message: %s",
-			  strerror(-r));
+		xasprintf(
+			cause, "failed to append to bus message: %s",
+			strerror(-r)
+		);
 		return (r);
 	}
 
 	/* Start properties array. */
 	r = sd_bus_message_open_container(*mp, 'a', "(sv)");
 	if (r < 0) {
-		xasprintf(cause, "failed to start properties array: %s",
-			  strerror(-r));
+		xasprintf(
+			cause, "failed to start properties array: %s",
+			strerror(-r)
+		);
 		return (r);
 	}
 
 	pid = getpid();
 	parent_pid = getppid();
-	xasprintf(&desc, "Dainemo child pane %ld launched by process %ld",
-		  (long)pid, (long)parent_pid);
+	xasprintf(
+		&desc, "Dainemo child pane %ld launched by process %ld",
+		(long)pid, (long)parent_pid
+	);
 	r = sd_bus_message_append(*mp, "(sv)", "Description", "s", desc);
 	free(desc);
 	if (r < 0) {
-		xasprintf(cause, "failed to append to properties: %s",
-			  strerror(-r));
+		xasprintf(
+			cause, "failed to append to properties: %s",
+			strerror(-r)
+		);
 		return (r);
 	}
 
@@ -172,8 +194,10 @@ systemd_new_scope_message(sd_bus *bus, int oom_policy, sd_bus_message **mp,
 	 */
 	r = sd_bus_message_append(*mp, "(sv)", "SendSIGHUP", "b", 1);
 	if (r < 0) {
-		xasprintf(cause, "failed to append to properties: %s",
-			  strerror(-r));
+		xasprintf(
+			cause, "failed to append to properties: %s",
+			strerror(-r)
+		);
 		return (r);
 	}
 
@@ -188,16 +212,20 @@ systemd_new_scope_message(sd_bus *bus, int oom_policy, sd_bus_message **mp,
 	r = sd_bus_message_append(*mp, "(sv)", "Slice", "s", slice);
 	free(slice);
 	if (r < 0) {
-		xasprintf(cause, "failed to append to properties: %s",
-			  strerror(-r));
+		xasprintf(
+			cause, "failed to append to properties: %s",
+			strerror(-r)
+		);
 		return (r);
 	}
 
 	/* PIDs to add to the scope: length - 1 array of uint32_t. */
 	r = sd_bus_message_append(*mp, "(sv)", "PIDs", "au", 1, pid);
 	if (r < 0) {
-		xasprintf(cause, "failed to append to properties: %s",
-			  strerror(-r));
+		xasprintf(
+			cause, "failed to append to properties: %s",
+			strerror(-r)
+		);
 		return (r);
 	}
 
@@ -209,21 +237,27 @@ systemd_new_scope_message(sd_bus *bus, int oom_policy, sd_bus_message **mp,
 	 * session scopes.
 	 */
 	if (oom_policy) {
-		r = sd_bus_message_append(*mp, "(sv)", "OOMPolicy", "s",
-					  "continue");
+		r = sd_bus_message_append(
+			*mp, "(sv)", "OOMPolicy", "s", "continue"
+		);
 		if (r < 0) {
-			xasprintf(cause, "failed to append to properties: %s",
-				  strerror(-r));
+			xasprintf(
+				cause, "failed to append to properties: %s",
+				strerror(-r)
+			);
 			return (r);
 		}
 	}
 
 	/* Clean up the scope even if it fails. */
-	r = sd_bus_message_append(*mp, "(sv)", "CollectMode", "s",
-				  "inactive-or-failed");
+	r = sd_bus_message_append(
+		*mp, "(sv)", "CollectMode", "s", "inactive-or-failed"
+	);
 	if (r < 0) {
-		xasprintf(cause, "failed to append to properties: %s",
-			  strerror(-r));
+		xasprintf(
+			cause, "failed to append to properties: %s",
+			strerror(-r)
+		);
 		return (r);
 	}
 
@@ -236,13 +270,16 @@ systemd_new_scope_message(sd_bus *bus, int oom_policy, sd_bus_message **mp,
 	if (sd_pid_get_user_unit(parent_pid, &unit) == 0) {
 		r = sd_bus_message_append(*mp, "(sv)", "Before", "as", 1, unit);
 		if (r >= 0) {
-			r = sd_bus_message_append(*mp, "(sv)", "PartOf", "as",
-						  1, unit);
+			r = sd_bus_message_append(
+				*mp, "(sv)", "PartOf", "as", 1, unit
+			);
 		}
 		free(unit);
 		if (r < 0) {
-			xasprintf(cause, "failed to append to properties: %s",
-				  strerror(-r));
+			xasprintf(
+				cause, "failed to append to properties: %s",
+				strerror(-r)
+			);
 			return (r);
 		}
 	}
@@ -250,16 +287,20 @@ systemd_new_scope_message(sd_bus *bus, int oom_policy, sd_bus_message **mp,
 	/* End properties array. */
 	r = sd_bus_message_close_container(*mp);
 	if (r < 0) {
-		xasprintf(cause, "failed to end properties array: %s",
-			  strerror(-r));
+		xasprintf(
+			cause, "failed to end properties array: %s",
+			strerror(-r)
+		);
 		return (r);
 	}
 
 	/* aux is currently unused and should be passed an empty array. */
 	r = sd_bus_message_append(*mp, "a(sa(sv))", 0);
 	if (r < 0) {
-		xasprintf(cause, "failed to append to bus message: %s",
-			  strerror(-r));
+		xasprintf(
+			cause, "failed to append to bus message: %s",
+			strerror(-r)
+		);
 		return (r);
 	}
 
@@ -269,13 +310,13 @@ systemd_new_scope_message(sd_bus *bus, int oom_policy, sd_bus_message **mp,
 int
 systemd_move_to_new_cgroup(char **cause)
 {
-	sd_bus_error		 error = SD_BUS_ERROR_NULL;
-	sd_bus_message		*m = NULL, *reply = NULL;
-	sd_bus			*bus = NULL;
-	sd_bus_slot		*slot = NULL;
-	int			 r;
-	uint64_t		 elapsed_usec;
-	struct timeval		 start, now;
+	sd_bus_error error = SD_BUS_ERROR_NULL;
+	sd_bus_message *m = NULL, *reply = NULL;
+	sd_bus *bus = NULL;
+	sd_bus_slot *slot = NULL;
+	int r;
+	uint64_t elapsed_usec;
+	struct timeval start, now;
 	struct systemd_job_watch watch = {};
 
 	gettimeofday(&start, NULL);
@@ -283,19 +324,23 @@ systemd_move_to_new_cgroup(char **cause)
 	/* Connect to the session bus. */
 	r = sd_bus_default_user(&bus);
 	if (r < 0) {
-		xasprintf(cause, "failed to connect to session bus: %s",
-			  strerror(-r));
+		xasprintf(
+			cause, "failed to connect to session bus: %s",
+			strerror(-r)
+		);
 		goto finish;
 	}
 
 	/* Start watching for JobRemoved events. */
-	r = sd_bus_match_signal(bus, &slot, "org.freedesktop.systemd1",
-				"/org/freedesktop/systemd1",
-				"org.freedesktop.systemd1.Manager",
-				"JobRemoved", job_removed_handler, &watch);
+	r = sd_bus_match_signal(
+		bus, &slot, "org.freedesktop.systemd1",
+		"/org/freedesktop/systemd1", "org.freedesktop.systemd1.Manager",
+		"JobRemoved", job_removed_handler, &watch
+	);
 	if (r < 0) {
-		xasprintf(cause, "failed to create match signal: %s",
-			  strerror(-r));
+		xasprintf(
+			cause, "failed to create match signal: %s", strerror(-r)
+		);
 		goto finish;
 	}
 
@@ -319,11 +364,15 @@ systemd_move_to_new_cgroup(char **cause)
 	if (r < 0) {
 		if (error.message != NULL) {
 			/* We have a specific error message from sd-bus. */
-			xasprintf(cause, "StartTransientUnit call failed: %s",
-				  error.message);
+			xasprintf(
+				cause, "StartTransientUnit call failed: %s",
+				error.message
+			);
 		} else {
-			xasprintf(cause, "StartTransientUnit call failed: %s",
-				  strerror(-r));
+			xasprintf(
+				cause, "StartTransientUnit call failed: %s",
+				strerror(-r)
+			);
 		}
 		goto finish;
 	}
@@ -331,8 +380,9 @@ systemd_move_to_new_cgroup(char **cause)
 	/* Get the job (object path) from the reply */
 	r = sd_bus_message_read(reply, "o", &watch.path);
 	if (r < 0) {
-		xasprintf(cause, "failed to parse method reply: %s",
-			  strerror(-r));
+		xasprintf(
+			cause, "failed to parse method reply: %s", strerror(-r)
+		);
 		goto finish;
 	}
 
@@ -340,9 +390,11 @@ systemd_move_to_new_cgroup(char **cause)
 		/* Process events including callbacks. */
 		r = sd_bus_process(bus, NULL);
 		if (r < 0) {
-			xasprintf(cause,
-				  "failed waiting for cgroup allocation: %s",
-				  strerror(-r));
+			xasprintf(
+				cause,
+				"failed waiting for cgroup allocation: %s",
+				strerror(-r)
+			);
 			goto finish;
 		}
 
@@ -358,16 +410,19 @@ systemd_move_to_new_cgroup(char **cause)
 			       now.tv_usec - start.tv_usec;
 
 		if (elapsed_usec >= 1000000) {
-			xasprintf(cause,
-				  "timeout waiting for cgroup allocation");
+			xasprintf(
+				cause, "timeout waiting for cgroup allocation"
+			);
 			goto finish;
 		}
 
 		r = sd_bus_wait(bus, 1000000 - elapsed_usec);
 		if (r < 0) {
-			xasprintf(cause,
-				  "failed waiting for cgroup allocation: %s",
-				  strerror(-r));
+			xasprintf(
+				cause,
+				"failed waiting for cgroup allocation: %s",
+				strerror(-r)
+			);
 			goto finish;
 		}
 	}

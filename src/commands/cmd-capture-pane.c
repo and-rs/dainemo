@@ -30,43 +30,59 @@
 static enum cmd_retval cmd_capture_pane_exec(struct cmd *, struct cmdq_item *);
 
 static char *cmd_capture_pane_append(char *, size_t *, const char *, size_t);
-static char *cmd_capture_pane_pending(struct args *, struct window_pane *,
-				      size_t *);
-static char *cmd_capture_pane_history(struct args *, struct cmdq_item *,
-				      struct window_pane *, size_t *);
-static char *cmd_capture_pane_hyperlinks(struct grid *, struct screen *, u_int,
-					 u_int *, u_int *, size_t *);
+static char *
+cmd_capture_pane_pending(struct args *, struct window_pane *, size_t *);
+static char *cmd_capture_pane_history(
+	struct args *,
+	struct cmdq_item *,
+	struct window_pane *,
+	size_t *
+);
+static char *cmd_capture_pane_hyperlinks(
+	struct grid *,
+	struct screen *,
+	u_int,
+	u_int *,
+	u_int *,
+	size_t *
+);
 
 const struct cmd_entry cmd_capture_pane_entry = {
-    .name = "capture-pane",
-    .description = "Capture pane content.",
-    .alias = "capturep",
+	.name = "capture-pane",
+	.description = "Capture pane content.",
+	.alias = "capturep",
 
-    .args = {"ab:CeE:FHIJLMNpPqRS:Tt:", 0, 0, NULL},
-    .usage = "[-aCeFHIJLMNpPqRT] " CMD_BUFFER_USAGE " [-E end-line] "
-	     "[-S start-line] " CMD_TARGET_PANE_USAGE,
+	.args = {"ab:CeE:FHIJLMNpPqRS:Tt:", 0, 0, NULL},
+	.usage = "[-aCeFHIJLMNpPqRT] " CMD_BUFFER_USAGE " [-E end-line] "
+		 "[-S start-line] " CMD_TARGET_PANE_USAGE,
 
-    .target = {'t', CMD_FIND_PANE, 0},
+	.target = {'t', CMD_FIND_PANE, 0},
 
-    .flags = CMD_AFTERHOOK,
-    .exec = cmd_capture_pane_exec};
+	.flags = CMD_AFTERHOOK,
+	.exec = cmd_capture_pane_exec
+};
 
 const struct cmd_entry cmd_clear_history_entry = {
-    .name = "clear-history",
-    .description = "Clear a pane's history.",
-    .alias = "clearhist",
+	.name = "clear-history",
+	.description = "Clear a pane's history.",
+	.alias = "clearhist",
 
-    .args = {"Hl::t:", 0, 0, NULL},
-    .usage = "[-H] [-l [lines]] " CMD_TARGET_PANE_USAGE,
+	.args = {"Hl::t:", 0, 0, NULL},
+	.usage = "[-H] [-l [lines]] " CMD_TARGET_PANE_USAGE,
 
-    .target = {'t', CMD_FIND_PANE, 0},
+	.target = {'t', CMD_FIND_PANE, 0},
 
-    .flags = CMD_AFTERHOOK,
-    .exec = cmd_capture_pane_exec};
+	.flags = CMD_AFTERHOOK,
+	.exec = cmd_capture_pane_exec
+};
 
 static char *
-cmd_capture_pane_append(char *buf, size_t *len, const char *line,
-			size_t linelen)
+cmd_capture_pane_append(
+	char *buf,
+	size_t *len,
+	const char *line,
+	size_t linelen
+)
 {
 	buf = xrealloc(buf, *len + linelen + 1);
 	memcpy(buf + *len, line, linelen);
@@ -77,13 +93,13 @@ cmd_capture_pane_append(char *buf, size_t *len, const char *line,
 static char *
 cmd_capture_pane_cell(struct screen *s, u_int xx, u_int yy)
 {
-	struct grid	  *gd = s->grid;
+	struct grid *gd = s->grid;
 	struct hyperlinks *hl = s->hyperlinks;
-	struct grid_cell   gc;
-	char		  *line, *data, *link, *linkid, *f, *b, *u;
-	char		   c[UTF8_SIZE + 1];
-	const char	  *uri, *iid;
-	u_int		   flags;
+	struct grid_cell gc;
+	char *line, *data, *link, *linkid, *f, *b, *u;
+	char c[UTF8_SIZE + 1];
+	const char *uri, *iid;
+	u_int flags;
 
 	grid_get_cell(gd, xx, yy, &gc);
 
@@ -112,13 +128,14 @@ cmd_capture_pane_cell(struct screen *s, u_int xx, u_int yy)
 	xasprintf(&b, "%s[%x]", colour_tostring(gc.bg), gc.bg);
 	xasprintf(&u, "%s[%x]", colour_tostring(gc.us), gc.us);
 
-	xasprintf(&line,
-		  "\t\tC %u,%u data=(%u,%u,%s) flags=%s[%x] "
-		  "attr=%s[%x] fg=%s bg=%s us=%s link=%s linkid=%s\n",
-		  yy, xx, gc.data.width, gc.data.size, data,
-		  grid_cell_flags_string(flags), flags,
-		  grid_cell_attr_string(gc.attr), gc.attr, f, b, u, link,
-		  linkid);
+	xasprintf(
+		&line,
+		"\t\tC %u,%u data=(%u,%u,%s) flags=%s[%x] "
+		"attr=%s[%x] fg=%s bg=%s us=%s link=%s linkid=%s\n",
+		yy, xx, gc.data.width, gc.data.size, data,
+		grid_cell_flags_string(flags), flags,
+		grid_cell_attr_string(gc.attr), gc.attr, f, b, u, link, linkid
+	);
 
 	free(f);
 	free(b);
@@ -132,16 +149,18 @@ cmd_capture_pane_cell(struct screen *s, u_int xx, u_int yy)
 static char *
 cmd_capture_pane_grid(struct window_pane *wp, size_t *len)
 {
-	struct screen	   *s = &wp->base;
-	struct grid	   *gd = s->grid;
-	struct grid_line   *gl;
+	struct screen *s = &wp->base;
+	struct grid *gd = s->grid;
+	struct grid_line *gl;
 	struct osc133_data *od;
-	char		   *buf = xstrdup(""), *line;
-	char		    p[11];
-	u_int		    yy, xx, total = gd->hsize + gd->sy;
+	char *buf = xstrdup(""), *line;
+	char p[11];
+	u_int yy, xx, total = gd->hsize + gd->sy;
 
-	xasprintf(&line, "G %ux%u (%u/%u)\n", gd->sx, gd->sy, gd->hsize,
-		  gd->hlimit);
+	xasprintf(
+		&line, "G %ux%u (%u/%u)\n", gd->sx, gd->sy, gd->hsize,
+		gd->hlimit
+	);
 	buf = cmd_capture_pane_append(buf, len, line, strlen(line));
 	free(line);
 
@@ -153,28 +172,32 @@ cmd_capture_pane_grid(struct window_pane *wp, size_t *len)
 			snprintf(p, sizeof p, "%u", yy - gd->hsize);
 		od = &gl->osc133_data;
 		if (gl->flags & GRID_LINE_OSC133_FLAGS) {
-			xasprintf(&line,
-				  "\tL %u (%s) flags=%s[%x] "
-				  "%u/%u osc133=%u,%u,%u,%u,%u\n",
-				  yy, p, grid_line_flags_string(gl->flags),
-				  gl->flags, gl->cellused, gl->cellsize,
-				  od->prompt_col, od->cmd_col,
-				  od->out_start_col, od->out_end_col,
-				  od->exit_status);
+			xasprintf(
+				&line,
+				"\tL %u (%s) flags=%s[%x] "
+				"%u/%u osc133=%u,%u,%u,%u,%u\n",
+				yy, p, grid_line_flags_string(gl->flags),
+				gl->flags, gl->cellused, gl->cellsize,
+				od->prompt_col, od->cmd_col, od->out_start_col,
+				od->out_end_col, od->exit_status
+			);
 		} else {
-			xasprintf(&line,
-				  "\tL %u (%s) flags=%s[%x] "
-				  "%u/%u\n",
-				  yy, p, grid_line_flags_string(gl->flags),
-				  gl->flags, gl->cellused, gl->cellsize);
+			xasprintf(
+				&line,
+				"\tL %u (%s) flags=%s[%x] "
+				"%u/%u\n",
+				yy, p, grid_line_flags_string(gl->flags),
+				gl->flags, gl->cellused, gl->cellsize
+			);
 		}
 		buf = cmd_capture_pane_append(buf, len, line, strlen(line));
 		free(line);
 
 		for (xx = 0; xx < gd->sx; xx++) {
 			line = cmd_capture_pane_cell(s, xx, yy);
-			buf = cmd_capture_pane_append(buf, len, line,
-						      strlen(line));
+			buf = cmd_capture_pane_append(
+				buf, len, line, strlen(line)
+			);
 			free(line);
 		}
 	}
@@ -185,9 +208,9 @@ static char *
 cmd_capture_pane_pending(struct args *args, struct window_pane *wp, size_t *len)
 {
 	const char *line;
-	char	   *buf, tmp[5];
-	size_t	    linelen;
-	u_int	    i;
+	char *buf, tmp[5];
+	size_t linelen;
+	u_int i;
 
 	line = input_pending(wp->ictx, &linelen);
 
@@ -200,8 +223,9 @@ cmd_capture_pane_pending(struct args *args, struct window_pane *wp, size_t *len)
 				tmp[1] = '\0';
 			} else
 				snprintf(tmp, sizeof tmp, "\\%03hho", line[i]);
-			buf =
-			    cmd_capture_pane_append(buf, len, tmp, strlen(tmp));
+			buf = cmd_capture_pane_append(
+				buf, len, tmp, strlen(tmp)
+			);
 		}
 	} else
 		buf = cmd_capture_pane_append(buf, len, line, linelen);
@@ -209,14 +233,20 @@ cmd_capture_pane_pending(struct args *args, struct window_pane *wp, size_t *len)
 }
 
 static char *
-cmd_capture_pane_hyperlinks(struct grid *gd, struct screen *s, u_int py,
-			    u_int *links, u_int *nlinks, size_t *len)
+cmd_capture_pane_hyperlinks(
+	struct grid *gd,
+	struct screen *s,
+	u_int py,
+	u_int *links,
+	u_int *nlinks,
+	size_t *len
+)
 {
 	const struct grid_line *gl = grid_peek_line(gd, py);
-	struct grid_cell	gc;
-	const char	       *uri;
-	char		       *line = xstrdup("");
-	u_int			i, j;
+	struct grid_cell gc;
+	const char *uri;
+	char *line = xstrdup("");
+	u_int i, j;
 
 	*len = 0;
 
@@ -249,21 +279,25 @@ cmd_capture_pane_hyperlinks(struct grid *gd, struct screen *s, u_int py,
 }
 
 static char *
-cmd_capture_pane_history(struct args *args, struct cmdq_item *item,
-			 struct window_pane *wp, size_t *len)
+cmd_capture_pane_history(
+	struct args *args,
+	struct cmdq_item *item,
+	struct window_pane *wp,
+	size_t *len
+)
 {
-	struct grid		 *gd;
-	const struct grid_line	 *gl;
-	struct screen		 *s;
-	struct grid_cell	 *gc = NULL;
+	struct grid *gd;
+	const struct grid_line *gl;
+	struct screen *s;
+	struct grid_cell *gc = NULL;
 	struct window_mode_entry *wme;
-	int			  n, join_lines, number_lines, flags = 0;
-	int			  show_flags, show_time, hyperlinks;
-	u_int			 *links = NULL, nlinks = 0;
-	u_int			  i, sx, top, bottom, tmp;
-	char			 *cause, *buf = NULL, *line, b[64], *cp;
-	const char		 *Sflag, *Eflag;
-	size_t			  linelen;
+	int n, join_lines, number_lines, flags = 0;
+	int show_flags, show_time, hyperlinks;
+	u_int *links = NULL, nlinks = 0;
+	u_int i, sx, top, bottom, tmp;
+	char *cause, *buf = NULL, *line, b[64], *cp;
+	const char *Sflag, *Eflag;
+	size_t linelen;
 
 	sx = screen_size_x(&wp->base);
 	if (args_has(args, 'a')) {
@@ -294,8 +328,9 @@ cmd_capture_pane_history(struct args *args, struct cmdq_item *item,
 	if (Sflag != NULL && strcmp(Sflag, "-") == 0)
 		top = 0;
 	else {
-		n = args_strtonum_and_expand(args, 'S', INT_MIN, SHRT_MAX, item,
-					     &cause);
+		n = args_strtonum_and_expand(
+			args, 'S', INT_MIN, SHRT_MAX, item, &cause
+		);
 		if (cause != NULL) {
 			top = gd->hsize;
 			free(cause);
@@ -311,8 +346,9 @@ cmd_capture_pane_history(struct args *args, struct cmdq_item *item,
 	if (Eflag != NULL && strcmp(Eflag, "-") == 0)
 		bottom = gd->hsize + gd->sy - 1;
 	else {
-		n = args_strtonum_and_expand(args, 'E', INT_MIN, SHRT_MAX, item,
-					     &cause);
+		n = args_strtonum_and_expand(
+			args, 'E', INT_MIN, SHRT_MAX, item, &cause
+		);
 		if (cause != NULL) {
 			bottom = gd->hsize + gd->sy - 1;
 			free(cause);
@@ -348,8 +384,9 @@ cmd_capture_pane_history(struct args *args, struct cmdq_item *item,
 
 	for (i = top; i <= bottom; i++) {
 		if (hyperlinks) {
-			line = cmd_capture_pane_hyperlinks(gd, s, i, links,
-							   &nlinks, &linelen);
+			line = cmd_capture_pane_hyperlinks(
+				gd, s, i, links, &nlinks, &linelen
+			);
 		} else {
 			line = grid_string_cells(gd, 0, i, sx, &gc, flags, s);
 			linelen = strlen(line);
@@ -370,8 +407,10 @@ cmd_capture_pane_history(struct args *args, struct cmdq_item *item,
 				buf = cmd_capture_pane_append(buf, len, b, n);
 		}
 		if (show_time) {
-			n = snprintf(b, sizeof b, "%llu ",
-				     (unsigned long long)grid_line_time(gl));
+			n = snprintf(
+				b, sizeof b, "%llu ",
+				(unsigned long long)grid_line_time(gl)
+			);
 			if (n >= 0)
 				buf = cmd_capture_pane_append(buf, len, b, n);
 		}
@@ -413,20 +452,21 @@ cmd_capture_pane_history(struct args *args, struct cmdq_item *item,
 static enum cmd_retval
 cmd_capture_pane_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args	   *args = cmd_get_args(self);
-	struct client	   *c = cmdq_get_client(item);
+	struct args *args = cmd_get_args(self);
+	struct client *c = cmdq_get_client(item);
 	struct window_pane *wp = cmdq_get_target(item)->wp;
-	struct grid	   *gd = wp->base.grid;
-	char		   *buf, *cause;
-	const char	   *bufname;
-	size_t		    len;
-	long long	    lines = 1;
-	u_int		    sy = gd->sy, keep, start, tail;
+	struct grid *gd = wp->base.grid;
+	char *buf, *cause;
+	const char *bufname;
+	size_t len;
+	long long lines = 1;
+	u_int sy = gd->sy, keep, start, tail;
 
 	if (cmd_get_entry(self) == &cmd_clear_history_entry) {
 		if (args_get(args, 'l') != NULL) {
-			lines = args_strtonum_and_expand(args, 'l', 0, INT_MAX,
-							 item, &cause);
+			lines = args_strtonum_and_expand(
+				args, 'l', 0, INT_MAX, item, &cause
+			);
 			if (cause != NULL) {
 				cmdq_error(item, "lines %s", cause);
 				free(cause);

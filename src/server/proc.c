@@ -40,7 +40,7 @@
 
 struct tmuxproc {
 	const char *name;
-	int	    exit;
+	int exit;
 
 	void (*signalcb)(int);
 
@@ -60,10 +60,10 @@ struct tmuxpeer {
 	struct tmuxproc *parent;
 
 	struct imsgbuf ibuf;
-	struct event   event;
-	uid_t	       uid;
-	gid_t	       gid;
-	int	       version;
+	struct event event;
+	uid_t uid;
+	gid_t gid;
+	int version;
 
 	int flags;
 #define PEER_BAD 0x1
@@ -74,15 +74,15 @@ struct tmuxpeer {
 	TAILQ_ENTRY(tmuxpeer) entry;
 };
 
-static int  peer_check_version(struct tmuxpeer *, struct imsg *);
+static int peer_check_version(struct tmuxpeer *, struct imsg *);
 static void proc_update_event(struct tmuxpeer *);
 
 static void
 proc_event_cb(__unused int fd, short events, void *arg)
 {
 	struct tmuxpeer *peer = arg;
-	int		 n;
-	struct imsg	 imsg;
+	int n;
+	struct imsg imsg;
 
 	if (!(peer->flags & PEER_BAD) && (events & EV_READ)) {
 		if (imsgbuf_read(&peer->ibuf) != 1) {
@@ -168,12 +168,17 @@ proc_update_event(struct tmuxpeer *peer)
 }
 
 int
-proc_send(struct tmuxpeer *peer, enum msgtype type, int fd, const void *buf,
-	  size_t len)
+proc_send(
+	struct tmuxpeer *peer,
+	enum msgtype type,
+	int fd,
+	const void *buf,
+	size_t len
+)
 {
 	struct imsgbuf *ibuf = &peer->ibuf;
-	void	       *vp = (void *)buf;
-	int		retval;
+	void *vp = (void *)buf;
+	int retval;
 
 	if (peer->flags & PEER_BAD)
 		return (-1);
@@ -190,10 +195,10 @@ struct tmuxproc *
 proc_start(const char *name)
 {
 	struct tmuxproc *tp;
-	struct utsname	 u;
+	struct utsname u;
 #ifdef HAVE_JEMALLOC
 	const char *version;
-	size_t	    size = sizeof version;
+	size_t size = sizeof version;
 #endif
 
 	log_open(name);
@@ -202,11 +207,14 @@ proc_start(const char *name)
 	if (uname(&u) < 0)
 		memset(&u, 0, sizeof u);
 
-	log_debug("%s started (%ld): version %s, socket %s, protocol %d", name,
-		  (long)getpid(), getversion(), socket_path, PROTOCOL_VERSION);
+	log_debug(
+		"%s started (%ld): version %s, socket %s, protocol %d", name,
+		(long)getpid(), getversion(), socket_path, PROTOCOL_VERSION
+	);
 	log_debug("on %s %s %s", u.sysname, u.release, u.version);
-	log_debug("using libevent %s %s", event_get_version(),
-		  event_get_method());
+	log_debug(
+		"using libevent %s %s", event_get_version(), event_get_method()
+	);
 #ifdef HAVE_UTF8PROC
 	log_debug("using utf8proc %s", utf8proc_version());
 #endif
@@ -216,8 +224,9 @@ proc_start(const char *name)
 	log_debug("using jemalloc %s", version);
 #endif
 #ifdef NCURSES_VERSION
-	log_debug("using ncurses %s %06u", NCURSES_VERSION,
-		  NCURSES_VERSION_PATCH);
+	log_debug(
+		"using ncurses %s %06u", NCURSES_VERSION, NCURSES_VERSION_PATCH
+	);
 #endif
 
 	tp = xcalloc(1, sizeof *tp);
@@ -319,8 +328,12 @@ proc_clear_signals(struct tmuxproc *tp, int defaults)
 }
 
 struct tmuxpeer *
-proc_add_peer(struct tmuxproc *tp, int			       fd,
-	      void (*dispatchcb)(struct imsg *, void *), void *arg)
+proc_add_peer(
+	struct tmuxproc *tp,
+	int fd,
+	void (*dispatchcb)(struct imsg *, void *),
+	void *arg
+)
 {
 	struct tmuxpeer *peer;
 
@@ -383,7 +396,7 @@ pid_t
 proc_fork_and_daemon(int *fd)
 {
 	pid_t pid;
-	int   pair[2];
+	int pair[2];
 
 	if (socketpair(AF_UNIX, SOCK_STREAM, PF_UNSPEC, pair) != 0)
 		fatal("socketpair failed");

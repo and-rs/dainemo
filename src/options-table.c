@@ -34,74 +34,102 @@
 /* Choice option type lists. */
 static const char *options_table_mode_keys_list[] = {"emacs", "vi", NULL};
 static const char *options_table_clock_mode_style_list[] = {
-    "12", "24", "12-with-seconds", "24-with-seconds", NULL};
+	"12", "24", "12-with-seconds", "24-with-seconds", NULL
+};
 static const char *options_table_status_list[] = {"off", "on", "2", "3",
-						  "4",	 "5",  NULL};
+						  "4",   "5",  NULL};
 static const char *options_table_message_line_list[] = {"0", "1", "2",
 							"3", "4", NULL};
 static const char *options_table_status_keys_list[] = {"emacs", "vi", NULL};
 static const char *options_table_status_justify_list[] = {
-    "left", "centre", "right", "absolute-centre", NULL};
-static const char *options_table_status_position_list[] = {"top", "bottom",
-							   NULL};
-static const char *options_table_side_status_list[] = {"off", "left", "right",
-						       NULL};
-static const char *options_table_bell_action_list[] = {"none", "any", "current",
-						       "other", NULL};
-static const char *options_table_visual_bell_list[] = {"off", "on", "both",
-						       NULL};
+	"left", "centre", "right", "absolute-centre", NULL
+};
+static const char *options_table_status_position_list[] = {
+	"top", "bottom", NULL
+};
+static const char *options_table_side_status_list[] = {
+	"off", "left", "right", NULL
+};
+static const char *options_table_bell_action_list[] = {
+	"none", "any", "current", "other", NULL
+};
+static const char *options_table_visual_bell_list[] = {
+	"off", "on", "both", NULL
+};
 static const char *options_table_cursor_style_list[] = {
-    "default",	 "blinking-block", "block", "blinking-underline",
-    "underline", "blinking-bar",   "bar",   NULL};
+	"default",   "blinking-block", "block", "blinking-underline",
+	"underline", "blinking-bar",   "bar",   NULL
+};
 static const char *options_table_copy_cursor_style_list[] = {
-    "inherit",
-    "default",
-    "blinking-block",
-    "block",
-    "blinking-underline",
-    "underline",
-    "blinking-bar",
-    "bar",
-    NULL};
-static const char *options_table_pane_scrollbars_list[] = {"off", "modal", "on",
-							   "auto-hide", NULL};
+	"inherit",
+	"default",
+	"blinking-block",
+	"block",
+	"blinking-underline",
+	"underline",
+	"blinking-bar",
+	"bar",
+	NULL
+};
+static const char *options_table_pane_scrollbars_list[] = {
+	"off", "modal", "on", "auto-hide", NULL
+};
 static const char *options_table_pane_scrollbars_position_list[] = {
-    "right", "left", NULL};
+	"right", "left", NULL
+};
 static const char *options_table_pane_status_list[] = {
-    "off", "top", "bottom", "top-floating", "bottom-floating", NULL};
+	"off", "top", "bottom", "top-floating", "bottom-floating", NULL
+};
 static const char *options_table_pane_border_indicators_list[] = {
-    "off", "colour", "arrows", "both", NULL};
+	"off", "colour", "arrows", "both", NULL
+};
 static const char *options_table_pane_border_lines_list[] = {
-    "single", "double", "heavy",   "simple", "number",
-    "spaces", "none",	"rounded", NULL};
+	"single", "double", "heavy",   "simple", "number",
+	"spaces", "none",   "rounded", NULL
+};
 static const char *options_table_pane_border_type_list[] = {
-    "joined", "separate", "separate-active", NULL};
+	"joined", "separate", "separate-active", NULL
+};
 static const char *options_table_menu_border_lines_list[] = {
-    "single", "double", "heavy", "simple", "rounded", "padded", "none", NULL};
-static const char *options_table_set_clipboard_list[] = {"off", "external",
-							 "on", NULL};
+	"single",  "double", "heavy", "simple",
+	"rounded", "padded", "none",  NULL
+};
+static const char *options_table_set_clipboard_list[] = {
+	"off", "external", "on", NULL
+};
 static const char *options_table_get_clipboard_list[] = {
-    "off", "buffer", "request", "both", NULL};
+	"off", "buffer", "request", "both", NULL
+};
 static const char *options_table_window_size_list[] = {
-    "largest", "smallest", "manual", "latest", NULL};
-static const char *options_table_remain_on_exit_list[] = {
-    "off", "on", "failed", "key", "failed-key", NULL};
+	"largest", "smallest", "manual", "latest", NULL
+};
+static const char *options_table_remain_on_exit_list[] = {"off",        "on",
+							  "failed",     "key",
+							  "failed-key", NULL};
 static const char *options_table_destroy_unattached_list[] = {
-    "off", "on", "keep-last", "keep-group", NULL};
+	"off", "on", "keep-last", "keep-group", NULL
+};
 static const char *options_table_detach_on_destroy_list[] = {
-    "off", "on", "no-detached", "previous", "next", NULL};
+	"off", "on", "no-detached", "previous", "next", NULL
+};
 static const char *options_table_unicode_cluster_width_list[] = {
-    "1", "2", "separate", NULL};
-static const char *options_table_extended_keys_list[] = {"off", "on", "always",
-							 NULL};
-static const char *options_table_extended_keys_format_list[] = {"csi-u",
-								"xterm", NULL};
-static const char *options_table_allow_passthrough_list[] = {"off", "on", "all",
-							     NULL};
-static const char *options_table_theme_list[] = {"detect", "terminal", "light",
-						 "dark", NULL};
+	"1", "2", "separate", NULL
+};
+static const char *options_table_extended_keys_list[] = {
+	"off", "on", "always", NULL
+};
+static const char *options_table_extended_keys_format_list[] = {
+	"csi-u", "xterm", NULL
+};
+static const char *options_table_allow_passthrough_list[] = {
+	"off", "on", "all", NULL
+};
+static const char *options_table_theme_list[] = {
+	"detect", "terminal", "light", "dark", NULL
+};
 static const char *options_table_copy_mode_line_numbers_list[] = {
-    "off", "default", "absolute", "relative", "hybrid", NULL};
+	"off", "default", "absolute", "relative", "hybrid", NULL
+};
 
 /* Status line format. */
 #define OPTIONS_TABLE_STATUS_FORMAT1 \
@@ -224,8 +252,9 @@ static const char *options_table_copy_mode_line_numbers_list[] = {
 		"#[norange list=on default] " \
 	"}"
 static const char *options_table_status_format_default[] = {
-    OPTIONS_TABLE_STATUS_FORMAT1, OPTIONS_TABLE_STATUS_FORMAT2,
-    OPTIONS_TABLE_STATUS_FORMAT3, NULL};
+	OPTIONS_TABLE_STATUS_FORMAT1, OPTIONS_TABLE_STATUS_FORMAT2,
+	OPTIONS_TABLE_STATUS_FORMAT3, NULL
+};
 
 /* Side status line format. */
 #define OPTIONS_TABLE_SIDE_STATUS_WINDOW \
@@ -308,15 +337,16 @@ static const char *options_table_status_format_default[] = {
 
 /* Map of name conversions. */
 const struct options_name_map options_other_names[] = {
-    {"display-panes-color", "display-panes-colour"},
-    {"display-panes-active-color", "display-panes-active-colour"},
-    {"clock-mode-color", "clock-mode-colour"},
-    {"cursor-color", "cursor-colour"},
-    {"copy-mode-cursor-color", "copy-mode-cursor-colour"},
-    {"prompt-cursor-color", "prompt-cursor-colour"},
-    {"prompt-command-cursor-color", "prompt-command-cursor-colour"},
-    {"pane-colors", "pane-colours"},
-    {NULL, NULL}};
+	{"display-panes-color", "display-panes-colour"},
+	{"display-panes-active-color", "display-panes-active-colour"},
+	{"clock-mode-color", "clock-mode-colour"},
+	{"cursor-color", "cursor-colour"},
+	{"copy-mode-cursor-color", "copy-mode-cursor-colour"},
+	{"prompt-cursor-color", "prompt-cursor-colour"},
+	{"prompt-command-cursor-color", "prompt-command-cursor-colour"},
+	{"pane-colors", "pane-colours"},
+	{NULL, NULL}
+};
 
 /* Top-level options. */
 const struct options_table_entry options_table[] = {

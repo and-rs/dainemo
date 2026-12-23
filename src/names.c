@@ -26,7 +26,7 @@
 #include "tmux.h"
 
 static void name_time_callback(int, short, void *);
-static int  name_time_expired(struct window *, struct timeval *);
+static int name_time_expired(struct window *, struct timeval *);
 
 static char *format_window_name(struct window *);
 
@@ -54,8 +54,8 @@ void
 check_window_name(struct window *w)
 {
 	struct timeval tv, next;
-	char	      *name;
-	int	       left;
+	char *name;
+	int left;
 
 	if (w->active == NULL)
 		return;
@@ -75,14 +75,17 @@ check_window_name(struct window *w)
 		if (!event_initialized(&w->name_event))
 			evtimer_set(&w->name_event, name_time_callback, w);
 		if (!evtimer_pending(&w->name_event, NULL)) {
-			log_debug("@%u name timer queued (%d left)", w->id,
-				  left);
+			log_debug(
+				"@%u name timer queued (%d left)", w->id, left
+			);
 			timerclear(&next);
 			next.tv_usec = left;
 			event_add(&w->name_event, &next);
 		} else {
-			log_debug("@%u name timer already queued (%d left)",
-				  w->id, left);
+			log_debug(
+				"@%u name timer already queued (%d left)",
+				w->id, left
+			);
 		}
 		return;
 	}
@@ -124,8 +127,8 @@ static char *
 format_window_name(struct window *w)
 {
 	struct format_tree *ft;
-	const char	   *fmt;
-	char		   *name;
+	const char *fmt;
+	char *name;
 
 	ft = format_create(NULL, NULL, FORMAT_WINDOW | w->id, 0);
 	format_defaults_window(ft, w);

@@ -30,38 +30,42 @@
  * Executes a tmux command if a shell command returns true or false.
  */
 
-static enum args_parse_type cmd_if_shell_args_parse(struct args *, u_int,
-						    char **);
-static enum cmd_retval	    cmd_if_shell_exec(struct cmd *, struct cmdq_item *);
+static enum args_parse_type
+cmd_if_shell_args_parse(struct args *, u_int, char **);
+static enum cmd_retval cmd_if_shell_exec(struct cmd *, struct cmdq_item *);
 
 static void cmd_if_shell_callback(struct job *);
 static void cmd_if_shell_free(void *);
 
 const struct cmd_entry cmd_if_shell_entry = {
-    .name = "if-shell",
-    .description = "Run a command conditionally.",
-    .alias = "if",
+	.name = "if-shell",
+	.description = "Run a command conditionally.",
+	.alias = "if",
 
-    .args = {"bFt:", 2, 3, cmd_if_shell_args_parse},
-    .usage = "[-bF] " CMD_TARGET_PANE_USAGE " shell-command command "
-	     "[command]",
+	.args = {"bFt:", 2, 3, cmd_if_shell_args_parse},
+	.usage = "[-bF] " CMD_TARGET_PANE_USAGE " shell-command command "
+		 "[command]",
 
-    .target = {'t', CMD_FIND_PANE, CMD_FIND_CANFAIL},
+	.target = {'t', CMD_FIND_PANE, CMD_FIND_CANFAIL},
 
-    .flags = 0,
-    .exec = cmd_if_shell_exec};
+	.flags = 0,
+	.exec = cmd_if_shell_exec
+};
 
 struct cmd_if_shell_data {
 	struct args_command_state *cmd_if;
 	struct args_command_state *cmd_else;
 
-	struct client	 *client;
+	struct client *client;
 	struct cmdq_item *item;
 };
 
 static enum args_parse_type
-cmd_if_shell_args_parse(__unused struct args *args, u_int idx,
-			__unused char **cause)
+cmd_if_shell_args_parse(
+	__unused struct args *args,
+	u_int idx,
+	__unused char **cause
+)
 {
 	if (idx == 1 || idx == 2)
 		return (ARGS_PARSE_COMMANDS_OR_STRING);
@@ -71,16 +75,16 @@ cmd_if_shell_args_parse(__unused struct args *args, u_int idx,
 static enum cmd_retval
 cmd_if_shell_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		 *args = cmd_get_args(self);
-	struct cmd_find_state	 *target = cmdq_get_target(item);
+	struct args *args = cmd_get_args(self);
+	struct cmd_find_state *target = cmdq_get_target(item);
 	struct cmd_if_shell_data *cdata;
-	struct cmdq_item	 *new_item;
-	char			 *shellcmd;
-	struct client		 *tc = cmdq_get_target_client(item);
-	struct session		 *s = target->s;
-	struct cmd_list		 *cmdlist;
-	u_int			  count = args_count(args);
-	int			  wait = !args_has(args, 'b');
+	struct cmdq_item *new_item;
+	char *shellcmd;
+	struct client *tc = cmdq_get_target_client(item);
+	struct session *s = target->s;
+	struct cmd_list *cmdlist;
+	u_int count = args_count(args);
+	int wait = !args_has(args, 'b');
 
 	shellcmd = format_single_from_target(item, args_string(args, 0));
 	if (args_has(args, 'F')) {
@@ -104,10 +108,11 @@ cmd_if_shell_exec(struct cmd *self, struct cmdq_item *item)
 	cdata = xcalloc(1, sizeof *cdata);
 
 	cdata->cmd_if =
-	    args_make_commands_prepare(self, item, 1, NULL, wait, 0);
+		args_make_commands_prepare(self, item, 1, NULL, wait, 0);
 	if (count == 3) {
-		cdata->cmd_else =
-		    args_make_commands_prepare(self, item, 2, NULL, wait, 0);
+		cdata->cmd_else = args_make_commands_prepare(
+			self, item, 2, NULL, wait, 0
+		);
 	}
 
 	if (wait) {
@@ -137,13 +142,13 @@ cmd_if_shell_exec(struct cmd *self, struct cmdq_item *item)
 static void
 cmd_if_shell_callback(struct job *job)
 {
-	struct cmd_if_shell_data  *cdata = job_get_data(job);
-	struct client		  *c = cdata->client;
-	struct cmdq_item	  *item = cdata->item, *new_item;
+	struct cmd_if_shell_data *cdata = job_get_data(job);
+	struct client *c = cdata->client;
+	struct cmdq_item *item = cdata->item, *new_item;
 	struct args_command_state *state;
-	struct cmd_list		  *cmdlist;
-	char			  *error;
-	int			   status;
+	struct cmd_list *cmdlist;
+	char *error;
+	int status;
 
 	status = job_get_status(job);
 	if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)

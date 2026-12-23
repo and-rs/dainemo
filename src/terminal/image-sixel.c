@@ -80,8 +80,8 @@ struct sixel_image {
 
 	/* SIXEL palette. */
 	u_int *colours;
-	u_int  ncolours;
-	u_int  used_colours;
+	u_int ncolours;
+	u_int used_colours;
 
 	/* SIXEL raster attributes. */
 	u_int ra_x;
@@ -97,8 +97,8 @@ struct sixel_image {
 
 	/* Lines of palette indexes, allocated bytes and size limit. */
 	struct sixel_line *lines;
-	size_t		   allocated;
-	size_t		   limit;
+	size_t allocated;
+	size_t limit;
 };
 
 /* One colour's encoded columns in the current six-row band. */
@@ -109,13 +109,13 @@ struct sixel_plane {
 
 	/* State used while encoding SIXEL patterns. */
 	u_int count;
-	char  pattern;
-	char  next_pattern;
+	char pattern;
+	char next_pattern;
 
 	/* Output buffer and its allocation and used lengths. */
 	size_t stream_len;
 	size_t stream_used;
-	char  *stream;
+	char *stream;
 };
 
 /* Adjacent placement rows buffered for one SIXEL output sequence. */
@@ -137,9 +137,9 @@ struct sixel_pending {
 
 /* Item in the cache. */
 struct sixel_item {
-	u_int		    id;
+	u_int id;
 	struct sixel_image *si;
-	size_t		    size;
+	size_t size;
 
 	u_int cw;
 	u_int ch;
@@ -150,13 +150,13 @@ struct sixel_item {
 
 RB_HEAD(sixel_tree, sixel_item);
 TAILQ_HEAD(sixel_items, sixel_item);
-static struct sixel_tree  sixel_tree = RB_INITIALIZER(&sixel_tree);
+static struct sixel_tree sixel_tree = RB_INITIALIZER(&sixel_tree);
 static struct sixel_items sixel_cache = TAILQ_HEAD_INITIALIZER(sixel_cache);
-static size_t		  sixel_cache_size;
+static size_t sixel_cache_size;
 
 /* RGB histogram entry. */
 struct sixel_hgram {
-	u_int	 count;
+	u_int count;
 	uint64_t r;
 	uint64_t g;
 	uint64_t b;
@@ -240,7 +240,7 @@ sixel_parse_expand_lines(struct sixel_image *si, u_int y)
 static int
 sixel_parse_expand_line(struct sixel_image *si, struct sixel_line *sl, u_int x)
 {
-	u_int  width = si->x;
+	u_int width = si->x;
 	size_t added;
 
 	if (x > width)
@@ -328,8 +328,8 @@ static const char *
 sixel_parse_attributes(struct sixel_image *si, const char *cp, const char *end)
 {
 	const char *last;
-	char	   *endptr;
-	u_int	    x, y;
+	char *endptr;
+	u_int x, y;
 
 	last = cp;
 	while (last != end) {
@@ -387,8 +387,8 @@ static const char *
 sixel_parse_colour(struct sixel_image *si, const char *cp, const char *end)
 {
 	const char *last;
-	char	   *endptr;
-	u_int	    c, type, c1, c2, c3;
+	char *endptr;
+	u_int c, type, c1, c2, c3;
 
 	last = cp;
 	while (last != end) {
@@ -445,14 +445,17 @@ sixel_parse_colour(struct sixel_image *si, const char *cp, const char *end)
 	if ((type != 1 && type != 2) ||
 	    (type == 1 && (c1 > 360 || c2 > 100 || c3 > 100)) ||
 	    (type == 2 && (c1 > 100 || c2 > 100 || c3 > 100))) {
-		log_debug("%s: invalid color %u;%u;%u;%u", __func__, type, c1,
-			  c2, c3);
+		log_debug(
+			"%s: invalid color %u;%u;%u;%u", __func__, type, c1, c2,
+			c3
+		);
 		return (NULL);
 	}
 
 	if (c + 1 > si->ncolours) {
-		si->colours = xrecallocarray(si->colours, si->ncolours, c + 1,
-					     sizeof *si->colours);
+		si->colours = xrecallocarray(
+			si->colours, si->ncolours, c + 1, sizeof *si->colours
+		);
 		si->ncolours = c + 1;
 	}
 	si->colours[c] = (type << 25) | (c1 << 16) | (c2 << 8) | c3;
@@ -464,8 +467,8 @@ static const char *
 sixel_parse_repeat(struct sixel_image *si, const char *cp, const char *end)
 {
 	const char *last;
-	char	    tmp[32], ch;
-	u_int	    n = 0, i;
+	char tmp[32], ch;
+	u_int n = 0, i;
 	const char *errstr = NULL;
 
 	last = cp;
@@ -511,8 +514,8 @@ struct sixel_image *
 sixel_parse(const char *buf, size_t len, u_int p2, u_int xpixel, u_int ypixel)
 {
 	struct sixel_image *si;
-	const char	   *cp = buf, *end = buf + len;
-	char		    ch;
+	const char *cp = buf, *end = buf + len;
+	char ch;
 
 	if (len == 0 || len == 1 || *cp++ != 'q') {
 		log_debug("%s: empty image", __func__);
@@ -619,7 +622,7 @@ sixel_hue(double p, double q, double t)
 static void
 sixel_colour_to_rgb(u_int c, u_char *r, u_char *g, u_char *b)
 {
-	u_int  type = (c >> 25);
+	u_int type = (c >> 25);
 	double h, l, s, p, q;
 
 	if (type == 2) {
@@ -653,10 +656,10 @@ sixel_colour_to_rgb(u_int c, u_char *r, u_char *g, u_char *b)
 static struct image *
 sixel_to_image(struct sixel_image *si)
 {
-	struct image	 *im;
+	struct image *im;
 	struct image_geom ig = {0};
-	u_char		 *pixels, *pixel, r, g, b;
-	u_int		  x, y, c, sx, sy;
+	u_char *pixels, *pixel, r, g, b;
+	u_int x, y, c, sx, sy;
 
 	if ((uint64_t)si->x * si->y > si->limit / 4)
 		return (NULL);
@@ -715,8 +718,13 @@ sixel_write(struct screen_write_ctx *ctx, struct sixel_image *si, u_int bg)
 
 /* Append data to a growing SIXEL output buffer. */
 static void
-sixel_print_add(char **buf, size_t *len, size_t *used, const char *s,
-		size_t slen)
+sixel_print_add(
+	char **buf,
+	size_t *len,
+	size_t *used,
+	const char *s,
+	size_t slen
+)
 {
 	while (*used + slen + 1 > *len) {
 		*buf = xreallocarray(*buf, 2, *len);
@@ -730,7 +738,7 @@ sixel_print_add(char **buf, size_t *len, size_t *used, const char *s,
 static void
 sixel_print_repeat(char **buf, size_t *len, size_t *used, u_int count, char ch)
 {
-	char   tmp[16];
+	char tmp[16];
 	size_t tmplen;
 
 	if (count == 1)
@@ -750,12 +758,17 @@ sixel_print_repeat(char **buf, size_t *len, size_t *used, u_int count, char ch)
 
 /* Build compressed SIXEL output planes for a sixel row. */
 static void
-sixel_print_compress_colors(struct sixel_image *si, struct sixel_plane *planes,
-			    u_int y, u_int *active, u_int *nactive)
+sixel_print_compress_colors(
+	struct sixel_image *si,
+	struct sixel_plane *planes,
+	u_int y,
+	u_int *active,
+	u_int *nactive
+)
 {
-	u_int		    i, x, c, dx, pixels[6];
+	u_int i, x, c, dx, pixels[6];
 	struct sixel_plane *plane = NULL;
-	struct sixel_line  *sl;
+	struct sixel_line *sl;
 
 	for (x = 0; x < si->x; x++) {
 		/* Collect this column's six-bit pattern for each colour. */
@@ -789,12 +802,14 @@ sixel_print_compress_colors(struct sixel_image *si, struct sixel_plane *planes,
 			dx = x - plane->next_x;
 			if (plane->pattern != plane->next_pattern || dx != 0) {
 				sixel_print_repeat(
-				    &plane->stream, &plane->stream_len,
-				    &plane->stream_used, plane->count,
-				    plane->pattern + 0x3f);
+					&plane->stream, &plane->stream_len,
+					&plane->stream_used, plane->count,
+					plane->pattern + 0x3f
+				);
 				sixel_print_repeat(
-				    &plane->stream, &plane->stream_len,
-				    &plane->stream_used, dx, '?');
+					&plane->stream, &plane->stream_len,
+					&plane->stream_used, dx, '?'
+				);
 				plane->pattern = plane->next_pattern;
 				plane->count = 0;
 			}
@@ -809,10 +824,10 @@ sixel_print_compress_colors(struct sixel_image *si, struct sixel_plane *planes,
 static char *
 sixel_print(struct sixel_image *si, size_t *size)
 {
-	char		   *buf, tmp[64];
-	size_t		    len, used = 0, tmplen;
-	u_int		    used_colours, i, c, y;
-	u_int		   *active, nactive;
+	char *buf, tmp[64];
+	size_t len, used = 0, tmplen;
+	u_int used_colours, i, c, y;
+	u_int *active, nactive;
 	struct sixel_plane *planes, *plane;
 
 	used_colours = si->used_colours;
@@ -834,9 +849,10 @@ sixel_print(struct sixel_image *si, size_t *size)
 	/* Emit the palette before the encoded colour planes. */
 	for (i = 0; i < si->ncolours; i++) {
 		c = si->colours[i];
-		tmplen =
-		    xsnprintf(tmp, sizeof tmp, "#%u;%u;%u;%u;%u", i, c >> 25,
-			      (c >> 16) & 0x1ff, (c >> 8) & 0xff, c & 0xff);
+		tmplen = xsnprintf(
+			tmp, sizeof tmp, "#%u;%u;%u;%u;%u", i, c >> 25,
+			(c >> 16) & 0x1ff, (c >> 8) & 0xff, c & 0xff
+		);
 		sixel_print_add(&buf, &len, &used, tmp, tmplen);
 	}
 
@@ -856,10 +872,14 @@ sixel_print(struct sixel_image *si, size_t *size)
 			plane = &planes[c];
 			tmplen = xsnprintf(tmp, sizeof tmp, "#%u", c);
 			sixel_print_add(&buf, &len, &used, tmp, tmplen);
-			sixel_print_add(&buf, &len, &used, plane->stream,
-					plane->stream_used);
-			sixel_print_repeat(&buf, &len, &used, plane->count,
-					   plane->pattern + 0x3f);
+			sixel_print_add(
+				&buf, &len, &used, plane->stream,
+				plane->stream_used
+			);
+			sixel_print_repeat(
+				&buf, &len, &used, plane->count,
+				plane->pattern + 0x3f
+			);
 			sixel_print_add(&buf, &len, &used, "$", 1);
 			plane->stream_used = plane->next_x = plane->count = 0;
 		}
@@ -890,11 +910,11 @@ static void
 sixel_box_update(struct sixel_box *box, struct sixel_hgram *hg)
 {
 	struct sixel_hgram *entry;
-	u_int		    r, g, b, rmax = 0, gmax = 0, bmax = 0;
-	u_int		    rmin = SIXEL_HGRAM_LEVELS;
-	u_int		    gmin = SIXEL_HGRAM_LEVELS;
-	u_int		    bmin = SIXEL_HGRAM_LEVELS;
-	u_int		    count = 0;
+	u_int r, g, b, rmax = 0, gmax = 0, bmax = 0;
+	u_int rmin = SIXEL_HGRAM_LEVELS;
+	u_int gmin = SIXEL_HGRAM_LEVELS;
+	u_int bmin = SIXEL_HGRAM_LEVELS;
+	u_int count = 0;
 
 	for (r = box->rmin; r <= box->rmax; r++) {
 		for (g = box->gmin; g <= box->gmax; g++) {
@@ -931,8 +951,11 @@ sixel_box_update(struct sixel_box *box, struct sixel_hgram *hg)
 
 /* Split a histogram box at its weighted median. */
 static int
-sixel_box_split(struct sixel_box *box, struct sixel_box *new,
-		struct sixel_hgram *hg)
+sixel_box_split(
+	struct sixel_box *box,
+	struct sixel_box *new,
+	struct sixel_hgram *hg
+)
 {
 	u_int levels[SIXEL_HGRAM_LEVELS] = {0};
 	u_int r, g, b, index, channel, first, last, level;
@@ -1004,11 +1027,11 @@ sixel_box_split(struct sixel_box *box, struct sixel_box *new,
 static u_int
 sixel_make_palette(struct sixel_hgram *hg, struct sixel_rgb *palette)
 {
-	struct sixel_box  boxes[SIXEL_PALETTE_SIZE], new;
+	struct sixel_box boxes[SIXEL_PALETTE_SIZE], new;
 	struct sixel_box *box;
-	uint64_t	  best_score, score, rsum, gsum, bsum, count;
-	u_int		  i, nbox = 1, best, r, g, b, index;
-	u_int		  rrange, grange, brange;
+	uint64_t best_score, score, rsum, gsum, bsum, count;
+	u_int i, nbox = 1, best, r, g, b, index;
+	u_int rrange, grange, brange;
 
 	/* Initialize the first box. */
 	memset(&boxes[0], 0, sizeof boxes[0]);
@@ -1065,12 +1088,18 @@ sixel_make_palette(struct sixel_hgram *hg, struct sixel_rgb *palette)
 
 /* Find the closest adaptive palette entry for an RGB colour. */
 static u_int
-sixel_nearest_colour(struct sixel_rgb *palette, u_int ncolours, uint16_t *cache,
-		     u_int r, u_int g, u_int b)
+sixel_nearest_colour(
+	struct sixel_rgb *palette,
+	u_int ncolours,
+	uint16_t *cache,
+	u_int r,
+	u_int g,
+	u_int b
+)
 {
 	uint64_t distance, best_distance = UINT64_MAX;
-	int	 dr, dg, db;
-	u_int	 i, best = 0, index;
+	int dr, dg, db;
+	u_int i, best = 0, index;
 
 	index = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
 	if (cache[index] != UINT16_MAX)
@@ -1114,8 +1143,8 @@ static u_int
 sixel_make_image_palette(struct sixel_source *src, struct sixel_rgb *palette)
 {
 	struct sixel_hgram *hg, *entry;
-	const u_char	   *pixel;
-	u_int		    x, y, index, ncolours;
+	const u_char *pixel;
+	u_int x, y, index, ncolours;
 
 	hg = xcalloc(SIXEL_HGRAM_SIZE, sizeof *hg);
 	for (y = 0; y < src->out_h; y++) {
@@ -1140,10 +1169,16 @@ sixel_make_image_palette(struct sixel_source *src, struct sixel_rgb *palette)
 
 /* Choose an indexed colour for a pixel and diffuse it. */
 static u_int
-sixel_dither_pixel(struct sixel_rgb *palette, u_int ncolours, uint16_t *cache,
-		   const u_char *pixel, int *current, int *next)
+sixel_dither_pixel(
+	struct sixel_rgb *palette,
+	u_int ncolours,
+	uint16_t *cache,
+	const u_char *pixel,
+	int *current,
+	int *next
+)
 {
-	int   alphaerr, rerr, gerr, berr;
+	int alphaerr, rerr, gerr, berr;
 	u_int alpha, r, g, b, c;
 
 	/* Dither alpha to SIXEL's binary transparency. */
@@ -1187,21 +1222,28 @@ sixel_dither_pixel(struct sixel_rgb *palette, u_int ncolours, uint16_t *cache,
 
 /* Make an indexed SIXEL image from part of an image. */
 static struct sixel_image *
-sixel_make_image(struct image *im, u_int cx, u_int cy, u_int csx, u_int csy,
-		 u_int cw, u_int ch)
+sixel_make_image(
+	struct image *im,
+	u_int cx,
+	u_int cy,
+	u_int csx,
+	u_int csy,
+	u_int cw,
+	u_int ch
+)
 {
 	struct sixel_image *si;
-	struct sixel_rgb    palette[SIXEL_PALETTE_SIZE];
+	struct sixel_rgb palette[SIXEL_PALETTE_SIZE];
 	struct sixel_source src;
-	struct image_geom  *ig = image_get_geometry(im);
-	const u_char	   *pixel;
-	uint16_t	   *cache;
-	int		   *current, *next, *tmp;
-	u_int		    x, y, sx, sy, error_index;
-	u_int		    r, g, b, c, i, nc;
-	uint64_t	    dst_w, dst_h, content_width, content_height;
-	uint64_t	    left, right, top, bottom;
-	size_t		    limit;
+	struct image_geom *ig = image_get_geometry(im);
+	const u_char *pixel;
+	uint16_t *cache;
+	int *current, *next, *tmp;
+	u_int x, y, sx, sy, error_index;
+	u_int r, g, b, c, i, nc;
+	uint64_t dst_w, dst_h, content_width, content_height;
+	uint64_t left, right, top, bottom;
+	size_t limit;
 
 	/* Work out the requested cell crop in destination pixel coordinates. */
 	src.image = im;
@@ -1209,10 +1251,12 @@ sixel_make_image(struct image *im, u_int cx, u_int cy, u_int csx, u_int csy,
 	dst_h = (uint64_t)ig->sy * ch;
 	if (dst_w > UINT_MAX || dst_h > UINT_MAX)
 		return (NULL);
-	content_width = ceil((ig->canvas_xoff + ig->scaled_width) * dst_w /
-			     ig->canvas_width);
-	content_height = ceil((ig->canvas_yoff + ig->scaled_height) * dst_h /
-			      ig->canvas_height);
+	content_width =
+		ceil((ig->canvas_xoff + ig->scaled_width) * dst_w /
+		     ig->canvas_width);
+	content_height =
+		ceil((ig->canvas_yoff + ig->scaled_height) * dst_h /
+		     ig->canvas_height);
 	if (content_width > dst_w)
 		content_width = dst_w;
 	if (content_height > dst_h)
@@ -1277,9 +1321,10 @@ sixel_make_image(struct image *im, u_int cx, u_int cy, u_int csx, u_int csy,
 		for (x = 0; x < sx; x++) {
 			pixel = sixel_from_image_pixel(&src, x, y);
 			error_index = (x + 1) * 4;
-			c = sixel_dither_pixel(palette, nc, cache, pixel,
-					       current + error_index,
-					       next + error_index);
+			c = sixel_dither_pixel(
+				palette, nc, cache, pixel,
+				current + error_index, next + error_index
+			);
 			if (c != 0 && sixel_set_pixel(si, x, y, c) != 0)
 				goto fail;
 		}
@@ -1341,10 +1386,10 @@ static struct sixel_image *
 sixel_get_image(struct image *im, u_int cw, u_int ch)
 {
 	struct sixel_image *si;
-	struct image_geom  *ig = image_get_geometry(im);
-	size_t		    size;
-	u_int		    id = image_get_id(im);
-	struct sixel_item  *cache, find = {.id = id, .cw = cw, .ch = ch};
+	struct image_geom *ig = image_get_geometry(im);
+	size_t size;
+	u_int id = image_get_id(im);
+	struct sixel_item *cache, find = {.id = id, .cw = cw, .ch = ch};
 
 	cache = RB_FIND(sixel_tree, &sixel_tree, &find);
 	if (cache != NULL) {
@@ -1382,13 +1427,20 @@ sixel_get_image(struct image *im, u_int cw, u_int ch)
 
 /* Copy a rectangle from a SIXEL image. */
 static struct sixel_image *
-sixel_crop(struct sixel_image *si, u_int cx, u_int cy, u_int csx, u_int csy,
-	   u_int cw, u_int ch)
+sixel_crop(
+	struct sixel_image *si,
+	u_int cx,
+	u_int cy,
+	u_int csx,
+	u_int csy,
+	u_int cw,
+	u_int ch
+)
 {
 	struct sixel_image *new;
-	struct sixel_line  *src, *dst;
-	uint64_t	    left, right, top, bottom;
-	u_int		    x, y, w, h, i;
+	struct sixel_line *src, *dst;
+	uint64_t left, right, top, bottom;
+	u_int x, y, w, h, i;
 
 	left = (uint64_t)cx * cw;
 	top = (uint64_t)cy * ch;
@@ -1432,11 +1484,19 @@ sixel_crop(struct sixel_image *si, u_int cx, u_int cy, u_int csx, u_int csy,
 
 /* Encode part of an image as SIXEL. */
 static char *
-sixel_from_image(struct image *im, u_int x, u_int y, u_int sx, u_int sy,
-		 u_int cw, u_int ch, size_t *size)
+sixel_from_image(
+	struct image *im,
+	u_int x,
+	u_int y,
+	u_int sx,
+	u_int sy,
+	u_int cw,
+	u_int ch,
+	size_t *size
+)
 {
 	struct sixel_image *si, *cached;
-	char		   *data;
+	char *data;
 
 	/* Get a cached image, or convert just the requested cells. */
 	cached = sixel_get_image(im, cw, ch);
@@ -1504,17 +1564,19 @@ void
 sixel_flush_pending(struct tty *tty)
 {
 	struct sixel_pending *sp = tty->image_data;
-	struct image	     *im;
-	char		     *data;
-	size_t		      size;
+	struct image *im;
+	char *data;
+	size_t size;
 
 	if (sp == NULL || sp->image == NULL)
 		return;
 	im = sp->image;
 	sp->image = NULL;
 
-	data = sixel_from_image(im, sp->src_x, sp->src_y, sp->w, sp->h,
-				tty->xpixel, tty->ypixel, &size);
+	data = sixel_from_image(
+		im, sp->src_x, sp->src_y, sp->w, sp->h, tty->xpixel,
+		tty->ypixel, &size
+	);
 	if (data != NULL) {
 		tty_region_off(tty);
 		tty_margin_off(tty);

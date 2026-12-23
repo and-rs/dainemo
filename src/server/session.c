@@ -26,15 +26,15 @@
 
 #include "tmux.h"
 
-struct sessions	      sessions;
-u_int		      next_session_id;
+struct sessions sessions;
+u_int next_session_id;
 struct session_groups session_groups = RB_INITIALIZER(&session_groups);
 
-static void	       session_free(int, short, void *);
-static void	       session_lock_timer(int, short, void *);
+static void session_free(int, short, void *);
+static void session_lock_timer(int, short, void *);
 static struct winlink *session_next_alert(struct winlink *);
 static struct winlink *session_previous_alert(struct winlink *);
-static void	       session_group_remove(struct session *);
+static void session_group_remove(struct session *);
 static void session_group_synchronize1(struct session *, struct session *);
 
 int
@@ -83,7 +83,7 @@ struct session *
 session_find_by_id_str(const char *s)
 {
 	const char *errstr;
-	u_int	    id;
+	u_int id;
 
 	if (*s != '$')
 		return (NULL);
@@ -110,8 +110,14 @@ session_find_by_id(u_int id)
 
 /* Create a new session. */
 struct session *
-session_create(const char *prefix, const char *name, const char *cwd,
-	       struct environ *env, struct options *oo, struct termios *tio)
+session_create(
+	const char *prefix,
+	const char *name,
+	const char *cwd,
+	struct environ *env,
+	struct options *oo,
+	struct termios *tio
+)
 {
 	struct session *s;
 
@@ -240,8 +246,10 @@ session_lock_timer(__unused int fd, __unused short events, void *arg)
 	if (s->attached == 0)
 		return;
 
-	log_debug("session %s locked, activity time %lld", s->name,
-		  (long long)s->activity_time.tv_sec);
+	log_debug(
+		"session %s locked, activity time %lld", s->name,
+		(long long)s->activity_time.tv_sec
+	);
 
 	server_lock_session(s);
 	recalculate_sizes();
@@ -258,9 +266,11 @@ session_update_activity(struct session *s, struct timeval *from)
 	else
 		memcpy(&s->activity_time, from, sizeof s->activity_time);
 
-	log_debug("session $%u %s activity %lld.%06d", s->id, s->name,
-		  (long long)s->activity_time.tv_sec,
-		  (int)s->activity_time.tv_usec);
+	log_debug(
+		"session $%u %s activity %lld.%06d", s->id, s->name,
+		(long long)s->activity_time.tv_sec,
+		(int)s->activity_time.tv_usec
+	);
 
 	if (evtimer_initialized(&s->lock_timer))
 		evtimer_del(&s->lock_timer);
@@ -280,7 +290,7 @@ struct session *
 session_next_session(struct session *s, struct sort_criteria *sort_crit)
 {
 	struct session **l, *next;
-	u_int		 n, i;
+	u_int n, i;
 
 	if (RB_EMPTY(&sessions) || !session_alive(s))
 		return (NULL);
@@ -305,7 +315,7 @@ struct session *
 session_previous_session(struct session *s, struct sort_criteria *sort_crit)
 {
 	struct session **l, *prev;
-	u_int		 n, i;
+	u_int n, i;
 
 	if (RB_EMPTY(&sessions) || !session_alive(s))
 		return (NULL);
@@ -485,8 +495,11 @@ session_last(struct session *s)
 
 /* Fire session window changed. */
 static void
-session_fire_window_changed(struct session *s, struct winlink *wl,
-			    struct winlink *old)
+session_fire_window_changed(
+	struct session *s,
+	struct winlink *wl,
+	struct winlink *old
+)
 {
 	struct event_payload *ep;
 	struct cmd_find_state fs;
@@ -538,7 +551,7 @@ struct session_group *
 session_group_contains(struct session *target)
 {
 	struct session_group *sg;
-	struct session	     *s;
+	struct session *s;
 
 	RB_FOREACH(sg, session_groups, &session_groups)
 	{
@@ -580,8 +593,11 @@ session_group_new(const char *name)
 
 /* Fire session group changed. */
 static void
-session_group_fire(const char *name, struct session_group *sg,
-		   struct session *s)
+session_group_fire(
+	const char *name,
+	struct session_group *sg,
+	struct session *s
+)
 {
 	struct event_payload *ep;
 	struct cmd_find_state fs;
@@ -633,7 +649,7 @@ u_int
 session_group_count(struct session_group *sg)
 {
 	struct session *s;
-	u_int		n;
+	u_int n;
 
 	n = 0;
 	TAILQ_FOREACH(s, &sg->sessions, gentry)
@@ -646,7 +662,7 @@ u_int
 session_group_attached_count(struct session_group *sg)
 {
 	struct session *s;
-	u_int		n;
+	u_int n;
 
 	n = 0;
 	TAILQ_FOREACH(s, &sg->sessions, gentry)
@@ -659,7 +675,7 @@ void
 session_group_synchronize_from(struct session *target)
 {
 	struct session_group *sg;
-	struct session	     *s;
+	struct session *s;
 
 	if ((sg = session_group_contains(target)) == NULL)
 		return;
@@ -679,9 +695,9 @@ session_group_synchronize_from(struct session *target)
 static void
 session_group_synchronize1(struct session *target, struct session *s)
 {
-	struct winlinks	     old_windows, *ww;
+	struct winlinks old_windows, *ww;
 	struct winlink_stack old_lastw;
-	struct winlink	    *wl, *wl2;
+	struct winlink *wl, *wl2;
 
 	/* Don't do anything if the session is empty (it'll be destroyed). */
 	ww = &target->windows;
@@ -740,11 +756,11 @@ session_group_synchronize1(struct session *target, struct session *s)
 void
 session_renumber_windows(struct session *s)
 {
-	struct winlink	    *wl, *wl1, *wl_new;
-	struct winlinks	     old_wins;
+	struct winlink *wl, *wl1, *wl_new;
+	struct winlinks old_wins;
 	struct winlink_stack old_lastw;
-	u_int		     n;
-	int		     new_idx, new_curw_idx, marked_idx = -1;
+	u_int n;
+	int new_idx, new_curw_idx, marked_idx = -1;
 
 	/* Start renumbering from the base-index if it's set. */
 	new_idx = options_get_number(s->options, "base-index");
@@ -808,7 +824,7 @@ void
 session_theme_changed(struct session *s)
 {
 	struct window_pane *wp;
-	struct winlink	   *wl;
+	struct winlink *wl;
 
 	if (s != NULL) {
 		RB_FOREACH(wl, winlinks, &s->windows)
@@ -823,10 +839,10 @@ session_theme_changed(struct session *s)
 void
 session_update_history(struct session *s)
 {
-	struct winlink	   *wl;
+	struct winlink *wl;
 	struct window_pane *wp;
-	struct grid	   *gd;
-	u_int		    limit, osize;
+	struct grid *gd;
+	u_int limit, osize;
 
 	limit = options_get_number(s->options, "history-limit");
 	RB_FOREACH(wl, winlinks, &s->windows)
@@ -840,8 +856,10 @@ session_update_history(struct session *s)
 			grid_collect_history(gd, 1);
 
 			if (gd->hsize != osize) {
-				log_debug("%s: %%%u %u -> %u", __func__, wp->id,
-					  osize, gd->hsize);
+				log_debug(
+					"%s: %%%u %u -> %u", __func__, wp->id,
+					osize, gd->hsize
+				);
 			}
 		}
 	}

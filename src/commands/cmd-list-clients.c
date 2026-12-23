@@ -38,32 +38,33 @@
 static enum cmd_retval cmd_list_clients_exec(struct cmd *, struct cmdq_item *);
 
 const struct cmd_entry cmd_list_clients_entry = {
-    .name = "list-clients",
-    .description = "List connected clients.",
-    .alias = "lsc",
+	.name = "list-clients",
+	.description = "List connected clients.",
+	.alias = "lsc",
 
-    .args = {"F:f:O:rt:", 0, 0, NULL},
-    .usage =
-	"[-r] [-F format] [-f filter] [-O order] " CMD_TARGET_SESSION_USAGE,
+	.args = {"F:f:O:rt:", 0, 0, NULL},
+	.usage =
+		"[-r] [-F format] [-f filter] [-O order] " CMD_TARGET_SESSION_USAGE,
 
-    .target = {'t', CMD_FIND_SESSION, 0},
+	.target = {'t', CMD_FIND_SESSION, 0},
 
-    .flags = CMD_READONLY | CMD_AFTERHOOK,
-    .exec = cmd_list_clients_exec};
+	.flags = CMD_READONLY | CMD_AFTERHOOK,
+	.exec = cmd_list_clients_exec
+};
 
 static enum cmd_retval
 cmd_list_clients_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args	      *args = cmd_get_args(self);
+	struct args *args = cmd_get_args(self);
 	struct cmd_find_state *target = cmdq_get_target(item);
-	struct client	     **l;
-	struct session	      *s;
-	struct format_tree    *ft;
-	const char	      *template, *filter;
-	u_int		       i, n;
-	char		      *line, *expanded;
-	int		       flag;
-	struct sort_criteria   sort_crit;
+	struct client **l;
+	struct session *s;
+	struct format_tree *ft;
+	const char *template, *filter;
+	u_int i, n;
+	char *line, *expanded;
+	int flag;
+	struct sort_criteria sort_crit;
 
 	if (args_has(args, 't'))
 		s = target->s;

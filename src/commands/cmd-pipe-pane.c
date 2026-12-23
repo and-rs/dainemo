@@ -40,32 +40,33 @@ static void cmd_pipe_pane_write_callback(struct bufferevent *, void *);
 static void cmd_pipe_pane_error_callback(struct bufferevent *, short, void *);
 
 const struct cmd_entry cmd_pipe_pane_entry = {
-    .name = "pipe-pane",
-    .description = "Pipe pane input or output to a command.",
-    .alias = "pipep",
+	.name = "pipe-pane",
+	.description = "Pipe pane input or output to a command.",
+	.alias = "pipep",
 
-    .args = {"IOot:", 0, 1, NULL},
-    .usage = "[-IOo] " CMD_TARGET_PANE_USAGE " [shell-command]",
+	.args = {"IOot:", 0, 1, NULL},
+	.usage = "[-IOo] " CMD_TARGET_PANE_USAGE " [shell-command]",
 
-    .target = {'t', CMD_FIND_PANE, 0},
+	.target = {'t', CMD_FIND_PANE, 0},
 
-    .flags = CMD_AFTERHOOK,
-    .exec = cmd_pipe_pane_exec};
+	.flags = CMD_AFTERHOOK,
+	.exec = cmd_pipe_pane_exec
+};
 
 static enum cmd_retval
 cmd_pipe_pane_exec(struct cmd *self, struct cmdq_item *item)
 {
-	struct args		  *args = cmd_get_args(self);
-	struct cmd_find_state	  *target = cmdq_get_target(item);
-	struct client		  *tc = cmdq_get_target_client(item);
-	struct window_pane	  *wp = target->wp;
-	struct session		  *s = target->s;
-	struct winlink		  *wl = target->wl;
+	struct args *args = cmd_get_args(self);
+	struct cmd_find_state *target = cmdq_get_target(item);
+	struct client *tc = cmdq_get_target_client(item);
+	struct window_pane *wp = target->wp;
+	struct session *s = target->s;
+	struct winlink *wl = target->wl;
 	struct window_pane_offset *wpo = &wp->pipe_offset;
-	char			  *cmd;
-	int			   old_fd, pipe_fd[2], null_fd, in, out;
-	struct format_tree	  *ft;
-	sigset_t		   set, oldset;
+	char *cmd;
+	int old_fd, pipe_fd[2], null_fd, in, out;
+	struct format_tree *ft;
+	sigset_t set, oldset;
 
 	/* Do nothing if pane is dead. */
 	if (window_pane_exited(wp)) {
@@ -175,10 +176,11 @@ cmd_pipe_pane_exec(struct cmd *self, struct cmdq_item *item)
 		memcpy(wpo, &wp->offset, sizeof *wpo);
 
 		setblocking(wp->pipe_fd, 0);
-		wp->pipe_event =
-		    bufferevent_new(wp->pipe_fd, cmd_pipe_pane_read_callback,
-				    cmd_pipe_pane_write_callback,
-				    cmd_pipe_pane_error_callback, wp);
+		wp->pipe_event = bufferevent_new(
+			wp->pipe_fd, cmd_pipe_pane_read_callback,
+			cmd_pipe_pane_write_callback,
+			cmd_pipe_pane_error_callback, wp
+		);
 		if (wp->pipe_event == NULL)
 			fatalx("out of memory");
 		if (out)
@@ -195,8 +197,8 @@ static void
 cmd_pipe_pane_read_callback(__unused struct bufferevent *bufev, void *data)
 {
 	struct window_pane *wp = data;
-	struct evbuffer	   *evb;
-	size_t		    available;
+	struct evbuffer *evb;
+	size_t available;
 
 	if (wp->pipe_event == NULL)
 		return;
@@ -224,8 +226,11 @@ cmd_pipe_pane_write_callback(__unused struct bufferevent *bufev, void *data)
 }
 
 static void
-cmd_pipe_pane_error_callback(__unused struct bufferevent *bufev,
-			     __unused short what, void *data)
+cmd_pipe_pane_error_callback(
+	__unused struct bufferevent *bufev,
+	__unused short what,
+	void *data
+)
 {
 	struct window_pane *wp = data;
 
