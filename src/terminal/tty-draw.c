@@ -213,15 +213,9 @@ tty_draw_line_collect(
 	return (n);
 }
 
-/* Draw a display-only label over a visible pane span. */
+/* Draw a display-only label in terminal coordinates. */
 void
-tty_draw_pane_indicator(
-	struct tty *tty,
-	u_int x,
-	u_int y,
-	const char *text,
-	u_int width
-)
+tty_draw_badge(struct tty *tty, u_int x, u_int y, const char *text, u_int width)
 {
 	struct grid_cell gc = grid_default_cell;
 

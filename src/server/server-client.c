@@ -2825,6 +2825,16 @@ server_client_reset_state(struct client *c)
 		}
 	} else if (s == NULL)
 		mode &= ~MODE_CURSOR;
+
+	/* Compose the client badge after any pane or damage output. */
+	if ((c->flags & CLIENT_REDRAWBADGE) && !flags) {
+		u_int saved_x = tty->cx, saved_y = tty->cy;
+
+		redraw_client_badge(c);
+		c->flags &= ~CLIENT_REDRAWBADGE;
+		if (pending && saved_x < tty->sx && saved_y < tty->sy)
+			tty_cursor(tty, saved_x, saved_y);
+	}
 	if (!pending) {
 		log_debug("%s: cursor to %u,%u", __func__, cx, cy);
 		tty_cursor(tty, cx, cy);
@@ -3071,9 +3081,14 @@ server_client_check_redraw(struct client *c)
 	struct timeval tv = {.tv_usec = 1000};
 	static struct event ev;
 	size_t n;
+	u_int x, y;
 
 	if (c->flags & (CLIENT_CONTROL | CLIENT_SUSPENDED))
 		return;
+	/* Restore the underlying cells when the client leaves normal mode. */
+	if ((c->flags & CLIENT_BADGEVISIBLE) &&
+	    redraw_client_badge_position(c, &x, &y) == 0)
+		c->flags |= CLIENT_REDRAWWINDOW;
 	if (c->flags & CLIENT_ALLREDRAWFLAGS) {
 		log_debug(
 			"%s: redraw%s%s%s%s", c->name,
@@ -3174,6 +3189,7 @@ server_client_check_redraw(struct client *c)
 		redraw_screen(c);
 		redraw_client_damage(c);
 	}
+	c->flags |= CLIENT_REDRAWBADGE;
 
 	/* Put the tty back how it was. */
 	tty->flags = (tty->flags & ~TTY_NOCURSOR) | (tflags & TTY_NOCURSOR);

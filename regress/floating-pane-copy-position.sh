@@ -65,8 +65,7 @@ check_row() {
 	exit 1
 }
 
-# Only the exposed end of the normal-mode label is visible.
-check_row "${hidden}nemo"
+check_row "$hidden"
 $TMUX2 copy-mode -t %0 || exit 1
 check_row "$visible"
 $TMUX2 send-keys -Xt %0 toggle-position || exit 1

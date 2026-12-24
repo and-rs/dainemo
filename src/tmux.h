@@ -2053,7 +2053,6 @@ struct tty_ctx {
 #define TTY_CTX_SYNC 0x8
 #define TTY_CTX_CELL_INVALIDATE 0x20
 #define TTY_CTX_PANE_OBSCURED 0x40
-#define TTY_CTX_PANE_INDICATOR 0x80
 
 	union {
 		u_int n;
@@ -2516,6 +2515,8 @@ struct client {
 #define CLIENT_NO_DETACH_ON_DESTROY 0x8000000000ULL
 #define CLIENT_CONTROL_DISCARD 0x10000000000ULL
 #define CLIENT_SIDESTATUSOFF 0x20000000000ULL
+#define CLIENT_REDRAWBADGE 0x40000000000ULL
+#define CLIENT_BADGEVISIBLE 0x80000000000ULL
 #define CLIENT_ALLREDRAWFLAGS		\
 	(CLIENT_REDRAWWINDOW|		\
 	 CLIENT_REDRAWSTATUS|		\
@@ -3300,7 +3301,7 @@ tty_putcode_ss(struct tty *, enum tty_code_code, const char *, const char *);
 void tty_puts(struct tty *, const char *);
 void tty_putc(struct tty *, u_char);
 void tty_putn(struct tty *, const void *, size_t, u_int);
-void tty_draw_pane_indicator(struct tty *, u_int, u_int, const char *, u_int);
+void tty_draw_badge(struct tty *, u_int, u_int, const char *, u_int);
 void
 tty_cell(struct tty *, const struct grid_cell *, const struct tty_style_ctx *);
 int tty_init(struct tty *, struct client *);
@@ -4230,6 +4231,8 @@ screen_write_alternateoff(struct screen_write_ctx *, struct grid_cell *, int);
 
 /* screen-redraw.c */
 void redraw_screen(struct client *);
+u_int redraw_client_badge_position(struct client *, u_int *, u_int *);
+void redraw_client_badge(struct client *);
 void redraw_pane(struct client *, struct window_pane *);
 void redraw_pane_scrollbar(struct client *, struct window_pane *);
 void redraw_free_scene(struct client *);
@@ -4807,8 +4810,6 @@ void pane_indicator_draw_copy(
 	u_int,
 	int
 );
-void
-pane_indicator_draw_normal(struct tty *, u_int, u_int, u_int, u_int, u_int);
 
 /* window-customize.c */
 extern const struct window_mode window_customize_mode;

@@ -602,7 +602,8 @@ const struct options_table_entry options_table[] = {
      .type = OPTIONS_TABLE_FLAG,
      .scope = OPTIONS_TABLE_SERVER,
      .default_num = 1,
-     .text = "Whether to show the Dainemo label in normal pane mode."},
+     .text = "Whether to show the Dainemo label in the client viewport in "
+	     "normal mode."},
 
     {.name = "prompt-history-limit",
      .type = OPTIONS_TABLE_NUMBER,

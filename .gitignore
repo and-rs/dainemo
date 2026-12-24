@@ -1,3 +1,4 @@
+.cache
 *.core
 *.dSYM
 *.diff

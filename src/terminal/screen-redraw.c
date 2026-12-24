@@ -1489,9 +1489,6 @@ redraw_draw_pane_span(
 	px = span->data.p.px + (x - dctx->side_left - span->x);
 	py = span->data.p.py;
 	tty_draw_line(tty, s, px, py, n, x, y, &style_ctx);
-	if (py == 0 && s == &wp->base &&
-	    options_get_number(global_options, "pane-indicator"))
-		pane_indicator_draw_normal(tty, screen_size_x(s), px, n, x, y);
 }
 
 /* Get default border style for spans without a pane. */
@@ -2379,6 +2376,56 @@ redraw_get_status_border_cell_type(struct redraw_span **spanp, u_int x)
 	if (span == NULL)
 		*spanp = NULL;
 	return (CELL_LR);
+}
+
+static const char client_badge[] = " Dainemo ";
+
+/* Locate the badge in terminal coordinates, outside the status areas. */
+u_int
+redraw_client_badge_position(struct client *c, u_int *x, u_int *y)
+{
+	struct tty *tty = &c->tty;
+	struct window *w;
+	u_int lines, side;
+	u_int width = sizeof client_badge - 1;
+	u_int right = tty->sx;
+
+	if (!redraw_client_can_show(c) ||
+	    !options_get_number(global_options, "pane-indicator"))
+		return (0);
+	w = c->session->curw->window;
+	if (w->active == NULL || w->active->screen != &w->active->base ||
+	    w->menu != NULL)
+		return (0);
+	lines = status_line_size(c);
+	side = status_side_size(c);
+	if (side >= tty->sx || tty->sx - side < width || lines >= tty->sy)
+		return (0);
+
+	if (status_side_at_column(c) > 0)
+		right -= side;
+	*x = right - width;
+	*y = (status_at_line(c) == 0) ? lines : 0;
+
+	/* With status off, a temporary status line can cover the badge row. */
+	if (lines == 0 && (c->message_string != NULL || c->prompt != NULL) &&
+	    (tty->sy == 1 ||
+	     options_get_number(c->session->options, "status-position") == 0))
+		return (0);
+	return (width);
+}
+
+void
+redraw_client_badge(struct client *c)
+{
+	u_int x, y, width;
+
+	width = redraw_client_badge_position(c, &x, &y);
+	if (width != 0) {
+		tty_draw_badge(&c->tty, x, y, client_badge, width);
+		c->flags |= CLIENT_BADGEVISIBLE;
+	} else
+		c->flags &= ~CLIENT_BADGEVISIBLE;
 }
 
 /* Draw screen. */

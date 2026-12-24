@@ -4,8 +4,8 @@ TEST_TMUX?=../dainemo
 REGRESS_TMUX=$(abspath $(TEST_TMUX))
 TEST_COMMAND=$(abspath $(LOGDIR))/test-tmux
 
-# These tests exercise the normal-mode label too, so use the real defaults.
-pane-indicator.sh floating-pane-copy-position.sh: TEST_COMMAND=$(REGRESS_TMUX)
+# The client badge test needs the real defaults.
+pane-indicator.sh: TEST_COMMAND=$(REGRESS_TMUX)
 
 .PHONY: all prepare $(TESTS)
 

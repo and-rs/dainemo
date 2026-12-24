@@ -1626,8 +1626,6 @@ tty_draw_pane(struct tty *tty, const struct tty_ctx *ctx, u_int py)
 	    !tty_clamp_line(tty, ctx, 0, py, ctx->sx, &i, &x, &rx, &ry))
 		return;
 	tty_draw_line(tty, s, i, py, rx, x, ry, &ctx->style_ctx);
-	if (py == 0 && (ctx->flags & TTY_CTX_PANE_INDICATOR))
-		pane_indicator_draw_normal(tty, ctx->sx, i, rx, x, ry);
 }
 
 void
@@ -1642,10 +1640,6 @@ tty_cmd_redrawline(struct tty *tty, const struct tty_ctx *ctx)
 	tty_draw_line(
 		tty, ctx->s, ctx->ocx + i, ctx->ocy, rx, x, ry, &ctx->style_ctx
 	);
-	if (ctx->ocy == 0 && (ctx->flags & TTY_CTX_PANE_INDICATOR))
-		pane_indicator_draw_normal(
-			tty, ctx->sx, ctx->ocx + i, rx, x, ry
-		);
 }
 
 /* Check if character needs to be mapped for codeset. */
@@ -1735,6 +1729,27 @@ tty_client_ready(const struct tty_ctx *ctx, struct client *c)
 	return (1);
 }
 
+/* Does the badge overlap these pane rows, in this client's viewport? */
+static int
+tty_badge_overlaps(
+	struct tty *tty,
+	const struct tty_ctx *ctx,
+	u_int first,
+	u_int last
+)
+{
+	u_int x, y, width;
+	int left, top;
+
+	width = redraw_client_badge_position(tty->client, &x, &y);
+	if (width == 0)
+		return (0);
+	left = (int)ctx->xoff - (int)ctx->wox;
+	top = (int)ctx->yoff - (int)ctx->woy;
+	return (left < (int)(x + width) && left + (int)ctx->sx > (int)x &&
+		top + (int)first <= (int)y && top + (int)last >= (int)y);
+}
+
 void
 tty_write(
 	void (*cmdfn)(struct tty *, const struct tty_ctx *),
@@ -1743,6 +1758,7 @@ tty_write(
 {
 	struct client *c;
 	int state;
+	size_t before;
 
 	if (ctx->set_client_cb == NULL)
 		return;
@@ -1754,7 +1770,13 @@ tty_write(
 				break;
 			if (state == 0)
 				continue;
+			before = EVBUFFER_LENGTH(c->tty.out);
 			cmdfn(&c->tty, ctx);
+			if (!(c->flags & CLIENT_REDRAWBADGE) &&
+			    !(ctx->flags & TTY_CTX_INVISIBLE_PANES) &&
+			    EVBUFFER_LENGTH(c->tty.out) != before &&
+			    tty_badge_overlaps(&c->tty, ctx, 0, ctx->sy - 1))
+				c->flags |= CLIENT_REDRAWBADGE;
 		}
 	}
 }
@@ -1763,6 +1785,7 @@ void
 tty_cmd_insertcharacter(struct tty *tty, const struct tty_ctx *ctx)
 {
 	if ((ctx->flags & TTY_CTX_WINDOW_BIGGER) || !tty_full_width(tty, ctx) ||
+	    tty_badge_overlaps(tty, ctx, ctx->ocy, ctx->ocy) ||
 	    tty_fake_bce(tty, &ctx->defaults, ctx->bg) ||
 	    (!tty_term_has(tty->term, TTYC_ICH) &&
 	     !tty_term_has(tty->term, TTYC_ICH1))) {
@@ -1781,6 +1804,7 @@ void
 tty_cmd_deletecharacter(struct tty *tty, const struct tty_ctx *ctx)
 {
 	if ((ctx->flags & TTY_CTX_WINDOW_BIGGER) || !tty_full_width(tty, ctx) ||
+	    tty_badge_overlaps(tty, ctx, ctx->ocy, ctx->ocy) ||
 	    tty_fake_bce(tty, &ctx->defaults, ctx->bg) ||
 	    (!tty_term_has(tty->term, TTYC_DCH) &&
 	     !tty_term_has(tty->term, TTYC_DCH1))) {
@@ -1805,6 +1829,7 @@ void
 tty_cmd_insertline(struct tty *tty, const struct tty_ctx *ctx)
 {
 	if ((ctx->flags & TTY_CTX_WINDOW_BIGGER) || !tty_full_width(tty, ctx) ||
+	    tty_badge_overlaps(tty, ctx, ctx->ocy, ctx->orlower) ||
 	    tty_fake_bce(tty, &ctx->defaults, ctx->bg) ||
 	    !tty_term_has(tty->term, TTYC_CSR) ||
 	    !tty_term_has(tty->term, TTYC_IL1) || ctx->sx == 1 ||
@@ -1827,6 +1852,7 @@ void
 tty_cmd_deleteline(struct tty *tty, const struct tty_ctx *ctx)
 {
 	if ((ctx->flags & TTY_CTX_WINDOW_BIGGER) || !tty_full_width(tty, ctx) ||
+	    tty_badge_overlaps(tty, ctx, ctx->ocy, ctx->orlower) ||
 	    tty_fake_bce(tty, &ctx->defaults, ctx->bg) ||
 	    !tty_term_has(tty->term, TTYC_CSR) ||
 	    !tty_term_has(tty->term, TTYC_DL1) || ctx->sx == 1 ||
@@ -1872,6 +1898,7 @@ tty_cmd_reverseindex(struct tty *tty, const struct tty_ctx *ctx)
 		return;
 
 	if ((ctx->flags & TTY_CTX_WINDOW_BIGGER) ||
+	    tty_badge_overlaps(tty, ctx, ctx->orupper, ctx->orlower) ||
 	    (!tty_full_width(tty, ctx) && !tty_use_margin(tty)) ||
 	    tty_fake_bce(tty, &ctx->defaults, 8) ||
 	    !tty_term_has(tty->term, TTYC_CSR) ||
@@ -1909,6 +1936,7 @@ tty_cmd_linefeed(struct tty *tty, const struct tty_ctx *ctx)
 		return;
 
 	if ((ctx->flags & TTY_CTX_WINDOW_BIGGER) ||
+	    tty_badge_overlaps(tty, ctx, ctx->orupper, ctx->orlower) ||
 	    (!tty_full_width(tty, ctx) && !tty_use_margin(tty)) ||
 	    tty_fake_bce(tty, &ctx->defaults, 8) ||
 	    !tty_term_has(tty->term, TTYC_CSR) || ctx->sx == 1 ||
@@ -1954,6 +1982,7 @@ tty_cmd_scrollup(struct tty *tty, const struct tty_ctx *ctx)
 	u_int i;
 
 	if ((ctx->flags & TTY_CTX_WINDOW_BIGGER) ||
+	    tty_badge_overlaps(tty, ctx, ctx->orupper, ctx->orlower) ||
 	    (!tty_full_width(tty, ctx) && !tty_use_margin(tty)) ||
 	    tty_fake_bce(tty, &ctx->defaults, 8) ||
 	    !tty_term_has(tty->term, TTYC_CSR) || ctx->sx == 1 ||
@@ -1997,6 +2026,7 @@ tty_cmd_scrolldown(struct tty *tty, const struct tty_ctx *ctx)
 	u_int i;
 
 	if ((ctx->flags & TTY_CTX_WINDOW_BIGGER) ||
+	    tty_badge_overlaps(tty, ctx, ctx->orupper, ctx->orlower) ||
 	    (!tty_full_width(tty, ctx) && !tty_use_margin(tty)) ||
 	    tty_fake_bce(tty, &ctx->defaults, 8) ||
 	    !tty_term_has(tty->term, TTYC_CSR) ||
